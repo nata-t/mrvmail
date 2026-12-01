@@ -1,0 +1,77 @@
+# Open questions for the user
+
+Decisions only you can make. Each one is also a pre-phase checklist item in the
+phase named, so it only has to be answered before that phase starts. Proposed
+defaults are in *italics*. When you answer, the agent records it in the decision
+record and ticks it here.
+
+## Before Phase 1–3
+- [ ] **License** (0011). *MPL-2.0*, because Thunderbird code may be ported closely and `ms_graph_tb` may be vendored.
+- [ ] **App identifier**, for example *`app.mrvmail.desktop`*. Hard to change after the first release.
+- [ ] **Design references.** Add screenshots to `design/references/screenshots/` and links to `figma-links.md` (Phase 2 lists the surfaces it needs most). If any Figma files are private, connect Figma.
+- [ ] **UI font** (0012). Decided with you in 2.2.4, once the references show which font is used.
+- [ ] **Ctrl+K** goes to the command palette, and the quick filter moves to *Ctrl+Shift+K*. Thunderbird uses Ctrl+K for the quick filter.
+
+## Phase 4–5
+- [ ] **`subject_key` stripping.** Strip reply prefixes only, as Thunderbird does (*yes*), or also `Fwd:`?
+- [ ] **Message frame design** (0010). An opaque-origin sandbox that allows one hashed height-reporting script. *Approve.*
+- [ ] **"Allow remote content once"** applies to the current session only, *not saved*.
+- [ ] **Confirm before opening executable attachments** (`.desktop`, `.sh`, `.AppImage`, `.exe`). *Keep it.* Thunderbird doesn't ask.
+
+## Phase 6–9 (accounts and sync)
+- [ ] **Docker or Podman installed?** The local Dovecot, Stalwart and GreenMail test servers need one.
+- [ ] **Autoconfig privacy** (0022). Query Thunderbird's ISPDB and the provider's autoconfig host, *yes to both, each switchable in settings*.
+- [ ] **OAuth registration** (0023).
+  - **Google.** Stay in "Testing" (up to 100 named test users, sign-in again every 7 days), or pay for verification with a yearly CASA security assessment?
+  - **Microsoft.** Publisher verification: yes or no?
+  - **Scopes you'll add:** Gmail, CardDAV, Calendar, EWS, Graph.
+- [ ] **OAUTHBEARER.** Prefer it over XOAUTH2 when a server offers both? *Yes.*
+- [ ] **Connection limits.** Gmail *10*, Microsoft *4*.
+- [ ] **Body prefetch defaults** (0028). *365 days, 5 MB per message.*
+
+## Phase 10–14 (live updates, actions, compose)
+- [ ] **Close to tray** *off*, **new-mail sound** *on* (Thunderbird's Linux defaults).
+- [ ] **Going back online with queued mail.** *Ask before sending* (as Thunderbird does), or send on its own?
+- [ ] **Undo send** *10 s*. Scheduled send works only while the app is running; overdue mail goes out at the next start. OK? (0039)
+- [ ] **Draft autosave interval.** *5 minutes*, plus a save on close. Shorter?
+- [ ] **Reply.** Opens inline in the thread (*Notion style*), with a pop-out to a tab or window?
+
+## Phase 15–18 (search, filters, junk, folders)
+- [ ] **SpamAssassin public corpus.** May it be used for tests? It contains real people's mail and has no explicit license. *No: use generated fixtures.*
+- [ ] **Junk threshold** (0046). *0.90* (what Thunderbird users get) or 0.99?
+- [ ] **Auto-move new junk** to the Junk folder. *On*, as the roadmap's visible result expects. Thunderbird ships it off.
+- [ ] **Chunking for AI stays off** until AI is set up. *Yes.*
+- [ ] **Deleting a tag also removes its keyword from messages on the server** (0048). *Yes.* Thunderbird leaves it.
+
+## Phase 19–24 (providers, contacts, calendar)
+- [ ] **Exchange** (0053). Graph for Microsoft 365 and Outlook.com, EWS only for on-premises. Microsoft is retiring EWS in Exchange Online; please confirm the current status.
+- [ ] **NTLM** for on-premises Exchange. Is it needed? *Skipped for now.*
+- [ ] **Vendoring `ms_graph_tb`** puts MPL-2.0 code in the repo (0052). OK with the license?
+- [ ] **Calendar.** First day of the week (*Monday* or Sunday)? Hide declined events (*yes*)?
+
+## Phase 25–29 (security, settings, import)
+- [ ] **OpenPGP library** (0060). Sequoia is LGPL-2.0+, so static linking means users must be able to relink the app; rPGP is MIT/Apache. *Decide with the license.*
+- [ ] **Tracker block list** (0066). Disconnect (GPL-3.0), EasyPrivacy (GPL-3.0 / CC BY-SA), or DuckDuckGo Tracker Radar (non-commercial only)?
+- [ ] **S/MIME roots** (0064). Bundle Mozilla's email-trusted root certificates, or trust only the CAs you add?
+- [ ] **Nightly Rust in CI**, used only for fuzzing (0065). *Yes.*
+- [ ] **Encrypted subjects.** Store the inner subject of encrypted mail in the database (as Thunderbird does), or show it only while reading (*default*)?
+
+## Phase 30–34 (performance, a11y, release, extras)
+- [ ] **Thunderbird baseline** (Phase 30). Install the Thunderbird release, run the measurements in an X11 session, and allow sudo to drop the page cache.
+- [ ] **Languages** (Phase 31). One more left-to-right language and one right-to-left language (Arabic or Hebrew). Who reviews the translations?
+- [ ] **Releases** (Phase 32).
+  - GitHub owner, repo name, and public or private.
+  - Generate the updater signing keys yourself; agents never handle the private key.
+  - App icon at `design/brand/icon.svg`.
+  - Any crash or log upload at all (0074)? *Local export only.*
+- [ ] **"Load unpacked plugin"** in release builds (Phase 34). *Behind a setting, off.*
+- [ ] **Optional test accounts.** A Usenet server (Phase 33) and a Nextcloud account (FileLink example).
+
+## Phase 35–39 (AI)
+- [ ] **Providers** (0081). Local Ollama-compatible plus a cloud OpenAI-compatible API. Also keep an optional Anthropic Messages provider?
+- [ ] **Embedding scope and model** (0083). All mail, or only the last N years? Which local models will you install?
+- [ ] **Daily digest** (0085). *Off*, 08:00.
+- [ ] **Inline suggestions** (0086). *Local provider only.*
+- [ ] **Chat** (0089). Follow each account's allowed providers, or *local only by default*?
+- [ ] **Request log** stores message IDs, token counts and status, never prompt text. *Confirm.*
+- [ ] **Frozen evaluation vectors** (38.4.4). You run this once with your local model.

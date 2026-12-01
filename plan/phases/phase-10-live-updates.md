@@ -1,0 +1,436 @@
+# Phase 10: Live updates and notifications
+
+> Part C: Accounts and sync · Previous: [Phase 9](phase-09-imap-message-sync.md) · Next: [Phase 11](phase-11-actions-offline.md)
+
+## Goal and visible result
+
+**Goal:** Keep every account current without the user doing anything. Hold an
+IMAP IDLE connection on the Inbox, use NOTIFY where the server has it, poll the
+other folders on a schedule, and reconnect on its own after network loss or
+suspend. Tell the user about new mail with desktop notifications, a tray icon
+with an unread badge, and a message list that updates in place.
+
+**Visible result:**
+
+1. Run `just dev` with a real account added (Phase 6/7). Send yourself an email
+   from another client. Within 3 seconds the row slides into the Inbox list
+   without the list flickering or losing the current selection.
+2. A desktop notification appears: "Work: 1 new message", with the sender,
+   subject and a short preview. Clicking it opens the message.
+3. The tray icon shows the unread count as a badge. Closing the window with
+   "Close to tray" on hides it to the tray instead of quitting.
+4. Turn the network off (`nmcli networking off`). The sync status shows
+   "Offline". Turn it back on: the account reconnects at once and catches up.
+
+## Pre-phase checklist
+
+- [ ] Phase 9 is marked done in `plan/README.md`.
+- [ ] The fake IMAP server in `mrv-testkit` supports the IDLE extension and fault injection (Phase 8.7). NOTIFY is added in step 10.2.5.
+- [ ] Phase 9 exposes an incremental folder sync entry point that this phase can call (Phase 9.3) and `folder_sync_state` rows exist for synced folders.
+- [ ] The Docker Dovecot server from 05-testing-strategy runs locally (`just dovecot-up`), for the B10 measurement.
+- [ ] **User action:** for the manual checks, an account you can send mail to from another client, and a desktop with a notification server and a StatusNotifierItem tray (GNOME needs the AppIndicator extension; KDE works out of the box).
+- [ ] Read every file in "Thunderbird reference files" below.
+- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+
+## Thunderbird reference files
+
+| Path | What to study | Copy / Simplify / Skip |
+|---|---|---|
+| `TB/mailnews/imap/src/nsImapProtocol.cpp` | `Idle()`, `EndIdle()`, `HandleIdleResponses()` and the `idlePending` logic in the thread main loop (`kIdleWaitSeconds = 2`): wait 2 s with no other command before entering IDLE; untagged data may come before or after `+ idling`; a tagged `NO`/`BAD` means "treat like no IDLE"; untagged data after `DONE` still counts | **Copy** the behavior. **Skip** the URL queue and thread model; we use one tokio task per IDLE connection |
+| `TB/mailnews/imap/src/nsImapCore.h` | `kHasIdleCapability`; there is no NOTIFY bit | **Copy** the capability check. NOTIFY comes from RFC 5465 only |
+| `TB/mailnews/mailnews.js` | `mail.server.default.use_idle`, `check_time` (10 min), `check_all_folders_for_new`, `mail.imap.use_status_for_biff`, `mail.biff.add_interval_jitter`, `mail.biff.show_alert`, `mail.biff.alert.show_preview/show_subject/show_sender/preview_length` (40), `mail.biff.play_sound` | **Copy** the defaults into our settings keys |
+| `TB/mailnews/imap/src/nsImapIncomingServer.cpp` | How `check_all_folders_for_new` decides which folders get checked | **Skip** the option: we probe every synced folder with `STATUS` (`folders_to_probe`) |
+| `TB/mailnews/base/src/MailNotificationManager.sys.mjs` | `_notifyNewMail`, `_getFirstRealFolderWithNewMail` (no alerts for non-Inbox special-use or virtual folders), `_getNewMsgKeysNotNotified` and `_folderNewestNotifiedTime` (never notify twice), `_getAlertTitle`, `_getAlertBody` (preview cut at a word boundary), `_showAlert` (actions only for a single message), `_updateUnreadCount` (pending-update guard) | **Copy** the rules. **Skip** the custom alert window and Glean telemetry |
+| `TB/mail/base/content/closeToTray.mjs` | `mail.closeToTray`; only the last main window hides instead of closing | **Copy** |
+| `TB/mailnews/base/src/MessengerLinuxTrayIntegration.sys.mjs` | `mergeTrayIconBadge`: the badge is drawn into the icon at 60% size, bottom right, because SNI overlay icons are unreliable on KDE and AppIndicator | **Copy** the approach in Rust |
+| `TB/rust/sys_tray/src/` | `linux/system_tray.rs` (`SystemTray::update_unread_count`, `should_display_badge`, tooltip), `actions.rs` (the tray menu has only Quit) | **Simplify**: Tauri's tray API replaces `ksni`; we add Show and Check mail now |
+| `TB/mailnews/base/public/nsMsgMessageFlags.idl` | `New = 0x00010000` and why it is runtime-only | **Copy** the meaning: "arrived since the folder was last viewed" |
+
+**Thunderbird tests to port:**
+
+- `TB/mailnews/imap/test/unit/test_imapUnsolicitedXDuringIdle.js` → `crates/mrv-imap/tests/test_imap_unsolicited_x_during_idle.rs` (an unknown `* XFOO bar` during IDLE is ignored and the `* 1 EXISTS` after it still triggers a fetch).
+- `TB/mailnews/imap/test/unit/test_imapBiff.js` → `crates/mrv-sync/tests/test_imap_biff.rs` (a periodic check finds new mail in a non-selected folder).
+
+## Notion Mail design reference
+
+| Surface | Used in steps | Notes |
+|---|---|---|
+| `sync-status` | 10.3.6 | States: live, polling, offline, reconnecting with countdown, needs sign-in |
+| `tooltip` | 10.3.6 | Per-account detail on hover |
+| `notifications-desktop` | 10.4.4, 10.4.7 | Text and layout only; the OS draws the bubble |
+| `settings-modal`, `settings-row` | 10.4.7, 10.5.5 | Notifications and system tray section |
+| `inbox-list`, `inbox-row` | 10.6.2, 10.6.4 | New row slide-in, unread state, no flash |
+| `sidebar-item` | 10.6.4 | Count changes without layout shift |
+
+The tray menu is drawn by the desktop environment, so it has no surface.
+
+## Data model changes
+
+None. This phase uses tables that already exist:
+
+- `folder_properties` rows `notify.newest_notified_at` (Unix ms) and
+  `sync.check_new` (`1` when the user asked to check that folder for new mail).
+- The `New` bit (`0x00010000`) in `messages.flags`, as in
+  `nsMsgMessageFlags.idl`.
+- `settings` keys listed in steps 10.2.1, 10.4.7 and 10.5.4.
+
+## Sub-phases and steps
+
+### 10.1 IDLE loop
+
+**Outcome:** Each IMAP account keeps one connection in IDLE on its Inbox, and new
+mail is ingested through the Phase 9 incremental sync within a second of the
+server's `EXISTS`.
+
+- [ ] **10.1.1 Add push support to `MailBackend`.** In
+  `crates/mrv-sync/src/backend/push.rs` define
+  `pub enum PushOutcome { Changed, Timeout, Unsupported }` and add
+  `async fn wait_for_changes(&self, folder: &FolderRef, max_wait: Duration) -> Result<PushOutcome, BackendError>`
+  to the `MailBackend` trait with a default body returning `Unsupported`, so
+  POP3 and later backends compile unchanged. **Check:** `cargo nextest run -p mrv-sync push`
+  (a test backend returns `Unsupported`).
+- [ ] **10.1.2 Start IDLE.** Create `crates/mrv-imap/src/idle/idle_session.rs`
+  with `IdleSession::start(conn: &mut ImapConnection) -> Result<IdleSession, ImapError>`.
+  It sends `IDLE` (RFC 2177 §3), waits for the `+` continuation, and keeps any
+  untagged data that arrives before it, as `nsImapProtocol::Idle` does. A tagged
+  `NO` or `BAD` returns `ImapError::IdleRejected`. **Check:**
+  `cargo nextest run -p mrv-imap idle_start` against the fake server, including a
+  profile that rejects IDLE.
+- [ ] **10.1.3 Read IDLE events.** In `crates/mrv-imap/src/idle/idle_event.rs` add
+  `pub enum IdleEvent { Exists(u32), Expunge(u32), Vanished(UidSet), Fetch(u32), Bye, Ignored }`
+  and `IdleSession::next_event(&mut self, timeout: Duration) -> Result<Option<IdleEvent>, ImapError>`.
+  Unknown untagged responses map to `Ignored`. Port
+  `test_imapUnsolicitedXDuringIdle.js` (scenario above). **Check:**
+  `cargo nextest run -p mrv-imap test_imap_unsolicited_x_during_idle`.
+- [ ] **10.1.4 End IDLE.** Add `IdleSession::done(self, mode: DoneMode) -> Result<Vec<IdleEvent>, ImapError>`
+  in `crates/mrv-imap/src/idle/idle_done.rs`. It sends `DONE` and waits for the
+  tagged `OK` (30 s for `DoneMode::Normal`, 5 s for `DoneMode::Shutdown`, as in
+  `EndIdle(waitForResponse)`). Untagged responses read after `DONE` are returned,
+  because RFC 2177 allows them and Thunderbird acts on them. **Check:**
+  `cargo nextest run -p mrv-imap idle_done` (an `EXISTS` sent after `DONE` is
+  returned).
+- [ ] **10.1.5 Write the IDLE loop.** Create `crates/mrv-sync/src/push/idle_loop.rs`
+  with `pub async fn run_idle_loop(ctx: IdleLoopCtx, shutdown: CancellationToken)`.
+  The cycle is: select Inbox, run the Phase 9 incremental sync, wait 2 s with no
+  other work (`kIdleWaitSeconds`), enter IDLE. On an event, wait 250 ms for more
+  events to batch, send `DONE`, sync, re-enter. Re-issue IDLE every 29 minutes
+  even without events (RFC 2177 §3: servers may drop clients idle for 30
+  minutes). Keep each function under 20 lines by splitting into
+  `idle_cycle.rs` and `idle_timing.rs`. **Check:** a `tokio::time::pause` test
+  asserts `DONE` and a new `IDLE` at exactly 29 minutes.
+- [ ] **10.1.6 Run the loop from `AccountSupervisor`.** In
+  `crates/mrv-sync/src/supervisor/push_task.rs` spawn the loop on a dedicated
+  connection from the Phase 8.3 pool when the account setting `imap.use_idle`
+  (Phase 6.7.1, default `true`, from `mail.server.default.use_idle`) is on and the server
+  lists `IDLE`. Otherwise fall back to polling (10.2). Emit
+  `CoreEvent::AccountConnection { account, state }` with
+  `ConnectionState::{Connecting, Idle, Polling, Offline, Reconnecting { retry_at }, NeedsAuth}`.
+  **Check:** `crates/mrv-sync/tests/idle_new_mail.rs`: the fake server appends a
+  message to INBOX and `CoreEvent::MessagesIngested` for it arrives within 3 s.
+- [ ] **10.1.7 Commit.** `feat(sync): keep inbox current with imap idle`.
+
+### 10.2 Polling the other folders
+
+**Outcome:** The Phase 9.9 sync loop stops re-syncing every folder on each tick.
+Folders other than the IDLE folder are probed with cheap `STATUS` commands on a
+jittered interval, only changed folders are synced, NOTIFY replaces most probing
+where supported, and F5 checks now.
+
+- [ ] **10.2.1 Load the poll settings.** In `crates/mrv-sync/src/push/poll_settings.rs`
+  define `PollSettings { check_interval: Duration, add_jitter: bool, use_status: bool, visible_folder_interval: Duration }`
+  and `PollSettings::load(store, account)`. Keys in scope `account:<id>`:
+  `server.check_every_minutes` (Phase 6.7.1, 10, from `mail.server.default.check_time`),
+  `sync.poll_jitter` (true, from `mail.biff.add_interval_jitter`),
+  `sync.use_status` (true, from `mail.imap.use_status_for_biff`) and
+  `sync.visible_folder_interval_s` (120). **Check:**
+  `cargo nextest run -p mrv-sync poll_settings` (defaults and overrides).
+- [ ] **10.2.2 Choose the folders to probe.** `crates/mrv-sync/src/push/poll_targets.rs`:
+  `fn folders_to_probe(folders: &[FolderSummary], input: PollTargetInput) -> Vec<FolderId>`:
+  every folder Phase 9 keeps in sync, minus the folder held in IDLE, in the
+  Phase 9.9 order (Inbox first). The folder open in the UI is also probed every
+  `visible_folder_interval`. Thunderbird's `check_all_folders_for_new` (default
+  off) is not copied: a `STATUS` per folder is cheap, and Phase 9 already keeps
+  every folder synced. **Check:** table tests in `poll_targets_tests.rs`.
+- [ ] **10.2.3 Probe with STATUS.** Add
+  `crates/mrv-imap/src/folders/status.rs` with
+  `status(conn, mailbox, items: StatusItems) -> Result<MailboxStatus, ImapError>`
+  (`MESSAGES UIDNEXT UNSEEN`, plus `HIGHESTMODSEQ` with CONDSTORE, RFC 7162 §3.1.2).
+  In `crates/mrv-sync/src/push/status_probe.rs` add
+  `fn status_changed(state: &FolderSyncState, status: &MailboxStatus) -> bool`.
+  Only changed folders get the Phase 9 incremental sync; with `sync.use_status`
+  off, every folder is synced as in Phase 9. **Check:** port `test_imapBiff.js`
+  as `crates/mrv-sync/tests/test_imap_biff.rs`.
+- [ ] **10.2.4 Change the sync loop's tick.** In
+  `crates/mrv-sync/src/supervisor/sync_loop.rs` (Phase 9.9.1), replace the
+  every-folder pass with probe-then-sync, add ±10% uniform jitter to the interval
+  so many accounts don't poll together, and add the triggers
+  `SyncCommand::{VisibleFolderChanged(FolderId), Resumed}` next to the existing
+  `SyncNow`. Add `SyncService::sync_now_all()`, the Tauri command
+  `sync_now_all` in `src-tauri/src/features/sync/commands.rs`, and bind F5
+  (TB `key_getNewMessages`) in `shared/keyboard/default-keymap.ts` (Phase 3.6.2).
+  **Check:** a paused-time test shows probes at 10 min ± 1 min, a sync only for
+  the changed folder, and an immediate pass on `SyncNow`.
+- [ ] **10.2.5 Use NOTIFY when the server has it.** Add
+  `crates/mrv-imap/src/notify/notify_set.rs` with
+  `notify_set(conn, spec: &NotifySpec) -> Result<(), ImapError>` sending
+  `NOTIFY SET (selected (MessageNew (UID FLAGS) MessageExpunge FlagChange)) (personal (MessageNew MessageExpunge))`
+  (RFC 5465 §5). In `crates/mrv-sync/src/push/notify_hints.rs` map untagged
+  `STATUS` responses for other mailboxes to sync requests for those folders, and
+  stretch the poll interval to 30 minutes as a safety net. On `BAD`, `NO`, or the
+  `NOTIFICATIONOVERFLOW` response code (§5.8), turn NOTIFY off for the session and
+  poll. Add the extension to the fake server in
+  `crates/mrv-testkit/src/fake_imap/extensions/notify.rs`. **Check:**
+  `crates/mrv-sync/tests/notify_other_folder.rs`: a message added to `Work`
+  syncs without a poll.
+- [ ] **10.2.6 Commit.** `feat(sync): poll other folders and use notify`.
+
+### 10.3 Reconnect and backoff
+
+**Outcome:** Lost connections come back by themselves with exponential backoff and
+jitter, and the app reacts at once to network and suspend changes.
+
+- [ ] **10.3.1 Write the backoff.** `crates/mrv-sync/src/supervisor/backoff.rs`:
+  `Backoff { base: 1 s, factor: 2, cap: 300 s }` with
+  `next_delay(&mut self, rng: &mut impl Rng) -> Duration` using full jitter
+  (a uniform delay between 0 and `min(cap, base × 2^attempt)`) and `reset()`.
+  **Check:** seeded-rng tests: delays stay within bounds and grow until the cap.
+- [ ] **10.3.2 Classify errors.** `crates/mrv-sync/src/supervisor/retry_class.rs`:
+  `fn classify(err: &BackendError) -> RetryClass` with `Transient` (I/O, timeout,
+  `BYE`, server `UNAVAILABLE`), `NeedsAuth` (login rejected; emit
+  `CoreEvent::AccountNeedsAuth` and stop retrying until Phase 6/7 re-auth), and
+  `Fatal` (certificate rejected; show an error and stop). **Check:** table tests.
+- [ ] **10.3.3 Watch network status.** Write decision
+  `plan/decisions/0030-network-status-source.md`. Create
+  `crates/mrv-net/src/connectivity/` with trait `ConnectivityMonitor`
+  (`fn subscribe(&self) -> watch::Receiver<Connectivity>`), `nm_monitor.rs`
+  (NetworkManager over D-Bus with `zbus`: read `State`, follow `StateChanged`;
+  `NM_STATE_CONNECTED_LOCAL` (50) and above count as online so LAN servers still
+  work) and `always_online.rs` (fallback when D-Bus is missing). The core
+  forwards changes as `CoreEvent::ConnectivityChanged { online }`. **Check:**
+  unit test with a scripted monitor; by hand, `nmcli networking off` flips the
+  event.
+- [ ] **10.3.4 Reconnect after suspend.** `crates/mrv-net/src/connectivity/sleep_watch.rs`
+  subscribes to logind `PrepareForSleep`. On wake it sends `SyncCommand::Resumed` and forces a reconnect, because IDLE sockets die silently during sleep. Also set
+  TCP keepalive (60 s idle) on IMAP sockets with `socket2` in
+  `crates/mrv-net/src/tcp/keepalive.rs`. **Check:** unit test with a fake
+  sleep signal source.
+- [ ] **10.3.5 Drive the connection state machine.**
+  `crates/mrv-sync/src/supervisor/connection_state.rs`:
+  `fn next_state(state: ConnectionState, input: SupervisorInput) -> (ConnectionState, Vec<SupervisorEffect>)`,
+  pure and table-tested. Offline means no attempts at all; going online resets
+  the backoff and connects immediately; a `DONE` with no answer in 30 s counts as
+  a dead connection. **Check:** `crates/mrv-sync/tests/reconnect_backoff.rs`
+  uses fault injection (drop after N bytes) and paused time to assert the retry
+  delays and a full resync after reconnect.
+- [ ] **10.3.6 Show connection state in the UI.** Extend `features/sync-status/`
+  (Phase 9.9) with `connection-state/connection-state.tsx` and
+  `connection-state.logic.ts` (`describeConnection(state, now) -> { label, tone, action? }`):
+  "Live", "Checking every 10 min", "Offline", "Reconnecting in 32 s" with a
+  "Retry now" action that calls `sync_now_all`, and "Sign in again".
+  **Design refs:** `sync-status`, `tooltip`. **Check:** `connection-state.test.tsx`
+  and `connection-state.logic.test.ts`.
+- [ ] **10.3.7 Commit.** `feat(sync): reconnect with backoff and follow network state`.
+
+### 10.4 Desktop notifications
+
+**Outcome:** New mail in notifying folders shows one grouped desktop notification
+per folder batch, never twice for the same message, and never for junk or mail
+that filters moved away.
+
+- [ ] **10.4.1 Pick the notification API.** Spike in
+  `apps/desktop/src-tauri/examples/notify_spike.rs`: show a notification with
+  `tauri-plugin-notification`, then with `notify-rust` directly, on GNOME and KDE.
+  Check click handling and action buttons on Linux. Record the result in
+  `plan/decisions/0031-notifications-and-tray.md`. **Check:** the decision names
+  the API that delivers click callbacks on both desktops.
+- [ ] **10.4.2 Mark new arrivals.** In `crates/mrv-sync/src/folder_sync/mark_new.rs`
+  set `MessageFlags::NEW` on messages ingested by IDLE, NOTIFY or polling, but not
+  on the first sync of a folder or on imports. Add `MailboxService::clear_new(folder)`,
+  called when the user opens a folder (Thunderbird clears `New` the same way).
+  **Check:** `cargo nextest run -p mrv-sync mark_new`.
+- [ ] **10.4.3 Decide what notifies.** `crates/mrv-core/src/notify/new_mail_rules.rs`:
+  `fn notifiable_messages(input: &NotifyInput) -> Vec<NotifyBatch>`. A message
+  qualifies only if all of these hold:
+  - its folder is the Inbox, or is not special-use and not virtual
+    (`_getFirstRealFolderWithNewMail`);
+  - the account setting `biff.notify` is on (default true);
+  - it has `New`, is unread, and is not junk (in a Junk folder, or
+    `message_properties.junkscore` ≥ 50, set by Phase 17 or server headers);
+  - it is newer than the folder's `notify.newest_notified_at`
+    (`_getNewMsgKeysNotNotified`).
+
+  The folder sync calls the rules last, after new messages are committed. Phase
+  16.4.1 inserts its `PostIngestStage` (filters, then junk) before this call, so
+  mail that a filter moved to a non-notifying folder is already gone from the
+  Inbox and is skipped. After notifying, store the newest date
+  (`_saveNotificationTime`). **Check:** table tests in `new_mail_rules_tests.rs`
+  covering Sent, Junk, a virtual folder, a filtered-away message and a repeat.
+- [ ] **10.4.4 Build the notification text.** `crates/mrv-core/src/notify/notice_text.rs`:
+  `fn build_notice(batch: &NotifyBatch, opts: &NoticeOptions) -> NewMailNotice`.
+  Title: "{account}: 1 new message" or "{account}: N new messages"
+  (`_getAlertTitle`). Body: sender, subject and a preview cut at the first word
+  boundary past 40 characters with "…" (`_getAlertBody`, using
+  `unicode-segmentation`). Bursts within 2 s per account join into one notice.
+  Single-message notices carry the message ID for actions. **Check:** unit tests,
+  including a CJK preview and a preview shorter than the limit.
+  **Design refs:** `notifications-desktop`.
+- [ ] **10.4.5 Show notifications from Tauri.** The core emits
+  `CoreEvent::NewMail(NewMailNotice)`. `src-tauri/src/features/notifications/show.rs`
+  shows it with the API from 10.4.1; a click focuses the main window and opens the
+  message in a reader tab through the Phase 5.8 `open_message` path. Leave
+  `TODO(phase-11.8.6): mark-as-read and delete notification actions`, because
+  those need the Phase 11 action service. **Check:** manual check 2 below.
+- [ ] **10.4.6 Play the sound.** When `notifications.play_sound` is on (default
+  `true`, from `mail.biff.play_sound` on Linux), add the freedesktop hint
+  `sound-name=message-new-email`. The notification server applies Do Not Disturb.
+  **Check:** by hand, a sound plays once per grouped notice.
+- [ ] **10.4.7 Add the Notifications settings section.** Create
+  `features/settings/notifications/` in the standard feature layout, mounted in the
+  Phase 3.7 settings shell. Rows: show notifications, show sender, show subject,
+  show preview, play sound (scope `app`, keys `notifications.show_alert`,
+  `show_sender`, `show_subject`, `show_preview`, `preview_length`, `play_sound`,
+  the names Phase 28.1 formalizes), and a per-account "Notify for this account"
+  switch (`biff.notify` in `account:<id>`).
+  **Design refs:** `settings-modal`, `settings-row`, `notifications-desktop`.
+  **Check:** `notifications-settings.test.tsx` toggles a row and sees
+  `settings.set` called through `MockTransport`.
+- [ ] **10.4.8 Commit.** `feat(notify): desktop notifications for new mail`.
+
+### 10.5 Tray icon and unread badge
+
+**Outcome:** A tray icon with the unread count, a small menu, and close-to-tray.
+
+- [ ] **10.5.1 Create the tray.** Turn on Tauri's `tray-icon` cargo feature.
+  `src-tauri/src/features/tray/tray.rs`: `build_tray(app: &AppHandle) -> tauri::Result<TrayIcon>`
+  with menu items Show mrvmail, Check mail now (calls `sync_now_all`) and
+  Quit. A left click toggles the main window. **Check:** by hand on GNOME and KDE.
+- [ ] **10.5.2 Count unread mail.** Add `MailboxService::unread_total()` (sum of
+  `unread_count` over notifying folders of all accounts) and
+  `CoreEvent::UnreadTotalChanged { count }`, debounced to 500 ms. Use the
+  "pending update" guard from `_updateUnreadCount` so rapid changes end with the
+  latest value. **Check:** `cargo nextest run -p mrv-mailbox unread_total`.
+- [ ] **10.5.3 Draw the badge.** `src-tauri/src/features/tray/badge.rs`:
+  `fn render_badge(base: &RgbaImage, count: u32) -> RgbaImage` draws a filled
+  circle 60% of the icon size at the bottom right (`mergeTrayIconBadge`) and the
+  count from a 5×7 bitmap digit font in `tray/digits.rs`, capped at "99+". Set the
+  tooltip to "N unread messages" and also call `set_badge_count` on the window
+  for docks that support it. **Check:** `badge.rs` tests compare a blake3 hash of
+  the rendered pixels for 0, 7, 42 and 150.
+- [ ] **10.5.4 Close to tray.** `src-tauri/src/features/tray/close_to_tray.rs`
+  handles `WindowEvent::CloseRequested`: when `general.close_to_tray` is on (default
+  `false`, from `mail.closeToTray`) and this is the last main window,
+  `prevent_close()` and hide it. `notifications.show_tray_icon` (default `true`) controls the
+  icon. **Check:** by hand, closing hides the window and the tray restores it.
+- [ ] **10.5.5 Add the System tray settings rows** to
+  `features/settings/notifications/tray-rows/`: show tray icon, close to tray.
+  **Design refs:** `settings-row`. **Check:** `tray-rows.test.tsx`.
+- [ ] **10.5.6 Commit.** `feat(desktop): tray icon with unread badge and close to tray`.
+
+### 10.6 Live list updates in the UI
+
+**Outcome:** The message list and sidebar update in place: no skeleton flash, no
+scroll jump, and the selection stays on the same message.
+
+- [ ] **10.6.1 Tell the UI where a row is now.** Phase 4.6.6 already rebuilds open
+  views and emits `MessagesChanged { view_ids }`. Add
+  `MailboxService::view_position(handle, message_id) -> Option<u32>` in
+  `crates/mrv-mailbox/src/live_view/position.rs` (a lookup in the view's key
+  list, kept as a `HashMap` beside it) and the Tauri command `view_position`.
+  The UI uses it to find its scroll anchor after a rebuild. **Check:**
+  `cargo nextest run -p mrv-mailbox view_position`.
+- [ ] **10.6.2 Refetch without flicker.** In `features/message-list/live/` add
+  `use-live-window.ts`: on a change for the open view, refetch the visible window
+  with TanStack `placeholderData: keepPreviousData` and rows keyed by message ID.
+  `anchor.logic.ts` has `computeScrollAdjust(anchor, newAnchorIndex, rowHeight)`:
+  when the user has scrolled down, rows inserted above keep the visible rows in
+  place; at the top, the new row slides in using the motion tokens (none with
+  reduced motion). **Design refs:** `inbox-list`, `inbox-row`. **Check:**
+  `anchor.logic.test.ts`.
+- [ ] **10.6.3 Handle a selected row that leaves.** Phase 4.8.5 keeps the
+  selection by `MessageId`. Add `reconcileSelection(prev, window) -> Selection`
+  in `features/message-list/selection/reconcile.logic.ts` for the case it does not
+  cover: when the selected message left the view (moved or expunged elsewhere),
+  move the focus to the row now at its old index, as Thunderbird does after a
+  delete. **Check:** `reconcile.logic.test.ts`.
+- [ ] **10.6.4 Update counts and test the flow.** `FolderCountsChanged` patches the
+  sidebar counts in place with tabular figures so the row width doesn't change.
+  Add `apps/desktop/e2e/live-updates.spec.ts`: `MockTransport.emit` injects a new
+  message event; the test checks that the row appears, the selected row is
+  unchanged, and no skeleton rendered. **Design refs:** `inbox-list`,
+  `inbox-row`, `sidebar-item`. **Check:** `just e2e`.
+- [ ] **10.6.5 Measure B10.** Add `crates/mrv-bench/src/scenarios/new_mail_latency.rs`:
+  against Docker Dovecot, APPEND a message from a second connection and time
+  until `MessagesChanged` includes it. Run 20 times and record p50 and p95 in
+  `bench/baseline.json`. **Check:** `cargo run -p mrv-bench -- new-mail-latency`
+  reports p95 ≤ 3 s.
+- [ ] **10.6.6 Commit.** `feat(message-list): live updates that keep scroll and selection`.
+
+## Learning site pages
+
+Site: `learn/phase-10/`. Walkthrough topics (one page each):
+
+1. `04-walkthrough/01-the-idle-loop.md`: `IdleSession`, `run_idle_loop`, the 29-minute refresh and the 2-second wait, compared with `nsImapProtocol::Idle`/`EndIdle`.
+2. `04-walkthrough/02-polling-with-status.md`: `PollSettings`, `folders_to_probe`, `status_changed` and the jittered sync loop.
+3. `04-walkthrough/03-the-notify-extension.md`: `notify_set`, `notify_hints`, and why Thunderbird never needed it.
+4. `04-walkthrough/04-backoff-and-connectivity.md`: `Backoff`, `classify`, `next_state`, the NetworkManager monitor and the suspend watcher.
+5. `04-walkthrough/05-what-counts-as-new-mail.md`: the `New` flag, `notifiable_messages`, and the rules taken from `MailNotificationManager.sys.mjs`.
+6. `04-walkthrough/06-notification-text.md`: `build_notice`, grouping and word-boundary previews.
+7. `04-walkthrough/07-tray-and-badge.md`: `build_tray`, `render_badge` and close-to-tray.
+8. `04-walkthrough/08-live-list-updates.md`: `view_position`, `use-live-window.ts`, `computeScrollAdjust` and `reconcileSelection`.
+
+## How to test
+
+**Automated**
+
+| Test | Location | Covers |
+|---|---|---|
+| IDLE start/events/done | `crates/mrv-imap/src/idle/*` (`mod tests`) | Continuation, rejection, untagged after DONE |
+| Unsolicited X during IDLE | `crates/mrv-imap/tests/test_imap_unsolicited_x_during_idle.rs` | Port of TB test |
+| IDLE new mail | `crates/mrv-sync/tests/idle_new_mail.rs` | Append → ingest within 3 s |
+| 29-minute refresh | `crates/mrv-sync/src/push/idle_timing.rs` | Paused-time re-IDLE |
+| Poll targets and settings | `crates/mrv-sync/src/push/poll_targets_tests.rs`, `poll_settings.rs` | Folder choice and defaults |
+| Biff | `crates/mrv-sync/tests/test_imap_biff.rs` | Port of TB test |
+| NOTIFY | `crates/mrv-sync/tests/notify_other_folder.rs` | Push for a non-selected folder; overflow fallback |
+| Backoff and reconnect | `crates/mrv-sync/tests/reconnect_backoff.rs`, `supervisor/backoff.rs` | Delays, reset, resync |
+| Notification rules | `crates/mrv-core/src/notify/new_mail_rules_tests.rs` | Special folders, junk, filtered, no repeats |
+| Notice text | `crates/mrv-core/src/notify/notice_text.rs` | Titles, grouping, preview cut |
+| Badge rendering | `apps/desktop/src-tauri/src/features/tray/badge.rs` | Pixel hashes |
+| Live window and selection | `features/message-list/live/*.test.ts`, `selection/reconcile.logic.test.ts` | Scroll anchor, selection by ID |
+| Live updates E2E | `apps/desktop/e2e/live-updates.spec.ts` | No flicker, selection kept |
+| B10 | `crates/mrv-bench/src/scenarios/new_mail_latency.rs` | ≤ 3 s p95 |
+
+Command: `just test` (plus `just e2e` and `cargo run -p mrv-bench -- new-mail-latency` with Dovecot running)
+
+**Manual checks**
+
+1. Select a message in the Inbox, then send yourself an email → within 3 s a new row slides in at the top; the selected message stays selected.
+2. Wait for the notification and click it → the main window comes forward and the new message opens.
+3. Send yourself three emails quickly → one notification says "3 new messages".
+4. Move a message into Sent on the server from another client → no notification.
+5. Look at the tray → the badge shows the unread count; mark a message read in another client and the badge drops after the next sync.
+6. Turn on "Close to tray" and close the window → the window hides; click the tray icon → it returns.
+7. Run `nmcli networking off` → the sync status shows "Offline" with no retries; run `nmcli networking on` → "Live" again within seconds and missed mail appears.
+8. Suspend and resume the laptop → the account reconnects and mail sent during sleep appears.
+9. Press F5 → every account checks now and the status shows activity.
+
+## Done criteria
+
+- [ ] The visible result works as described, checked by hand.
+- [ ] Every step above is ticked.
+- [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
+- [ ] B10: new mail visible ≤ 3 s after server arrival (p95 over 20 runs, local Dovecot), recorded in `bench/baseline.json`.
+- [ ] No notification for Sent, Drafts, Trash, Junk, Archive, Templates, virtual folders, junk messages or repeats (tests above pass).
+- [ ] Decisions 0030 and 0031 are recorded.
+- [ ] The learning site `learn/phase-10/` builds with `just learn-phase 10`, all 8 walkthrough pages exist, and all includes resolve.
+- [ ] The hub lists this phase.
+
+## Post-phase checklist
+
+- [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step, such as `TODO(phase-11.8.6)`).
+- [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
+- [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Take demo screenshots (notification, tray badge, offline status) into `learn/phase-10/src/images/` and fill `00-overview.md`.
+- [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
+- [ ] Mark the phase done in `plan/README.md`.
+- [ ] Commit: `docs(plan): complete phase 10`.
+- [ ] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.

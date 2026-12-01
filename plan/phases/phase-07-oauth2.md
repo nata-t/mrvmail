@@ -1,0 +1,346 @@
+# Phase 7: OAuth2 for Google and Microsoft
+
+> Part C: Accounts and sync · Previous: [Phase 6](phase-06-accounts-autoconfig.md) · Next: [Phase 8](phase-08-imap-folders.md)
+
+## Goal and visible result
+
+**Goal:** Sign in to Gmail and Microsoft (Outlook.com, Microsoft 365) accounts
+with OAuth2: authorization code with PKCE (S256), a loopback redirect on a random
+port (RFC 8252), the system browser, refresh tokens in the keychain, and XOAUTH2
+or OAUTHBEARER (RFC 7628) for IMAP and SMTP. An app-password path stays
+available.
+
+**Visible result:**
+
+1. `just dev` → **Add account** → type a Gmail address → the config card shows
+   **Sign in with Google**.
+2. Click it. The app shows "Continue in your browser" and the system browser opens
+   Google's consent page. Approve. The browser shows "You can close this tab",
+   the app shows **Verified**, and the account appears in the sidebar.
+3. The same works for an Outlook.com or Microsoft 365 address with **Sign in with
+   Microsoft**.
+4. Restart the app hours later. The startup login check passes without a
+   prompt, because the access token was refreshed from the stored refresh token.
+5. Revoke the app's access in the Google account page, then click **Test
+   connection** in the account's settings. The sidebar shows a warning on the
+   account and a toast offers **Sign in again**.
+
+## Pre-phase checklist
+
+- [ ] Phase 6 is marked done in `plan/README.md`.
+- [ ] **User action:** the user has a Google account that can create a Google Cloud project, and a Microsoft account that can register an app in Microsoft Entra. Sub-phase 7.1 walks through both. Agents never create these registrations and never type the IDs or secrets.
+- [ ] **User decision (decision 0023, made in 7.1.1):** how far to take Google verification and Microsoft publisher verification.
+- [ ] Test accounts for `just smoke-live` exist and their addresses are in `.env.local` (`MRV_SMOKE_GOOGLE_EMAIL`, `MRV_SMOKE_MS_EMAIL`).
+- [ ] Read every file in "Thunderbird reference files" below.
+- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+
+## Thunderbird reference files
+
+| Path | What to study | Copy / Simplify / Skip |
+|---|---|---|
+| `TB/mailnews/base/src/OAuth2.sys.mjs` | `connect` (refresh token first, no-UI rejection, one window per endpoint via `gConnecting`, 3 s `COOLDOWN_MS`), `tokenExpired` (30 s grace), `requestAuthorization` (`state` of 32 random bytes, verifier of 64 bytes, `code_challenge_method=S256`), `checkResultURL` (state must match), `requestAccessToken` (RFC 6749 §4.1.3 and §6, `invalid_grant` retried once, scope check with the Microsoft `offline_access` exception) | **Copy** |
+| `TB/mailnews/base/src/OAuth2.sys.mjs` (`ExternalRequest`, `startLoopbackRedirectListener`) | Random port, first valid `GET` claims the listener, 8192-byte request line limit, `Cache-Control: no-store`, `Connection: close`, strict CSP on the reply page | **Copy** |
+| `TB/mailnews/base/src/OAuth2.sys.mjs` (`InternalRequest`, `URLCallbackRequest`), telemetry | Embedded browser window and the `net.thunderbird` scheme | **Skip**: RFC 8252 prefers the system browser; no telemetry |
+| `TB/mailnews/base/src/OAuth2Module.sys.mjs` | `getRefreshToken` (scope superset match), `setRefreshToken` (store rotated tokens, widen scope), `clearTokens`, `_getAccessToken` (XOAUTH2 string `user=…\x01auth=Bearer …\x01\x01`) | **Copy**, with the keychain instead of the login manager |
+| `TB/mailnews/base/src/OAuth2Providers.sys.mjs` | `kHostnames`, `kIssuers`, `GOOGLE_SCOPES`, `MICROSOFT_SCOPES`, `getHostnameDetails`, `_getBuiltInDetails` (parent-domain matching) | **Copy** the table shape for Google and Microsoft only. **Never** copy the client IDs or secrets |
+| `TB/mailnews/base/src/OAuth2PageGenerator.sys.mjs` | Success and error pages sent to the browser | **Simplify**: two static pages |
+| `TB/mailnews/compose/src/SmtpClient.sys.mjs` | XOAUTH2 initial response under 512 bytes, `_onAuthFailed` OAuth recovery (`_oAuthRecoveryStep`: new access token, then new login, then report the server text) | **Copy** |
+| `TB/mail/components/accountcreation/modules/readFromXML.sys.mjs` | `readAuthentication`: OAuth2 only for hosts in the provider table | **Copy** (completes the 6.3.4 TODO) |
+| `TB/mailnews/test/fakeserver/Imapd.sys.mjs` | `IMAP_OAUTH2_extension` (`authXOAUTH2Start`) | **Copy** into the fake IMAP server |
+| `TB/mailnews/test/fakeserver/Smtpd.sys.mjs` | `SMTP_OAUTH2_handler` (`authXOAUTH2Start`, `authXOAUTH2Cred`, the 334 error challenge) | **Copy** into the fake SMTP server |
+| `TB/mailnews/test/resources/OAuth2TestUtils.sys.mjs` | Fake authorization server: `/authorize`, `/token` with PKCE verification, `rotateTokens`, `expiry`, `invalid_grant`, `validateToken`, `revokeToken` | **Copy** into `mrv-testkit` |
+
+**Thunderbird tests to port:** from `TB/mailnews/base/test/unit/test_oAuth2Module.js`:
+`testGetRefreshToken`, `testSetRefreshToken`, `testSetRefreshTokenWithNewScope`,
+`testExternalRequestRedirectURI`, `testCooldown`,
+`testExternalRequestRejectsMismatchedState`; from
+`TB/mail/components/accountcreation/test/xpcshell/test_autoconfigXML.js`:
+`test_supported_OAuth`, `test_unsupported_OAuth_with_alternative_auth`,
+`test_supported_OAuth_in_alternative_servers`.
+
+## Notion Mail design reference
+
+| Surface | Used in steps | Notes |
+|---|---|---|
+| `account-connect` | 7.5.1, 7.5.2 | Provider sign-in buttons and the app-password path |
+| `oauth-waiting` | 7.5.1 | "Continue in your browser", cancel, open again |
+| `sidebar-item` | 7.5.3 | Warning badge on an account that needs sign-in |
+| `toast` | 7.5.3 | "Sign in again" action |
+| `error-state` | 7.5.1, 7.5.3 | Denied consent, network error, SMTP AUTH disabled by the tenant |
+| `settings-row` | 7.5.2, 7.5.3 | "Sign in again" and auth method rows |
+
+## Data model changes
+
+None. Refresh tokens live in the keychain. The granted scope is not secret and
+is stored in `settings` scope `account:<id>`, key `oauth.granted_scope`. The
+server row uses `auth = 'oauth2'` and a `credential_ref` of the form
+`oauth://<issuer>/<username>`.
+
+## Sub-phases and steps
+
+### 7.1 Registering apps with providers (manual)
+
+**Outcome:** mrvmail has its own Google and Microsoft client IDs in `.env.local`,
+and decision 0023 records how far verification goes.
+
+- [ ] **7.1.1 Prepare decision 0023 and ask the user.** Write
+  `plan/decisions/0023-oauth-provider-registration.md` with status Proposed:
+  - **Google** (scope `https://mail.google.com/` is restricted): (a) stay in
+    "Testing": up to 100 named test users, an "unverified app" screen, and refresh
+    tokens that expire after 7 days; (b) publish without verification: the
+    warning stays and the user cap applies; (c) full verification: brand review
+    plus a yearly CASA security assessment by a third-party lab, which costs money.
+  - **Microsoft:** a multi-tenant + personal-account public client works without
+    review; publisher verification (needs a Microsoft Partner ID) removes the
+    "unverified" label; some organizations still require admin consent.
+  Ask the user to choose; record the answer and set the status to Accepted.
+  **Check:** the decision file is Accepted with the user's choice.
+- [ ] **7.1.2 Write the registration guide.** `docs/dev/oauth-providers.md` lists
+  the exact clicks. Google: create a project, OAuth consent screen (External,
+  Testing), add scope `https://mail.google.com/`, add test users, create an OAuth
+  client of type **Desktop app**. Microsoft Entra: new registration, "Accounts in
+  any organizational directory and personal Microsoft accounts", platform
+  **Mobile and desktop applications** with redirect `http://localhost` (add
+  `http://127.0.0.1` as well if the portal allows it), **Allow public client
+  flows** on, delegated permissions `IMAP.AccessAsUser.All`, `SMTP.Send`,
+  `offline_access`. **Check:** the user reads it and confirms it matches the portals.
+- [ ] **7.1.3 User action: register and fill `.env.local`.** The user creates both
+  registrations and writes `MRV_GOOGLE_CLIENT_ID`, `MRV_GOOGLE_CLIENT_SECRET`
+  (Google issues a non-confidential secret for desktop clients) and
+  `MRV_MICROSOFT_CLIENT_ID` into `.env.local`. Add the names, with empty values,
+  to `.env.example`, and add the recipe `just check-env`
+  (`tools/scripts/check-env.sh`). **Check:** `just check-env` prints which variables are set, never their values.
+- [ ] **7.1.4 Load client IDs.** `crates/mrv-accounts/src/oauth/client_ids.rs`:
+  `ClientIds::load()` reads `option_env!` values baked in at release build time
+  (CI secrets, Phase 32.2), and in debug builds falls back to `.env.local` through
+  `dotenvy`. A missing ID gives `OAuthError::NotConfigured { issuer }`, and the UI
+  then hides that provider's button. **Check:** `cargo nextest run -p mrv-accounts client_ids`.
+- [ ] **7.1.5 Commit.** `docs(oauth): record provider registration and load client ids`.
+
+### 7.2 PKCE loopback flow
+
+**Outcome:** `OAuthFlow::run` opens the browser, receives the code on a loopback
+port and exchanges it for tokens, against both the fake server and the real
+providers.
+
+- [ ] **7.2.1 Add the provider table.** `crates/mrv-accounts/src/oauth/providers.rs`:
+  `IssuerDetails { id, auth_endpoint, token_endpoint, redirect_host: RedirectHost::{Loopback127, Localhost}, client: ClientKey }`
+  for `accounts.google.com` (`https://accounts.google.com/o/oauth2/auth`,
+  `https://www.googleapis.com/oauth2/v3/token`) and `login.microsoftonline.com`
+  (`/common/oauth2/v2.0/authorize`, `/common/oauth2/v2.0/token`). Hostname map
+  `gmail.com`, `googlemail.com` → Google; `office365.com`, `outlook.com`,
+  `hotmail.com` → Microsoft. Scopes per protocol: Google `https://mail.google.com/`;
+  Microsoft `https://outlook.office.com/IMAP.AccessAsUser.All`,
+  `https://outlook.office.com/SMTP.Send` plus `offline_access`.
+  `fn host_details(host, protocol) -> Option<HostOAuth { issuer, required_scopes, all_scopes }>`
+  matches the host, then each parent domain (`_getBuiltInDetails`). Replace the
+  6.3.4 stub `oauth_provider_for_host` and port the three `test_autoconfigXML.js`
+  OAuth tests. **Check:** `cargo nextest run -p mrv-accounts oauth::providers autoconfig::xml`.
+- [ ] **7.2.2 Add PKCE and state.** `oauth/pkce.rs`: `PkceVerifier::generate()`
+  (64 random bytes, base64url without padding, inside RFC 7636 §4.1's 43–128
+  characters), `challenge()` = base64url(SHA-256(verifier)) (§4.2), and
+  `random_state()` (32 bytes). Test with the RFC 7636 Appendix B vector.
+  **Check:** `cargo nextest run -p mrv-accounts pkce`.
+- [ ] **7.2.3 Add the loopback listener.** `oauth/loopback.rs`:
+  `LoopbackListener::bind(RedirectHost) -> (LoopbackListener, redirect_uri)` binds
+  `127.0.0.1:0`; for `Localhost` it also binds `[::1]` on the same port, because
+  the browser may resolve `localhost` to IPv6. `wait_for_redirect(timeout)` reads
+  only the request line (max 8192 bytes), accepts `GET <path>`, lets the first
+  valid request win, closes the others, replies with the success or error page
+  (`no-store`, `Connection: close`, CSP `default-src 'none'`) and stops
+  listening (`startLoopbackRedirectListener`). Timeout 5 minutes. **Check:** `cargo nextest run -p mrv-accounts loopback` (reqwest hits the port).
+- [ ] **7.2.4 Build the authorization URL and check the redirect.** `oauth/authorize.rs`:
+  `authorization_url(AuthRequest) -> Url` with `response_type=code`, `client_id`,
+  `scope`, `state`, `code_challenge_method=S256`, `code_challenge`,
+  `redirect_uri`, `login_hint`. `parse_redirect(url, expected_state) -> Result<AuthCode, OAuthError>`
+  rejects a missing or different `state` and maps `error=access_denied` to
+  `OAuthError::Denied` (`checkResultURL`). **Check:** `cargo nextest run -p mrv-accounts authorize`.
+- [ ] **7.2.5 Add the token client.** `oauth/token_client.rs`:
+  `exchange_code(...)` and `refresh(...)` POST form data (RFC 6749 §4.1.3, §6)
+  through `mrv_net::HttpClient`, sending `client_secret` only when configured.
+  Parse `TokenResponse { access_token, refresh_token, expires_in, scope }` and
+  §5.2 errors into `OAuthError::InvalidGrant` or `OAuthError::Server { error, description }`.
+  No `expires_in` means no expiry. Treat a missing `offline_access` in a Microsoft
+  scope reply as granted (`requestAccessToken`). **Check:** `cargo nextest run -p mrv-accounts token_client`.
+- [ ] **7.2.6 Build the fake OAuth server.** `crates/mrv-testkit/src/fake_oauth/`
+  from `OAuth2TestUtils.sys.mjs`: `server.rs` (axum on a random port),
+  `authorize.rs` (auto-approve or deny, redirect with `code` and `state`),
+  `token.rs` (PKCE check, `refresh_token` grant, `rotate_tokens`, `expires_in`,
+  `invalid_grant`), and `registry.rs` with `validate_token(token, scope)` and
+  `revoke_token`, shared with the fake IMAP and SMTP servers. **Check:** `cargo nextest run -p mrv-testkit fake_oauth`.
+- [ ] **7.2.7 Run the whole flow.** `oauth/flow.rs`:
+  `OAuthFlow::run(FlowRequest, opener: &dyn BrowserOpener, cancel) -> Result<TokenSet, OAuthError>`
+  allows one active flow per issuer (`gConnecting`) and a 3 s cooldown between
+  browser launches (`COOLDOWN_MS`). `BrowserOpener` is a trait in
+  `crates/mrv-accounts/src/oauth/browser.rs` (so `mrv-accounts` doesn't depend
+  on `mrv-core`), passed in through `CoreConfig` and implemented with
+  `tauri-plugin-opener` in `src-tauri/src/platform/browser.rs`, with the `open`
+  crate in `mrv-cli`, and in tests by a client that follows the fake server's
+  redirect. Port `testExternalRequestRedirectURI`, `testCooldown`,
+  `testExternalRequestRejectsMismatchedState`. **Check:** `cargo nextest run -p mrv-accounts --test oauth_flow`.
+- [ ] **7.2.8 Record the library choice.** Write
+  `plan/decisions/0024-oauth-implementation.md`: the `oauth2` crate versus the
+  small hand-written client above (about 300 lines, with full control of the
+  loopback rules and errors). **Check:** decision file exists.
+- [ ] **7.2.9 Commit.** `feat(accounts): add oauth2 pkce loopback flow`.
+
+### 7.3 Token storage and refresh
+
+**Outcome:** Access tokens are refreshed before they expire, rotated refresh
+tokens are saved, and a revoked grant turns into a clear "needs sign-in" state.
+
+- [ ] **7.3.1 Store refresh tokens.** `oauth/token_store.rs`: keychain key
+  `oauth://<issuer>/<username>` holds the refresh token; `oauth.granted_scope`
+  holds the scope. `load(issuer, user, required) -> Option<StoredGrant>` returns
+  the token only when the granted scope covers the required one; `save` widens
+  the stored scope and overwrites a rotated token (`getRefreshToken`,
+  `setRefreshToken`). IMAP and SMTP for the same user share one grant. Port
+  `testGetRefreshToken`, `testSetRefreshToken`, `testSetRefreshTokenWithNewScope`.
+  **Check:** `cargo nextest run -p mrv-accounts token_store`.
+- [ ] **7.3.2 Add the token manager.** `oauth/token_manager.rs`:
+  `TokenManager::access_token(&self) -> Result<AccessToken, OAuthError>` returns
+  the cached token unless it expires within 30 s (`tokenExpired`), otherwise
+  refreshes once for all callers (single flight with `tokio::sync::Mutex`) and
+  saves any new refresh token. `invalidate_access_token()` forces the next call to
+  refresh. **Check:** `cargo nextest run -p mrv-accounts token_manager` with paused time.
+- [ ] **7.3.3 Refresh ahead of time.** `oauth/refresher.rs`:
+  `spawn_refresher(manager, cancel)` refreshes 5 minutes before expiry while the
+  account is active and stops when the account is removed. **Check:** paused-time test that the fake token endpoint is hit before expiry.
+- [ ] **7.3.4 Handle `invalid_grant`.** In `TokenManager`, `InvalidGrant` deletes
+  the stored grant, sets `account:<id>` key `auth.state = "needs_auth"` and emits
+  `CoreEvent::AccountNeedsAuth { account }`. Unlike Thunderbird, the browser is
+  not opened automatically; the UI asks first (7.5.3). **Check:** `cargo nextest run -p mrv-accounts invalid_grant` (fake server revokes the token).
+- [ ] **7.3.5 Add a login check.** `service/login_check.rs`:
+  `AccountService::check_login(account) -> Result<(), VerifyError>` runs the
+  incoming and outgoing verify with the stored credential (password or
+  `TokenManager`). `Core::open` runs it once per account in the background, and
+  the server settings page gets a **Test connection** row. Leave
+  `TODO(phase-8.6.5): the account supervisor replaces the startup check`.
+  **Check:** `cargo nextest run -p mrv-accounts login_check`.
+- [ ] **7.3.6 Commit.** `feat(accounts): store and refresh oauth tokens`.
+
+### 7.4 XOAUTH2 and OAUTHBEARER
+
+**Outcome:** IMAP and SMTP log in with an access token, recover from an expired
+one, and report a server-side refusal clearly.
+
+- [ ] **7.4.1 Add the SASL strings.** `crates/mrv-net/src/sasl/xoauth2.rs`:
+  `xoauth2_initial(user, token)` = base64(`user=<u>^Aauth=Bearer <t>^A^A`)
+  (`OAuth2Module._getAccessToken`). `sasl/oauthbearer.rs`:
+  `oauthbearer_initial(user, host, port, token)` = base64(`n,a=<u>,^Ahost=<h>^Aport=<p>^Aauth=Bearer <t>^A^A`)
+  with GS2 escaping of `,` and `=` (RFC 7628 §3.1); `parse_error_challenge` reads
+  the JSON status (§3.2.2). Extend `mechanisms_for(AuthMethod::OAuth2)` to
+  `[OAUTHBEARER, XOAUTH2]`, filtered by what the server advertises. **Check:** `cargo nextest run -p mrv-net sasl::xoauth2 sasl::oauthbearer`.
+- [ ] **7.4.2 Add OAuth to the fake servers.** `crates/mrv-testkit/src/fake_imap/oauth2.rs`
+  (`AUTH=XOAUTH2`, `AUTH=OAUTHBEARER`, `SASL-IR`; on a bad token, a `+` error
+  challenge, then `NO` after the client's empty reply) and
+  `fake_smtp/oauth2.rs` (334 error challenge, then 535), both checking tokens
+  with `fake_oauth::registry`. This extends the Phase 6.4.1 auth-only fake;
+  Phase 8.7 turns it into a mixin. **Check:** `cargo nextest run -p mrv-testkit oauth2`.
+- [ ] **7.4.3 Verify OAuth logins.** In `crates/mrv-accounts/src/verify/`, add
+  `Credential::{Password(Secret), OAuth(Arc<TokenManager>)}` to `verify_imap` and
+  `verify_smtp`. IMAP uses SASL-IR when advertised, otherwise a continuation;
+  SMTP sends the initial response inline only when it fits 512 bytes. On failure,
+  follow `_oAuthRecoveryStep`: first invalidate the access token and retry, then
+  run the sign-in flow again, then report the server text as
+  `VerifyError::OAuthRejected { server_text }` (for example, SMTP AUTH disabled
+  in a Microsoft 365 tenant). **Check:** `cargo nextest run -p mrv-accounts --test oauth_verify`.
+- [ ] **7.4.4 Commit.** `feat(accounts): authenticate imap and smtp with oauth2`.
+
+### 7.5 Sign-in UI and re-auth prompts
+
+**Outcome:** Users sign in with a provider button, can choose an app password
+instead, and are prompted when a grant stops working.
+
+- [ ] **7.5.1 Provider sign-in in setup.** Core: `AccountService::setup_oauth_start(setup_id)`
+  and `setup_oauth_cancel`, with stages `WaitingForBrowser` and `OAuthFailed`.
+  UI: in `features/account-setup/config-found/`, an OAuth config shows **Sign in
+  with Google** or **Sign in with Microsoft** (from the issuer); `oauth-waiting/oauth-waiting.tsx`
+  shows "Continue in your browser", **Cancel**, and **Open the browser again**
+  once the 3 s cooldown ends. Denied or failed sign-ins show an inline error.
+  Remove the 6.6.5 TODO. **Design refs:** `account-connect`, `oauth-waiting`, `error-state`.
+  **Check:** component tests and `apps/desktop/e2e/oauth-setup.spec.ts`.
+- [ ] **7.5.2 App-password fallback.** `config-found/app-password-link.tsx`:
+  **Use an app password instead** switches incoming and outgoing auth to
+  `Password` and goes to the password step, with provider help text (Google:
+  needs 2-Step Verification; Microsoft: personal accounts with two-step
+  verification). The account settings server page offers the same switch.
+  **Design refs:** `account-connect`, `settings-row`. **Check:** component test.
+- [ ] **7.5.3 Re-auth prompts.** Forward `AccountNeedsAuth`; the sidebar
+  `accounts-section` shows a warning badge on that account; a toast offers **Sign
+  in again**; the server settings page has a **Sign in again** row. All call
+  `account_reauth(account_id)`, which runs the flow with `login_hint` and clears
+  `auth.state`. **Design refs:** `sidebar-item`, `toast`, `error-state`, `settings-row`.
+  **Check:** component tests and `apps/desktop/e2e/oauth-reauth.spec.ts`.
+- [ ] **7.5.4 Add `just smoke-live`.** `crates/mrv-accounts/tests/smoke_live_oauth.rs`
+  (`#[ignore]`, never in CI) runs the real flow for `MRV_SMOKE_GOOGLE_EMAIL` and
+  `MRV_SMOKE_MS_EMAIL`, then IMAP and SMTP AUTH, then a forced refresh. The user
+  clicks through consent. **Check:** the user runs `just smoke-live` and both providers pass.
+- [ ] **7.5.5 Commit.** `feat(account-setup): sign in with google and microsoft`.
+
+## Learning site pages
+
+Site: `learn/phase-07/`. Walkthrough topics:
+
+1. `04-walkthrough/01-registering-apps.md`: what each provider asks for, the verification trade-offs and decision 0023 (no IDs shown).
+2. `04-walkthrough/02-provider-table.md`: `IssuerDetails`, `host_details` and parent-domain matching.
+3. `04-walkthrough/03-pkce.md`: `PkceVerifier`, `challenge()` and the RFC 7636 test vector.
+4. `04-walkthrough/04-loopback-redirect.md`: `LoopbackListener`, why both `127.0.0.1` and `[::1]`, and the first-request rule.
+5. `04-walkthrough/05-token-exchange.md`: `exchange_code`, `refresh` and error mapping.
+6. `04-walkthrough/06-token-manager.md`: the 30 s grace time, single-flight refresh and `invalid_grant`.
+7. `04-walkthrough/07-sasl-xoauth2-oauthbearer.md`: both strings byte by byte, and the error challenge dance.
+8. `04-walkthrough/08-sign-in-ui.md`: the `oauth-waiting` view, the app-password path and re-auth prompts.
+9. `04-walkthrough/09-fake-oauth-server.md`: `fake_oauth` and how tests drive a "browser".
+
+## How to test
+
+**Automated**
+
+| Test | Location | Covers |
+|---|---|---|
+| Provider table | `crates/mrv-accounts/src/oauth/providers.rs` | Host → issuer and scopes |
+| PKCE | `crates/mrv-accounts/src/oauth/pkce.rs` | RFC 7636 vector |
+| Loopback | `crates/mrv-accounts/src/oauth/loopback.rs` | First request wins, size limit, IPv6 |
+| Redirect parsing | `crates/mrv-accounts/src/oauth/authorize.rs` | State mismatch, denied |
+| Full flow | `crates/mrv-accounts/tests/oauth_flow.rs` | Fake server, cooldown, single flow per issuer |
+| Token store | `crates/mrv-accounts/src/oauth/token_store.rs` | Ported `test_oAuth2Module.js` token cases |
+| Refresh | `crates/mrv-accounts/src/oauth/token_manager.rs` | Grace time, rotation, `invalid_grant` |
+| SASL strings | `crates/mrv-net/src/sasl/` | XOAUTH2, OAUTHBEARER, escaping |
+| OAuth login | `crates/mrv-accounts/tests/oauth_verify.rs` | IMAP and SMTP, recovery steps |
+| UI | `apps/desktop/src/features/account-setup/oauth-waiting/*.test.tsx` | Waiting, cancel, error |
+| E2E | `apps/desktop/e2e/oauth-setup.spec.ts`, `oauth-reauth.spec.ts` | Scripted events |
+| Live smoke | `crates/mrv-accounts/tests/smoke_live_oauth.rs` | Real Google and Microsoft (manual) |
+
+Command: `just test` (plus `just smoke-live`, by the user only)
+
+**Manual checks**
+
+1. Add a Gmail account with **Sign in with Google** → browser consent → "You can close this tab" → **Verified** in the app.
+2. Same with an Outlook.com address and **Sign in with Microsoft**.
+3. Click **Sign in with Google**, then **Cancel** in the app → the setup returns to the config card; the loopback port no longer accepts connections.
+4. Quit and start the app → no browser opens; `RUST_LOG=mrv_accounts=debug` shows a refresh request.
+5. Revoke access at the provider, then click **Test connection** in the account's settings → warning badge and a **Sign in again** toast; signing in clears the badge.
+6. Remove the `MRV_MICROSOFT_CLIENT_ID` line and restart → no Microsoft button; the app-password link still works.
+
+## Done criteria
+
+- [ ] The visible result works as described, checked by hand.
+- [ ] Every step above is ticked.
+- [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
+- [ ] `just smoke-live` passed for Google and Microsoft on the user's machine.
+- [ ] No client ID, secret, access token or refresh token is in git, the database or the logs (grep of `logs/` after the smoke run).
+- [ ] An access token is refreshed before expiry in the paused-time test, and `invalid_grant` produces exactly one `AccountNeedsAuth` event.
+- [ ] Decisions 0023 and 0024 are recorded.
+- [ ] The learning site `learn/phase-07/` builds with `just learn-phase 07`, every walkthrough page above exists, and all includes resolve.
+- [ ] The hub lists this phase.
+
+## Post-phase checklist
+
+- [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
+- [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
+- [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Take demo screenshots into `learn/phase-07/src/images/` and fill `00-overview.md`.
+- [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
+- [ ] Mark the phase done in `plan/README.md`.
+- [ ] Commit: `docs(plan): complete phase 7`.
+- [ ] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.

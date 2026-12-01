@@ -1,0 +1,19 @@
+# Plan change log
+
+Every change to the plan after it was first written gets one line here, newest
+first: date, what changed, and why. Rules are in
+[01-rules-for-agents.md §9](foundations/01-rules-for-agents.md#9-changing-the-plan).
+
+| Date | Change | Why |
+|---|---|---|
+| 2026-12-01 | Added git-ignored `COMMANDS.md` (cheat sheet for the `/mrvmail` skill) and a starter `.gitignore`; step 1.1.1 now extends it | Personal usage notes stay out of git |
+| 2026-12-01 | Migrations named `PPNN_<name>.sql` (phase + sequence); `settings` table moved to Phase 3 | Parallel phases can't collide; tabs need persistence in Phase 3 |
+| 2026-12-01 | Added sub-phases 8.1a, 9.10, 14.8a, 14.8b, 17.6, 22.2a, 27.7, 27.8, 28.6, 29.5a, 36.5, 38.5; 13.8 is tab and window only (inline composer is 14.8b) | Found while writing the phase files |
+| 2026-12-01 | `mrv-sync` created in 8.6, and it owns the outbox and send worker; new crates `mrv-compose` (13) and `mrv-plugins` (34); crate layering rewritten in 02-architecture | Protocol crates never touch the store; avoid dependency cycles |
+| 2026-12-01 | Message frame: opaque-origin sandbox with one CSP-hashed height script (decision 0010); `mrv://localhost/` form on Linux; `PathGrantId` for user-picked files | Iframe height can't be read cross-origin; tighter file access |
+| 2026-12-01 | Surfaces added: `junk-banner`, `calendar-month`, `ai-digest`, `security-indicator`, `key-manager`, `key-assistant` | Needed by Phases 17, 24, 25, 36 |
+| 2026-12-01 | B4 measured with WebdriverIO + a rAF sampler (no long-animation-frame API in WebKitGTK); budget B17 added | Harness correction; semantic search budget |
+| 2026-12-01 | Calendar tables created in Phase 23 (not 24); every migration indexed in 06-data-model | Accepted invitations need storage |
+| 2026-12-01 | Cross-phase names reconciled; steps added: 4.4.4a, 14.4.2a, 16.7.3a, 22.3.1a, 35.4.1a; settings keys made canonical (Phase 6 names, grouped in Phase 28) | Phases were written in parallel |
+| 2026-12-01 | Open questions gathered in `OPEN-QUESTIONS.md` | One place for the user's decisions |
+| 2026-12-01 | Plan created: foundations 01–13, roadmap, phases 1–39 | Initial plan |
