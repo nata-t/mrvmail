@@ -170,7 +170,7 @@ and in the browser.
 **Outcome:** React calls `core_info` through generated bindings. Rust opens
 SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
 
-- [ ] **1.3.1 Create `crates/mrv-types`.**
+- [x] **1.3.1 Create `crates/mrv-types`.**
   - `src/lib.rs` re-exports only.
   - `src/ids.rs`: newtypes `AccountId`, `FolderId`, `MessageId`, `ThreadId`,
     `JobId`, each `#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize,
@@ -180,7 +180,7 @@ SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
 
   **Check:** `cargo nextest run -p mrv-types` (a test that IDs serialize as plain
   numbers).
-- [ ] **1.3.2 Create `crates/mrv-store` and open the database.**
+- [x] **1.3.2 Create `crates/mrv-store` and open the database.**
   - `src/db/open.rs`: `pub fn open_database(path: &Path) -> Result<Connection, StoreError>`.
     It applies the pragmas from 06-data-model: WAL, `synchronous=NORMAL`,
     `foreign_keys=ON`, `cache_size=-200000`, `temp_store=MEMORY`.
@@ -189,7 +189,7 @@ SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
   - Dependencies: `rusqlite` (features `bundled`), `thiserror`.
 
   **Check:** a test opens a temp file and asserts `PRAGMA journal_mode` returns `wal`.
-- [ ] **1.3.3 Add migrations.**
+- [x] **1.3.3 Add migrations.**
   - `crates/mrv-store/migrations/0101_app_meta.sql` (DDL above).
   - `src/db/migrate.rs`: `pub fn migrate(conn: &mut Connection) -> Result<u32, StoreError>`
     uses `rusqlite_migration` with `include_str!` for each file, and returns the
@@ -205,7 +205,7 @@ SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
   `// TODO(phase-4.1.2): writer actor`.
 
   **Check:** tests that migration is idempotent and the version is 1.
-- [ ] **1.3.4 Create `crates/mrv-core`.**
+- [x] **1.3.4 Create `crates/mrv-core`.**
   - `src/config.rs`: `CoreConfig { data_dir: PathBuf }`, with
     `CoreConfig::from_env_or(default: PathBuf)` that honors `MRV_DATA_DIR`.
   - `src/info.rs`: `#[derive(Serialize, specta::Type)] pub struct CoreInfo { version: String, data_dir: String, schema_version: u32, db_size_bytes: u64 }`.
@@ -219,7 +219,7 @@ SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
 
   **Check:** an integration test `crates/mrv-core/tests/open_core.rs` opens a
   temp data dir and checks `info()`.
-- [ ] **1.3.5 Create `crates/mrv-testkit` and `crates/mrv-cli`.**
+- [x] **1.3.5 Create `crates/mrv-testkit` and `crates/mrv-cli`.**
   - `mrv-testkit/src/data_dir.rs`: `TempDataDir` (wraps `tempfile::TempDir`,
     with `.path()` and `.config()`). Make the 1.3.4 test use it.
   - `mrv-cli/src/main.rs`: a `clap` app named `mrv` with `--data-dir`.
@@ -227,18 +227,19 @@ SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
     with `--json`.
 
   **Check:** `cargo run -p mrv-cli -- info --data-dir .devdata` prints version 0.1.0 and schema 1.
-- [ ] **1.3.6 Wire Tauri to the core.**
+- [x] **1.3.6 Wire Tauri to the core.**
   - `src-tauri/src/core_state.rs`: `CoreState(Arc<Core>)`. In the Tauri `setup`,
     open the core with `app_data_dir()` (or `MRV_DATA_DIR`) and `manage` it.
   - `src-tauri/src/features/app_info/commands.rs`: `#[tauri::command] #[specta::specta] fn core_info(state) -> CoreInfo`.
-  - `src-tauri/src/main.rs`: builds a `tauri_specta::Builder` with the commands.
-    In debug builds it exports TypeScript to
-    `../src/shared/core-client/bindings.ts`.
+  - `src-tauri/src/bindings.rs`: builds the `tauri_specta::Builder` with the
+    commands (`ErrorHandlingMode::Result`, so failures arrive as a typed
+    `CommandError`). `lib.rs` uses it, and in debug builds exports TypeScript to
+    `../src/shared/core-client/bindings.ts`. `main.rs` only dispatches.
   - Recipe `just bindings` runs a small `--export-bindings` mode of the binary,
     so bindings can be made without opening a window.
 
   **Check:** `just bindings` writes `bindings.ts` containing `coreInfo`.
-- [ ] **1.3.7 Build the core-client and the status card.**
+- [x] **1.3.7 Build the core-client and the status card.**
   - `src/shared/core-client/transport.ts`: `interface Transport { coreInfo(): Promise<CoreInfo> }`.
     It grows by one method per command.
   - `tauri-transport.ts` calls the generated `commands.coreInfo()`.
@@ -254,7 +255,7 @@ SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
   **Design refs:** `app-frame` (background and padding only).
 
   **Check:** `just dev` shows real values; `just dev-web` shows fixture values.
-- [ ] **1.3.8 Commit.** `feat(core): open database and expose core_info to the ui`.
+- [x] **1.3.8 Commit.** `feat(core): open database and expose core_info to the ui`.
 
 ### 1.4 Quality gates
 
@@ -305,7 +306,8 @@ written down.
   **Check:** committing a file that breaks a rule is refused.
 - [ ] **1.4.6 Set up Vitest and Playwright.**
   - `apps/desktop/vitest.config.ts` (jsdom, setup file `src/test/setup.ts` with
-    Testing Library matchers).
+    Testing Library matchers). Created early, in 1.3.7, so the status card's test
+    could run; confirm it here.
   - `apps/desktop/playwright.config.ts` runs against `just dev-web`.
   - First e2e test: `apps/desktop/e2e/app-status.spec.ts` checks that the card
     shows the fixture version.

@@ -14,9 +14,10 @@ setup:
     command -v cargo-nextest >/dev/null || cargo install cargo-nextest --locked
     command -v mdbook >/dev/null || cargo install mdbook --locked
 
-# Run the desktop app in development mode
+# Run the desktop app in development mode (`MRV_DATA_DIR=./.devdata just dev` keeps data in the repo)
 dev:
-    pnpm -C apps/desktop tauri dev
+    # tauri dev runs the app from src-tauri, so make a relative MRV_DATA_DIR absolute here.
+    MRV_DATA_DIR="${MRV_DATA_DIR:+$(realpath -m "$MRV_DATA_DIR")}" pnpm -C apps/desktop tauri dev
 
 # Run the React app in the browser with the mock transport
 dev-web:
@@ -27,11 +28,11 @@ test: test-rust test-web
 
 # Run the Rust tests
 test-rust:
-    @just _later test-rust 1.3.1
+    cargo nextest run --workspace
 
 # Run the frontend unit tests
 test-web:
-    @just _later test-web 1.4.6
+    pnpm -r test
 
 # Run the Playwright tests in browser mode
 e2e:
@@ -47,7 +48,7 @@ sizes:
 
 # Regenerate the TypeScript bindings from Rust
 bindings:
-    @just _later bindings 1.3.6
+    cargo run -q -p mrvmail-desktop -- --export-bindings
 
 # Build every learning site into learn/site/
 learn:

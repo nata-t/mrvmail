@@ -1,0 +1,15 @@
+[package]
+name = "mrv-testkit"
+description = "Test support for mrvmail: temporary data folders, fixtures and fake servers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mrv-core.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

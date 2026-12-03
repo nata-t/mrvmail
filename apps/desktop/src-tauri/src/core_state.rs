@@ -1,0 +1,21 @@
+use std::sync::Arc;
+
+use mrv_core::{Core, CoreConfig, LogGuard};
+use tauri::{App, Manager};
+
+/// The one core instance, shared by every command.
+pub struct CoreState(pub Arc<Core>);
+
+/// Keeps the log writer alive for the life of the app.
+pub struct LogState(#[allow(dead_code)] pub LogGuard);
+
+/// Opens the core in Tauri's app data folder (`MRV_DATA_DIR` overrides it)
+/// and hands it to Tauri's state manager.
+pub fn open_core(app: &App) -> Result<(), Box<dyn std::error::Error>> {
+    let config = CoreConfig::from_env_or(app.path().app_data_dir()?);
+    let logs = mrv_core::init_logging(&config.data_dir)?;
+    let core = Core::open(config)?;
+    app.manage(LogState(logs));
+    app.manage(CoreState(Arc::new(core)));
+    Ok(())
+}

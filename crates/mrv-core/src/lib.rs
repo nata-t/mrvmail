@@ -1,0 +1,17 @@
+//! The mrv-core facade. It knows nothing about Tauri: the desktop app, the
+//! `mrv` CLI and tests all drive mail through [`Core`].
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
+
+mod config;
+mod core;
+mod error;
+mod events;
+mod info;
+mod logging;
+
+pub use crate::core::Core;
+pub use config::{CoreConfig, DATA_DIR_ENV};
+pub use error::CoreError;
+pub use events::{CoreEvent, EventBus};
+pub use info::CoreInfo;
+pub use logging::{LogGuard, init_logging};

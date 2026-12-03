@@ -1,0 +1,10 @@
+//! The mrvmail database: one SQLite file for all metadata (decision 0003).
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
+
+mod db;
+mod error;
+mod store;
+
+pub use db::open_database;
+pub use error::StoreError;
+pub use store::Store;

@@ -1,7 +1,48 @@
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    if let Err(error) = tauri::Builder::default().run(tauri::generate_context!()) {
-        eprintln!("mrvmail could not start: {error}");
-        std::process::exit(1);
+//! The desktop shell: opens mrv-core and exposes its commands to the webview.
+//! No mail logic lives here (02-architecture).
+
+mod bindings;
+mod core_state;
+mod error;
+mod features;
+
+pub use bindings::export_bindings;
+
+use tauri::{Manager, RunEvent};
+
+use crate::core_state::CoreState;
+
+/// Runs the app until the last window closes.
+///
+/// # Errors
+///
+/// If Tauri can't start or the core can't be opened.
+pub fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let specta = bindings::builder();
+    #[cfg(debug_assertions)]
+    if let Err(error) = export_bindings() {
+        eprintln!("could not refresh bindings.ts: {error}");
+    }
+    let app = tauri::Builder::default()
+        .invoke_handler(specta.invoke_handler())
+        .setup(move |app| {
+            specta.mount_events(app);
+            core_state::open_core(app)
+        })
+        .build(tauri::generate_context!())?;
+    app.run(|handle, event| {
+        if let RunEvent::Exit = event {
+            optimize_on_exit(handle);
+        }
+    });
+    Ok(())
+}
+
+fn optimize_on_exit(handle: &tauri::AppHandle) {
+    let Some(core) = handle.try_state::<CoreState>() else {
+        return;
+    };
+    if let Err(error) = core.0.optimize() {
+        tracing::warn!(%error, "PRAGMA optimize failed on exit");
     }
 }

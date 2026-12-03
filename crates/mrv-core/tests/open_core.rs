@@ -1,0 +1,43 @@
+//! Opening the core on a fresh data folder.
+#![allow(clippy::unwrap_used)]
+
+use mrv_core::Core;
+use mrv_testkit::TempDataDir;
+
+#[test]
+fn opens_a_fresh_data_dir() {
+    let dir = TempDataDir::new();
+    let core = Core::open(dir.config()).unwrap();
+
+    let info = core.info().unwrap();
+    assert_eq!(info.version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(info.data_dir, dir.path().display().to_string());
+    assert_eq!(info.schema_version, 1);
+    assert!(info.db_size_bytes > 0);
+    assert!(dir.path().join("mrvmail.sqlite").exists());
+    core.shutdown().unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn creates_the_data_dir_private_to_the_user() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = TempDataDir::new();
+    let mut config = dir.config();
+    config.data_dir = config.data_dir.join("nested");
+    Core::open(config.clone()).unwrap();
+    let mode = std::fs::metadata(&config.data_dir)
+        .unwrap()
+        .permissions()
+        .mode();
+    assert_eq!(mode & 0o777, 0o700);
+}
+
+#[test]
+fn reopening_keeps_the_schema() {
+    let dir = TempDataDir::new();
+    Core::open(dir.config()).unwrap().shutdown().unwrap();
+    let core = Core::open(dir.config()).unwrap();
+    assert_eq!(core.info().unwrap().schema_version, 1);
+}
