@@ -1,0 +1,8 @@
+[book]
+title = "Phase 01 — Project bootstrap and core handshake"
+authors = ["natnael tadele"]
+language = "en"
+src = "src"
+
+[output.html]
+theme = "../theme"

@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-03 | 02-architecture: the data folder is `~/.local/share/app.mrvmail.desktop/` | Tauri 2's `app_data_dir` is named after the bundle identifier, not the product name |
 | 2026-12-03 | Decisions recorded: 0011 (MPL-2.0), 0013 (Notion Icons and Club illustrations, shipping rights held), app identifier `app.mrvmail.desktop`, Ctrl+K for the palette; steps 1.1.1, 1.2.1 and 2.2.7 name the answers instead of "the user's decision"; matching pre-phase items ticked in phases 1, 2, 3 and 32 | The user answered the Phase 1–3 questions |
 | 2026-12-03 | Design-first, library-wide reference use: `usage-map.md` (U1–U18), the generated `library.json/md`, `design.py` (build/find/refs/figma/coverage); rules §6 and 07-design-language rewritten; Notion Icons are the only icon set, Club illustrations used for every empty/error/first-run state; `// design-ref:` provenance line enforced by lint, `check_work.py` and a project edit hook; SessionStart briefing hook; Phase 2 steps 2.1.4a, 2.2.7 (rewritten), 2.2.7a, 2.3.4a, 2.6.4a and 2 learning pages; design-first pre-phase, done and post-phase items in phases 3–39; Phase 32 step 32.5.4a (asset license and brand gate); surfaces `import-wizard`, `integrations-list` | The user's reference library must be used heavily, so the app never looks invented |
 | 2026-12-01 | Added git-ignored `COMMANDS.md` (cheat sheet for the `/mrvmail` skill) and a starter `.gitignore`; step 1.1.1 now extends it | Personal usage notes stay out of git |

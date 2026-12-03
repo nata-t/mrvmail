@@ -200,7 +200,7 @@ impl Core {
 ## Where data lives on disk
 
 ```
-~/.local/share/mrvmail/            (Tauri app_data_dir; overridable with MRV_DATA_DIR)
+~/.local/share/app.mrvmail.desktop/  (Tauri app_data_dir = $XDG_DATA_HOME/<identifier>; overridable with MRV_DATA_DIR)
   mrvmail.sqlite (+ -wal, -shm)     the single database
   blobs/ab/cd/<blake3>.eml.zst      raw messages, compressed, named by content hash
   attachments-cache/                decoded attachments opened by the user (pruned)
