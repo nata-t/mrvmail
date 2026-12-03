@@ -29,6 +29,7 @@
 - [ ] Copy `TB/mailnews/test/data/` files `01-plaintext.eml` … `30-plaintext+(HTML+embedded-image)+attachment.eml` into `crates/mrv-testkit/fixtures/tb-data/` with a `README.md` noting MPL-2.0 and the source path.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 5` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -70,6 +71,10 @@
 | `reader-split` | 5.8.3 | Reader with the side panel open |
 | `dropdown-menu`, `tooltip`, `toast` | 5.5.5, 5.6.4 | Banner menu, attachment menu, "Saved to …" |
 | `loading-state`, `error-state` | 5.3.6 | Body loading, body failed to parse |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 5` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U6** right side panel (Page 2); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -446,6 +451,7 @@ Command: `just test && just e2e && just e2e-desktop`
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0501 table, sandbox wording, `mrv://localhost` form).
 - [ ] Update `design/references/catalog.md` for `message-header`, `remote-content-banner`, `attachment-chip`, `thread-view`, `message-card`.
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take screenshots (HTML message with banner, after allowing, conversation, attachments, reader window with panel) into `learn/phase-05/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the Phase 5 row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark Phase 5 done in `plan/README.md`.

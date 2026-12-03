@@ -33,6 +33,7 @@ prompts.
 - [ ] **User action (optional, for manual checks):** a Gmail test account and a Microsoft 365 or Outlook.com test account, both signed in through Phase 7 OAuth, listed in `.env.local` for `just smoke-live`. Agents never type the passwords.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 19` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -64,6 +65,10 @@ throttle-hint parsing in 19.5 is our own, recorded in decision 0059.
 | `dropdown-menu` | 19.4.4 | Label picker with checkboxes and a filter input |
 | `toast` | 19.3.4 | "Archived" and "Moved to Trash" with Undo |
 | `sync-status` | 19.5.4 | "Server busy, retrying in N s" state |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 19` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U5** document layout (Page 1, Page 2, Wikis).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -407,6 +412,7 @@ Command: `just test` (plus `cargo nextest run -p mrv-sync gmail` and `just e2e`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (the `SetGmailLabels` op kind, the `gmail_messages` table).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-19/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

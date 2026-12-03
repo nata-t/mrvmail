@@ -28,6 +28,7 @@ offline with clear conflict rules.
 - [ ] `ConnectivityMonitor` and `ConnectionState` from Phase 10.3 exist.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 11` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -67,6 +68,10 @@ offline with clear conflict rules.
 | `dialog` | 11.3.6 | Failed changes list with Retry and Discard |
 | `keyboard-shortcuts-sheet`, `command-palette` | 11.8.4 | New action shortcuts listed |
 | `tooltip` | 11.8.1 | Shortcut hints |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 11` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U14** help lists (Guides).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -434,6 +439,7 @@ Command: `just test` (plus `just e2e`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step, such as `TODO(phase-18.4.1)`).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots (hover actions, bulk bar, undo toast, offline status) into `learn/phase-11/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

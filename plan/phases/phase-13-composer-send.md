@@ -31,6 +31,7 @@ collected addresses and drag-and-drop attachments, and opens as a tab or a windo
 - [ ] **User action:** for the manual checks, an account whose SMTP server accepts mail, and a second address to receive it.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 13` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -71,6 +72,10 @@ collected addresses and drag-and-drop attachments, and opens as a tab or a windo
 | `attachment-chip` | 13.6.3 | Reuse the reader's chip styling |
 | `dropdown-menu`, `tooltip` | 13.4.5, 13.5.4, 13.8.2 | Slash menu, suggestions, identity menu |
 | `dialog`, `toast` | 13.8.5 | Empty-subject prompt, Sending/Sent toasts |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 13` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -446,6 +451,7 @@ Command: `just test` (plus `just e2e` and `just e2e-desktop`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step, such as `TODO(phase-14.4.3)`).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (the new `mrv-compose` crate and `collected_addresses` table).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots (composer tab, pills, attachments, composer window) into `learn/phase-13/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

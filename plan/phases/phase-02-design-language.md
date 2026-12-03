@@ -4,11 +4,15 @@
 
 ## Goal and visible result
 
-**Goal:** Turn the collected Notion Mail screenshots and Figma files into
-mrvmail's own design language:
+**Goal:** Turn the user's reference library into mrvmail's own design
+language. The library is in `design/references/`: Notion app pages, Notion
+website pages, Notion Icons, Notion/Office/Ecommerce Club illustrations,
+wallpapers and screenshots. The design language has:
 
 - tokens for color, type, spacing, radius, shadow and motion, in light and dark;
 - customized **shadcn/ui** primitives;
+- the **Notion Icons** set as the app's only icons;
+- the library **illustrations** as the app's empty, error and first-run art;
 - mail-specific building blocks.
 
 The result should match the references pixel for pixel.
@@ -20,7 +24,10 @@ in Phase 3. It shows:
 - every token, with its name and value in both themes,
 - the type scale, spacing, radii, shadows and motion,
 - every customized shadcn component in every variant and state,
-- the mail building blocks.
+- the mail building blocks,
+- an **icon gallery** and an **illustration gallery** taken from the library,
+- a **library browser** listing every reference entry and the usage-map row it
+  serves.
 
 A **reference overlay** lays any catalogued screenshot over a live component,
 using side-by-side, onion-skin or difference mode. In difference mode, matching
@@ -29,6 +36,8 @@ pixels turn black.
 ## Pre-phase checklist
 
 - [ ] Phase 1 is marked done in `plan/README.md`.
+- [ ] **User decision:** the rights to ship the Notion Icons and Club illustration packs (decision 0013, `OPEN-QUESTIONS.md`). Development can go ahead without it; shipping can't (Phase 32).
+- [ ] Run `python3 .claude/skills/mrvmail/scripts/design.py build` and `design.py coverage`, and read `design/references/usage-map.md` in full.
 - [ ] **User action:** screenshots are in `design/references/screenshots/` and links are in `design/references/figma-links.md`. At minimum these surfaces need a reference (light, and dark if available): `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `thread-view`, `message-card`, `composer-full`, `command-palette`, `settings-modal`, `dialog`, `dropdown-menu`, `tooltip`, `toast`, `empty-state`. If any are missing, list them for the user before starting 2.2.
 - [ ] **User action (if Figma links are private):** connect the Figma integration so frames can be read and exported. If it isn't connected, work from screenshots only and note this in the catalogue.
 - [ ] **User decision (made during 2.2.4):** which font to use. If the font in the references is proprietary or can't be bundled, pick the closest open font and get the user's OK.
@@ -110,6 +119,15 @@ ID, with states, themes and gaps listed.
 
   **Check:** `just check-plan` (extended in this step) confirms that every
   surface ID in the catalogue exists.
+- [ ] **2.1.4a Grow the usage map.**
+  - For every Figma entry in `library.md` with no usage row, open it
+    (`get_screenshot`), decide which surfaces it can serve, and add it to an
+    existing row in `design/references/usage-map.md` or a new one (U19, …).
+  - Re-run `design.py build`. Entries left without a row must be cover or
+    pack-preview kinds only.
+
+  **Check:** `design.py coverage` lists no surface without a usage row, except
+  ones the user has been told about.
 - [ ] **2.1.5 Build the reference manifest.**
   - `tools/design-refs/build-manifest.mjs` reads `catalog.md` and writes
     `design/references/manifest.json`: `{ surface, state, theme, file, figma? }[]`.
@@ -195,16 +213,45 @@ versions, and each value can be traced back to a reference.
   `UIFontSize.sys.mjs`.
 
   **Check:** switching the attribute in devtools changes row heights.
-- [ ] **2.2.7 Choose the icon set and add the `Icon` component.**
-  - Compare 3 candidate icon sets with the reference icons: stroke width, corner
-    style and size. shadcn's default is `lucide-react`.
-  - Record the choice in `plan/decisions/0013-icon-set.md`.
-  - `shared/design-system/icons/icon.tsx` exposes `<Icon name="inbox" size="sm|md|lg"/>`.
-  - `icons/icon-names.ts` maps our names to the set's components. Only icons that
-    are actually used get listed.
+- [ ] **2.2.7 Export the Notion Icons and add the `Icon` component.**
+  - The icon set is **Notion Icons** (usage row U1), not an icon package. Record
+    this and the license status in `plan/decisions/0013-icon-set.md`.
+  - With the Figma tools (`design.py figma "Components / Notion Icons"`), list
+    the icon components, then export each icon the app needs as SVG in both the
+    regular and duotone styles, using `download_assets`. Save them to
+    `shared/design-system/icons/svg/<name>.<style>.svg`.
+  - `tools/design-refs/icons-to-ts.mjs` turns the SVGs into
+    `icons/icon-set.generated.ts`. Strokes and fills use `currentColor` and
+    tokens.
+  - `shared/design-system/icons/icon.tsx` exposes
+    `<Icon name="inbox" style="regular|duotone" size="sm|md|lg"/>`.
+  - `icons/icon-names.ts` maps our names (inbox, archive, star, …) to the set's
+    names.
+  - Add a row per exported pack to `design/references/asset-licenses.md`:
+    source Figma entry, pack, license status (from decision 0013) and the date
+    exported.
+  - If the set lacks an icon:
+    1. look in the full pack if it's licensed;
+    2. otherwise draw one on the same grid and stroke, and name it
+       `<name>.derived.svg` with a source note.
 
-  **Check:** the preview icon grid next to the reference icons looks the same
-  weight.
+  **Check:** the preview icon gallery shows every mapped icon in both styles
+  next to the Figma catalog frame, at the same weight. `lucide-react` isn't
+  installed (`pnpm why lucide-react` prints nothing).
+- [ ] **2.2.7a Export the illustrations and add the `Illustration` component.**
+  - From Components / Notion Club, Office Club and Ecommerce Club (usage rows
+    U2, U3), export every illustration as SVG in both styles to
+    `shared/design-system/illustrations/svg/<set>/<name>.<style>.svg`.
+  - `illustrations/illustration.tsx` exposes
+    `<Illustration name="inbox-zero" style="regular|duotone" size="sm|md|lg"/>`,
+    with tokenized colors in duotone so both themes work.
+  - `illustrations/illustration-uses.ts` maps app moments to illustrations:
+    inbox zero, no search results, offline, sync error, send success, scheduled,
+    first run, no contacts, empty calendar, AI thinking.
+  - Add each illustration set to `design/references/asset-licenses.md`.
+
+  **Check:** the preview illustration gallery shows each mapping in both themes.
+  `illustration-uses.ts` covers every moment listed.
 - [ ] **2.2.8 Add the typed token list and its test.**
   - `tokens/tokens.ts` exports token name arrays by group.
   - `tokens/tokens.test.ts` parses the CSS files and checks two things: every
@@ -246,6 +293,19 @@ density and font scale can be switched.
   - Register it in `eslint.config.js`.
 
   **Check:** a temporary `className="w-[37px]"` in a feature fails lint.
+- [ ] **2.3.4a Add the provenance and icon lint rules.**
+  - `apps/desktop/eslint-rules/require-design-ref.js` requires a
+    `// design-ref: <surfaces> | <usage rows / library ids>` line in the first 8
+    lines of every `.tsx` under `src/features/` and `src/shared/design-system/`,
+    except tests, fixtures and `index.tsx`.
+  - Add `no-restricted-imports` for `lucide-react`, `react-icons`,
+    `@radix-ui/react-icons`, `@heroicons/*`, `@tabler/icons-react` and
+    `@phosphor-icons/*`.
+  - Retro-fit the design-ref line to every component made so far.
+
+  **Check:** a temporary component without the line, or importing
+  `lucide-react`, fails lint. `python3 .claude/skills/mrvmail/scripts/check_work.py`
+  passes.
 - [ ] **2.3.5 Commit.** `feat(design-system): bridge tokens to shadcn and add theming`.
 
 ### 2.4 Customizing the primitives
@@ -334,8 +394,10 @@ test and preview entry.
   **Design refs:** `sidebar-item`, `inbox-row`, `command-palette`, `tooltip`.
 
   **Check:** the block's test passes (`just test-web`), its preview entry shows every variant in both themes, and the overlay matches the reference.
-- [ ] **2.5.4 `empty-state/`, `error-state/`, `list-skeleton/`**: icon,
-  title, body and action slots; skeleton rows the height of `--row-height`.
+- [ ] **2.5.4 `empty-state/`, `error-state/`, `list-skeleton/`**: an
+  `<Illustration>` slot (default from `illustration-uses.ts`, never blank),
+  plus title, body and action slots. Skeleton rows are the height of
+  `--row-height`.
 
   **Design refs:** `empty-state`, `error-state`, `loading-state`.
 
@@ -390,6 +452,17 @@ compare any part of it with the references.
 
   **Check:** overlaying a screenshot of the preview itself in difference mode
   gives a fully black area.
+- [ ] **2.6.4a Add the library browser** (`design-preview/library/`).
+  - It reads `design/references/library.json` and lists every entry by kind,
+    with its usage rows and surfaces.
+  - It shows a thumbnail: screenshots directly, and Figma entries through a
+    cached `get_screenshot` export saved to `design/references/cache/<id>.png`
+    (gitignored).
+  - Clicking an entry opens it in the overlay.
+  - Add icon and illustration galleries as sections.
+
+  **Check:** the browser lists all entries from `library.json`, and filtering by
+  surface shows the same entries as `design.py refs 2`.
 - [ ] **2.6.5 Run a pixel pass.**
   - For each catalogued surface that has a matching component, overlay the
     reference and fix every difference larger than 1px.
@@ -429,6 +502,8 @@ Site: `learn/phase-02/`. Walkthrough topics:
 7. `04-walkthrough/07-mail-building-blocks.md`: `sender-avatar`, `label-pill` and the color hashing.
 8. `04-walkthrough/08-the-reference-overlay.md`: the three overlay modes and why difference mode works.
 9. `04-walkthrough/09-visual-regression.md`: Playwright screenshots and keeping baselines stable.
+10. `04-walkthrough/10-the-reference-library.md`: `figma-links.md`, `usage-map.md`, `design.py build/refs/find/figma`, the library browser, and how a screen is assembled from library entries (worked example: the inbox empty state from U1 + U2).
+11. `04-walkthrough/11-icons-and-illustrations.md`: exporting Notion Icons and Club illustrations from Figma, the `Icon` and `Illustration` components, and the `design-ref` provenance rule.
 
 ## How to test
 
@@ -462,9 +537,11 @@ Command: `just test-web && just e2e`
 - [ ] Every step above is ticked.
 - [ ] `just ci` passes, including the visual baselines.
 - [ ] Every catalogued surface that has a component has been through the pixel pass (2.6.5) with its accepted differences recorded.
-- [ ] Decisions 0012 (font) and 0013 (icon set) are recorded.
+- [ ] Decisions 0012 (font) and 0013 (icon set and license status) are recorded.
+- [ ] Every icon in the app comes from the Notion Icons export, every empty or error state has a library illustration, and every UI `.tsx` has a `design-ref` line (lint and `check_work.py` pass).
+- [ ] `design/references/usage-map.md` gives every surface at least one row.
 - [ ] No hex or arbitrary values exist in `src/features/` (lint rule active).
-- [ ] The learning site `learn/phase-02/` builds with `just learn-phase 02`, all 9 walkthrough pages exist, and all includes resolve.
+- [ ] The learning site `learn/phase-02/` builds with `just learn-phase 02`, all 11 walkthrough pages exist, and all includes resolve.
 - [ ] The hub lists Phase 2.
 
 ## Post-phase checklist

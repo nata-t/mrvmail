@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-03 | Design-first, library-wide reference use: `usage-map.md` (U1–U18), the generated `library.json/md`, `design.py` (build/find/refs/figma/coverage); rules §6 and 07-design-language rewritten; Notion Icons are the only icon set, Club illustrations used for every empty/error/first-run state; `// design-ref:` provenance line enforced by lint, `check_work.py` and a project edit hook; SessionStart briefing hook; Phase 2 steps 2.1.4a, 2.2.7 (rewritten), 2.2.7a, 2.3.4a, 2.6.4a and 2 learning pages; design-first pre-phase, done and post-phase items in phases 3–39; Phase 32 step 32.5.4a (asset license and brand gate); surfaces `import-wizard`, `integrations-list` | The user's reference library must be used heavily, so the app never looks invented |
 | 2026-12-01 | Added git-ignored `COMMANDS.md` (cheat sheet for the `/mrvmail` skill) and a starter `.gitignore`; step 1.1.1 now extends it | Personal usage notes stay out of git |
 | 2026-12-01 | Migrations named `PPNN_<name>.sql` (phase + sequence); `settings` table moved to Phase 3 | Parallel phases can't collide; tabs need persistence in Phase 3 |
 | 2026-12-01 | Added sub-phases 8.1a, 9.10, 14.8a, 14.8b, 17.6, 22.2a, 27.7, 27.8, 28.6, 29.5a, 36.5, 38.5; 13.8 is tab and window only (inline composer is 14.8b) | Found while writing the phase files |

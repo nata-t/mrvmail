@@ -23,7 +23,7 @@ click X, see Y.">
 - [ ] <things that must exist, e.g. "Fake IMAP server supports CONDSTORE">
 - [ ] <user actions, e.g. "User has created a Google Cloud OAuth client and put the ID in .env.local">
 - [ ] Read every file in "Thunderbird reference files" below.
-- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] Run `python3 .claude/skills/mrvmail/scripts/design.py refs N` and open every Figma frame and screenshot it lists for this phase's surfaces (catalogue, usage map, Figma tools).
 
 ## Thunderbird reference files
 
@@ -38,6 +38,11 @@ click X, see Y.">
 | Surface | Used in steps | Notes |
 |---|---|---|
 | `<surface-id>` | N.3.2, N.3.4 | <states needed: default, hover, empty, dark…> |
+
+**Library entries:** run `design.py refs N`. Every UI step builds from those
+entries: icons (U1), illustrations (U2, U3), Notion page layouts (U4–U6) and
+website patterns (U7–U16). It records them in each file's `// design-ref:` line
+and in the catalogue.
 
 (or "No UI in this phase. The visible result is a <CLI command/report>.")
 
@@ -56,7 +61,8 @@ or "None.">
   Small enough for one sitting.> **Check:** <the command or test that proves it>.
 - [ ] **N.1.2 …**
 
-(UI steps also have: **Design refs:** `<surface-id>`, … )
+(UI steps also have: **Design refs:** `<surface-id>`, … . The agent opens those
+surfaces' usage-map rows and library entries before writing code.)
 
 ### N.2 …
 
@@ -95,7 +101,8 @@ Command: `just test` (plus `<extra commands>`)
 
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
-- [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Update `design/references/catalog.md` (accepted differences, missing references) and extend `usage-map.md` with any new reference uses.
+- [ ] Design provenance audit: every UI `.tsx` added in this phase has a `// design-ref:` line naming real surfaces and library entries (`check_work.py` passes), and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-NN/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

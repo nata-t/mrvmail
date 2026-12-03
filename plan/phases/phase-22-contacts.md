@@ -33,6 +33,7 @@ contact hover card in the reader.
 - [ ] **User action (optional):** a CardDAV test account (Fastmail, Nextcloud or Google) for `just smoke-live`. For Google, the Phase 7 OAuth client needs the CardDAV scope. Agents never enter passwords.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 22` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -76,6 +77,10 @@ to `test_nsAbAutoCompleteSearch7.js`, `test_nsAbAutoCompleteMyDomain.js`,
 | `tab-bar` | 22.6.1 | Contacts tab icon and title |
 | `empty-state` | 22.6.2 | Empty book, no search results |
 | `settings-row` | 22.3.2, 22.5.6 | Collection settings, CardDAV book options |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 22` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U6** right side panel (Page 2); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U15** grouped lists (Careers); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -436,6 +441,7 @@ Command: `just test` (plus `cargo nextest run -p mrv-contacts` and `just e2e`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (sub-phase 22.2a, the `mrv_net::dav` module, the four contacts tables, LDAP kept in the parking lot).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-22/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

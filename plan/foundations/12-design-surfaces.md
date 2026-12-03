@@ -1,8 +1,17 @@
 # Design surfaces (Notion Mail reference names)
 
 These IDs are how every UI step in the plan refers to the design references.
-`design/references/catalog.md` maps each ID to the actual screenshots and Figma
-frames. Phase 2.1 creates that mapping, and every UI step keeps it up to date.
+Two files map each ID to real references:
+
+- **`design/references/usage-map.md`** (curated): which library entries serve
+  this surface (icons, illustrations, Notion pages, website pages) and what to
+  take from them.
+- **`design/references/catalog.md`** (Phase 2.1 onward): the screenshots and
+  Figma frames captured for this surface, with measurements and accepted
+  differences.
+
+`design.py refs <phase>` prints both for every surface in a phase. A surface
+can draw on several library entries, and one entry can serve many surfaces.
 
 If you need a surface that isn't listed, add it here and in the catalogue, then
 log it in [`PLAN-CHANGES.md`](../PLAN-CHANGES.md).
@@ -84,6 +93,8 @@ log it in [`PLAN-CHANGES.md`](../PLAN-CHANGES.md).
 | `settings-modal` | Settings layout: navigation and content area | 3 |
 | `settings-row` | One setting: label, description, control | 6 |
 | `notifications-desktop` | Desktop notification content (OS-styled; text and layout only) | 10 |
+| `import-wizard` | Import flows (mailbox import, Thunderbird profile import) | 4 |
+| `integrations-list` | Plugins and integrations list and connect flow | 34 |
 
 ## Security
 

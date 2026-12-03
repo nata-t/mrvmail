@@ -26,6 +26,7 @@ placeholder.
 
 - [ ] Phase 2 is marked done in `plan/README.md`.
 - [ ] `design/references/catalog.md` has entries for `app-frame`, `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `reader-split`, `command-palette`, `settings-modal`. `tab-bar` and `keyboard-shortcuts-sheet` may be `missing-reference`; follow the nearest surface and tell the user.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 3` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 - [ ] **User decision:** Ctrl+K opens the command palette. Thunderbird uses Ctrl+K to focus the quick filter (`key_quickSearchFocus`). Confirm the palette gets Ctrl+K; the quick filter (Phase 15.7) then uses Ctrl+Shift+K.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
@@ -65,6 +66,10 @@ placeholder.
 | `tooltip`, `dropdown-menu` | 3.4.3, 3.6.7 | Shortcut hint slot, sort menu |
 | `settings-modal`, `settings-row` | 3.7.1–3.7.3 | Navigation, content area, a few rows on Appearance |
 | `empty-state`, `loading-state`, `error-state` | 3.3.5, 3.4.5, 3.7.1 | No folder, no message selected, empty settings pages |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 3` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U5** document layout (Page 1, Page 2, Wikis); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise); **U14** help lists (Guides); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -467,6 +472,7 @@ Command: `just test && just e2e`
 - [ ] Remove dead code, debug logging and stray `TODO`s. The remaining TODOs are `TODO(phase-4.1.2)`, `TODO(phase-4.6.7)`, `TODO(phase-4.8.3)` and `TODO(phase-5.3.6)`.
 - [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md`.
 - [ ] Update `design/references/catalog.md`: accepted differences, and missing references for `tab-bar` and `keyboard-shortcuts-sheet` if still missing.
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take screenshots (shell light and dark, palette, shortcut sheet, settings) into `learn/phase-03/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the Phase 3 row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark Phase 3 done in `plan/README.md`.

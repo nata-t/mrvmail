@@ -32,6 +32,7 @@ Build the full fake IMAP server in `mrv-testkit`.
 - [ ] **User decision (made in 8.1.4):** approve decision 0009 (IMAP library) after reading the spike results.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 8` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -73,6 +74,10 @@ and `TB/mailnews/db/panorama/test/xpcshell/test_reconcile.js`.
 | `empty-state` | 8.8.3 | A folder whose messages aren't downloaded yet |
 | `sync-status` | 8.8.5 | Minimal online, offline and needs-sign-in indicator |
 | `settings-row` | 8.8.6 | Folder pickers in the copies settings |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 8` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -442,6 +447,7 @@ Command: `just test` (plus `just dovecot-up && cargo nextest run --profile integ
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (8.1a added; `mrv-sync` created in 8.6 instead of 9).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-08/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

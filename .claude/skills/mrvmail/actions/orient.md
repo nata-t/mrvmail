@@ -17,9 +17,13 @@ stand. It is read-only and changes nothing.
    - Does `../thunderbird-desktop` exist? Run `ls ../thunderbird-desktop/mailnews`.
    - Is `git status` clean, or is there unfinished work?
    - Which tools exist: `just`, `mdbook`, `cargo`, `pnpm`?
-6. Check design readiness: count the files in `design/references/screenshots/`,
-   and see whether `design/references/catalog.md` exists. It is created in
-   Phase 2.
+6. Check design readiness:
+   - Run `python3 .claude/skills/mrvmail/scripts/design.py build` and
+     `design.py coverage`.
+   - Note any new links or screenshots that aren't in `usage-map.md` yet, and
+     whether `catalog.md` exists (it is created in Phase 2).
+   - If the current phase has UI, run `design.py refs <current>` and include a
+     one-line summary of the references to use.
 7. Read the last 5 lines of `plan/PLAN-CHANGES.md` and any decision records
    added since the last done phase.
 

@@ -1,0 +1,1260 @@
+[
+  {
+    "id": "fig:SMhKvO:2:23323",
+    "source": "figma",
+    "label": "Homepage",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-23323",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:23323",
+    "description": "Introduces Notion\u2019s connected workspace for wikis, docs, and projects, with templates and community highlights.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U4",
+      "U7",
+      "U16",
+      "U19",
+      "U22"
+    ],
+    "surfaces": [
+      "account-connect",
+      "app-frame",
+      "calendar-event-editor",
+      "calendar-month",
+      "calendar-week",
+      "command-palette",
+      "context-menu",
+      "dialog",
+      "dropdown-menu",
+      "folder-tree",
+      "inbox-list",
+      "inbox-row",
+      "invite-card",
+      "list-header",
+      "oauth-waiting",
+      "onboarding-welcome",
+      "sidebar",
+      "sidebar-account-switcher",
+      "sidebar-item",
+      "sidebar-section",
+      "snippets-picker",
+      "tab-bar",
+      "tooltip",
+      "views-list"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:28233",
+    "source": "figma",
+    "label": "Wikis",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-28233",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:28233",
+    "description": "Showcases tools for centralizing company knowledge, keeping documentation current, and connecting teams.",
+    "kind": "app-screen",
+    "usage_rows": [
+      "U5",
+      "U19",
+      "U21"
+    ],
+    "surfaces": [
+      "command-palette",
+      "composer-full",
+      "context-menu",
+      "dialog",
+      "dropdown-menu",
+      "error-state",
+      "inbox-list",
+      "inbox-row",
+      "junk-banner",
+      "label-pill",
+      "list-header",
+      "message-card",
+      "message-header",
+      "notifications-desktop",
+      "reader-split",
+      "remote-content-banner",
+      "sidebar-account-switcher",
+      "sync-status",
+      "tab-bar",
+      "thread-view",
+      "tooltip"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:29574",
+    "source": "figma",
+    "label": "Mobile Apps",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-29574",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:29574",
+    "description": "Promotes Notion for iOS and Android with flexible content blocks, task management, and cross-device collaboration.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U18"
+    ],
+    "surfaces": []
+  },
+  {
+    "id": "fig:SMhKvO:2:29089",
+    "source": "figma",
+    "label": "Enterprise",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-29089",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:29089",
+    "description": "Presents enterprise collaboration features, advanced security controls, and dedicated support for large organizations.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U9",
+      "U11",
+      "U21"
+    ],
+    "surfaces": [
+      "ai-settings",
+      "error-state",
+      "junk-banner",
+      "key-assistant",
+      "key-manager",
+      "notifications-desktop",
+      "remote-content-banner",
+      "security-indicator",
+      "settings-modal",
+      "settings-row",
+      "sync-status"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:27245",
+    "source": "figma",
+    "label": "Pricing",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-27245",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:27245",
+    "description": "Compares Notion\u2019s subscription plans, included features, and optional AI add-on.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U8",
+      "U9"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-compose",
+      "ai-digest",
+      "ai-settings",
+      "ai-summary",
+      "auto-label-setup",
+      "key-manager",
+      "settings-modal",
+      "settings-row"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:26960",
+    "source": "figma",
+    "label": "Sign Up",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-26960",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:26960",
+    "description": "Provides registration options through Google, Apple, work email, or SAML SSO.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U7"
+    ],
+    "surfaces": [
+      "account-connect",
+      "oauth-waiting",
+      "onboarding-welcome"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:26722",
+    "source": "figma",
+    "label": "Contact Sales",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-26722",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:26722",
+    "description": "Combines a sales inquiry form with enterprise benefits and a customer testimonial.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U10",
+      "U20"
+    ],
+    "surfaces": [
+      "account-connect",
+      "attachment-chip",
+      "calendar-event-editor",
+      "composer-attachments",
+      "composer-inline",
+      "composer-recipients",
+      "composer-toolbar",
+      "quick-filters",
+      "row-hover-actions",
+      "row-selected",
+      "rule-editor",
+      "search-bar",
+      "settings-row",
+      "signature-editor",
+      "view-editor"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:24934",
+    "source": "figma",
+    "label": "Personal Use",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-24934",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:24934",
+    "description": "Demonstrates personal workflows for taking notes, organizing tasks, writing, tracking goals, and publishing websites.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U7",
+      "U16",
+      "U22"
+    ],
+    "surfaces": [
+      "account-connect",
+      "calendar-event-editor",
+      "calendar-month",
+      "calendar-week",
+      "invite-card",
+      "oauth-waiting",
+      "onboarding-welcome",
+      "snippets-picker"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:29943",
+    "source": "figma",
+    "label": "Notion Ai",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-29943",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:29943",
+    "description": "Introduces AI features for summarizing information, improving writing, and brainstorming ideas.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U8"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-compose",
+      "ai-digest",
+      "ai-settings",
+      "ai-summary",
+      "auto-label-setup"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:23892",
+    "source": "figma",
+    "label": "Connection",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-23892",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:23892",
+    "description": "Explains how integrations, link previews, and synced databases bring external tools into Notion.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U12"
+    ],
+    "surfaces": [
+      "account-connect",
+      "auto-label-setup",
+      "integrations-list"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:27003",
+    "source": "figma",
+    "label": "Make Integration",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-27003",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:27003",
+    "description": "Details the Make integration for automating workflows between Notion and other apps.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U12"
+    ],
+    "surfaces": [
+      "account-connect",
+      "auto-label-setup",
+      "integrations-list"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:20909",
+    "source": "figma",
+    "label": "Switch from Evernote",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-20909",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:20909",
+    "description": "Encourages switching from Evernote by comparing features, pricing, and migration options.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U13"
+    ],
+    "surfaces": [
+      "import-wizard"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:20262",
+    "source": "figma",
+    "label": "Careers",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-20262",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:20262",
+    "description": "Shares Notion\u2019s mission and company story alongside job openings organized by department and location.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U15"
+    ],
+    "surfaces": [
+      "contacts-list",
+      "date-group-header",
+      "search-results",
+      "views-list"
+    ]
+  },
+  {
+    "id": "fig:SMhKvO:2:21723",
+    "source": "figma",
+    "label": "Guides",
+    "url": "https://www.figma.com/design/SMhKvOWErAxDlUeeocymdO?node-id=2-21723",
+    "file_key": "SMhKvOWErAxDlUeeocymdO",
+    "node_id": "2:21723",
+    "description": "Collects educational articles and help resources for learning Notion\u2019s features and workflows.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U14"
+    ],
+    "surfaces": [
+      "command-palette",
+      "keyboard-shortcuts-sheet",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:92IsJ3:1:711",
+    "source": "figma",
+    "label": "Thumbnail",
+    "url": "https://www.figma.com/design/92IsJ3qUvNEU3aaF2Q7Wwp?node-id=1-711",
+    "file_key": "92IsJ3qUvNEU3aaF2Q7Wwp",
+    "node_id": "1:711",
+    "description": "Presents a branded preview of the editable Notion website clone.",
+    "kind": "cover",
+    "usage_rows": [
+      "U18"
+    ],
+    "surfaces": []
+  },
+  {
+    "id": "fig:92IsJ3:5001:8",
+    "source": "figma",
+    "label": "Notion",
+    "url": "https://www.figma.com/design/92IsJ3qUvNEU3aaF2Q7Wwp?node-id=5001-8",
+    "file_key": "92IsJ3qUvNEU3aaF2Q7Wwp",
+    "node_id": "5001:8",
+    "description": "Showcases the complete Notion homepage, including its workspace tools, customer stories, community, and templates.",
+    "kind": "website-page",
+    "usage_rows": [
+      "U4",
+      "U7",
+      "U19"
+    ],
+    "surfaces": [
+      "account-connect",
+      "app-frame",
+      "command-palette",
+      "context-menu",
+      "dialog",
+      "dropdown-menu",
+      "folder-tree",
+      "inbox-list",
+      "inbox-row",
+      "list-header",
+      "oauth-waiting",
+      "onboarding-welcome",
+      "sidebar",
+      "sidebar-account-switcher",
+      "sidebar-item",
+      "sidebar-section",
+      "tab-bar",
+      "tooltip",
+      "views-list"
+    ]
+  },
+  {
+    "id": "fig:92IsJ3:5001:1691",
+    "source": "figma",
+    "label": "Note",
+    "url": "https://www.figma.com/design/92IsJ3qUvNEU3aaF2Q7Wwp?node-id=5001-1691",
+    "file_key": "92IsJ3qUvNEU3aaF2Q7Wwp",
+    "node_id": "5001:1691",
+    "description": "Displays a second branded preview highlighting the editable Notion website clone.",
+    "kind": "cover",
+    "usage_rows": [
+      "U18"
+    ],
+    "surfaces": []
+  },
+  {
+    "id": "fig:Ml8zBe:1:132",
+    "source": "figma",
+    "label": "Page 1",
+    "url": "https://www.figma.com/design/Ml8zBe3wwjOxmqbBl4WYl3?node-id=1-132",
+    "file_key": "Ml8zBe3wwjOxmqbBl4WYl3",
+    "node_id": "1:132",
+    "description": "Displays a Notion-inspired project document with workspace navigation, development phases, and task checklists.",
+    "kind": "app-screen",
+    "usage_rows": [
+      "U4",
+      "U5",
+      "U19",
+      "U20",
+      "U22"
+    ],
+    "surfaces": [
+      "app-frame",
+      "attachment-chip",
+      "calendar-event-editor",
+      "calendar-month",
+      "calendar-week",
+      "command-palette",
+      "composer-attachments",
+      "composer-full",
+      "composer-inline",
+      "composer-recipients",
+      "composer-toolbar",
+      "context-menu",
+      "dialog",
+      "dropdown-menu",
+      "folder-tree",
+      "inbox-list",
+      "inbox-row",
+      "invite-card",
+      "label-pill",
+      "list-header",
+      "message-card",
+      "message-header",
+      "quick-filters",
+      "reader-split",
+      "row-hover-actions",
+      "row-selected",
+      "search-bar",
+      "sidebar",
+      "sidebar-account-switcher",
+      "sidebar-item",
+      "sidebar-section",
+      "tab-bar",
+      "thread-view",
+      "tooltip",
+      "views-list"
+    ]
+  },
+  {
+    "id": "fig:Ml8zBe:1:174",
+    "source": "figma",
+    "label": "Page 2",
+    "url": "https://www.figma.com/design/Ml8zBe3wwjOxmqbBl4WYl3?node-id=1-174",
+    "file_key": "Ml8zBe3wwjOxmqbBl4WYl3",
+    "node_id": "1:174",
+    "description": "Shows the project document with an additional sidebar containing page details, sharing information, and team comments.",
+    "kind": "app-screen",
+    "usage_rows": [
+      "U4",
+      "U5",
+      "U6",
+      "U19",
+      "U20",
+      "U21"
+    ],
+    "surfaces": [
+      "ai-summary",
+      "app-frame",
+      "attachment-chip",
+      "command-palette",
+      "composer-attachments",
+      "composer-full",
+      "composer-inline",
+      "composer-recipients",
+      "composer-toolbar",
+      "contact-card",
+      "context-menu",
+      "dialog",
+      "dropdown-menu",
+      "error-state",
+      "folder-tree",
+      "inbox-list",
+      "inbox-row",
+      "invite-card",
+      "junk-banner",
+      "label-pill",
+      "list-header",
+      "message-card",
+      "message-header",
+      "notifications-desktop",
+      "quick-filters",
+      "reader-split",
+      "remote-content-banner",
+      "row-hover-actions",
+      "row-selected",
+      "search-bar",
+      "security-indicator",
+      "sidebar",
+      "sidebar-account-switcher",
+      "sidebar-item",
+      "sidebar-section",
+      "sync-status",
+      "tab-bar",
+      "thread-view",
+      "tooltip",
+      "views-list"
+    ]
+  },
+  {
+    "id": "fig:Ml8zBe:1:630",
+    "source": "figma",
+    "label": "Cover",
+    "url": "https://www.figma.com/design/Ml8zBe3wwjOxmqbBl4WYl3?node-id=1-630",
+    "file_key": "Ml8zBe3wwjOxmqbBl4WYl3",
+    "node_id": "1:630",
+    "description": "Presents a promotional preview of the Notion-inspired design highlighting its two screens.",
+    "kind": "cover",
+    "usage_rows": [
+      "U18"
+    ],
+    "surfaces": []
+  },
+  {
+    "id": "fig:b8rhGY:14366:8",
+    "source": "figma",
+    "label": "Components / Notion Wallpapers",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14366-8",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14366:8",
+    "description": "Contains seven reusable wallpaper components for phone screens and call backgrounds.",
+    "kind": "wallpaper",
+    "usage_rows": [
+      "U17"
+    ],
+    "surfaces": [
+      "calendar-week",
+      "empty-state",
+      "onboarding-welcome"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:10",
+    "source": "figma",
+    "label": "Components / Ecommerce Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-10",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:10",
+    "description": "Contains 15 ecommerce illustration components in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U3"
+    ],
+    "surfaces": [
+      "composer-full",
+      "empty-state",
+      "send-button-menu",
+      "toast"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:9",
+    "source": "figma",
+    "label": "Components / Notion Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-9",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:9",
+    "description": "Contains 15 illustration components depicting people, objects, and ideas in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:8",
+    "source": "figma",
+    "label": "Components / Office Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-8",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:8",
+    "description": "Contains 15 workplace illustration components in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:11",
+    "source": "figma",
+    "label": "Components / Notion Icons",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-11",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:11",
+    "description": "Contains 194 reusable icon components with regular and duotone variants.",
+    "kind": "icon-set",
+    "usage_rows": [
+      "U1"
+    ],
+    "surfaces": [
+      "*"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14366:74",
+    "source": "figma",
+    "label": "Catalog / Notion Wallpapers",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14366-74",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14366:74",
+    "description": "Showcases seven ready-to-use wallpapers, including five phone wallpapers and two call backgrounds.",
+    "kind": "wallpaper",
+    "usage_rows": [
+      "U17"
+    ],
+    "surfaces": [
+      "calendar-week",
+      "empty-state",
+      "onboarding-welcome"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:14",
+    "source": "figma",
+    "label": "Catalog / Ecommerce Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-14",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:14",
+    "description": "Showcases 15 sample illustrations covering shopping, payments, marketing, and delivery in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U3"
+    ],
+    "surfaces": [
+      "composer-full",
+      "empty-state",
+      "send-button-menu",
+      "toast"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:13",
+    "source": "figma",
+    "label": "Catalog / Notion Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-13",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:13",
+    "description": "Showcases 15 sample illustrations of people, objects, and ideas with regular and duotone versions displayed side by side.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:12",
+    "source": "figma",
+    "label": "Catalog / Office Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-12",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:12",
+    "description": "Showcases 15 sample workplace illustrations covering collaboration, productivity, and business in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14363:15",
+    "source": "figma",
+    "label": "Catalog / Notion Icons",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14363-15",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14363:15",
+    "description": "Organizes 194 sample icons into themed categories with regular and duotone versions.",
+    "kind": "icon-set",
+    "usage_rows": [
+      "U1"
+    ],
+    "surfaces": [
+      "*"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14367:188",
+    "source": "figma",
+    "label": "Full packs / The bundle",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14367-188",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14367:188",
+    "description": "Presents the complete bundle of 1,120 icons and 457 illustrations, totaling 3,154 files, with a purchase link and format details.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U18"
+    ],
+    "surfaces": []
+  },
+  {
+    "id": "fig:b8rhGY:14367:105",
+    "source": "figma",
+    "label": "Full packs / Ecommerce Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14367-105",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14367:105",
+    "description": "Previews the full Ecommerce Club pack of 156 illustrations in two styles through four contact sheets and a purchase link.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U3"
+    ],
+    "surfaces": [
+      "composer-full",
+      "empty-state",
+      "send-button-menu",
+      "toast"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14367:73",
+    "source": "figma",
+    "label": "Full packs / Notion Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14367-73",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14367:73",
+    "description": "Previews the full Notion Club pack of 150 illustrations in two styles through four contact sheets and a purchase link.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14367:41",
+    "source": "figma",
+    "label": "Full packs / Office Club",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14367-41",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14367:41",
+    "description": "Previews the full Office Club pack of 151 illustrations in two styles through four contact sheets and a purchase link.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14367:163",
+    "source": "figma",
+    "label": "Full packs / Notion Icons",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14367-163",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14367:163",
+    "description": "Previews the full collection of 1,120 icons in regular and duotone styles through 32 contact sheets and a purchase link.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U1"
+    ],
+    "surfaces": [
+      "*"
+    ]
+  },
+  {
+    "id": "fig:b8rhGY:14391:3",
+    "source": "figma",
+    "label": "Thumbnail / Notion Icons",
+    "url": "https://www.figma.com/design/b8rhGYoOwpIPeweToOxiUl?node-id=14391-3",
+    "file_key": "b8rhGYoOwpIPeweToOxiUl",
+    "node_id": "14391:3",
+    "description": "Displays a promotional cover featuring a selection of hand-drawn icons, the 2,240-file count, and the collection\u2019s website address.",
+    "kind": "icon-set",
+    "usage_rows": [
+      "U1"
+    ],
+    "surfaces": [
+      "*"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2975:2",
+    "source": "figma",
+    "label": "Components / Notion Wallpapers",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2975-2",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2975:2",
+    "description": "Contains seven reusable wallpaper components for phone screens and call backgrounds.",
+    "kind": "wallpaper",
+    "usage_rows": [
+      "U17"
+    ],
+    "surfaces": [
+      "calendar-week",
+      "empty-state",
+      "onboarding-welcome"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:5",
+    "source": "figma",
+    "label": "Components / Notion Icons",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-5",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:5",
+    "description": "Contains 194 reusable icon components in regular and duotone styles.",
+    "kind": "icon-set",
+    "usage_rows": [
+      "U1"
+    ],
+    "surfaces": [
+      "*"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:4",
+    "source": "figma",
+    "label": "Components / Ecommerce Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-4",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:4",
+    "description": "Contains 15 reusable ecommerce illustration components in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U3"
+    ],
+    "surfaces": [
+      "composer-full",
+      "empty-state",
+      "send-button-menu",
+      "toast"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:3",
+    "source": "figma",
+    "label": "Components / Notion Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-3",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:3",
+    "description": "Contains 15 reusable illustration components depicting people, objects, and ideas in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:2",
+    "source": "figma",
+    "label": "Components / Office Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-2",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:2",
+    "description": "Contains 15 reusable workplace illustration components in regular and duotone styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2976:53",
+    "source": "figma",
+    "label": "Catalog / Notion Wallpapers",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2976-53",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2976:53",
+    "description": "Showcases seven wallpapers, including five phone wallpapers and two call backgrounds.",
+    "kind": "wallpaper",
+    "usage_rows": [
+      "U17"
+    ],
+    "surfaces": [
+      "calendar-week",
+      "empty-state",
+      "onboarding-welcome"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:9",
+    "source": "figma",
+    "label": "Catalog / Notion Icons",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-9",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:9",
+    "description": "Organizes the 194-icon sample into categories with regular and duotone previews.",
+    "kind": "icon-set",
+    "usage_rows": [
+      "U1"
+    ],
+    "surfaces": [
+      "*"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:8",
+    "source": "figma",
+    "label": "Catalog / Ecommerce Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-8",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:8",
+    "description": "Showcases 15 ecommerce illustrations covering shopping, payments, marketing, and delivery in both styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U3"
+    ],
+    "surfaces": [
+      "composer-full",
+      "empty-state",
+      "send-button-menu",
+      "toast"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:7",
+    "source": "figma",
+    "label": "Catalog / Notion Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-7",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:7",
+    "description": "Showcases 15 general-purpose illustrations for Notion pages with side-by-side regular and duotone previews.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2972:6",
+    "source": "figma",
+    "label": "Catalog / Office Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2972-6",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2972:6",
+    "description": "Showcases 15 workplace illustrations covering collaboration, productivity, and office life in both styles.",
+    "kind": "illustration-set",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2977:182",
+    "source": "figma",
+    "label": "Full packs / The bundle",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2977-182",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2977:182",
+    "description": "Presents the complete bundle of 1,120 icons and 457 illustrations with supported formats and a purchase link.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U18"
+    ],
+    "surfaces": []
+  },
+  {
+    "id": "fig:BcnycV:2977:157",
+    "source": "figma",
+    "label": "Full packs / Notion Icons",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2977-157",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2977:157",
+    "description": "Previews the full 1,120-icon collection through 32 contact sheets and provides format, compatibility, and purchase information.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U1"
+    ],
+    "surfaces": [
+      "*"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2977:99",
+    "source": "figma",
+    "label": "Full packs / Ecommerce Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2977-99",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2977:99",
+    "description": "Previews the full 156-illustration ecommerce collection through four contact sheets and provides purchase information.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U3"
+    ],
+    "surfaces": [
+      "composer-full",
+      "empty-state",
+      "send-button-menu",
+      "toast"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2977:67",
+    "source": "figma",
+    "label": "Full packs / Notion Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2977-67",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2977:67",
+    "description": "Previews the full 150-illustration Notion Club collection through four contact sheets and provides purchase information.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "fig:BcnycV:2977:35",
+    "source": "figma",
+    "label": "Full packs / Office Club",
+    "url": "https://www.figma.com/design/BcnycVvAUUqb8VXxhQcnpE?node-id=2977-35",
+    "file_key": "BcnycVvAUUqb8VXxhQcnpE",
+    "node_id": "2977:35",
+    "description": "Previews the full 151-illustration workplace collection through four contact sheets and provides purchase information.",
+    "kind": "pack-preview",
+    "usage_rows": [
+      "U2"
+    ],
+    "surfaces": [
+      "ai-chat",
+      "ai-digest",
+      "ai-summary",
+      "contacts-list",
+      "empty-state",
+      "error-state",
+      "loading-state",
+      "onboarding-welcome",
+      "search-results"
+    ]
+  },
+  {
+    "id": "shot:screenshots/23c9bd19-af33-4e56-9769-9d97d0c1b292.webp",
+    "source": "screenshot",
+    "label": "23c9bd19-af33-4e56-9769-9d97d0c1b292",
+    "path": "design/references/screenshots/23c9bd19-af33-4e56-9769-9d97d0c1b292.webp",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/Notion-Mail-on-the-iOS-AppStore.webp",
+    "source": "screenshot",
+    "label": "Notion-Mail-on-the-iOS-AppStore",
+    "path": "design/references/screenshots/Notion-Mail-on-the-iOS-AppStore.webp",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/Notion-command-bar.jpg",
+    "source": "screenshot",
+    "label": "Notion-command-bar",
+    "path": "design/references/screenshots/Notion-command-bar.jpg",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/action-view (1).webp",
+    "source": "screenshot",
+    "label": "action-view (1)",
+    "path": "design/references/screenshots/action-view (1).webp",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/action-view.webp",
+    "source": "screenshot",
+    "label": "action-view",
+    "path": "design/references/screenshots/action-view.webp",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/images (1).jpeg",
+    "source": "screenshot",
+    "label": "images (1)",
+    "path": "design/references/screenshots/images (1).jpeg",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/images.jpeg",
+    "source": "screenshot",
+    "label": "images",
+    "path": "design/references/screenshots/images.jpeg",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/images.png",
+    "source": "screenshot",
+    "label": "images",
+    "path": "design/references/screenshots/images.png",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/interface.jpg",
+    "source": "screenshot",
+    "label": "interface",
+    "path": "design/references/screenshots/interface.jpg",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/notion-calendar.jpg",
+    "source": "screenshot",
+    "label": "notion-calendar",
+    "path": "design/references/screenshots/notion-calendar.jpg",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/notion-mail-03-filter.png",
+    "source": "screenshot",
+    "label": "notion-mail-03-filter",
+    "path": "design/references/screenshots/notion-mail-03-filter.png",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/notion-mail-09-side-view.png",
+    "source": "screenshot",
+    "label": "notion-mail-09-side-view",
+    "path": "design/references/screenshots/notion-mail-09-side-view.png",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  }
+]

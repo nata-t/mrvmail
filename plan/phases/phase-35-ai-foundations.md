@@ -29,6 +29,7 @@ resumable background job.
 - [ ] **User decision:** whether the embedding backfill covers all mail or only the last N years by default (step 35.4.1 reads `ai.embedding.max_age_days`). Record it in decision 0083.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 35` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -65,6 +66,10 @@ progress. Providers, policy, redaction and the request log are **new**.
 | `toast` | 35.5.7 | "AI data deleted" |
 
 Sections without a reference follow `settings-row` and get a `missing-reference` entry.
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 35` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U8** AI presentation (Notion Ai, Pricing); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -451,6 +456,7 @@ Command: `just test` (plus `cargo bench -p mrv-bench vector_knn` once for 35.3.1
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references for `ai-settings` sections).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-35/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

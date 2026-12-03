@@ -36,6 +36,7 @@ the same hooks and indicator that Phase 25 built for OpenPGP.
 - [ ] **User decision:** whether to bundle Mozilla's email-trusted root CAs (MPL-2.0 data from CCADB) or rely only on certificates the user trusts. Recorded in 0064.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 26` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -71,6 +72,10 @@ the same hooks and indicator that Phase 25 built for OpenPGP.
 | `message-header` | 26.2.6 | Where the indicator sits |
 | `dialog` | 26.4.1 | PKCS#12 password prompt, trust confirmation |
 | `composer-toolbar` | 26.3.5 | Technology shown next to the lock |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 26` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U5** document layout (Page 1, Page 2, Wikis); **U6** right side panel (Page 2); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -215,6 +220,7 @@ Fixture certificates expire. Tests verify at a fixed time read from
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-26/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

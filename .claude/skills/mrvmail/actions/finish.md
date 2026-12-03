@@ -12,6 +12,9 @@
    - Remove dead code and debug logging. Every remaining TODO names a future step.
    - Record decisions in `plan/decisions/NNNN-*.md` (status Accepted) and plan
      changes in `PLAN-CHANGES.md`.
+   - Design provenance audit: `check_work.py` passes, every UI `.tsx` names its
+     references, and no screen was invented where the library had one. Extend
+     `usage-map.md` with new uses.
    - Update `design/references/catalog.md`: accepted differences and missing
      references.
    - Take demo screenshots into `learn/phase-NN/src/images/` and fill

@@ -3,3 +3,6 @@ COMMANDS.md
 
 # Skill script caches
 __pycache__/
+
+# Cached Figma thumbnails for the Design Preview library browser
+design/references/cache/

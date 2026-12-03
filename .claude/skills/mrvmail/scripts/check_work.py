@@ -12,6 +12,7 @@ import re
 import sys
 
 from common import ROOT, phase_file, steps
+from ui_rules import ui_problems
 
 SRC_DIRS = ["apps", "crates", "tools"]
 SKIP_PARTS = {"node_modules", "target", "dist", ".git", "primitives", "fuzz"}
@@ -19,7 +20,6 @@ ALLOWLIST = ROOT / "tools" / "check-file-sizes" / "allowlist.txt"
 REPO_PATH_RE = re.compile(r"`((?:apps|crates|tools|learn|design|bench|docs)/[^`*<>{} ]+)`")
 FORBIDDEN_SHARED = re.compile(r"src/shared/(utils|components|hooks|lib)(/|$)")
 DEEP_FEATURE_IMPORT = re.compile(r"""from ['"]@/features/([a-z0-9-]+)/[^'"]+['"]""")
-RAW_DESIGN_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|-\[[^\]]+\]")
 BARE_TODO = re.compile(r"TODO(?!\(phase-\d)")
 
 
@@ -50,7 +50,7 @@ def check_file(path, rel):
         problems.append(f"{code_lines(text)} code lines (limit {limit})")
     if FORBIDDEN_SHARED.search(rel):
         problems.append("forbidden shared/ folder (rules §5)")
-    problems += feature_rules(rel, text)
+    problems += feature_rules(rel, text) + ui_problems(rel, text)
     if path.suffix == ".rs" and not is_test(rel) and "#[cfg(test)]" not in text:
         if re.search(r"\.(unwrap|expect)\(", text):
             problems.append("unwrap()/expect() in non-test Rust (rules §4)")
@@ -67,15 +67,9 @@ def feature_rules(rel, text):
     for other in DEEP_FEATURE_IMPORT.findall(text):
         if other != own:
             problems.append(f"deep import into feature '{other}' (use its index.ts)")
-    if rel.endswith((".tsx", ".ts")) and RAW_DESIGN_VALUE.search(strip_comments(text)):
-        problems.append("raw color or arbitrary Tailwind value in a feature (use tokens)")
     if re.search(r":\s*any\b|<any>|as any\b", text):
         problems.append("`any` type (rules §4)")
     return problems
-
-
-def strip_comments(text):
-    return re.sub(r"//.*|/\*.*?\*/", "", text, flags=re.S)
 
 
 def ticked_paths(num):

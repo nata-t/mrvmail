@@ -29,6 +29,7 @@ account's local folders and runs through the Phase 16 filters.
 - [ ] Decision 0051 (POP3 client implementation) is recorded in 20.1.1 before any client code.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 20` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -56,6 +57,10 @@ account's local folders and runs through the Phase 16 filters.
 | `settings-modal` | 20.5.2 | Account settings page, "Server" section |
 | `remote-content-banner` | 20.5.3 | Shape reference for the "Download the rest" banner |
 | `sync-status` | 20.5.4 | "Checking mail", "Downloading 3 of 12", errors |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 20` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U7** welcome and sign-in (Sign Up, Homepage, Personal Use); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise); **U12** integrations (Connection, Make Integration).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -367,6 +372,7 @@ Command: `just test` (plus `cargo nextest run -p mrv-pop3 -p mrv-sync pop3`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (the `pop3_uidl` table; the two POP3 filter actions; `deferred_to_account` added to the parking lot).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-20/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

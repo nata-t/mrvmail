@@ -18,8 +18,17 @@ Things that are easy to get wrong:
   Never create app-wide `components/`, `hooks/`, `lib/` or `utils/` folders.
 - **Keep code small.** Files stay ≤ 200 lines and functions ≤ 40 lines. Tooling
   enforces this.
-- **UI uses design-system tokens and customized shadcn primitives only.** Open the
-  cited design references before every UI step.
+- **Design-first, from the reference library.** Before any UI work, run
+  `python3 .claude/skills/mrvmail/scripts/design.py refs <phase>` and open those
+  Figma frames and screenshots. [`design/references/usage-map.md`](design/references/usage-map.md)
+  says what to use where:
+  - Notion Icons for every icon;
+  - library illustrations for empty, error and onboarding states;
+  - Notion page layouts for documents and sidebars.
+
+  Build with design-system tokens and customized shadcn primitives only. Every UI
+  `.tsx` starts with `// design-ref: …`. Never invent a look the library already
+  has.
 - **Every phase ends with a visible feature and its learning site** (`learn/phase-NN/`).
 - **You may add phases and steps.** Log every plan change in `plan/PLAN-CHANGES.md`.
 

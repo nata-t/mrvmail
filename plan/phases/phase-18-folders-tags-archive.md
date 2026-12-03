@@ -32,6 +32,7 @@ that garbage-collects blobs and expunges.
 - [ ] The fake IMAP server supports `CREATE`, `RENAME`, `DELETE`, `SUBSCRIBE`, `UNSUBSCRIBE` and the `ALREADYEXISTS`/`NONEXISTENT` response codes (add them in 18.1.2 if missing).
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 18` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -69,6 +70,10 @@ that garbage-collects blobs and expunges.
 | `settings-modal`, `settings-row` | 18.3.3, 18.4.5, 18.5.4 | Tags page, archive options, retention section |
 | `toast` | 18.1.7, 18.4.4, 18.5.7 | Op failure, archive result, compaction result |
 | `loading-state` | 18.5.6 | Compaction progress |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 18` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U5** document layout (Page 1, Page 2, Wikis); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -224,6 +229,7 @@ Command: `just test` (plus `just bench blob_gc`)
 - [ ] Remove dead code, debug logging and stray `TODO`s; `TODO(phase-18.4.1)` from Phase 11 is gone; each remaining TODO names a future step.
 - [ ] Record decisions 0047–0049 and plan changes in `plan/PLAN-CHANGES.md`, including the new `pending_ops` kinds, the 1801 index for 06-data-model, and the tag-key change from Phase 11.8.4.
 - [ ] Update `design/references/catalog.md` (folder-tree drag states, tag palette, accepted differences).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-18/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary (folder op, UIDVALIDITY, granularity, retention, blob GC, grace period).
 - [ ] Mark the phase done in `plan/README.md`.

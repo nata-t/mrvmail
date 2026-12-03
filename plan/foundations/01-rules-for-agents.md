@@ -120,23 +120,85 @@ version:
   a crate are split by sub-domain. Another crate only uses what `lib.rs`
   re-exports.
 
-## 6. UI work: always from the design references
+## 6. UI work: design-first, from the reference library
 
-- **Before any UI step, open every reference the step names** in
-  `design/references/`. Use the catalogue in `design/references/catalog.md`
-  ([07-design-language.md](07-design-language.md)).
+The user keeps a large reference library in `design/references/`:
+
+- Figma links in `figma-links.md`: Notion app pages, Notion-inspired documents,
+  the Notion website, the **Notion Icons** set, the **Notion Club / Office Club /
+  Ecommerce Club** illustrations, and wallpapers;
+- screenshots in `screenshots/`.
+
+**The app must look designed from this library, never invented.** Generic,
+made-up UI is a defect, the same as a failing test.
+
+**Before any UI step:**
+
+1. Run `python3 .claude/skills/mrvmail/scripts/design.py refs <phase>`. It lists,
+   for every surface in the phase, the usage-map rows, Figma entries and
+   screenshots to use.
+2. Read [`design/references/usage-map.md`](../../design/references/usage-map.md)
+   for the rows that apply, and `design/references/catalog.md` for measurements
+   and accepted differences.
+3. Open the actual references:
+   - Figma frames through the Figma tools (`design.py figma <label>` gives the
+     `fileKey` and `nodeId`), using `get_design_context`, `get_screenshot` and
+     `get_variable_defs`;
+   - the screenshots themselves.
+
+   Pull exact values from Figma whenever you can.
+
+**While building:**
+
+- **Reuse first.** Look in this order:
+  1. a design-system component that already exists;
+  2. a matching library reference;
+  3. a close reference you adapt.
+
+  Invent only when all three fail. Then add a `missing-reference` entry to the
+  catalogue and tell the user.
+- **Use the library for more than mail screens:**
+  - **Icons** come only from Notion Icons (usage row U1), through the
+    design-system `<Icon>`. No other icon package.
+  - **Empty, error, success and first-run states** use library illustrations
+    (U2, U3). Never leave them blank or generic.
+  - **Document, sidebar and side-panel layouts** come from the Notion page
+    references (U4–U6).
+  - **Onboarding, account connection, AI, settings, forms, integrations and
+    import screens** come from the matching website pages (U7–U16).
 - **Build only from design-system tokens and components** in
   `apps/desktop/src/shared/design-system/`.
   - No hard-coded colors, sizes, radii or fonts in feature code.
-  - If something is missing, add it to the design system first, with a preview
-    entry.
-- **Compare the result with the reference** using the overlay tool in the Design
-  Preview tab (Phase 2.6). Record any differences you accept in the catalogue.
-- **If a surface has no reference yet**, follow the nearest one. Add a
-  `missing-reference` entry to the catalogue and tell the user in your phase
-  summary.
+  - If something is missing, add it to the design system first (taken from a
+    reference), with a preview entry.
+- **Record where each UI file came from.** Every UI `.tsx` starts with
+  `// design-ref: <surface-ids> | <usage rows or library ids>`, for example
+  `// design-ref: inbox-row | U4 fig:Ml8zBe:1:132, U1`.
+- **Avoid these signs of unreferenced UI** unless a reference shows them:
+  - gradients or gradient text,
+  - glass or blur panels,
+  - purple or indigo defaults,
+  - emoji as icons,
+  - pulsing or bouncing attention effects,
+  - default-looking shadcn components,
+  - centered "hero card" layouts,
+  - placeholder illustrations.
+- **Copy patterns, not the brand.** Never ship Notion's logo, wordmark, product
+  names, marketing copy, customer logos or people's photos.
+- **Respect licensing.** Ship only assets the user has rights to (decision 0013,
+  `OPEN-QUESTIONS.md`).
+
+**After building:**
+
+- **Compare the result with the reference** using the Design Preview overlay
+  (Phase 2.6). Record accepted differences in the catalogue.
+- **Run the checks.**
+  - `check_work.py` and the edit hook check provenance, icon imports, raw values
+    and the signs above. A failure means fixing the file, not silencing the check.
+  - If the `unslop` or `impeccable` skills are available, run them as a second
+    review. The references always win over their advice.
 - **shadcn/ui is required.** Primitives come from the shadcn CLI and are then
-  customized in the design system. Never install a second component library.
+  customized to the references. Never install a second component library.
 
 ## 7. Tests are part of every step
 

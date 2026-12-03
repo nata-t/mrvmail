@@ -39,9 +39,18 @@ Check these in the code changed by this phase (`git diff --stat <phase start>..H
   shared parent.
 - **Readability.** Small functions, domain names, why-comments with Thunderbird
   or RFC links. No dead or commented-out code.
-- **UI.** Tokens and design-system components only. Compare against the cited
-  references, using the overlay when the app runs. The catalogue records any
-  accepted differences.
+- **UI, design-first.**
+  - Every UI `.tsx` has a `design-ref` line, and the references it names
+    really match what was built. Open them and compare.
+  - Icons come only from the Notion Icons export.
+  - Empty, error and first-run states use library illustrations.
+  - Documents, side panels, settings, forms and onboarding follow the
+    usage-map rows for their surfaces.
+  - Tokens and design-system components only; no signs of invented UI.
+  - Compare against the references with the overlay when the app runs; the
+    catalogue records accepted differences.
+  - Flag any screen that could have used a library reference but didn't. That
+    is a **major** finding.
 - **Rust.** Typed errors. No unwrap. Protocol crates don't touch the store.
   Crates depend only on lower layers (`02-architecture.md`).
 - **Data.** Migrations match the phase's DDL and naming, and no committed

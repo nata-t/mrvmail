@@ -29,6 +29,7 @@ grouping and sorting, kept fast by a `view_hits` cache.
 - [ ] **User action:** at least two accounts are added for the manual checks (any two IMAP accounts; Phase 6/7).
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 12` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -68,6 +69,10 @@ grouping and sorting, kept fast by a `view_hits` cache.
 | `date-group-header`, `inbox-list` | 12.5.3, 12.5.4 | Group headers with counts, collapsed state |
 | `empty-state` | 12.4.5 | A view with no matches |
 | `label-pill` | 12.4.2 | Tag values inside condition rows |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 12` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U5** document layout (Page 1, Page 2, Wikis); **U10** forms (Contact Sales); **U15** grouped lists (Careers); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -345,6 +350,7 @@ Command: `just test` (plus `just e2e` and `cargo run -p mrv-bench -- unified-inb
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots (switcher, unified inbox, view editor, grouped list) into `learn/phase-12/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

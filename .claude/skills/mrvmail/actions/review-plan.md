@@ -30,8 +30,14 @@ Do this for each phase reviewed.
   - Add what's missing.
 - **Data.** Does the DDL match `06-data-model.md`'s migration index? Is the
   index updated for new tables?
-- **Design.** Does every UI step have Design refs? Are the surfaces real? Does
-  the catalogue cover them? List any that are missing.
+- **Design.**
+  - Does every UI step have Design refs, and are the surfaces real?
+  - Does `design.py refs N` find usage-map rows for every surface? Add rows for
+    surfaces with none.
+  - Do steps that build empty, error, onboarding, settings, AI or import
+    screens name the library entries to use (illustrations, website pages)?
+    Sharpen steps that would let an agent invent a look.
+  - Are new library entries (from `design.py build`) mapped?
 - **Tests.** Does each behavior have an automated test, and are ported
   Thunderbird tests named?
 - **Learning site.** Does it have one page per topic? Do the pages cover the

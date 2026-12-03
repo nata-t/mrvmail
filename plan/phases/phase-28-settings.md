@@ -32,6 +32,7 @@ it, plus density and font size, customizable shortcuts and settings search.
 - [ ] List every settings key used so far: `rg -n "settings\.(get|set)\(" crates apps/desktop/src` and keep the list for 28.2.4.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 28` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -69,6 +70,10 @@ it, plus density and font size, customizable shortcuts and settings search.
 | `signature-editor` | 28.3.8 | Reused on the identity page |
 | `dialog` | 28.5.4 | Conflict confirmation |
 | `inbox-list` | 28.4.3 | Density check |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 28` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise); **U14** help lists (Guides).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -252,6 +257,7 @@ Command: `just test` (plus `just e2e`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (sub-phase 28.6 was added beyond the roadmap; add it to `ROADMAP.md`).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-28/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

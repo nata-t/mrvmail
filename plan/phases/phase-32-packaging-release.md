@@ -26,11 +26,13 @@ diagnostics story and a repeatable release workflow.
 - [ ] **User action:** generate the updater signing key pair on your own machine: `pnpm -C apps/desktop tauri signer generate -w ~/.tauri/mrvmail-updater.key`. Keep the private key and its password **outside the repo** (a password manager). Give the agent only the **public key** text. Agents never read, copy or handle the private key.
 - [ ] **User action:** add two GitHub Actions secrets in the repo settings: `TAURI_SIGNING_PRIVATE_KEY` (the key file content) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Agents do not enter secrets.
 - [ ] **User decision (made in 32.1.1):** package formats, decision 0072.
+- [ ] **User decision:** you hold shipping rights for the Notion Icons and Notion/Office/Ecommerce Club illustration packs used in the app (decision 0013). Without them, the release can't ship those assets; replace them first.
 - [ ] **User action:** an app icon exists as `design/brand/icon.svg` (square, at least 1024 px). If there is none, ask the user for one before 32.1.2.
 - [ ] **User decision (made in 32.4.1):** crash and log reporting, decision 0074. The default is local export only.
 - [ ] Tools installed: `rpmbuild` (for `.rpm`), `flatpak` and `flatpak-builder` with the `org.gnome.Platform` runtime that matches the WebKitGTK version Tauri needs, `appstreamcli`, `desktop-file-validate`.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 32` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -59,6 +61,10 @@ diagnostics story and a repeatable release workflow.
 | `dialog` | 32.3.4, 32.4.3 | Changelog dialog; bundle preview before export or upload |
 | `loading-state` | 32.3.4 | Download progress |
 | `error-state` | 32.3.4 | Update failed, with a manual download link |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 32` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -177,6 +183,19 @@ approval, and the update between them works.
   **Check:** `act -j build --dryrun` or review by eye; YAML lint passes.
 - [ ] **32.5.4 Write the release checklist** `docs/release/checklist.md`: CI green on `main`; `just bench-report` all passing; `just release-smoke` passing; migrations tested from the previous release's data dir (`tools/release/upgrade-test.sh <old-appimage>` imports a fixture with the old version, then opens it with the new one); changelog read by a human; version bumped; tag created; **ask the user before pushing the tag**; draft release checked (assets, `latest.json`, signatures, checksums); **ask the user before publishing**; after publishing, a v(N−1) install updates to vN.
   **Check:** the checklist exists and `upgrade-test.sh` runs locally.
+- [ ] **32.5.4a Add the design asset gate.**
+  - Write `tools/release/check-design-assets.py`. It fails when:
+    - decision 0013 doesn't say the user holds shipping rights for the Notion
+      Icons and Club illustration packs;
+    - any file under `shared/design-system/icons/` or `illustrations/` has no
+      entry in `design/references/asset-licenses.md` (source, pack, license);
+    - the bundle contains Notion brand material: logo or wordmark SVGs, or the
+      strings "Notion" or "Notion Mail" in UI text catalogs.
+  - Add it to `docs/release/checklist.md` and to the release workflow, before
+    the build.
+
+  **Check:** removing a row from `asset-licenses.md` makes the script fail; with
+  every row present, it passes.
 - [ ] **32.5.5 Release v0.1.0.** Follow the checklist. Ask the user before pushing the tag and again before publishing the draft. Install the AppImage from the published release on a clean user account.
   **Check:** the release page shows AppImage, `.deb`, `.rpm`, `.sig` files, `latest.json` and `SHA256SUMS`.
 - [ ] **32.5.6 Release v0.1.1 and watch the update.** Make a small visible change (for example the About page credits), run the checklist again, ask before pushing and publishing. On the v0.1.0 install, wait for the check or click "Check now".
@@ -247,6 +266,7 @@ Command: `just test` (plus `just release-smoke`, `just e2e`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (new `packaging/` and `docs/release/` folders, the parking-lot link).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references for the update and diagnostics UIs).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots (update toast, About page, bundle preview) into `learn/phase-32/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

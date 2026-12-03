@@ -37,6 +37,7 @@ Also export all mrvmail data to a zip and restore it.
 - [ ] **User action (optional):** a real Thunderbird profile to try by hand. Never commit it; real profiles hold private mail.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 29` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -67,14 +68,19 @@ Also export all mrvmail data to a zip and restore it.
 
 | Surface | Used in steps | Notes |
 |---|---|---|
-| `account-connect` | 29.6.2–29.6.4 | The multi-step flow layout: source, profile, items, summary, progress, done |
+| `import-wizard`, `account-connect` | 29.6.2–29.6.4 | The multi-step flow: source, profile, items, summary, progress, done. Story and comparison from Switch from Evernote (U13); step layout like `account-connect` |
 | `settings-row` | 29.6.3, 29.7.3 | Item checkboxes with counts; export options |
 | `loading-state` | 29.6.4 | Progress |
 | `dialog` | 29.7.3 | Export passphrase prompt, restore confirmation |
 | `empty-state` | 29.6.2 | No profiles found |
 
-There is no Notion reference for an import wizard. Follow `account-connect`,
-and add a `missing-reference` entry for `import-wizard` in the catalogue.
+The import wizard builds on the "Switch from Evernote" page (usage row U13).
+If its steps need states that page doesn't show, add a `missing-reference`
+entry for `import-wizard` in the catalogue.
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 29` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U7** welcome and sign-in (Sign Up, Homepage, Personal Use); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U12** integrations (Connection, Make Integration); **U13** migration flow (Switch from Evernote); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -171,9 +177,9 @@ from a Thunderbird backup file.
 **Outcome:** A guided wizard runs the whole import and ends with a clear report.
 
 - [ ] **29.6.1 Orchestrate the run.** `crates/mrv-import/src/thunderbird/run.rs`: `fn plan_import(source, items) -> ImportPlan` (counts for the summary, no writes) and the job `import.thunderbird` that runs accounts, tags, filters, address books, OpenPGP keys and local folders in that order, writes `import_runs`, emits `JobProgress`, and stores the `ImportReport`. `CoreService` methods `import.find_profiles`, `import.plan`, `import.start`, `import.report(run_id)`; Tauri commands in `src-tauri/src/features/import/commands.rs` using path grants (Phase 27.2.4). CLI `mrv import-thunderbird <path> [--items …]`. **Check:** `cargo run -p mrv-cli -- import-thunderbird crates/mrv-testkit/fixtures/tb-profile --data-dir .devdata` prints the report.
-- [ ] **29.6.2 Source and profile steps.** `apps/desktop/src/features/import-wizard/` (standard layout), opened from the command palette, the empty-account onboarding screen and Settings: `steps/source-step.tsx` (Thunderbird profile, Thunderbird export zip, mrvmail backup, mailbox files from Phase 4), `steps/profile-step.tsx` (found profiles, "Choose a folder…", "Choose a zip…"), `import-wizard.store.ts` for step history and back (`aboutImport.js` `updateSteps`, `backTo`). **Design refs:** `account-connect`, `empty-state`. **Check:** `just test-web`.
+- [ ] **29.6.2 Source and profile steps.** `apps/desktop/src/features/import-wizard/` (standard layout), opened from the command palette, the empty-account onboarding screen and Settings: `steps/source-step.tsx` (Thunderbird profile, Thunderbird export zip, mrvmail backup, mailbox files from Phase 4), `steps/profile-step.tsx` (found profiles, "Choose a folder…", "Choose a zip…"), `import-wizard.store.ts` for step history and back (`aboutImport.js` `updateSteps`, `backTo`). **Design refs:** `import-wizard`, `account-connect`, `empty-state`. **Check:** `just test-web`.
 - [ ] **29.6.3 Items and summary steps.** `steps/items-step.tsx`: checkboxes for accounts and settings, address books, local mail, filters and tags, OpenPGP public keys, calendars, each with the count from `plan_import`; unsupported items disabled with a reason (`SUPPORTED_ITEMS`). `steps/summary-step.tsx` lists what will be created and what will be skipped. **Design refs:** `account-connect`, `settings-row`. **Check:** `just test-web`.
-- [ ] **29.6.4 Progress and done steps.** `steps/progress-step.tsx` follows the job's progress events. `steps/done-step.tsx` shows the report: counts, warnings, "Sign in again" rows per account (each opens the Phase 6.6/7.5 sign-in for that account) with the reason from decision 0069 in two sentences, and the secret-keys note. **Design refs:** `account-connect`, `loading-state`. **Check:** Playwright `apps/desktop/e2e/import-wizard.spec.ts` walks all steps with `MockTransport`; manual checks 1–4.
+- [ ] **29.6.4 Progress and done steps.** `steps/progress-step.tsx` follows the job's progress events. `steps/done-step.tsx` shows the report: counts, warnings, "Sign in again" rows per account (each opens the Phase 6.6/7.5 sign-in for that account) with the reason from decision 0069 in two sentences, and the secret-keys note. **Design refs:** `import-wizard`, `account-connect`, `loading-state`. **Check:** Playwright `apps/desktop/e2e/import-wizard.spec.ts` walks all steps with `MockTransport`; manual checks 1–4.
 - [ ] **29.6.5 Commit.** `feat(import-wizard): add thunderbird import wizard`.
 
 ### 29.7 Export
@@ -248,6 +254,7 @@ Command: `just test` (plus `cargo nextest run -p mrv-import`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (sub-phase 29.5a was added beyond the roadmap; add it to `ROADMAP.md`).
 - [ ] Update `design/references/catalog.md` (accepted differences, the `import-wizard` missing reference).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-29/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

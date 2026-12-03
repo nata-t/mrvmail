@@ -31,6 +31,7 @@ a local calendar, which Phase 24 turns into a full calendar.
 - [ ] Decision 0054 (vCard crate) is recorded. If it chose `calcard`, 23.2.1 starts from it.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 23` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -59,6 +60,10 @@ a local calendar, which Phase 24 turns into a full calendar.
 | `dialog` | 23.4.4 | Identity choice when no identity matches |
 | `toast` | 23.4.5 | "Reply sent" / "Reply queued (offline)" |
 | `inbox-row` | 23.3.5 | Small calendar marker on rows that hold an invitation |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 23` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U6** right side panel (Page 2).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -375,6 +380,7 @@ Command: `just test` (plus `cargo nextest run -p mrv-calendar` and `just e2e`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (`calendars` and `events` move from Phase 24 to `2301_calendar_core.sql`; COUNTER and REFRESH stay unsupported).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-23/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

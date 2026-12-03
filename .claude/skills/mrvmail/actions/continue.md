@@ -20,8 +20,15 @@ Repeat for each step.
 1. **Read the step**: paths, names, behavior, source, **Check:**.
 2. **If the step cites Thunderbird code or an RFC, read that part now**
    (`tb.py map` / `tb.py find` help).
-3. **If the step has Design refs**, open those catalogue entries and screenshots
-   first.
+3. **If the step touches UI** (it has Design refs, or creates or edits a `.tsx`):
+   - run `design.py refs N`;
+   - open the usage-map rows, Figma frames and screenshots for its surfaces;
+   - pick the 1–3 references you'll build from, following
+     `actions/design.md` ("With a surface ID").
+
+   Start every UI file with `// design-ref: <surfaces> | <usage rows / library ids>`.
+   Use Notion Icons and library illustrations, never placeholders. If the edit
+   hook reports design problems, fix the file before moving on.
 4. **If the step is too big for one sitting**, split it into `N.k.ma`,
    `N.k.mb` in the phase file first, and log the split in `PLAN-CHANGES.md`.
 5. **Implement**, following SKILL.md §3:

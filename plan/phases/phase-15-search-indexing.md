@@ -35,6 +35,7 @@ the chunk store, the `mrv-ai` provider traits and the thread text API.
 - [ ] Read [09-ai-readiness.md](../foundations/09-ai-readiness.md) in full; 15.1 and 15.8 build five of its hooks.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 15` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -71,6 +72,10 @@ the chunk store, the `mrv-ai` provider traits and the thread text API.
 | `empty-state`, `loading-state` | 15.6.5 | No results; first page loading |
 | `dropdown-menu` | 15.6.3 | Operator and recent-search suggestions |
 | `reader-split` | 15.8.4 | Dev-only Chunks panel in the reader side panel |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 15` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U14** help lists (Guides); **U15** grouped lists (Careers); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -287,6 +292,7 @@ Command: `just test` (plus `just bench search_latency index_throughput`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step, such as `TODO(phase-22.2.2)`).
 - [ ] Record decisions 0040–0044 in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`, including the new `message_text` columns and the `contentless_delete` option for 06-data-model.
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references for `search-bar`, `search-results`, `quick-filters`).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-15/src/images/` and fill `00-overview.md`, including the B12/B13 table.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary (FTS5, bm25, contentless table, RRF, chunk).
 - [ ] Mark the phase done in `plan/README.md`.

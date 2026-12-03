@@ -34,6 +34,7 @@ content. Measure accuracy on a ham/spam corpus.
 - [ ] **User decision:** whether new junk moves to Junk by default. Thunderbird ships `moveOnSpam` off, and Phase 28's settings table copies that (`move_on_junk` false). The visible result here assumes on. Record the answer in decision 0046 and update Phase 28's table if it changes.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 17` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -67,6 +68,10 @@ content. Measure accuracy on a ham/spam corpus.
 | `remote-content-banner` | 17.5.2 | Nearest reference for the junk banner (no junk-specific reference yet) |
 | `settings-modal`, `settings-row` | 17.5.3 | Junk settings page per account |
 | `inbox-row` | 17.5.1 | Junk rows in Junk folder |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 17` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U6** right side panel (Page 2); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -236,6 +241,7 @@ Command: `just test` (plus `just bench junk_classify`)
 - [ ] Check that every closely ported file (`words.rs`, `cjk.rs`, `headers.rs`, `incomplete_gamma.rs`, `combine.rs`, `training_dat.rs`) has the MPL-2.0 header and a source note, and that the copied `.eml` and `.sfd` files have their `NOTICE`.
 - [ ] Record decision 0046 and plan changes in `plan/PLAN-CHANGES.md`, including the `junk_corpus` table and the added sub-phase 17.6.
 - [ ] Update `design/references/catalog.md`: the junk banner follows `remote-content-banner`; add a `missing-reference` entry and tell the user.
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-17/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary (token, Robinson probability, chi-squared combining, whitelist, junk score origin).
 - [ ] Mark the phase done in `plan/README.md`.

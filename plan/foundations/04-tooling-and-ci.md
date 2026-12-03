@@ -51,6 +51,7 @@ phase names them and records the choice.
 | `just learn-phase N` | Builds one phase site |
 | `just bench` | Runs `mrv-bench` and writes the report |
 | `just check-plan` | Checks plan structure and Thunderbird paths |
+| `just design-refs N` | `design.py refs N`: the references to use for a phase (added in 2.1) |
 | `just ci` | Everything CI runs, in order |
 
 **Recipes added by later phases.** Each phase's steps create these.
@@ -79,6 +80,15 @@ phase names them and records the choice.
 - `no-restricted-imports` blocks deep imports into another feature and the
   forbidden `shared/utils|components|hooks|lib` paths.
 - `react-hooks`, `jsx-a11y` (recommended).
+- Design rules (custom rules in `apps/desktop/eslint-rules/`, Phase 2.3.4–2.3.5):
+  - `no-raw-design-values` blocks hex colors and arbitrary Tailwind values in
+    features;
+  - `require-design-ref` requires the `// design-ref:` provenance line in UI
+    `.tsx` files;
+  - `no-restricted-imports` blocks third-party icon packages (`lucide-react`,
+    `react-icons`, …) outside `shared/design-system/icons/`.
+- `check_work.py` and the edit hook enforce the same design rules, plus the
+  "signs of unreferenced UI" list, before lint exists.
 - Prettier for formatting.
 
 **Rust (`clippy.toml` + workspace lints in `Cargo.toml`)**

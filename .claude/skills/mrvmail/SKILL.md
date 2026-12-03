@@ -1,7 +1,7 @@
 ---
 name: mrvmail
-description: Project playbook for mrvmail, the Rust + Tauri/React desktop email client built phase by phase from plan/, with ../thunderbird-desktop as the behavior reference and design/references (Notion Mail) as the look. Use it for any work in this repo. Actions are orient, status, start a phase, continue or follow up on a phase, verify work against the plan, finish a phase, review or improve the plan, build or check a learning site, compare with Thunderbird, design-reference work, and open questions. Invoke as /mrvmail <action> [args]; with no action it orients.
-argument-hint: "[orient | status [N] | start N | continue [N] | verify [N] | finish N | review-plan [N|all] | learn N | tb <topic|N> | design [surface] | questions [N]]"
+description: Project playbook for mrvmail, the Rust + Tauri/React desktop email client built phase by phase from plan/, with ../thunderbird-desktop as the behavior reference and the design/references library (Notion pages, Notion Icons, Club illustrations, screenshots) as the source of every screen. Use it for any work in this repo. Actions are orient, status, start a phase, continue or follow up on a phase, verify work against the plan, finish a phase, review or improve the plan, build or check a learning site, compare with Thunderbird, design-reference work, and open questions. Invoke as /mrvmail <action> [args]; with no action it orients.
+argument-hint: "[orient | status [N] | start N | continue [N] | verify [N] | finish N | review-plan [N|all] | learn N | tb <topic|N> | design [surface|find <words>|refresh] | questions [N]]"
 ---
 
 # mrvmail project skill
@@ -21,8 +21,9 @@ Before any action, read this whole file. Then read the action's playbook in
   - **Rust core:** `crates/mrv-*`, called "mrv-core". Headless, local-first,
     one SQLite database.
   - **App:** Tauri 2 + React + TypeScript in `apps/desktop/`.
-  - **UI:** built from heavily customized **shadcn/ui** (required), matched
-    pixel for pixel to Notion Mail references.
+  - **UI:** built from heavily customized **shadcn/ui** (required). Every screen
+    is assembled from the user's reference library: Notion pages, Notion Icons,
+    Club illustrations and screenshots. Never invented.
 - **The plan is the source of truth.** It has 39 phases, each ending with a
   feature you can run and see, plus a static learning site.
 - **Thunderbird** (`../thunderbird-desktop`, written `TB/`) is the reference for
@@ -51,7 +52,7 @@ Before any action, read this whole file. Then read the action's playbook in
 | Decisions only the user can make | `plan/OPEN-QUESTIONS.md` |
 | Decision records and log | `plan/decisions/` |
 | Plan change log | `plan/PLAN-CHANGES.md` |
-| Notion Mail references | `design/references/` (`screenshots/`, `figma-links.md`, `catalog.md`) |
+| Design reference library | `design/references/` (`usage-map.md` first, then `figma-links.md`, `library.md`, `screenshots/`, `catalog.md`) |
 | Learning sites | `learn/hub/`, `learn/phase-NN/`; built into `learn/site/` |
 | Thunderbird source (read-only) | `../thunderbird-desktop` (override with `MRV_TB_DIR`) |
 
@@ -78,10 +79,17 @@ These are short versions. The full text is in `01-rules-for-agents.md`.
    - No app-wide `components/`, `hooks/`, `lib/` or `utils/`.
    - Promote code to the nearest shared parent only when a second feature needs it.
    - Features import each other only through `index.ts`.
-5. **UI:**
-   - Open the cited design refs first.
-   - Use only design-system tokens and customized shadcn primitives. No raw colors or sizes.
-   - Compare with the reference overlay.
+5. **UI is design-first, from the reference library** (§6):
+   - run `design.py refs N` and open the Figma frames and screenshots before
+     building;
+   - reuse a design-system component, then a reference, then an adapted
+     reference, and invent only as a last resort, recorded as
+     `missing-reference`;
+   - Notion Icons only; library illustrations for every empty, error and
+     first-run state;
+   - every UI `.tsx` starts with `// design-ref: …`;
+   - tokens and customized shadcn primitives only, no raw values;
+   - compare with the reference overlay.
 6. **Tests ship with every behavior step.** Protocol code is tested against the
    `mrv-testkit` fake servers. Never weaken a test to pass CI.
 7. **Every phase ends visible and builds its learning site**, with real code
@@ -142,20 +150,66 @@ These are short versions. The full text is in `01-rules-for-agents.md`.
   copied, what was simplified, and what was skipped, with reasons.
 - Helper: `python3 .claude/skills/mrvmail/scripts/tb.py refs|map|find|tests …`.
 
-## 6. Using the design folder
+## 6. Using the design reference library (design-first)
 
-- `design/references/screenshots/` holds the user's Notion Mail captures,
-  renamed in Phase 2 to `<surface>__<state>__<theme>__<nn>.png`.
-- `figma-links.md` holds the Figma links.
-- `catalog.md` maps each surface ID to its files, measurements, tokens, accepted
-  differences and missing states.
-- Tokens and components live in `apps/desktop/src/shared/design-system/`. The
-  Design Preview tab has an overlay tool with side-by-side, onion-skin and
-  difference modes.
-- **If a surface has no reference:**
-  1. Use the nearest surface.
-  2. Add a `missing-reference` entry to the catalogue.
-  3. Tell the user.
+`design/references/` is the user's **library**. It holds much more than mail
+screens:
+
+- **Notion app pages and documents:** Page 1, Page 2, Wikis.
+- **Notion website pages:** Homepage, Sign Up, Notion Ai, Pricing, Enterprise,
+  Contact Sales, Connection, Make Integration, Switch from Evernote, Guides,
+  Careers, Personal Use.
+- **Notion Icons:** 194 icons, regular and duotone.
+- **Illustrations:** Notion Club, Office Club and Ecommerce Club.
+- **Wallpapers and screenshots.**
+
+**The app must be assembled from this library.** An invented, generic look is a
+defect.
+
+| File | Use |
+|---|---|
+| `usage-map.md` | **Read first.** Rows U1–U18: which entries serve which surfaces, and what to take |
+| `figma-links.md` | The user's links (label, URL, description) |
+| `library.json` / `library.md` | Generated index (`design.py build`): id, kind, fileKey, nodeId, usage rows |
+| `screenshots/` | Captures, renamed to `<surface>__<state>__<theme>__<nn>.png` |
+| `catalog.md` | Per surface: references, measurements, accepted differences (Phase 2.1 onward) |
+| `asset-licenses.md` | Exported packs and their rights (the release gate) |
+
+**Before any UI work:**
+
+1. `python3 .claude/skills/mrvmail/scripts/design.py refs <phase>`.
+2. Open each listed Figma frame with the Figma tools. `design.py figma <label>`
+   gives the fileKey and nodeId. Use `get_screenshot` to see it,
+   `get_design_context` for exact styles, `get_variable_defs` for variables, and
+   `download_assets` for icon and illustration SVGs. Then open the screenshots.
+3. Take the pattern:
+   - icons from U1, illustrations from U2/U3;
+   - sidebars and documents from U4–U6;
+   - onboarding, AI, settings, forms, integrations and import from U7–U16.
+4. Record provenance in the file's `// design-ref:` line and in the catalogue.
+
+**Hooks and checks.**
+
+- A project hook runs after every edit. It rejects UI files that have no
+  `design-ref` line, use third-party icons, use raw values, or show signs of
+  invented UI:
+  - gradients,
+  - glass or blur,
+  - purple defaults,
+  - emoji as icons,
+  - pulse or bounce effects.
+- `check_work.py` runs the same checks over the whole tree.
+- If the `unslop` or `impeccable` skills are available, use them as a second
+  reviewer. The references always win.
+
+**If no reference fits:**
+
+1. Use the nearest one.
+2. Add a `missing-reference` entry to the catalogue.
+3. Tell the user what to capture.
+
+**Never ship Notion's logo, wordmark, names or marketing copy.** Assets ship only
+with the rights in decision 0013.
 
 ## 7. Actions
 
@@ -170,7 +224,7 @@ These are short versions. The full text is in `01-rules-for-agents.md`.
 | `review-plan [N\|all]` | Check and improve the plan itself | `actions/review-plan.md` |
 | `learn N` | Check, build or write a phase learning site | `actions/learn.md` |
 | `tb <topic\|N>` | Compare a feature or phase with Thunderbird | `actions/thunderbird.md` |
-| `design [surface]` | Work with references, the catalogue, tokens and pixel matching | `actions/design.md` |
+| `design [surface \| find <words> \| refresh]` | Grow and map the reference library, or build or fix one surface from it (icons, illustrations, layouts, pixel matching) | `actions/design.md` |
 | `questions [N]` | Show open user decisions and record answers | `actions/questions.md` |
 
 ## 8. Helper scripts
@@ -184,6 +238,14 @@ Run these from the repo root. Each prints problems and exits 1 if any are found.
 | `python3 .claude/skills/mrvmail/scripts/check_work.py [N]` | Code rules: size limits, forbidden folders, deep feature imports, raw design values, `any`, `unwrap`, bare TODOs. With N, also checks that every ticked step's files exist |
 | `python3 .claude/skills/mrvmail/scripts/check_learn.py N` | Learning site: pages, SUMMARY links, include anchors, hub entry, mdbook build |
 | `python3 .claude/skills/mrvmail/scripts/tb.py …` | Thunderbird lookups (see §5) |
+| `python3 .claude/skills/mrvmail/scripts/design.py build\|refs N\|find …\|figma …\|coverage` | Reference library: rebuild the index, references per phase, search, Figma ids, coverage gaps (see §6) |
+
+**Hooks** (in `.claude/settings.json`):
+
+- `session_brief.py` runs at session start and adds a briefing: the current
+  phase, the next step and the design-first rules.
+- `ui_guard.py` runs after every Write or Edit and enforces the UI rules on the
+  file just changed.
 
 These scripts are a fast safety net, not the gates. Once Phase 1 has built
 them, also run `just ci`, `just check-plan`, `just sizes` and `just learn-phase N`.

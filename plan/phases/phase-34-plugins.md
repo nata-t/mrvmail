@@ -38,6 +38,7 @@ panels, custom tabs and cloud attachment providers.
 - [ ] **User action (optional, for manual check 4):** a Nextcloud account for the FileLink example. The user enters its app password in the plugin's options page; agents never do.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 34` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -66,7 +67,7 @@ panels, custom tabs and cloud attachment providers.
 
 | Surface | Used in steps | Notes |
 |---|---|---|
-| `settings-modal`, `settings-row` | 34.4.1 | Plugins page: list, switches, options, remove |
+| `settings-modal`, `settings-row`, `integrations-list` | 34.4.1 | Plugins page: integration cards and connect flow (usage row U12), switches, options, remove |
 | `dialog` | 34.4.2 | Install and update permission prompts |
 | `row-hover-actions`, `context-menu` | 34.3.2, 34.3.3 | Plugin message actions and menu items |
 | `message-header` | 34.3.2, 34.3.5 | Actions in the reader; plugin panel below the header |
@@ -78,6 +79,10 @@ panels, custom tabs and cloud attachment providers.
 
 Plugin-provided icons and pages are the plugin's own; the frame around them
 follows these surfaces.
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 34` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U5** document layout (Page 1, Page 2, Wikis); **U6** right side panel (Page 2); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales); **U11** security visuals (Enterprise); **U12** integrations (Connection, Make Integration); **U14** help lists (Guides).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -278,6 +283,7 @@ Command: `just test` (plus `just e2e`, and the desktop e2e suite)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step). The escape-probe plugin stays test-only.
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (new crate `mrv-plugins`, new folders `packages/` and `examples/plugins/`, new tables).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references for the plugin manager and prompts).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-34/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

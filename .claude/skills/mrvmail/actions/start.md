@@ -38,10 +38,18 @@ Do this before writing code.
      and error paths.
    - Read the Thunderbird tests listed under "Thunderbird tests to port".
    - Keep short notes for the learning site's `03-thunderbird.md`.
-4. **For UI phases:**
-   - Open every surface in the phase's design table, through
-     `design/references/catalog.md` and the screenshots themselves.
-   - Note any missing references.
+4. **Design-first study.** This applies to every phase with any UI.
+   - Run `python3 .claude/skills/mrvmail/scripts/design.py build`, then
+     `design.py refs N`.
+   - For each surface it lists, open the usage-map rows, the Figma frames
+     (`design.py figma <label>`, then `get_screenshot` / `get_design_context`)
+     and the screenshots.
+   - Write a short **design plan** in the task list. For each UI step, name:
+     - which references supply the layout,
+     - which components,
+     - which icons (U1),
+     - which illustrations (U2, U3).
+   - Note missing references for the user.
 5. Read the decision records the phase references, if they already exist.
 
 ## 3. Set up

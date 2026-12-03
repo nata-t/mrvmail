@@ -30,6 +30,7 @@ first numbers for B1–B5 and B7.
 - [ ] **User decision:** confirm that `subject_key` strips only reply prefixes (`Re:`, `Re[2]:`, localized forms) as Thunderbird does, not `Fwd:`. 06-data-model's comment says "Re:/Fwd:"; this phase follows Thunderbird and logs the change.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 4` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -71,9 +72,13 @@ first numbers for B1–B5 and B7.
 | `date-group-header` | 4.8.4 | Today, Yesterday, Last 7 days, Last 14 days, years, Future |
 | `list-header` | 4.8.4 | Adds "Group by sort" |
 | `folder-tree`, `sidebar-item` | 4.8.5 | Nested Local Folders with counts |
-| `dialog` | 4.7.5 | Import dialog: source choice, progress, done, error |
+| `dialog`, `import-wizard` | 4.7.5 | Import dialog: source choice, progress, done, error (migration flow from usage row U13) |
 | `toast` | 4.7.5 | "Imported N messages" |
 | `loading-state`, `error-state`, `empty-state` | 4.7.5, 4.8.3 | Page loading, import failed, empty folder |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 4` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U13** migration flow (Switch from Evernote); **U15** grouped lists (Careers); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -529,6 +534,7 @@ Command: `just test` (plus `just bench` and `just e2e-desktop` for budgets)
 - [ ] Remove dead code, debug logging and stray `TODO`s. The `?perf=list` route stays dev-only.
 - [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0402 additions, `subject_key` rule, extra view commands, rAF sampler instead of long-animation-frame).
 - [ ] Update `design/references/catalog.md` for `date-group-header`, `folder-tree` and the import dialog.
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take screenshots (import dialog, 100k list, threads, date groups) into `learn/phase-04/src/images/`, put the benchmark table in `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the Phase 4 row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark Phase 4 done in `plan/README.md`.

@@ -35,6 +35,7 @@ property test proves that local state converges to the server's.
 - [ ] **User decision (decision 0028, made in 9.8.5):** the default prefetch limits (age and size).
 - [ ] Read every file in "Thunderbird reference files" below, and RFC 7162 §3.1 and §3.2.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 9` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -71,6 +72,10 @@ property test proves that local state converges to the server's.
 | `error-state` | 9.7.5 | Not downloaded while offline, fetch failed |
 | `message-card` | 9.7.5 | Body area states |
 | `settings-row` | 9.8.4 | Offline and storage settings |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 9` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U5** document layout (Page 1, Page 2, Wikis); **U9** option cards and security settings (Pricing, Enterprise); **U10** forms (Contact Sales).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -427,6 +432,7 @@ Command: `just test` (plus `cargo nextest run --profile integration` and `just b
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (9.10 added).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-09/src/images/` and fill `00-overview.md`, including the B8/B9 table from `mrv-bench report`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

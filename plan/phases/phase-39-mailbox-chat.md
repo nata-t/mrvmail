@@ -35,6 +35,7 @@ never acts on mail.
 - [ ] **User decision:** whether chat may call a cloud provider at all, or only local providers, by default (proposed: it follows each account's `ai.allowed_providers`, like every other feature). Record in decision 0089.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 39` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -68,6 +69,10 @@ equivalent.
 | `tooltip`, `context-menu` | 39.3.3 | Citation chip hover details, chip menu |
 | `empty-state`, `error-state`, `loading-state` | 39.3.2, 39.3.5 | No conversations, provider down, stages |
 | `dialog` | 39.3.5 | Delete conversation |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 39` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U5** document layout (Page 1, Page 2, Wikis); **U8** AI presentation (Notion Ai, Pricing); **U14** help lists (Guides); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -356,6 +361,7 @@ Command: `just test && just eval-chat`
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (tool calls added to the 15.8 chat trait, `just eval-chat` in CI).
 - [ ] Update `design/references/catalog.md` (accepted differences, missing references for chips and the sources drawer).
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-39/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.

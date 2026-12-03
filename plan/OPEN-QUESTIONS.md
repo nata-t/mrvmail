@@ -9,6 +9,8 @@ record and ticks it here.
 - [ ] **License** (0011). *MPL-2.0*, because Thunderbird code may be ported closely and `ms_graph_tb` may be vendored.
 - [ ] **App identifier**, for example *`app.mrvmail.desktop`*. Hard to change after the first release.
 - [ ] **Design references.** Add screenshots to `design/references/screenshots/` and links to `figma-links.md` (Phase 2 lists the surfaces it needs most). If any Figma files are private, connect Figma.
+- [ ] **Icon and illustration licenses** (0013). Your library includes the Notion Icons pack and the Notion/Office/Ecommerce Club illustration packs. The Figma community files hold samples (194 icons, 15 illustrations per set), and the full packs are sold separately. Do you hold rights to ship them in mrvmail (sample terms, or a purchased full bundle)? *Use them in development now; Phase 32 blocks the release until this is answered.*
+- [ ] **Figma access for agents.** The Figma tools can already read the files in your library (checked on 2026-12-03). Keep that connection signed in, so agents can pull exact values and export icons and illustrations.
 - [ ] **UI font** (0012). Decided with you in 2.2.4, once the references show which font is used.
 - [ ] **Ctrl+K** goes to the command palette, and the quick filter moves to *Ctrl+Shift+K*. Thunderbird uses Ctrl+K for the quick filter.
 

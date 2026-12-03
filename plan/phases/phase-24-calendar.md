@@ -33,6 +33,7 @@ reminders with desktop notifications.
 - [ ] **User decision (24.4.1):** the first day of the week default (Thunderbird's `calendar.week.start` is Sunday) and whether declined events are hidden by default.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 24` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -73,6 +74,10 @@ reminders with desktop notifications.
 | `toast` | 24.6.4 | In-app reminder while the window is focused |
 | `dialog` | 24.2.5, 24.5.3 | Add CalDAV account, "this event or all events" |
 | `empty-state` | 24.4.2 | No calendars, empty week |
+
+**Library entries** (from `design/references/usage-map.md`; `design.py refs 24` lists the exact Figma entries):
+every icon comes from **U1** icons (Notion Icons); this phase also builds from **U2** illustrations (Notion Club, Office Club); **U3** delivery and payment illustrations (Ecommerce Club); **U4** sidebar chrome (Page 1, Page 2, Notion, Homepage); **U10** forms (Contact Sales); **U17** wallpapers (Notion Wallpapers).
+Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
@@ -429,6 +434,7 @@ Command: `just test` (plus `cargo nextest run -p mrv-calendar` and `just e2e`)
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
 - [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (`2401_calendar.sql` extends the Phase 23 tables; tasks/VTODO, free/busy and the schedule inbox stay out of scope).
 - [ ] Update `design/references/catalog.md`: accepted differences, and a `missing-reference` entry for the month view until a `calendar-month` surface exists.
+- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-24/src/images/` and fill `00-overview.md`.
 - [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.
