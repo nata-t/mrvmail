@@ -20,8 +20,8 @@ to SQLite and back.
 
 - [ ] Rust (rustup), Node LTS, pnpm and `just` are installed. Linux Tauri dependencies are installed (`webkit2gtk-4.1`, `libayatana-appindicator3`, `librsvg2`, and the rest from the Tauri prerequisites page).
 - [ ] `../thunderbird-desktop` exists (the Thunderbird checkout used as reference).
-- [ ] **User decision:** the project license. If Thunderbird code will be ported closely, MPL-2.0 is the simplest. Record the answer in `plan/decisions/0011-license.md`.
-- [ ] **User decision:** the app identifier, for example `app.mrvmail.desktop`. It is hard to change after the first release.
+- [x] **User decision:** the project license. If Thunderbird code will be ported closely, MPL-2.0 is the simplest. Record the answer in `plan/decisions/0011-license.md`.
+- [x] **User decision:** the app identifier, for example `app.mrvmail.desktop`. It is hard to change after the first release. Answered: `app.mrvmail.desktop`.
 - [ ] Read [01-rules-for-agents.md](../foundations/01-rules-for-agents.md), [02-architecture.md](../foundations/02-architecture.md), [03-repo-layout.md](../foundations/03-repo-layout.md), [04-tooling-and-ci.md](../foundations/04-tooling-and-ci.md) and [08-learning-sites.md](../foundations/08-learning-sites.md).
 - [ ] Read every file in "Thunderbird reference files" below.
 
@@ -74,7 +74,7 @@ The rows `created_at` and `core_version_at_create` are inserted on first open.
   - Create `.editorconfig`: 2 spaces for TS/JSON/MD, 4 for Rust, LF line endings.
   - Create `README.md` with the project's one-line description and "See
     `plan/README.md`".
-  - Create the `LICENSE` file from the user's decision.
+  - Create the `LICENSE` file with the MPL-2.0 text (decision 0011).
 
   **Check:** `git status` shows only these files.
 - [ ] **1.1.2 Create `AGENTS.md` and `CLAUDE.md`** at the root.
@@ -121,7 +121,7 @@ and in the browser.
   - Run `pnpm create tauri-app` with the React + TypeScript + pnpm template into
     `apps/desktop`.
   - In `apps/desktop/src-tauri/tauri.conf.json`, set `productName` to "mrvmail"
-    and `identifier` to the user's chosen identifier.
+    and `identifier` to `app.mrvmail.desktop` (the user's choice).
   - Set the window title to "mrvmail", the size to 1280×800 and the minimum size
     to 900×600.
 

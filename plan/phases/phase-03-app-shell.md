@@ -27,7 +27,7 @@ placeholder.
 - [ ] Phase 2 is marked done in `plan/README.md`.
 - [ ] `design/references/catalog.md` has entries for `app-frame`, `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `reader-split`, `command-palette`, `settings-modal`. `tab-bar` and `keyboard-shortcuts-sheet` may be `missing-reference`; follow the nearest surface and tell the user.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 3` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
-- [ ] **User decision:** Ctrl+K opens the command palette. Thunderbird uses Ctrl+K to focus the quick filter (`key_quickSearchFocus`). Confirm the palette gets Ctrl+K; the quick filter (Phase 15.7) then uses Ctrl+Shift+K.
+- [x] **User decision:** Ctrl+K opens the command palette. Thunderbird uses Ctrl+K to focus the quick filter (`key_quickSearchFocus`). Confirm the palette gets Ctrl+K; the quick filter (Phase 15.7) then uses Ctrl+Shift+K.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 

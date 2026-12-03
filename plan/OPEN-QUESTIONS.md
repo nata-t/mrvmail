@@ -6,13 +6,13 @@ defaults are in *italics*. When you answer, the agent records it in the decision
 record and ticks it here.
 
 ## Before Phase 1–3
-- [ ] **License** (0011). *MPL-2.0*, because Thunderbird code may be ported closely and `ms_graph_tb` may be vendored.
-- [ ] **App identifier**, for example *`app.mrvmail.desktop`*. Hard to change after the first release.
+- [x] **License** (0011). *MPL-2.0*, because Thunderbird code may be ported closely and `ms_graph_tb` may be vendored. **Answered 2026-12-03:** MPL-2.0.
+- [x] **App identifier**, for example *`app.mrvmail.desktop`*. Hard to change after the first release. **Answered 2026-12-03:** `app.mrvmail.desktop`.
 - [ ] **Design references.** Add screenshots to `design/references/screenshots/` and links to `figma-links.md` (Phase 2 lists the surfaces it needs most). If any Figma files are private, connect Figma.
-- [ ] **Icon and illustration licenses** (0013). Your library includes the Notion Icons pack and the Notion/Office/Ecommerce Club illustration packs. The Figma community files hold samples (194 icons, 15 illustrations per set), and the full packs are sold separately. Do you hold rights to ship them in mrvmail (sample terms, or a purchased full bundle)? *Use them in development now; Phase 32 blocks the release until this is answered.*
+- [x] **Icon and illustration licenses** (0013). Your library includes the Notion Icons pack and the Notion/Office/Ecommerce Club illustration packs. The Figma community files hold samples (194 icons, 15 illustrations per set), and the full packs are sold separately. Do you hold rights to ship them in mrvmail (sample terms, or a purchased full bundle)? *Use them in development now; Phase 32 blocks the release until this is answered.* **Answered 2026-12-03:** you hold full rights and may ship them freely.
 - [ ] **Figma access for agents.** The Figma tools can already read the files in your library (checked on 2026-12-03). Keep that connection signed in, so agents can pull exact values and export icons and illustrations.
 - [ ] **UI font** (0012). Decided with you in 2.2.4, once the references show which font is used.
-- [ ] **Ctrl+K** goes to the command palette, and the quick filter moves to *Ctrl+Shift+K*. Thunderbird uses Ctrl+K for the quick filter.
+- [x] **Ctrl+K** goes to the command palette, and the quick filter moves to *Ctrl+Shift+K*. Thunderbird uses Ctrl+K for the quick filter. **Answered 2026-12-03:** yes, as proposed.
 
 ## Phase 4–5
 - [ ] **`subject_key` stripping.** Strip reply prefixes only, as Thunderbird does (*yes*), or also `Fwd:`?

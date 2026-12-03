@@ -36,7 +36,7 @@ pixels turn black.
 ## Pre-phase checklist
 
 - [ ] Phase 1 is marked done in `plan/README.md`.
-- [ ] **User decision:** the rights to ship the Notion Icons and Club illustration packs (decision 0013, `OPEN-QUESTIONS.md`). Development can go ahead without it; shipping can't (Phase 32).
+- [x] **User decision:** the rights to ship the Notion Icons and Club illustration packs (decision 0013, `OPEN-QUESTIONS.md`). Development can go ahead without it; shipping can't (Phase 32).
 - [ ] Run `python3 .claude/skills/mrvmail/scripts/design.py build` and `design.py coverage`, and read `design/references/usage-map.md` in full.
 - [ ] **User action:** screenshots are in `design/references/screenshots/` and links are in `design/references/figma-links.md`. At minimum these surfaces need a reference (light, and dark if available): `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `thread-view`, `message-card`, `composer-full`, `command-palette`, `settings-modal`, `dialog`, `dropdown-menu`, `tooltip`, `toast`, `empty-state`. If any are missing, list them for the user before starting 2.2.
 - [ ] **User action (if Figma links are private):** connect the Figma integration so frames can be read and exported. If it isn't connected, work from screenshots only and note this in the catalogue.
@@ -214,8 +214,9 @@ versions, and each value can be traced back to a reference.
 
   **Check:** switching the attribute in devtools changes row heights.
 - [ ] **2.2.7 Export the Notion Icons and add the `Icon` component.**
-  - The icon set is **Notion Icons** (usage row U1), not an icon package. Record
-    this and the license status in `plan/decisions/0013-icon-set.md`.
+  - The icon set is **Notion Icons** (usage row U1), not an icon package. Add the
+    exported icon list to `plan/decisions/0013-icon-set.md` (written
+    2026-12-03, shipping rights: yes).
   - With the Figma tools (`design.py figma "Components / Notion Icons"`), list
     the icon components, then export each icon the app needs as SVG in both the
     regular and duotone styles, using `download_assets`. Save them to

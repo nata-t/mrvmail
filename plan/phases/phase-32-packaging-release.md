@@ -26,7 +26,7 @@ diagnostics story and a repeatable release workflow.
 - [ ] **User action:** generate the updater signing key pair on your own machine: `pnpm -C apps/desktop tauri signer generate -w ~/.tauri/mrvmail-updater.key`. Keep the private key and its password **outside the repo** (a password manager). Give the agent only the **public key** text. Agents never read, copy or handle the private key.
 - [ ] **User action:** add two GitHub Actions secrets in the repo settings: `TAURI_SIGNING_PRIVATE_KEY` (the key file content) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Agents do not enter secrets.
 - [ ] **User decision (made in 32.1.1):** package formats, decision 0072.
-- [ ] **User decision:** you hold shipping rights for the Notion Icons and Notion/Office/Ecommerce Club illustration packs used in the app (decision 0013). Without them, the release can't ship those assets; replace them first.
+- [x] **User decision:** you hold shipping rights for the Notion Icons and Notion/Office/Ecommerce Club illustration packs used in the app (decision 0013). Without them, the release can't ship those assets; replace them first.
 - [ ] **User action:** an app icon exists as `design/brand/icon.svg` (square, at least 1024 px). If there is none, ask the user for one before 32.1.2.
 - [ ] **User decision (made in 32.4.1):** crash and log reporting, decision 0074. The default is local export only.
 - [ ] Tools installed: `rpmbuild` (for `.rpm`), `flatpak` and `flatpak-builder` with the `org.gnome.Platform` runtime that matches the WebKitGTK version Tauri needs, `appstreamcli`, `desktop-file-validate`.

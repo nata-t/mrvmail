@@ -46,9 +46,9 @@ the user has to choose before that step can be done.
 | 0008 | Linux first; macOS and Windows later | plan | Accepted |
 | 0009 | IMAP library (`imap-codec`/`imap-next` vs `async-imap`) | 8.1 | Spike |
 | 0010 | HTML sanitizer (ammonia) and opaque-origin sandboxed frame with a hashed height script | 5.2 | User |
-| 0011 | Project license | 1 | User |
+| 0011 | Project license: MPL-2.0 | 1 | Accepted |
 | 0012 | UI font | 2.2 | User |
-| 0013 | Icon set = Notion Icons (U1); illustrations = Notion/Office/Ecommerce Club; license and shipping rights | 2.2 | User (license) |
+| 0013 | Icon set = Notion Icons (U1); illustrations = Notion/Office/Ecommerce Club; license and shipping rights | 2.2 | Accepted |
 | 0014 | Tab drag and drop (`@dnd-kit/sortable`) | 3.5 | To write |
 | 0015 | Store writer actor and read pool | 4.1 | To write |
 | 0016 | MIME and charset libraries | 4.3 | To write |
