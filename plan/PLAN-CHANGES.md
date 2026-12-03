@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-03 | 1.2.4 names the shadcn init command (`-t vite -b radix -p nova`) and removes the preset's `lucide-react` and Geist font; the template's `greet` command and opener plugin are removed in 1.2.2 | The CLI prompts for a preset; icons must come from Notion Icons and the font from decision 0012; the opener capability widened the webview's access |
 | 2026-12-03 | 1.1.3: workspace starts with `members = []` and each step adds its member (1.2.1, 1.3.1, 1.4.4); `rustfmt.toml` drops `imports_granularity` (nightly-only); 1.3 outcome names migration `0101_app_meta.sql` | Cargo rejects member patterns that match no crate; stable rustfmt warns on every run; migration naming |
 | 2026-12-03 | 02-architecture: the data folder is `~/.local/share/app.mrvmail.desktop/` | Tauri 2's `app_data_dir` is named after the bundle identifier, not the product name |
 | 2026-12-03 | Decisions recorded: 0011 (MPL-2.0), 0013 (Notion Icons and Club illustrations, shipping rights held), app identifier `app.mrvmail.desktop`, Ctrl+K for the palette; steps 1.1.1, 1.2.1 and 2.2.7 name the answers instead of "the user's decision"; matching pre-phase items ticked in phases 1, 2, 3 and 32 | The user answered the Phase 1–3 questions |

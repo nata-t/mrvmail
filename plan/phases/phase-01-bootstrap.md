@@ -121,7 +121,7 @@ The rows `created_at` and `core_version_at_create` are inserted on first open.
 **Outcome:** The desktop app runs and shows a placeholder screen, both in Tauri
 and in the browser.
 
-- [ ] **1.2.1 Scaffold the app.**
+- [x] **1.2.1 Scaffold the app.**
   - Run `pnpm create tauri-app` with the React + TypeScript + pnpm template into
     `apps/desktop`.
   - In `apps/desktop/src-tauri/tauri.conf.json`, set `productName` to "mrvmail"
@@ -130,7 +130,7 @@ and in the browser.
     to 900×600.
 
   **Check:** `just dev` opens the template window.
-- [ ] **1.2.2 Reshape `src/` to the standard layout.**
+- [x] **1.2.2 Reshape `src/` to the standard layout.**
   - Delete the template components.
   - Create:
     - `src/main.tsx` (mount only)
@@ -138,15 +138,18 @@ and in the browser.
     - empty `src/features/` and `src/shared/` (each with a `.gitkeep`)
 
   **Check:** the app renders "mrvmail" text.
-- [ ] **1.2.3 Turn on TypeScript strict mode and path aliases.**
+- [x] **1.2.3 Turn on TypeScript strict mode and path aliases.**
   - `tsconfig.json`: `"strict": true`, `"noUncheckedIndexedAccess": true`,
     `"exactOptionalPropertyTypes": true`.
   - Alias `@/*` → `src/*` in both `tsconfig.json` and `vite.config.ts`.
 
   **Check:** `pnpm -C apps/desktop exec tsc --noEmit`.
-- [ ] **1.2.4 Install Tailwind and shadcn.**
+- [x] **1.2.4 Install Tailwind and shadcn.**
   - Install Tailwind in the version shadcn's current docs target.
-  - Run `pnpm dlx shadcn@latest init` in `apps/desktop`.
+  - Run `pnpm dlx shadcn@latest init -t vite -b radix -p nova` in `apps/desktop`,
+    with the theme CSS at `src/shared/design-system/theme.css`. Remove what the
+    preset adds that the rules forbid: `lucide-react` (Notion Icons only) and the
+    Geist font (the font is decided in 2.2.4).
   - Edit `components.json` so that `aliases.ui` = `@/shared/design-system/primitives`,
     `aliases.utils` = `@/shared/design-system/cn`, and
     `aliases.components` = `@/shared/design-system`.
@@ -154,13 +157,13 @@ and in the browser.
   - Create `src/shared/design-system/index.ts` exporting `Card` and `Button`.
 
   **Check:** a `Card` renders in the app.
-- [ ] **1.2.5 Add browser mode.**
+- [x] **1.2.5 Add browser mode.**
   - Add a `vite.config.ts` mode `web` that sets
     `import.meta.env.VITE_TRANSPORT = "mock"`.
   - Recipe `just dev-web` runs `pnpm -C apps/desktop vite --mode web`.
 
   **Check:** `just dev-web` serves the app at `http://localhost:1420`.
-- [ ] **1.2.6 Commit.** `feat(desktop): scaffold tauri react app`.
+- [x] **1.2.6 Commit.** `feat(desktop): scaffold tauri react app`.
 
 ### 1.3 The `mrv-core` workspace and the first command
 

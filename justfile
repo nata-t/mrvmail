@@ -16,11 +16,11 @@ setup:
 
 # Run the desktop app in development mode
 dev:
-    @just _later dev 1.2.1
+    pnpm -C apps/desktop tauri dev
 
 # Run the React app in the browser with the mock transport
 dev-web:
-    @just _later dev-web 1.2.5
+    pnpm -C apps/desktop vite --mode web
 
 # Run every test
 test: test-rust test-web
