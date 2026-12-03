@@ -6,3 +6,15 @@ __pycache__/
 
 # Cached Figma thumbnails for the Design Preview library browser
 design/references/cache/
+
+# Build output
+target/
+node_modules/
+dist/
+
+# Local data, secrets and generated reports
+.devdata/
+.env.local
+learn/site/
+bench/results/
+*.log

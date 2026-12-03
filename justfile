@@ -1,0 +1,69 @@
+# Every developer command for mrvmail. `just --list` shows them all.
+# Recipes whose tools don't exist yet say which plan step adds them, then exit 0.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# List the recipes
+default:
+    @just --list
+
+# Install dependencies and missing tools
+setup:
+    pnpm install
+    cargo fetch
+    command -v cargo-nextest >/dev/null || cargo install cargo-nextest --locked
+    command -v mdbook >/dev/null || cargo install mdbook --locked
+
+# Run the desktop app in development mode
+dev:
+    @just _later dev 1.2.1
+
+# Run the React app in the browser with the mock transport
+dev-web:
+    @just _later dev-web 1.2.5
+
+# Run every test
+test: test-rust test-web
+
+# Run the Rust tests
+test-rust:
+    @just _later test-rust 1.3.1
+
+# Run the frontend unit tests
+test-web:
+    @just _later test-web 1.4.6
+
+# Run the Playwright tests in browser mode
+e2e:
+    @just _later e2e 1.4.6
+
+# Lint Rust and TypeScript
+lint:
+    @just _later lint 1.4.1
+
+# Enforce the file size limits
+sizes:
+    @just _later sizes 1.4.4
+
+# Regenerate the TypeScript bindings from Rust
+bindings:
+    @just _later bindings 1.3.6
+
+# Build every learning site into learn/site/
+learn:
+    @just _later learn 1.6.4
+
+# Build one phase's learning site, for example `just learn-phase 01`
+learn-phase phase:
+    @just _later "learn-phase {{phase}}" 1.6.4
+
+# Check the plan's structure and Thunderbird paths
+check-plan:
+    @just _later check-plan 1.6.5
+
+# Everything CI runs, in the same order
+ci: lint sizes test bindings learn check-plan
+
+[private]
+_later recipe step:
+    @echo "just {{recipe}}: added in step {{step}}"

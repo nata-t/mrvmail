@@ -37,7 +37,7 @@ the user has to choose before that step can be done.
 | # | Decision | Phase | Status |
 |---|---|---|---|
 | 0001 | Rust core + Tauri 2 + React/TS, built on open protocols (not on top of Thunderbird) | plan | Accepted |
-| 0002 | Toolchain versions | 1.1 | To write |
+| 0002 | Toolchain versions | 1.1 | Accepted |
 | 0003 | One SQLite database (Panorama-style) + content-addressed blob store | plan | Accepted |
 | 0004 | shadcn/ui as the required component base, customized to Notion Mail references | plan | Accepted |
 | 0005 | mdBook for learning sites | plan | Accepted |

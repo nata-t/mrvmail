@@ -1,0 +1,4 @@
+# Limits from plan/foundations/01-rules-for-agents.md §4.
+too-many-lines-threshold = 40
+too-many-arguments-threshold = 4
+cognitive-complexity-threshold = 10

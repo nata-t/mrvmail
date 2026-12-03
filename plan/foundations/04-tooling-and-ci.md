@@ -102,7 +102,8 @@ phase names them and records the choice.
   `expect_used = "deny"`, `pedantic = { level = "warn", priority = -1 }`.
   Tests are allowed `unwrap_used` through `#[cfg_attr(test, allow(...))]` at the
   crate root.
-- `rustfmt` with defaults plus `imports_granularity = "Module"`.
+- `rustfmt` with defaults (`style_edition = "2024"`). `imports_granularity` is
+  nightly-only, so it is not used.
 
 **File sizes (`tools/check-file-sizes`)**
 

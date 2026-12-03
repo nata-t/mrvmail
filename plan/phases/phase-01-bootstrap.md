@@ -18,12 +18,12 @@ to SQLite and back.
 
 ## Pre-phase checklist
 
-- [ ] Rust (rustup), Node LTS, pnpm and `just` are installed. Linux Tauri dependencies are installed (`webkit2gtk-4.1`, `libayatana-appindicator3`, `librsvg2`, and the rest from the Tauri prerequisites page).
-- [ ] `../thunderbird-desktop` exists (the Thunderbird checkout used as reference).
+- [x] Rust (rustup), Node LTS, pnpm and `just` are installed. Linux Tauri dependencies are installed (`webkit2gtk-4.1`, `libayatana-appindicator3`, `librsvg2`, and the rest from the Tauri prerequisites page).
+- [x] `../thunderbird-desktop` exists (the Thunderbird checkout used as reference).
 - [x] **User decision:** the project license. If Thunderbird code will be ported closely, MPL-2.0 is the simplest. Record the answer in `plan/decisions/0011-license.md`.
 - [x] **User decision:** the app identifier, for example `app.mrvmail.desktop`. It is hard to change after the first release. Answered: `app.mrvmail.desktop`.
-- [ ] Read [01-rules-for-agents.md](../foundations/01-rules-for-agents.md), [02-architecture.md](../foundations/02-architecture.md), [03-repo-layout.md](../foundations/03-repo-layout.md), [04-tooling-and-ci.md](../foundations/04-tooling-and-ci.md) and [08-learning-sites.md](../foundations/08-learning-sites.md).
-- [ ] Read every file in "Thunderbird reference files" below.
+- [x] Read [01-rules-for-agents.md](../foundations/01-rules-for-agents.md), [02-architecture.md](../foundations/02-architecture.md), [03-repo-layout.md](../foundations/03-repo-layout.md), [04-tooling-and-ci.md](../foundations/04-tooling-and-ci.md) and [08-learning-sites.md](../foundations/08-learning-sites.md).
+- [x] Read every file in "Thunderbird reference files" below.
 
 ## Thunderbird reference files
 
@@ -65,7 +65,7 @@ The rows `created_at` and `core_version_at_create` are inserted on first open.
 **Outcome:** An empty but well-formed monorepo with pinned tools and the
 `just` command list.
 
-- [ ] **1.1.1 Initialize git and the base files.**
+- [x] **1.1.1 Initialize git and the base files.**
   - Run `git init` in `mrvmail/`.
   - Extend the existing `.gitignore` (it already ignores `COMMANDS.md`, the
     personal command cheat sheet, and `__pycache__/`; keep those lines). Add
@@ -77,40 +77,44 @@ The rows `created_at` and `core_version_at_create` are inserted on first open.
   - Create the `LICENSE` file with the MPL-2.0 text (decision 0011).
 
   **Check:** `git status` shows only these files.
-- [ ] **1.1.2 Create `AGENTS.md` and `CLAUDE.md`** at the root.
+- [x] **1.1.2 Create `AGENTS.md` and `CLAUDE.md`** at the root.
   - Already done when the plan was written; confirm both exist.
   - `AGENTS.md` points to `plan/foundations/01-rules-for-agents.md` and `plan/README.md`.
 
   **Check:** both files exist and their links resolve.
-- [ ] **1.1.3 Pin the Rust toolchain and set up the workspace.**
+- [x] **1.1.3 Pin the Rust toolchain and set up the workspace.**
   - `rust-toolchain.toml`: current stable, components `rustfmt` and `clippy`.
   - Root `Cargo.toml`:
-    - `[workspace] members = ["crates/*", "apps/desktop/src-tauri", "tools/check-file-sizes"]`, `resolver = "3"` (or the newest available)
+    - `[workspace] members = []`, `resolver = "3"`. Cargo rejects a member
+      pattern that matches no crate, so each step adds its member when it
+      creates it: `apps/desktop/src-tauri` (1.2.1), `crates/*` (1.3.1),
+      `tools/check-file-sizes` (1.4.4)
     - `[workspace.package]` (edition, license, rust-version)
     - `[workspace.lints]` from 04-tooling-and-ci
-  - `rustfmt.toml`.
+  - `rustfmt.toml` (`edition` and `style_edition` 2024; `imports_granularity`
+    is nightly-only, so it is left out).
   - `clippy.toml` with the thresholds.
 
   **Check:** `cargo metadata --no-deps` succeeds.
-- [ ] **1.1.4 Pin Node and pnpm.**
+- [x] **1.1.4 Pin Node and pnpm.**
   - `.nvmrc` holds the LTS version.
   - Root `package.json`: `"private": true`, `"packageManager": "pnpm@<version>"`,
     and `engines`.
   - `pnpm-workspace.yaml` lists `apps/*` and `learn`.
 
   **Check:** `pnpm install` succeeds with no packages yet.
-- [ ] **1.1.5 Create the `justfile`.**
+- [x] **1.1.5 Create the `justfile`.**
   - Recipes: `setup`, `dev`, `dev-web`, `test`, `test-rust`, `test-web`, `lint`,
     `sizes`, `bindings`, `learn`, `learn-phase`, `check-plan`, `ci`, as listed in
     04-tooling-and-ci.
   - Recipes whose tools don't exist yet print "added in step X" and exit 0.
 
   **Check:** `just --list` shows every recipe.
-- [ ] **1.1.6 Write decision records 0001–0008 in full** from the log in
+- [x] **1.1.6 Write decision records 0001–0008 in full** from the log in
   `plan/decisions/README.md`, plus 0011 (license).
 
   **Check:** `ls plan/decisions/` shows the files.
-- [ ] **1.1.7 First commit.** `chore: initialize repository and toolchain`.
+- [x] **1.1.7 First commit.** `chore: initialize repository and toolchain`.
 
 ### 1.2 Tauri and React app
 
@@ -161,7 +165,7 @@ and in the browser.
 ### 1.3 The `mrv-core` workspace and the first command
 
 **Outcome:** React calls `core_info` through generated bindings. Rust opens
-SQLite, runs migration 0001, and returns `CoreInfo`.
+SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
 
 - [ ] **1.3.1 Create `crates/mrv-types`.**
   - `src/lib.rs` re-exports only.
