@@ -7,6 +7,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+import mrv from "./eslint-rules/index.js";
+
 const sizeLimits = {
   "max-lines": ["error", { max: 200, skipBlankLines: true, skipComments: true }],
   "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }],
@@ -85,6 +87,12 @@ export default tseslint.config(
       "import/resolver": { typescript: { project: "./tsconfig.json" } },
     },
     rules: { ...sizeLimits, ...boundaryRules },
+  },
+  {
+    // Feature code uses tokens only (07-design-language "Rules"; Phase 2.3.4).
+    files: ["src/features/**/*.{ts,tsx}"],
+    plugins: { mrv },
+    rules: { "mrv/no-raw-design-values": "error" },
   },
   {
     // CLI-generated shadcn primitives (decision 0004): restyled, but their

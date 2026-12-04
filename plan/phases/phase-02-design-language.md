@@ -308,7 +308,7 @@ density and font scale can be switched.
     memory and add `TODO(phase-3.7.3)`.
 
   **Check:** a component test switches the theme and sees the attribute change.
-- [ ] **2.3.4 Add the lint rule against raw design values.**
+- [x] **2.3.4 Add the lint rule against raw design values.**
   - `apps/desktop/eslint-rules/no-raw-design-values.js` flags hex, `rgb()` and
     `hsl()` literals, and Tailwind arbitrary values (`-[`), in `src/features/**`.
   - Register it in `eslint.config.js`.
