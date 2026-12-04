@@ -122,7 +122,7 @@ ID, with states, themes and gaps listed.
 
   **Check:** `just check-plan` (extended in this step) confirms that every
   surface ID in the catalogue exists.
-- [ ] **2.1.4a Grow the usage map.**
+- [x] **2.1.4a Grow the usage map.**
   - For every Figma entry in `library.md` with no usage row, open it
     (`get_screenshot`), decide which surfaces it can serve, and add it to an
     existing row in `design/references/usage-map.md` or a new one (U19, …).
@@ -131,6 +131,8 @@ ID, with states, themes and gaps listed.
 
   **Check:** `design.py coverage` lists no surface without a usage row, except
   ones the user has been told about.
+  *(2026-12-04: all 51 Figma entries already had a usage row, so nothing needed
+  opening.)*
 - [ ] **2.1.5 Build the reference manifest.**
   - `tools/design-refs/build-manifest.mjs` reads `catalog.md` and writes
     `design/references/manifest.json`: `{ surface, state, theme, file, figma? }[]`.
