@@ -2,6 +2,7 @@
 import { ButtonEntry } from "./button-entry";
 import { FeedbackEntry } from "./feedback-entry";
 import { FormEntry } from "./form-entry";
+import { LayoutEntry } from "./layout-entry";
 import { MenuEntry } from "./menu-entry";
 import { OverlayEntry } from "./overlay-entry";
 import { ToggleEntry } from "./toggle-entry";
@@ -16,6 +17,7 @@ export function PrimitivesSection() {
       <OverlayEntry />
       <MenuEntry />
       <FeedbackEntry />
+      <LayoutEntry />
     </div>
   );
 }

@@ -382,7 +382,7 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
   **Design refs:** `toast`, `loading-state`, `error-state`, `sync-status`.
 
   **Check:** the overlay in difference mode shows no gap larger than 1px for each component (or the gap is recorded under Accepted differences), the preview entry renders, and `just test-web` passes.
-- [ ] **2.4.6 Layout:** `scroll-area` (thin overlay scrollbars as in the
+- [x] **2.4.6 Layout:** `scroll-area` (thin overlay scrollbars as in the
   references), `separator`, `resizable`, `tabs`, `avatar`.
 
   **Design refs:** `app-frame`, `sidebar`, `reader-split`, `settings-modal`.

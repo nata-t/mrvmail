@@ -56,6 +56,7 @@ export const componentTokens = [
   "--menu-item-height",
   "--command-palette-width",
   "--command-list-max-height",
+  "--scrollbar-size",
   "--side-panel-width",
   "--radius-button",
   "--icon-xs",

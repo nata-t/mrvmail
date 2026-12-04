@@ -57,6 +57,7 @@
   --menu-item-height: 36px; /* dropdown-menu and command-palette items (≈ 36 in both captures) */
   --command-palette-width: 740px; /* command-palette panel (≈ 740) */
   --command-list-max-height: 450px; /* command-palette: panel ≈ 534 − input 48 − footer 34 − borders */
+  --scrollbar-size: 10px; /* derived: thin overlay scrollbar, a 6px thumb inside 2px padding */
   --side-panel-width: 356px; /* contact-card: Page 2 right panel (Figma) */
   --radius-button: 6px; /* list-header "Auto label" button (≈ 5.8 measured) */
   --icon-xs: 12px; /* the check inside an 18px thread-view checkbox (Figma: 12 × 9) */

@@ -24,6 +24,7 @@
   --text-on-inverse: var(--gray-100); /* toast text */
   --pill-neutral: var(--stone-100); /* label-pill: sender pill (L-pill-neutral) */
   --pill-neutral-text: var(--stone-650); /* label-pill: sender pill text */
+  --scrollbar-thumb: var(--black-a20); /* derived: no capture shows a scrollbar */
 
   --border-subtle: var(--black-a8); /* contact-card panel border (Figma) */
   --border-strong: var(--black-a10); /* composer-inline input border (Figma) */

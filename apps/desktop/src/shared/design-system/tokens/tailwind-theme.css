@@ -37,6 +37,7 @@
   --color-text-on-inverse: var(--text-on-inverse);
   --color-pill-neutral: var(--pill-neutral);
   --color-pill-neutral-text: var(--pill-neutral-text);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
   --color-divider: var(--divider);

@@ -347,7 +347,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- `Avatar` (2.4.6): the account avatar is a circle ≈ 21 at 1.25 (`reader-split__selected__light__01`); sizes `sm` 20, `md` 24 (Figma Page 2 comment avatar, which is a radius-4 square: `shape="square"`), `lg` 32 (derived). Initials sit on `--pill-neutral` (derived).
 
 Missing states: dark theme (`missing-reference`)
 
@@ -412,7 +413,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- `Tabs` (2.4.6) reuse the segmented control (`toggle.tsx`, U19): muted labels, hover fill, `--surface-selected-nav` on the active tab, `sm` size. The tab strip itself is built and checked in Phase 3.
 
 Missing states: all (`missing-reference`)
 
@@ -842,11 +844,15 @@ References:
 
 Measurements (at 1x):
 - Colors: L-base both panes, L-selected-row in the list, L-divider between header and body.
+- Split and lines (2.4.6, `reader-split__selected__light__01` at 1.25): the split is a 1px line ≈ `#ededed` (black 8% on white → `--border-subtle`, `ResizableHandle`) with a soft shadow ≈ 8px into the list (255 → 248); the reader header divider is `#f5f5f5` (`--divider`, `Separator`). Measured in Chrome: handle 1px `--border-subtle`, divider `#f5f5f4`; dragging moves the split.
 - Size (2.2.5): list 550 and reader 805 at a 1600 window (split line at file x 993, scale 1.25). Minimums are derived: `--list-min-width` 360, `--reader-min-width` 480.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- The reader's soft shadow onto the list belongs to the reader pane and is built with it (Phase 3); the handle is the line only.
+- The handle turns `--border-strong` on hover and `--accent` while dragged or focused (derived: the capture is still).
+- Scrollbars (`ScrollArea`, 2.4.6) are derived: no capture shows one. A 6px round `--scrollbar-thumb` thumb inside `--scrollbar-size` 10, floating over the content and shown on hover or scroll.
 
 Missing states: dark theme (`missing-reference`)
 
@@ -1257,7 +1263,7 @@ Measurements (at 1x):
 Tokens used: filled in 2.2.
 
 Accepted differences:
-- The 2.4.3 dialog and side panel are its building blocks; the layout itself is checked when settings are built (Phase 3).
+- The 2.4.3 dialog and side panel and the 2.4.6 tabs are its building blocks; the layout itself is checked when settings are built (Phase 3).
 
 Missing states: all (`missing-reference`)
 
