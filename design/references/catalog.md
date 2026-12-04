@@ -658,7 +658,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Sender avatars (2.5.1, `mail/sender-avatar/`): no capture shows one (Notion Mail rows have none). Built from the account avatar circle and the tag palette (`tags.css`): initials in `--tag-<hue>-text` on `--tag-<hue>`, the hue hashed from the address (FNV-1a), sizes 16 / 20 / 24. Recheck if a capture with avatars is added.
 
 Missing states: none known
 
@@ -795,7 +796,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Sender avatars (2.5.1, `mail/sender-avatar/`): no capture shows one (Notion Mail rows have none). Built from the account avatar circle and the tag palette (`tags.css`): initials in `--tag-<hue>-text` on `--tag-<hue>`, the hue hashed from the address (FNV-1a), sizes 16 / 20 / 24.
 
 Missing states: dark theme (`missing-reference`)
 
@@ -871,12 +873,14 @@ References:
 
 Measurements (at 1x):
 - Colors: L-pill-neutral, L-pill-blue, L-pill-yellow, L-pill-pink, L-pill-green; D-pill-yellow.
+- Tag palette (2.5.1, `tags.css`): one fill and text pair per hue (gray, brown, orange, yellow, green, blue, pink, red) per theme. Measured: light gray, yellow, green, blue, pink and dark yellow; the rest derived at the same lightness. A test keeps every pair at 4.5:1 or more (the contrast idea of Thunderbird's `TagUtils.isColorContrastEnough`).
 - Tokens (2.4.5): `--pill-neutral` / `--pill-neutral-text` (L-pill-neutral; dark derived), used by `Badge` `neutral`. The colored pills come in 2.5.2.
 - Size (2.2.5): height ≈ 20 and padding ≈ 6 (`--space-1_5`), from `reader-split__selected__light__01.png` at 1.25; radius `--radius-xs` 3 (≈ 2–3 measured).
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Light pink text `#715a67` against `#7e6874` measured: the measured pair is 4.1:1, below AA.
 
 Missing states: none known
 

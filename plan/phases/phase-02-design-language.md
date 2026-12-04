@@ -402,7 +402,7 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
 once in `shared/design-system/mail/`. Each block has its own folder: component,
 test and preview entry.
 
-- [ ] **2.5.1 `sender-avatar/`**: initials and a color derived from the email
+- [x] **2.5.1 `sender-avatar/`**: initials and a color derived from the email
   hash (palette tokens only); optional image. Sizes: xs, sm, md. The test
   checks that the same email always gets the same color.
 

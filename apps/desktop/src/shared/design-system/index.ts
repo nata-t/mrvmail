@@ -134,3 +134,11 @@ export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "./primitiv
 export { ScrollArea, ScrollBar } from "./primitives/scroll-area";
 export { Separator } from "./primitives/separator";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./primitives/tabs";
+export { tagHues, type TagHue } from "./tokens/tokens.tags";
+export {
+  SenderAvatar,
+  type SenderAvatarProps,
+  type SenderAvatarSize,
+} from "./mail/sender-avatar/sender-avatar";
+export { hueFor } from "./mail/sender-avatar/sender-avatar.logic";
+export { SenderAvatarPreview } from "./mail/sender-avatar/sender-avatar.preview";

@@ -3,6 +3,7 @@ import type { PreviewSection } from "./design-preview.logic";
 import { IconGallery } from "./galleries/icon-gallery";
 import { IllustrationGallery } from "./galleries/illustration-gallery";
 import { LibraryBrowser } from "./library/library-browser";
+import { MailBlocksSection } from "./mail-blocks/mail-blocks-section";
 import { PrimitivesSection } from "./primitives/primitives-section";
 
 export interface SectionViewProps {
@@ -20,6 +21,8 @@ export function SectionView({ section, onOpenReference }: SectionViewProps) {
       return <IllustrationGallery />;
     case "primitives":
       return <PrimitivesSection />;
+    case "mail-blocks":
+      return <MailBlocksSection />;
     case "library":
       return <LibraryBrowser onOpen={onOpenReference} />;
     default:

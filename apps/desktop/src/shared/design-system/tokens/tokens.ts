@@ -9,7 +9,9 @@ import {
   motionTokens,
   componentTokens,
 } from "./tokens.scale";
+import { tagTokens } from "./tokens.tags";
 
+export { tagHues, tagTokens, type TagHue } from "./tokens.tags";
 export {
   spacingTokens,
   radiusTokens,
@@ -173,6 +175,7 @@ export const shadcnBridgeTokens = [
 export const tokenGroups = {
   "Color palette": colorPrimitiveTokens,
   "Color roles": colorRoleTokens,
+  "Tag palette": tagTokens,
   Effects: effectRoleTokens,
   Typography: typographyTokens,
   Spacing: spacingTokens,

@@ -1,4 +1,4 @@
-// design-ref: sidebar-account-switcher, contact-card, inbox-row | reader-split__selected__light__01 account avatar (circle ≈ 21 at 1.25 scale); Figma Page 2 comment avatar (24 × 24, radius 4)
+// design-ref: sidebar-account-switcher, contact-card, inbox-row | reader-split__selected__light__01 account avatar (circle ≈ 21 at 1.25 scale); Figma Page 2 comment avatar (24 × 24, radius 4); xs 16 derived for dense rows
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Avatar as AvatarPrimitive } from "radix-ui";
@@ -13,6 +13,7 @@ const avatarVariants = cva(
   {
     variants: {
       size: {
+        xs: "size-4 text-xs",
         sm: "size-5 text-xs",
         md: "size-6 text-xs",
         lg: "size-8 text-sm",

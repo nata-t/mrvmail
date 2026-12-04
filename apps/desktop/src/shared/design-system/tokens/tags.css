@@ -1,0 +1,50 @@
+/*
+ * Tag palette (Phase 2.5.1): the fills and text colors of label pills and
+ * sender avatars, one pair per hue and theme. Like Thunderbird's tag colors
+ * (TB/mail/modules/TagUtils.sys.mjs), every pair is chosen for contrast: the
+ * test checks each text color against its fill for at least 4.5:1 (WCAG AA).
+ *
+ * Unlike the other color files, this one holds raw values and roles together:
+ * a tag hue is both. Measured values come from the label pills in the
+ * reference captures (catalog.md § Color measurements); the rest are derived
+ * in the same style. No purple: it is outside the captured set.
+ */
+/* ANCHOR: tag_palette */
+[data-theme="light"] {
+  --tag-gray: #f0f0ee; /* L-pill-neutral */
+  --tag-gray-text: #615f5c;
+  --tag-brown: #f0e5df; /* derived */
+  --tag-brown-text: #6b5144;
+  --tag-orange: #fae5d6; /* derived */
+  --tag-orange-text: #7a5536;
+  --tag-yellow: #fbecca; /* L-pill-yellow */
+  --tag-yellow-text: #6d6042;
+  --tag-green: #ddebdb; /* L-pill-green */
+  --tag-green-text: #2f4336;
+  --tag-blue: #d5e1ea; /* L-pill-blue */
+  --tag-blue-text: #455866;
+  --tag-pink: #f6e2eb; /* L-pill-pink */
+  --tag-pink-text: #715a67; /* measured #7e6874 is 4.1:1; darkened to 5.1:1 */
+  --tag-red: #fbe2de; /* derived */
+  --tag-red-text: #80463e;
+}
+
+[data-theme="dark"] {
+  --tag-gray: #3f3f3d; /* derived from D-pill-yellow's lightness */
+  --tag-gray-text: #d8d8d6;
+  --tag-brown: #4d3d33; /* derived */
+  --tag-brown-text: #e6d6cc;
+  --tag-orange: #5a4130; /* derived */
+  --tag-orange-text: #ecd5c3;
+  --tag-yellow: #534c33; /* D-pill-yellow */
+  --tag-yellow-text: #e4dcc9;
+  --tag-green: #34483a; /* derived */
+  --tag-green-text: #d3e4d4;
+  --tag-blue: #2f4453; /* derived */
+  --tag-blue-text: #d0dfeb;
+  --tag-pink: #523a46; /* derived */
+  --tag-pink-text: #ecd7e1;
+  --tag-red: #573834; /* derived */
+  --tag-red-text: #f0d4cf;
+}
+/* ANCHOR_END: tag_palette */
