@@ -24,18 +24,40 @@ impl CoreConfig {
     }
 }
 
-/// Creates `path` and any missing parents. Mail is private, so a folder we
-/// create is readable only by its owner (mode 0700), as Thunderbird does in
-/// `TB/mailnews/base/src/nsMailDirProvider.cpp`.
+/// Creates `path` and any missing parents, readable only by its owner (mode
+/// 0700), as Thunderbird does for mail folders in
+/// `TB/mailnews/base/src/nsMailDirProvider.cpp`. A folder that already exists
+/// is tightened too: the webview engine creates Tauri's app data folder (mode
+/// 0775) before the core opens it, and the database inside must not be readable by others.
 pub(crate) fn create_private_dir(path: &Path) -> Result<(), CoreError> {
+    let to_error = |source| CoreError::DataDir {
+        path: path.to_path_buf(),
+        source,
+    };
     let mut builder = std::fs::DirBuilder::new();
     builder.recursive(true);
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-    builder.create(path).map_err(|source| CoreError::DataDir {
-        path: path.to_path_buf(),
-        source,
-    })
+    builder.create(path).map_err(to_error)?;
+    #[cfg(unix)]
+    restrict_to_owner(path).map_err(to_error)?;
+    Ok(())
+}
+
+/// Permission bits for the group and for other users.
+#[cfg(unix)]
+const GROUP_AND_OTHERS: u32 = 0o077;
+
+#[cfg(unix)]
+fn restrict_to_owner(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let mode = std::fs::metadata(path)?.permissions().mode();
+    if mode & GROUP_AND_OTHERS == 0 {
+        return Ok(());
+    }
+    tracing::info!(path = %path.display(), mode = format!("{:o}", mode & 0o777), "making the data folder private");
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700))
 }
 
 #[cfg(test)]

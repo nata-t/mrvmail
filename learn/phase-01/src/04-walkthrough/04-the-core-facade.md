@@ -30,9 +30,12 @@ can always re-read.
 **What it does:** creates the data folder, opens and migrates the database, and
 announces `Started`.
 
-**Why it's written this way:** the folder is created with mode `0700`, the way
-Thunderbird's `nsMailDirProvider.cpp` creates mail folders, because mail is
-private. Logs go in `logs/` inside it with the same protection.
+**Why it's written this way:** the folder is made private (mode `0700`), the
+way Thunderbird's `nsMailDirProvider.cpp` creates mail folders, because mail is
+private. That includes a folder that already exists: the webview engine
+creates Tauri's app data folder (mode `0775`) before the core sees it, so the
+core tightens it and logs that it did. Logs go in `logs/` inside it with the
+same protection.
 
 ## Try it
 

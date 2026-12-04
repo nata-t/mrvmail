@@ -41,3 +41,21 @@ fn reopening_keeps_the_schema() {
     let core = Core::open(dir.config()).unwrap();
     assert_eq!(core.info().unwrap().schema_version, 1);
 }
+
+#[cfg(unix)]
+#[test]
+fn tightens_an_existing_data_dir_others_can_read() {
+    use std::os::unix::fs::PermissionsExt;
+
+    // The webview engine creates Tauri's app data folder (mode 0775) before we see it.
+    let dir = TempDataDir::new();
+    let data_dir = dir.path().join("existing");
+    std::fs::create_dir(&data_dir).unwrap();
+    std::fs::set_permissions(&data_dir, std::fs::Permissions::from_mode(0o775)).unwrap();
+
+    let mut config = dir.config();
+    config.data_dir = data_dir.clone();
+    Core::open(config).unwrap();
+    let mode = std::fs::metadata(&data_dir).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o700);
+}
