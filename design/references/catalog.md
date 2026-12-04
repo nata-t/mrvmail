@@ -683,6 +683,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
+- `IconButton` (2.5.5, `mail/icon-button/`): the reader toolbar in `reader-split__selected__light__01` has ≈ 14px glyphs on a 41 file px pitch (≈ 33 at 1x), so 28px ghost buttons with `--icon-sm` icons, 4 apart; measured in Chrome: 28 wide, pitch 32. The label names the button and fills a tooltip, with the shortcut as a `KbdHint`; toggles are announced as pressed and take `--surface-selected-nav` (derived).
+
 Accepted differences (2.4.1, ghost icon buttons): icons `--text-muted` (`#92928f` vs `#8f8f8c` measured) in 28px squares; the hover tray around them comes with the row in Phase 11.
 
 Missing states: dark theme (`missing-reference`)
@@ -1053,6 +1055,8 @@ Measurements (at 1x):
 - Shadow (2.2.5): slash menu ≈ 11% black under the edge, fading over ≈ 40px → `--shadow-popover` `0 8px 32px` black 12%.
 
 Tokens used: filled in 2.2.
+
+- `IconButton` (2.5.5, `mail/icon-button/`): toolbars use the same 28px ghost icon buttons with tooltips (see `row-hover-actions`).
 
 Accepted differences (2.4.1, primary button): Send is 28 tall with a 4px radius; the marketing capture's scale is unknown, so only its proportions (87 × 28, tight corners) were compared. Hover (`--accent-hover`), focus ring and the danger variant are derived (`missing-reference`).
 

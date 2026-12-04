@@ -429,13 +429,13 @@ test and preview entry.
   **Design refs:** `empty-state`, `error-state`, `loading-state`.
 
   **Check:** the block's test passes (`just test-web`), its preview entry shows every variant in both themes, and the overlay matches the reference.
-- [ ] **2.5.5 `icon-button/`**: a ghost icon button with a tooltip and shortcut
+- [x] **2.5.5 `icon-button/`**: a ghost icon button with a tooltip and shortcut
   hint, used in toolbars and hover actions.
 
   **Design refs:** `row-hover-actions`, `composer-toolbar`.
 
   **Check:** the block's test passes (`just test-web`), its preview entry shows every variant in both themes, and the overlay matches the reference.
-- [ ] **2.5.6 Commit.** `feat(design-system): add mail building blocks`.
+- [x] **2.5.6 Commit.** `feat(design-system): add mail building blocks`.
 
 ### 2.6 Design Preview screen and reference overlay
 

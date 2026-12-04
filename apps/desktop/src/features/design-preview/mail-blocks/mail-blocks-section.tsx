@@ -3,6 +3,7 @@ import {
   CountBadgePreview,
   EmptyStatePreview,
   ErrorStatePreview,
+  IconButtonPreview,
   KbdHintPreview,
   LabelPillPreview,
   ListSkeletonPreview,
@@ -39,6 +40,9 @@ export function MailBlocksSection() {
       </PreviewEntry>
       <PreviewEntry title="List skeleton">
         <ListSkeletonPreview />
+      </PreviewEntry>
+      <PreviewEntry title="Icon button">
+        <IconButtonPreview />
       </PreviewEntry>
     </div>
   );
