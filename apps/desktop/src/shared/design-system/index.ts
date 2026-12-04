@@ -1,6 +1,14 @@
 import "./theme.css";
 
 export { cn } from "./cn";
+export { ThemeProvider, type ThemeProviderProps } from "./theme/theme-provider";
+export {
+  type Density,
+  type FontScale,
+  type ResolvedTheme,
+  type ThemeSetting,
+} from "./theme/theme-context";
+export { useTheme } from "./theme/use-theme";
 export { Icon, type IconProps, type IconSize } from "./icons/icon";
 export { type IconName, type IconStyle } from "./icons/icon-names";
 export {

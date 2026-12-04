@@ -81,6 +81,21 @@ Font size works the same way, as a ratio: every `--text-*` size is
 to 1.125. Thunderbird sets one pixel size instead; a ratio keeps the steps of
 the type scale in proportion.
 
+## Who sets the attributes
+
+`ThemeProvider` (`shared/design-system/theme/`) holds three settings (theme,
+density and font scale) and writes them onto `<html>`:
+
+```tsx
+{{#include ../../../../apps/desktop/src/shared/design-system/theme/theme-provider.tsx:apply_attributes}}
+```
+
+The theme setting can be `system`: the provider then listens to the
+`prefers-color-scheme` media query and switches the moment the operating
+system does, without a reload. Components read and change the settings with
+`useTheme()`. For now the settings live in memory; Phase 3 saves them in the
+core's settings table.
+
 ## Try it
 
 ```bash

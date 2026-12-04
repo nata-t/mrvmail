@@ -299,7 +299,7 @@ density and font scale can be switched.
   our tokens, and remove Tailwind's default palette so raw colors can't be used.
 
   **Check:** `bg-blue-500` no longer compiles to a color; `bg-surface-hover` does.
-- [ ] **2.3.3 Add the theme provider.**
+- [x] **2.3.3 Add the theme provider.**
   - `shared/design-system/theme/theme-provider.tsx` sets `data-theme` (light,
     dark or system, following `prefers-color-scheme`), `data-density` and
     `data-font-scale` on `<html>`.
