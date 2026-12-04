@@ -33,3 +33,15 @@ needs the right to redistribute them inside the app.
 - The rights cover the icon and illustration packs only. Notion's logo,
   wordmark, product names and marketing copy still never ship.
 - Step 2.2.7 adds the list of exported icons and their names to this record.
+
+## Exported icons (2.2.7, 2026-12-04)
+
+Source: `Components / Notion Icons` (`fig:b8rhGY:14363:11`), exported once as
+one SVG (`design/references/figma-export/notion-icons-components.svg`) and cut
+into single icons by `tools/design-refs/export-icons.mjs`. The mapping lives in
+`apps/desktop/src/shared/design-system/icons/icon-names.ts`.
+
+**From the sample (38),** our name (sample name if different): `inbox`, `all-mail` (inboxes), `sent` (paper-plane), `drafts` (pen-line), `spam` (exclamation), `views` (layout-column), `compose` (pencil), `forward` (share), `more` (ellipsis), `close` (x), `check`, `check-double` (double-check), `plus`, `minus`, `arrow-left`, `arrow-right`, `arrow-up`, `arrow-down`, `drag-handle` (grip-vertical), `sidebar`, `side-peek` (side-peek-right), `bell`, `bell-off` (bell-slash), `calendar` (calendar-square), `user`, `users`, `folder`, `link`, `file`, `upload` (file-upload), `print`, `home` (house), `list`, `comment`, `info`, `help` (question), `warning` (exclamation-triangle), `error` (exclamation-diamond).
+
+**Derived (18),** built from sample strokes because the 194-icon sample lacks them (the user chose this over waiting for the full pack, 2026-12-04): `archive` (browser + minus), `trash` (browser + minus), `label` (delete-left + ellipsis), `reply` (share, mirrored), `star` (ranking-star), `attachment` (link stroke style), `snooze` (chevron-down-circle), `mail` (browser + chevron-down-circle), `search` (power-off + minus), `settings` (drawn gear + chevron-down-circle), `filter` (minus), `refresh` (power-off + arrow-left), `chevron-down` (chevron-down-circle), `chevron-up` (chevron-up-circle), `chevron-left` (chevron-left-circle), `chevron-right` (chevron-right-circle), `eye` (chevron-down-circle + drawn outline), `lock` (browser + power-off).
+If the full pack is added later, its icons replace these.

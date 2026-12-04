@@ -253,6 +253,8 @@ versions, and each value can be traced back to a reference.
   **Check:** the preview icon gallery shows every mapped icon in both styles
   next to the Figma catalog frame, at the same weight. `lucide-react` isn't
   installed (`pnpm why lucide-react` prints nothing).
+  *(2026-12-04: icons, recipes and the `Icon` component landed; tick after the
+  gallery comparison in 2.6.4a.)*
 - [ ] **2.2.7a Export the illustrations and add the `Illustration` component.**
   - From Components / Notion Club, Office Club and Ecommerce Club (usage rows
     U2, U3), export every illustration as SVG in both styles to

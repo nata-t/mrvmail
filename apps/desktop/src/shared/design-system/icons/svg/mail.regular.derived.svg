@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: browser + chevron-down-circle; see tools/design-refs/icon-recipes.mjs -->
+<path d="M344.821 358.769C344.772 357.746 344.733 356.856 344.733 356.186C344.733 352.917 332.475 354.143 326.346 354.654C324.78 354.784 323.902 356.471 323.443 358.769C322.624 362.861 323.133 368.89 323.443 371.507C323.927 375.592 338.473 373.545 342.314 373.039C345.55 372.612 345.066 363.978 344.821 358.769Z" transform="translate(12 12) scale(1 0.74) translate(-12.05 -12.25) translate(-322 -352)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.149"/>
+<path d="M2.5 6.5C6 9.3 8.8 11.6 12 13.4C15.2 11.6 18 9.3 21.5 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

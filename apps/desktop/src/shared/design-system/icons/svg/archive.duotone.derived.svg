@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: browser + minus; see tools/design-refs/icon-recipes.mjs -->
+<path d="M344.821 358.769C344.772 357.746 344.733 356.856 344.733 356.186C344.733 352.917 332.475 354.143 326.346 354.654C324.78 354.784 323.902 356.471 323.443 358.769C322.624 362.861 323.133 368.89 323.443 371.507C323.927 375.592 338.473 373.545 342.314 373.039C345.55 372.612 345.066 363.978 344.821 358.769Z" transform="translate(12 13) scale(1 0.82) translate(-12.05 -12.25) translate(-322 -352)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.111"/>
+<path d="M323.443 358.769C330.176 358.525 343.877 358.184 344.821 358.769" transform="translate(0 1.8) translate(-322 -352)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/>
+<path d="M1758 684H1770" transform="translate(12 13.5) scale(0.35 1) translate(-12 -12) translate(-1752 -672)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

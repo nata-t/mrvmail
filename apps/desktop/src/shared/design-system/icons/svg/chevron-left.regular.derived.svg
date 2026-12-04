@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: chevron-left-circle; see tools/design-refs/icon-recipes.mjs -->
+<path d="M2156 360C2153.07 361.091 2149.23 363.872 2150.14 364.364C2152.48 365.636 2154.24 367.455 2156 368" transform="translate(12 12) scale(1.5) translate(-12 -12.4) translate(-2142 -352)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.667"/>
+</svg>

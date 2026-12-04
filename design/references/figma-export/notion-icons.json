@@ -7,1165 +7,1566 @@
    "name": "api-brackets",
    "frame": "14356:384",
    "regular": "14356:379",
-   "duotone": "14356:381"
+   "duotone": "14356:381",
+   "x": 140,
+   "y": 140
   },
   {
    "name": "apostrophe-right",
    "frame": "14357:287",
    "regular": "14357:283",
-   "duotone": "14357:285"
+   "duotone": "14357:285",
+   "x": 270,
+   "y": 140
   },
   {
    "name": "arrow-down",
    "frame": "14356:206",
    "regular": "14356:201",
-   "duotone": "14356:203"
+   "duotone": "14356:203",
+   "x": 400,
+   "y": 140
   },
   {
    "name": "arrow-down-circle",
    "frame": "14356:146",
    "regular": "14356:141",
-   "duotone": "14356:143"
+   "duotone": "14356:143",
+   "x": 530,
+   "y": 140
   },
   {
    "name": "arrow-down-left",
    "frame": "14356:194",
    "regular": "14356:189",
-   "duotone": "14356:191"
+   "duotone": "14356:191",
+   "x": 660,
+   "y": 140
   },
   {
    "name": "arrow-down-left-circle",
    "frame": "14356:182",
    "regular": "14356:177",
-   "duotone": "14356:179"
+   "duotone": "14356:179",
+   "x": 790,
+   "y": 140
   },
   {
    "name": "arrow-down-left-square",
    "frame": "14356:92",
    "regular": "14356:87",
-   "duotone": "14356:89"
+   "duotone": "14356:89",
+   "x": 920,
+   "y": 140
   },
   {
    "name": "arrow-down-right",
    "frame": "14356:188",
    "regular": "14356:183",
-   "duotone": "14356:185"
+   "duotone": "14356:185",
+   "x": 1050,
+   "y": 140
   },
   {
    "name": "arrow-down-right-circle",
    "frame": "14356:176",
    "regular": "14356:171",
-   "duotone": "14356:173"
+   "duotone": "14356:173",
+   "x": 1180,
+   "y": 140
   },
   {
    "name": "arrow-down-right-square",
    "frame": "14356:86",
    "regular": "14356:81",
-   "duotone": "14356:83"
+   "duotone": "14356:83",
+   "x": 1310,
+   "y": 140
   },
   {
    "name": "arrow-down-square",
    "frame": "14356:104",
    "regular": "14356:99",
-   "duotone": "14356:101"
+   "duotone": "14356:101",
+   "x": 1440,
+   "y": 140
   },
   {
    "name": "arrow-left",
    "frame": "14356:218",
    "regular": "14356:213",
-   "duotone": "14356:215"
+   "duotone": "14356:215",
+   "x": 1570,
+   "y": 140
   },
   {
    "name": "arrow-left-circle",
    "frame": "14356:158",
    "regular": "14356:153",
-   "duotone": "14356:155"
+   "duotone": "14356:155",
+   "x": 1700,
+   "y": 140
   },
   {
    "name": "arrow-left-square",
    "frame": "14356:74",
    "regular": "14356:69",
-   "duotone": "14356:71"
+   "duotone": "14356:71",
+   "x": 1830,
+   "y": 140
   },
   {
    "name": "arrow-right",
    "frame": "14356:212",
    "regular": "14356:207",
-   "duotone": "14356:209"
+   "duotone": "14356:209",
+   "x": 1960,
+   "y": 140
   },
   {
    "name": "arrow-right-circle",
    "frame": "14356:152",
    "regular": "14356:147",
-   "duotone": "14356:149"
+   "duotone": "14356:149",
+   "x": 2090,
+   "y": 140
   },
   {
    "name": "arrow-right-square",
    "frame": "14356:110",
    "regular": "14356:105",
-   "duotone": "14356:107"
+   "duotone": "14356:107",
+   "x": 2220,
+   "y": 140
   },
   {
    "name": "arrow-up",
    "frame": "14356:200",
    "regular": "14356:195",
-   "duotone": "14356:197"
+   "duotone": "14356:197",
+   "x": 2350,
+   "y": 140
   },
   {
    "name": "arrow-up-circle",
    "frame": "14356:140",
    "regular": "14356:135",
-   "duotone": "14356:137"
+   "duotone": "14356:137",
+   "x": 2480,
+   "y": 140
   },
   {
    "name": "arrow-up-left",
    "frame": "14356:230",
    "regular": "14356:225",
-   "duotone": "14356:227"
+   "duotone": "14356:227",
+   "x": 2610,
+   "y": 140
   },
   {
    "name": "arrow-up-left-circle",
    "frame": "14356:170",
    "regular": "14356:165",
-   "duotone": "14356:167"
+   "duotone": "14356:167",
+   "x": 140,
+   "y": 220
   },
   {
    "name": "arrow-up-left-square",
    "frame": "14356:80",
    "regular": "14356:75",
-   "duotone": "14356:77"
+   "duotone": "14356:77",
+   "x": 270,
+   "y": 220
   },
   {
    "name": "arrow-up-right",
    "frame": "14356:224",
    "regular": "14356:219",
-   "duotone": "14356:221"
+   "duotone": "14356:221",
+   "x": 400,
+   "y": 220
   },
   {
    "name": "arrow-up-right-circle",
    "frame": "14356:164",
    "regular": "14356:159",
-   "duotone": "14356:161"
+   "duotone": "14356:161",
+   "x": 530,
+   "y": 220
   },
   {
    "name": "arrow-up-right-square",
    "frame": "14356:68",
    "regular": "14356:63",
-   "duotone": "14356:65"
+   "duotone": "14356:65",
+   "x": 660,
+   "y": 220
   },
   {
    "name": "arrow-up-square",
    "frame": "14356:98",
    "regular": "14356:93",
-   "duotone": "14356:95"
+   "duotone": "14356:95",
+   "x": 790,
+   "y": 220
   },
   {
    "name": "avatar-female-1",
    "frame": "14356:39",
    "regular": "14356:35",
-   "duotone": "14356:37"
+   "duotone": "14356:37",
+   "x": 920,
+   "y": 220
   },
   {
    "name": "avatar-female-5",
    "frame": "14356:44",
    "regular": "14356:40",
-   "duotone": "14356:42"
+   "duotone": "14356:42",
+   "x": 1050,
+   "y": 220
   },
   {
    "name": "avatar-male-2",
    "frame": "14356:24",
    "regular": "14356:20",
-   "duotone": "14356:22"
+   "duotone": "14356:22",
+   "x": 1180,
+   "y": 220
   },
   {
    "name": "avatar-male-4",
    "frame": "14356:29",
    "regular": "14356:25",
-   "duotone": "14356:27"
+   "duotone": "14356:27",
+   "x": 1310,
+   "y": 220
   },
   {
    "name": "avatar-male-8",
    "frame": "14356:34",
    "regular": "14356:30",
-   "duotone": "14356:32"
+   "duotone": "14356:32",
+   "x": 1440,
+   "y": 220
   },
   {
    "name": "award",
    "frame": "14357:361",
    "regular": "14357:356",
-   "duotone": "14357:358"
+   "duotone": "14357:358",
+   "x": 1570,
+   "y": 220
   },
   {
    "name": "bell",
    "frame": "14356:13",
    "regular": "14356:8",
-   "duotone": "14356:10"
+   "duotone": "14356:10",
+   "x": 1700,
+   "y": 220
   },
   {
    "name": "bell-slash",
    "frame": "14356:19",
    "regular": "14356:14",
-   "duotone": "14356:16"
+   "duotone": "14356:16",
+   "x": 1830,
+   "y": 220
   },
   {
    "name": "brackets-curly",
    "frame": "14356:390",
    "regular": "14356:385",
-   "duotone": "14356:387"
+   "duotone": "14356:387",
+   "x": 1960,
+   "y": 220
   },
   {
    "name": "brackets-left-curly",
    "frame": "14356:405",
    "regular": "14356:401",
-   "duotone": "14356:403"
+   "duotone": "14356:403",
+   "x": 2090,
+   "y": 220
   },
   {
    "name": "brackets-left-square",
    "frame": "14356:372",
    "regular": "14356:368",
-   "duotone": "14356:370"
+   "duotone": "14356:370",
+   "x": 2220,
+   "y": 220
   },
   {
    "name": "brackets-right-curly",
    "frame": "14356:400",
    "regular": "14356:396",
-   "duotone": "14356:398"
+   "duotone": "14356:398",
+   "x": 2350,
+   "y": 220
   },
   {
    "name": "brackets-right-square",
    "frame": "14356:395",
    "regular": "14356:391",
-   "duotone": "14356:393"
+   "duotone": "14356:393",
+   "x": 2480,
+   "y": 220
   },
   {
    "name": "brackets-square",
    "frame": "14356:355",
    "regular": "14356:350",
-   "duotone": "14356:352"
+   "duotone": "14356:352",
+   "x": 2610,
+   "y": 220
   },
   {
    "name": "briefcase",
    "frame": "14356:265",
    "regular": "14356:260",
-   "duotone": "14356:262"
+   "duotone": "14356:262",
+   "x": 140,
+   "y": 300
   },
   {
    "name": "browser",
    "frame": "14356:378",
    "regular": "14356:373",
-   "duotone": "14356:375"
+   "duotone": "14356:375",
+   "x": 270,
+   "y": 300
   },
   {
    "name": "butterfly",
    "frame": "14356:50",
    "regular": "14356:45",
-   "duotone": "14356:47"
+   "duotone": "14356:47",
+   "x": 400,
+   "y": 300
   },
   {
    "name": "calendar-check-circle",
    "frame": "14357:409",
    "regular": "14357:404",
-   "duotone": "14357:406"
+   "duotone": "14357:406",
+   "x": 530,
+   "y": 300
   },
   {
    "name": "calendar-exclamation-circle",
    "frame": "14357:415",
    "regular": "14357:410",
-   "duotone": "14357:412"
+   "duotone": "14357:412",
+   "x": 660,
+   "y": 300
   },
   {
    "name": "calendar-minus-circle",
    "frame": "14357:421",
    "regular": "14357:416",
-   "duotone": "14357:418"
+   "duotone": "14357:418",
+   "x": 790,
+   "y": 300
   },
   {
    "name": "calendar-plus-circle",
    "frame": "14357:427",
    "regular": "14357:422",
-   "duotone": "14357:424"
+   "duotone": "14357:424",
+   "x": 920,
+   "y": 300
   },
   {
    "name": "calendar-square",
    "frame": "14357:403",
    "regular": "14357:398",
-   "duotone": "14357:400"
+   "duotone": "14357:400",
+   "x": 1050,
+   "y": 300
   },
   {
    "name": "calendar-square-empty",
    "frame": "14357:397",
    "regular": "14357:392",
-   "duotone": "14357:394"
+   "duotone": "14357:394",
+   "x": 1180,
+   "y": 300
   },
   {
    "name": "calendar-x-circle",
    "frame": "14357:433",
    "regular": "14357:428",
-   "duotone": "14357:430"
+   "duotone": "14357:430",
+   "x": 1310,
+   "y": 300
   },
   {
    "name": "catching-net",
    "frame": "14357:367",
    "regular": "14357:362",
-   "duotone": "14357:364"
+   "duotone": "14357:364",
+   "x": 1440,
+   "y": 300
   },
   {
    "name": "catching-net-empty",
    "frame": "14357:373",
    "regular": "14357:368",
-   "duotone": "14357:370"
+   "duotone": "14357:370",
+   "x": 1570,
+   "y": 300
   },
   {
    "name": "check",
    "frame": "14357:276",
    "regular": "14357:272",
-   "duotone": "14357:274"
+   "duotone": "14357:274",
+   "x": 1700,
+   "y": 300
   },
   {
    "name": "check-hand",
    "frame": "14357:79",
    "regular": "14357:74",
-   "duotone": "14357:76"
+   "duotone": "14357:76",
+   "x": 1830,
+   "y": 300
   },
   {
    "name": "chevron-down-circle",
    "frame": "14356:122",
    "regular": "14356:117",
-   "duotone": "14356:119"
+   "duotone": "14356:119",
+   "x": 1960,
+   "y": 300
   },
   {
    "name": "chevron-left-circle",
    "frame": "14356:134",
    "regular": "14356:129",
-   "duotone": "14356:131"
+   "duotone": "14356:131",
+   "x": 2090,
+   "y": 300
   },
   {
    "name": "chevron-right-circle",
    "frame": "14356:128",
    "regular": "14356:123",
-   "duotone": "14356:125"
+   "duotone": "14356:125",
+   "x": 2220,
+   "y": 300
   },
   {
    "name": "chevron-up-circle",
    "frame": "14356:116",
    "regular": "14356:111",
-   "duotone": "14356:113"
+   "duotone": "14356:113",
+   "x": 2350,
+   "y": 300
   },
   {
    "name": "clipboard",
    "frame": "14357:31",
    "regular": "14357:26",
-   "duotone": "14357:28"
+   "duotone": "14357:28",
+   "x": 2480,
+   "y": 300
   },
   {
    "name": "clipboard-bar-chart",
    "frame": "14357:37",
    "regular": "14357:32",
-   "duotone": "14357:34"
+   "duotone": "14357:34",
+   "x": 2610,
+   "y": 300
   },
   {
    "name": "clipboard-check",
    "frame": "14357:43",
    "regular": "14357:38",
-   "duotone": "14357:40"
+   "duotone": "14357:40",
+   "x": 140,
+   "y": 380
   },
   {
    "name": "clipboard-list-check",
    "frame": "14357:49",
    "regular": "14357:44",
-   "duotone": "14357:46"
+   "duotone": "14357:46",
+   "x": 270,
+   "y": 380
   },
   {
    "name": "code",
    "frame": "14356:349",
    "regular": "14356:344",
-   "duotone": "14356:346"
+   "duotone": "14356:346",
+   "x": 400,
+   "y": 380
   },
   {
    "name": "code-slash",
    "frame": "14356:343",
    "regular": "14356:338",
-   "duotone": "14356:340"
+   "duotone": "14356:340",
+   "x": 530,
+   "y": 380
   },
   {
    "name": "code-slash-square",
    "frame": "14356:367",
    "regular": "14356:362",
-   "duotone": "14356:364"
+   "duotone": "14356:364",
+   "x": 660,
+   "y": 380
   },
   {
    "name": "code-square",
    "frame": "14356:361",
    "regular": "14356:356",
-   "duotone": "14356:358"
+   "duotone": "14356:358",
+   "x": 790,
+   "y": 380
   },
   {
    "name": "collection",
    "frame": "14357:25",
    "regular": "14357:20",
-   "duotone": "14357:22"
+   "duotone": "14357:22",
+   "x": 920,
+   "y": 380
   },
   {
    "name": "comment",
    "frame": "14356:411",
    "regular": "14356:406",
-   "duotone": "14356:408"
+   "duotone": "14356:408",
+   "x": 1050,
+   "y": 380
   },
   {
    "name": "comment-slash",
    "frame": "14356:429",
    "regular": "14356:424",
-   "duotone": "14356:426"
+   "duotone": "14356:426",
+   "x": 1180,
+   "y": 380
   },
   {
    "name": "comment-text",
    "frame": "14356:417",
    "regular": "14356:412",
-   "duotone": "14356:414"
+   "duotone": "14356:414",
+   "x": 1310,
+   "y": 380
   },
   {
    "name": "comment-x",
    "frame": "14356:423",
    "regular": "14356:418",
-   "duotone": "14356:420"
+   "duotone": "14356:420",
+   "x": 1440,
+   "y": 380
   },
   {
    "name": "delete-left",
    "frame": "14356:506",
    "regular": "14356:501",
-   "duotone": "14356:503"
+   "duotone": "14356:503",
+   "x": 1570,
+   "y": 380
   },
   {
    "name": "delete-right",
    "frame": "14356:512",
    "regular": "14356:507",
-   "duotone": "14356:509"
+   "duotone": "14356:509",
+   "x": 1700,
+   "y": 380
   },
   {
    "name": "diagram-cells",
    "frame": "14356:331",
    "regular": "14356:326",
-   "duotone": "14356:328"
+   "duotone": "14356:328",
+   "x": 1830,
+   "y": 380
   },
   {
    "name": "diagram-nested",
    "frame": "14356:271",
    "regular": "14356:266",
-   "duotone": "14356:268"
+   "duotone": "14356:268",
+   "x": 1960,
+   "y": 380
   },
   {
    "name": "diagram-next",
    "frame": "14356:283",
    "regular": "14356:278",
-   "duotone": "14356:280"
+   "duotone": "14356:280",
+   "x": 2090,
+   "y": 380
   },
   {
    "name": "diagram-previous",
    "frame": "14356:319",
    "regular": "14356:314",
-   "duotone": "14356:316"
+   "duotone": "14356:316",
+   "x": 2220,
+   "y": 380
   },
   {
    "name": "diagram-project",
    "frame": "14356:295",
    "regular": "14356:290",
-   "duotone": "14356:292"
+   "duotone": "14356:292",
+   "x": 2350,
+   "y": 380
   },
   {
    "name": "diagram-subtask",
    "frame": "14356:301",
    "regular": "14356:296",
-   "duotone": "14356:298"
+   "duotone": "14356:298",
+   "x": 2480,
+   "y": 380
   },
   {
    "name": "diagram-successor",
    "frame": "14356:277",
    "regular": "14356:272",
-   "duotone": "14356:274"
+   "duotone": "14356:274",
+   "x": 2610,
+   "y": 380
   },
   {
    "name": "divide",
    "frame": "14357:299",
    "regular": "14357:294",
-   "duotone": "14357:296"
+   "duotone": "14357:296",
+   "x": 140,
+   "y": 460
   },
   {
    "name": "dog",
    "frame": "14356:56",
    "regular": "14356:51",
-   "duotone": "14356:53"
+   "duotone": "14356:53",
+   "x": 270,
+   "y": 460
   },
   {
    "name": "dolly",
    "frame": "14357:343",
    "regular": "14357:338",
-   "duotone": "14357:340"
+   "duotone": "14357:340",
+   "x": 400,
+   "y": 460
   },
   {
    "name": "double-check",
    "frame": "14357:282",
    "regular": "14357:277",
-   "duotone": "14357:279"
+   "duotone": "14357:279",
+   "x": 530,
+   "y": 460
   },
   {
    "name": "doughnut-chart",
    "frame": "14356:307",
    "regular": "14356:302",
-   "duotone": "14356:304"
+   "duotone": "14356:304",
+   "x": 660,
+   "y": 460
   },
   {
    "name": "dragging-with-finger",
    "frame": "14357:85",
    "regular": "14357:80",
-   "duotone": "14357:82"
+   "duotone": "14357:82",
+   "x": 790,
+   "y": 460
   },
   {
    "name": "ellipsis",
    "frame": "14357:246",
    "regular": "14357:240",
-   "duotone": "14357:243"
+   "duotone": "14357:243",
+   "x": 920,
+   "y": 460
   },
   {
    "name": "ellipsis-fill",
    "frame": "14357:253",
    "regular": "14357:247",
-   "duotone": "14357:250"
+   "duotone": "14357:250",
+   "x": 1050,
+   "y": 460
   },
   {
    "name": "exclamation",
    "frame": "14357:259",
    "regular": "14357:254",
-   "duotone": "14357:256"
+   "duotone": "14357:256",
+   "x": 1180,
+   "y": 460
   },
   {
    "name": "exclamation-diamond",
    "frame": "14357:265",
    "regular": "14357:260",
-   "duotone": "14357:262"
+   "duotone": "14357:262",
+   "x": 1310,
+   "y": 460
   },
   {
    "name": "exclamation-triangle",
    "frame": "14357:271",
    "regular": "14357:266",
-   "duotone": "14357:268"
+   "duotone": "14357:268",
+   "x": 1440,
+   "y": 460
   },
   {
    "name": "file",
    "frame": "14357:55",
    "regular": "14357:50",
-   "duotone": "14357:52"
+   "duotone": "14357:52",
+   "x": 1570,
+   "y": 460
   },
   {
    "name": "file-text",
    "frame": "14357:67",
    "regular": "14357:62",
-   "duotone": "14357:64"
+   "duotone": "14357:64",
+   "x": 1700,
+   "y": 460
   },
   {
    "name": "file-upload",
    "frame": "14357:61",
    "regular": "14357:56",
-   "duotone": "14357:58"
+   "duotone": "14357:58",
+   "x": 1830,
+   "y": 460
   },
   {
    "name": "file-user",
    "frame": "14357:73",
    "regular": "14357:68",
-   "duotone": "14357:70"
+   "duotone": "14357:70",
+   "x": 1960,
+   "y": 460
   },
   {
    "name": "fingerprint-id",
    "frame": "14357:91",
    "regular": "14357:86",
-   "duotone": "14357:88"
+   "duotone": "14357:88",
+   "x": 2090,
+   "y": 460
   },
   {
    "name": "folder",
    "frame": "14356:553",
    "regular": "14356:548",
-   "duotone": "14356:550"
+   "duotone": "14356:550",
+   "x": 2220,
+   "y": 460
   },
   {
    "name": "folder-slash",
    "frame": "14356:559",
    "regular": "14356:554",
-   "duotone": "14356:556"
+   "duotone": "14356:556",
+   "x": 2350,
+   "y": 460
   },
   {
    "name": "folder-user",
    "frame": "14356:565",
    "regular": "14356:560",
-   "duotone": "14356:562"
+   "duotone": "14356:562",
+   "x": 2480,
+   "y": 460
   },
   {
    "name": "folder-x",
    "frame": "14356:571",
    "regular": "14356:566",
-   "duotone": "14356:568"
+   "duotone": "14356:568",
+   "x": 2610,
+   "y": 460
   },
   {
    "name": "folders",
    "frame": "14356:577",
    "regular": "14356:572",
-   "duotone": "14356:574"
+   "duotone": "14356:574",
+   "x": 140,
+   "y": 540
   },
   {
    "name": "full-page",
    "frame": "14357:215",
    "regular": "14357:210",
-   "duotone": "14357:212"
+   "duotone": "14357:212",
+   "x": 270,
+   "y": 540
   },
   {
    "name": "gauge",
    "frame": "14356:62",
    "regular": "14356:57",
-   "duotone": "14356:59"
+   "duotone": "14356:59",
+   "x": 400,
+   "y": 540
   },
   {
    "name": "grip",
    "frame": "14357:131",
    "regular": "14357:126",
-   "duotone": "14357:128"
+   "duotone": "14357:128",
+   "x": 530,
+   "y": 540
   },
   {
    "name": "grip-vertical",
    "frame": "14357:137",
    "regular": "14357:132",
-   "duotone": "14357:134"
+   "duotone": "14357:134",
+   "x": 660,
+   "y": 540
   },
   {
    "name": "guides-2",
    "frame": "14356:253",
    "regular": "14356:248",
-   "duotone": "14356:250"
+   "duotone": "14356:250",
+   "x": 790,
+   "y": 540
   },
   {
    "name": "hand-stop",
    "frame": "14357:96",
    "regular": "14357:92",
-   "duotone": "14357:94"
+   "duotone": "14357:94",
+   "x": 920,
+   "y": 540
   },
   {
    "name": "house",
    "frame": "14356:241",
    "regular": "14356:236",
-   "duotone": "14356:238"
+   "duotone": "14356:238",
+   "x": 1050,
+   "y": 540
   },
   {
    "name": "house-laptop",
    "frame": "14356:247",
    "regular": "14356:242",
-   "duotone": "14356:244"
+   "duotone": "14356:244",
+   "x": 1180,
+   "y": 540
   },
   {
    "name": "inbox",
    "frame": "14356:434",
    "regular": "14356:430",
-   "duotone": "14356:432"
+   "duotone": "14356:432",
+   "x": 1310,
+   "y": 540
   },
   {
    "name": "inbox-full",
    "frame": "14356:446",
    "regular": "14356:441",
-   "duotone": "14356:443"
+   "duotone": "14356:443",
+   "x": 1440,
+   "y": 540
   },
   {
    "name": "inboxes",
    "frame": "14356:440",
    "regular": "14356:435",
-   "duotone": "14356:437"
+   "duotone": "14356:437",
+   "x": 1570,
+   "y": 540
   },
   {
    "name": "infinity",
    "frame": "14357:326",
    "regular": "14357:322",
-   "duotone": "14357:324"
+   "duotone": "14357:324",
+   "x": 1700,
+   "y": 540
   },
   {
    "name": "info",
    "frame": "14357:305",
    "regular": "14357:300",
-   "duotone": "14357:302"
+   "duotone": "14357:302",
+   "x": 1830,
+   "y": 540
   },
   {
    "name": "kanban",
    "frame": "14357:221",
    "regular": "14357:216",
-   "duotone": "14357:218"
+   "duotone": "14357:218",
+   "x": 1960,
+   "y": 540
   },
   {
    "name": "laptop-fill",
    "frame": "14356:452",
    "regular": "14356:447",
-   "duotone": "14356:449"
+   "duotone": "14356:449",
+   "x": 2090,
+   "y": 540
   },
   {
    "name": "laptop-mobile",
    "frame": "14356:458",
    "regular": "14356:453",
-   "duotone": "14356:455"
+   "duotone": "14356:455",
+   "x": 2220,
+   "y": 540
   },
   {
    "name": "layout-column",
    "frame": "14357:143",
    "regular": "14357:138",
-   "duotone": "14357:140"
+   "duotone": "14357:140",
+   "x": 2350,
+   "y": 540
   },
   {
    "name": "layout-wtf",
    "frame": "14357:149",
    "regular": "14357:144",
-   "duotone": "14357:146"
+   "duotone": "14357:146",
+   "x": 2480,
+   "y": 540
   },
   {
    "name": "link",
    "frame": "14356:518",
    "regular": "14356:513",
-   "duotone": "14356:515"
+   "duotone": "14356:515",
+   "x": 2610,
+   "y": 540
   },
   {
    "name": "link-simple",
    "frame": "14356:524",
    "regular": "14356:519",
-   "duotone": "14356:521"
+   "duotone": "14356:521",
+   "x": 140,
+   "y": 620
   },
   {
    "name": "list",
    "frame": "14357:438",
    "regular": "14357:434",
-   "duotone": "14357:436"
+   "duotone": "14357:436",
+   "x": 270,
+   "y": 620
   },
   {
    "name": "list-check",
    "frame": "14357:444",
    "regular": "14357:439",
-   "duotone": "14357:441"
+   "duotone": "14357:441",
+   "x": 400,
+   "y": 620
   },
   {
    "name": "list-check-square",
    "frame": "14357:450",
    "regular": "14357:445",
-   "duotone": "14357:447"
+   "duotone": "14357:447",
+   "x": 530,
+   "y": 620
   },
   {
    "name": "list-square",
    "frame": "14357:155",
    "regular": "14357:150",
-   "duotone": "14357:152"
+   "duotone": "14357:152",
+   "x": 660,
+   "y": 620
   },
   {
    "name": "list-task",
    "frame": "14357:456",
    "regular": "14357:451",
-   "duotone": "14357:453"
+   "duotone": "14357:453",
+   "x": 790,
+   "y": 620
   },
   {
    "name": "list-task-square",
    "frame": "14357:462",
    "regular": "14357:457",
-   "duotone": "14357:459"
+   "duotone": "14357:459",
+   "x": 920,
+   "y": 620
   },
   {
    "name": "list-ul",
    "frame": "14357:468",
    "regular": "14357:463",
-   "duotone": "14357:465"
+   "duotone": "14357:465",
+   "x": 1050,
+   "y": 620
   },
   {
    "name": "list-ul-square",
    "frame": "14357:474",
    "regular": "14357:469",
-   "duotone": "14357:471"
+   "duotone": "14357:471",
+   "x": 1180,
+   "y": 620
   },
   {
    "name": "medal",
    "frame": "14357:379",
    "regular": "14357:374",
-   "duotone": "14357:376"
+   "duotone": "14357:376",
+   "x": 1310,
+   "y": 620
   },
   {
    "name": "microphone",
    "frame": "14356:464",
    "regular": "14356:459",
-   "duotone": "14356:461"
+   "duotone": "14356:461",
+   "x": 1440,
+   "y": 620
   },
   {
    "name": "microphone-slash",
    "frame": "14356:470",
    "regular": "14356:465",
-   "duotone": "14356:467"
+   "duotone": "14356:467",
+   "x": 1570,
+   "y": 620
   },
   {
    "name": "minus",
    "frame": "14357:316",
    "regular": "14357:312",
-   "duotone": "14357:314"
+   "duotone": "14357:314",
+   "x": 1700,
+   "y": 620
   },
   {
    "name": "node-minus",
    "frame": "14356:325",
    "regular": "14356:320",
-   "duotone": "14356:322"
+   "duotone": "14356:322",
+   "x": 1830,
+   "y": 620
   },
   {
    "name": "node-plus",
    "frame": "14356:313",
    "regular": "14356:308",
-   "duotone": "14356:310"
+   "duotone": "14356:310",
+   "x": 1960,
+   "y": 620
   },
   {
    "name": "ok",
    "frame": "14357:101",
    "regular": "14357:97",
-   "duotone": "14357:99"
+   "duotone": "14357:99",
+   "x": 2090,
+   "y": 620
   },
   {
    "name": "paper-plane",
    "frame": "14357:528",
    "regular": "14357:523",
-   "duotone": "14357:525"
+   "duotone": "14357:525",
+   "x": 2220,
+   "y": 620
   },
   {
    "name": "pen-line",
    "frame": "14356:530",
    "regular": "14356:525",
-   "duotone": "14356:527"
+   "duotone": "14356:527",
+   "x": 2350,
+   "y": 620
   },
   {
    "name": "pencil",
    "frame": "14356:535",
    "regular": "14356:531",
-   "duotone": "14356:533"
+   "duotone": "14356:533",
+   "x": 2480,
+   "y": 620
   },
   {
    "name": "percent",
    "frame": "14357:332",
    "regular": "14357:327",
-   "duotone": "14357:329"
+   "duotone": "14357:329",
+   "x": 2610,
+   "y": 620
   },
   {
    "name": "percentage-hand",
    "frame": "14357:107",
    "regular": "14357:102",
-   "duotone": "14357:104"
+   "duotone": "14357:104",
+   "x": 140,
+   "y": 700
   },
   {
    "name": "picking-fruit",
    "frame": "14357:113",
    "regular": "14357:108",
-   "duotone": "14357:110"
+   "duotone": "14357:110",
+   "x": 270,
+   "y": 700
   },
   {
    "name": "plus",
    "frame": "14357:321",
    "regular": "14357:317",
-   "duotone": "14357:319"
+   "duotone": "14357:319",
+   "x": 400,
+   "y": 700
   },
   {
    "name": "power-off",
    "frame": "14356:476",
    "regular": "14356:471",
-   "duotone": "14356:473"
+   "duotone": "14356:473",
+   "x": 530,
+   "y": 700
   },
   {
    "name": "pressing-button",
    "frame": "14357:119",
    "regular": "14357:114",
-   "duotone": "14357:116"
+   "duotone": "14357:116",
+   "x": 660,
+   "y": 700
   },
   {
    "name": "print",
    "frame": "14356:482",
    "regular": "14356:477",
-   "duotone": "14356:479"
+   "duotone": "14356:479",
+   "x": 790,
+   "y": 700
   },
   {
    "name": "question",
    "frame": "14357:311",
    "regular": "14357:306",
-   "duotone": "14357:308"
+   "duotone": "14357:308",
+   "x": 920,
+   "y": 700
   },
   {
    "name": "quotes",
    "frame": "14357:293",
    "regular": "14357:288",
-   "duotone": "14357:290"
+   "duotone": "14357:290",
+   "x": 1050,
+   "y": 700
   },
   {
    "name": "ranking",
    "frame": "14357:385",
    "regular": "14357:380",
-   "duotone": "14357:382"
+   "duotone": "14357:382",
+   "x": 1180,
+   "y": 700
   },
   {
    "name": "ranking-star",
    "frame": "14357:391",
    "regular": "14357:386",
-   "duotone": "14357:388"
+   "duotone": "14357:388",
+   "x": 1310,
+   "y": 700
   },
   {
    "name": "recording",
    "frame": "14357:125",
    "regular": "14357:120",
-   "duotone": "14357:122"
+   "duotone": "14357:122",
+   "x": 1440,
+   "y": 700
   },
   {
    "name": "recycle",
    "frame": "14356:541",
    "regular": "14356:536",
-   "duotone": "14356:538"
+   "duotone": "14356:538",
+   "x": 1570,
+   "y": 700
   },
   {
    "name": "reference",
    "frame": "14357:13",
    "regular": "14357:8",
-   "duotone": "14357:10"
+   "duotone": "14357:10",
+   "x": 1700,
+   "y": 700
   },
   {
    "name": "rocket",
    "frame": "14357:534",
    "regular": "14357:529",
-   "duotone": "14357:531"
+   "duotone": "14357:531",
+   "x": 1830,
+   "y": 700
   },
   {
    "name": "scale-stars",
    "frame": "14356:259",
    "regular": "14356:254",
-   "duotone": "14356:256"
+   "duotone": "14356:256",
+   "x": 1960,
+   "y": 700
   },
   {
    "name": "scissors",
    "frame": "14356:547",
    "regular": "14356:542",
-   "duotone": "14356:544"
+   "duotone": "14356:544",
+   "x": 2090,
+   "y": 700
   },
   {
    "name": "server",
    "frame": "14356:488",
    "regular": "14356:483",
-   "duotone": "14356:485"
+   "duotone": "14356:485",
+   "x": 2220,
+   "y": 700
   },
   {
    "name": "share",
    "frame": "14356:235",
    "regular": "14356:231",
-   "duotone": "14356:233"
+   "duotone": "14356:233",
+   "x": 2350,
+   "y": 700
   },
   {
    "name": "shopping-cart",
    "frame": "14357:349",
    "regular": "14357:344",
-   "duotone": "14357:346"
+   "duotone": "14357:346",
+   "x": 2480,
+   "y": 700
   },
   {
    "name": "shopping-cart-fast",
    "frame": "14357:355",
    "regular": "14357:350",
-   "duotone": "14357:352"
+   "duotone": "14357:352",
+   "x": 2610,
+   "y": 700
   },
   {
    "name": "side-peek",
    "frame": "14357:227",
    "regular": "14357:222",
-   "duotone": "14357:224"
+   "duotone": "14357:224",
+   "x": 140,
+   "y": 780
   },
   {
    "name": "side-peek-center",
    "frame": "14357:233",
    "regular": "14357:228",
-   "duotone": "14357:230"
+   "duotone": "14357:230",
+   "x": 270,
+   "y": 780
   },
   {
    "name": "side-peek-right",
    "frame": "14357:239",
    "regular": "14357:234",
-   "duotone": "14357:236"
+   "duotone": "14357:236",
+   "x": 400,
+   "y": 780
   },
   {
    "name": "sidebar",
    "frame": "14357:161",
    "regular": "14357:156",
-   "duotone": "14357:158"
+   "duotone": "14357:158",
+   "x": 530,
+   "y": 780
   },
   {
    "name": "sidebar-text",
    "frame": "14357:167",
    "regular": "14357:162",
-   "duotone": "14357:164"
+   "duotone": "14357:164",
+   "x": 660,
+   "y": 780
   },
   {
    "name": "sidebar-text-right",
    "frame": "14357:173",
    "regular": "14357:168",
-   "duotone": "14357:170"
+   "duotone": "14357:170",
+   "x": 790,
+   "y": 780
   },
   {
    "name": "square-poll",
    "frame": "14356:337",
    "regular": "14356:332",
-   "duotone": "14356:334"
+   "duotone": "14356:334",
+   "x": 920,
+   "y": 780
   },
   {
    "name": "square-poll-vertical",
    "frame": "14356:289",
    "regular": "14356:284",
-   "duotone": "14356:286"
+   "duotone": "14356:286",
+   "x": 1050,
+   "y": 780
   },
   {
    "name": "sticker",
    "frame": "14357:19",
    "regular": "14357:14",
-   "duotone": "14357:16"
+   "duotone": "14357:16",
+   "x": 1180,
+   "y": 780
   },
   {
    "name": "table",
    "frame": "14357:480",
    "regular": "14357:475",
-   "duotone": "14357:477"
+   "duotone": "14357:477",
+   "x": 1310,
+   "y": 780
   },
   {
    "name": "table-cells",
    "frame": "14357:486",
    "regular": "14357:481",
-   "duotone": "14357:483"
+   "duotone": "14357:483",
+   "x": 1440,
+   "y": 780
   },
   {
    "name": "table-cells-large",
    "frame": "14357:492",
    "regular": "14357:487",
-   "duotone": "14357:489"
+   "duotone": "14357:489",
+   "x": 1570,
+   "y": 780
   },
   {
    "name": "table-columns",
    "frame": "14357:498",
    "regular": "14357:493",
-   "duotone": "14357:495"
+   "duotone": "14357:495",
+   "x": 1700,
+   "y": 780
   },
   {
    "name": "table-layout",
    "frame": "14357:504",
    "regular": "14357:499",
-   "duotone": "14357:501"
+   "duotone": "14357:501",
+   "x": 1830,
+   "y": 780
   },
   {
    "name": "table-list",
    "frame": "14357:510",
    "regular": "14357:505",
-   "duotone": "14357:507"
+   "duotone": "14357:507",
+   "x": 1960,
+   "y": 780
   },
   {
    "name": "table-rows",
    "frame": "14357:516",
    "regular": "14357:511",
-   "duotone": "14357:513"
+   "duotone": "14357:513",
+   "x": 2090,
+   "y": 780
   },
   {
    "name": "table-tree",
    "frame": "14357:522",
    "regular": "14357:517",
-   "duotone": "14357:519"
+   "duotone": "14357:519",
+   "x": 2220,
+   "y": 780
   },
   {
    "name": "text-sidebar",
    "frame": "14357:179",
    "regular": "14357:174",
-   "duotone": "14357:176"
+   "duotone": "14357:176",
+   "x": 2350,
+   "y": 780
   },
   {
    "name": "text-sidebar-right",
    "frame": "14357:185",
    "regular": "14357:180",
-   "duotone": "14357:182"
+   "duotone": "14357:182",
+   "x": 2480,
+   "y": 780
   },
   {
    "name": "text-window",
    "frame": "14357:191",
    "regular": "14357:186",
-   "duotone": "14357:188"
+   "duotone": "14357:188",
+   "x": 2610,
+   "y": 780
   },
   {
    "name": "text-window-right",
    "frame": "14357:197",
    "regular": "14357:192",
-   "duotone": "14357:194"
+   "duotone": "14357:194",
+   "x": 140,
+   "y": 860
   },
   {
    "name": "three-columns",
    "frame": "14357:203",
    "regular": "14357:198",
-   "duotone": "14357:200"
+   "duotone": "14357:200",
+   "x": 270,
+   "y": 860
   },
   {
    "name": "timeline",
    "frame": "14357:209",
    "regular": "14357:204",
-   "duotone": "14357:206"
+   "duotone": "14357:206",
+   "x": 400,
+   "y": 860
   },
   {
    "name": "truck-location",
    "frame": "14357:540",
    "regular": "14357:535",
-   "duotone": "14357:537"
+   "duotone": "14357:537",
+   "x": 530,
+   "y": 860
   },
   {
    "name": "truck-point",
    "frame": "14357:546",
    "regular": "14357:541",
-   "duotone": "14357:543"
+   "duotone": "14357:543",
+   "x": 660,
+   "y": 860
   },
   {
    "name": "truck-return",
    "frame": "14357:552",
    "regular": "14357:547",
-   "duotone": "14357:549"
+   "duotone": "14357:549",
+   "x": 790,
+   "y": 860
   },
   {
    "name": "user",
    "frame": "14357:558",
    "regular": "14357:553",
-   "duotone": "14357:555"
+   "duotone": "14357:555",
+   "x": 920,
+   "y": 860
   },
   {
    "name": "user-slash",
    "frame": "14357:564",
    "regular": "14357:559",
-   "duotone": "14357:561"
+   "duotone": "14357:561",
+   "x": 1050,
+   "y": 860
   },
   {
    "name": "user-square",
    "frame": "14357:570",
    "regular": "14357:565",
-   "duotone": "14357:567"
+   "duotone": "14357:567",
+   "x": 1180,
+   "y": 860
   },
   {
    "name": "users",
    "frame": "14357:576",
    "regular": "14357:571",
-   "duotone": "14357:573"
+   "duotone": "14357:573",
+   "x": 1310,
+   "y": 860
   },
   {
    "name": "users-slash",
    "frame": "14357:582",
    "regular": "14357:577",
-   "duotone": "14357:579"
+   "duotone": "14357:579",
+   "x": 1440,
+   "y": 860
   },
   {
    "name": "video",
    "frame": "14356:494",
    "regular": "14356:489",
-   "duotone": "14356:491"
+   "duotone": "14356:491",
+   "x": 1570,
+   "y": 860
   },
   {
    "name": "video-slash",
    "frame": "14356:500",
    "regular": "14356:495",
-   "duotone": "14356:497"
+   "duotone": "14356:497",
+   "x": 1700,
+   "y": 860
   },
   {
    "name": "x",
    "frame": "14357:337",
    "regular": "14357:333",
-   "duotone": "14357:335"
+   "duotone": "14357:335",
+   "x": 1830,
+   "y": 860
   }
- ]
+ ],
+ "export": {
+  "file": "notion-icons-components.svg",
+  "margin": 40,
+  "regular_offset": [
+   12,
+   12
+  ],
+  "duotone_offset": [
+   60,
+   12
+  ],
+  "note": "cell origin = margin + frame x/y + style offset; each cell is 24x24"
+ }
 }

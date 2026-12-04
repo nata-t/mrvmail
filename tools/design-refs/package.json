@@ -7,7 +7,9 @@
     "manifest": "node build-manifest.mjs",
     "sample": "node sample.mjs sample",
     "measure": "node sample.mjs measure",
-    "test": "node --test"
+    "test": "node --test",
+    "icons": "node export-icons.mjs && node icons-to-ts.mjs",
+    "icon-sheet": "node icon-sheet.mjs"
   },
   "dependencies": {
     "sharp": "^0.35.6"

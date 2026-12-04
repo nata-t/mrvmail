@@ -126,6 +126,9 @@ export const componentTokens = [
   "--sidebar-width",
   "--list-min-width",
   "--reader-min-width",
+  "--icon-sm",
+  "--icon-md",
+  "--icon-lg",
 ] as const;
 
 export const typographyTokens = [

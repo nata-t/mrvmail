@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: chevron-down-circle; see tools/design-refs/icon-recipes.mjs -->
+<path d="M2020 361C2021.09 363.933 2023.87 367.771 2024.36 366.865C2025.64 364.519 2027.45 362.76 2028 361" transform="translate(12 12) scale(1.5) translate(-12 -12.4) translate(-2012 -352)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.667"/>
+</svg>

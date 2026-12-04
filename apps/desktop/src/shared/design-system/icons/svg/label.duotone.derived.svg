@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: delete-left + ellipsis; see tools/design-refs/icon-recipes.mjs -->
+<path d="M1644.77 439.916C1645.08 443.29 1645.31 449.788 1643.79 449.788C1641.87 449.788 1630.79 450.265 1630.31 449.788C1629.83 449.312 1622.12 444.549 1623.08 443.596C1624.05 442.644 1629.34 438.357 1630.79 438.357C1632.21 438.357 1644.82 436.974 1644.77 439.651C1644.77 439.739 1644.76 439.828 1644.77 439.916Z" transform="translate(0 0.4) translate(-1622 -432)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/>
+<path d="M977.681 522.604C977.454 522.132 977.048 521.741 976.5 521.59C975.273 521.253 974.291 521.945 973.904 522.276C972.85 523.176 972.442 525.642 974.222 526.324" transform="translate(6 12) scale(0.6) translate(-3 -11.9) translate(-972 -512)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.667"/>
+</svg>

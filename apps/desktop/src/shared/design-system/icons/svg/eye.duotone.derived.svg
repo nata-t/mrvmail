@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: chevron-down-circle + drawn outline; see tools/design-refs/icon-recipes.mjs -->
+<path d="M1.5 12C4.2 7.3 7.9 5 12 5C16.1 5 19.8 7.3 22.5 12C19.8 16.7 16.1 19 12 19C7.9 19 4.2 16.7 1.5 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2022.54 374.792C2021.77 374.905 2020.98 374.896 2020.2 374.773C2017.17 374.294 2014.27 372.099 2013.38 368.657C2011.96 363.167 2014.88 358.775 2016.28 357.043C2019.83 352.632 2029.17 350.754 2032.72 357.043C2033.15 357.81 2033.5 358.698 2033.74 359.719C2033.93 360.534 2034.05 361.433 2034.1 362.421C2034.58 373.178 2023.02 374.721 2022.54 374.792Z" transform="translate(12 12) scale(0.2) translate(-11.3 -10.9) translate(-2012 -352)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.000" opacity="0.3"/>
+</svg>

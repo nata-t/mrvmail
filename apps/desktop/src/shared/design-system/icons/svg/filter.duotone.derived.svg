@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: minus; see tools/design-refs/icon-recipes.mjs -->
+<path d="M1758 684H1770" transform="translate(12 6.5) scale(1.4 1) translate(-12 -12) translate(-1752 -672)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1758 684H1770" transform="translate(12 12) scale(0.95 1) translate(-12 -12) translate(-1752 -672)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1758 684H1770" transform="translate(12 17.5) scale(0.5 1) translate(-12 -12) translate(-1752 -672)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: power-off + arrow-left; see tools/design-refs/icon-recipes.mjs -->
+<path d="M591.275 755.848C589.592 756.502 588.105 757.497 587.103 758.697C585.782 760.28 583.012 764.297 584.361 769.317C585.208 772.464 587.953 774.472 590.818 774.909C591.559 775.023 592.309 775.031 593.035 774.927C593.488 774.862 604.442 773.451 603.986 763.615C603.944 762.711 603.827 761.889 603.646 761.144C603.419 760.211 603.09 759.398 602.68 758.697C601.388 756.488 599.288 755.381 597 755.084" transform="translate(12 12) rotate(45) scale(0.82) translate(-11.7 -13.1) translate(-582 -752)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.220"/>
+<path d="M14.2 1.4L15.7 4L12.8 4.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

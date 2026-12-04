@@ -170,6 +170,10 @@ primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
   `relaxed` (rows 48, sidebar rows 34, spacing 10/14/20) are derived, as are the
   font scale steps 0.875, 1.125 and 1.25.
 - **Radius for dialogs** (`--radius-xl`): no dialog captured yet; added when one is.
+- **Icons** (2.2.7): 18 icons the app needs are not in the Notion Icons
+  sample (`missing-reference`): `archive`, `trash`, `label`, `reply`, `star`, `attachment`, `snooze`, `mail`, `search`, `settings`, `filter`, `refresh`, `chevron-down`, `chevron-up`, `chevron-left`, `chevron-right`, `eye`, `lock`.
+  They are derived from sample strokes (`tools/design-refs/icon-recipes.mjs`);
+  the full pack would replace them.
 
 ## Figma sources
 
@@ -382,6 +386,7 @@ Measurements (at 1x):
 - Colors: rest L-sidebar / D-sidebar; hover L-hover (Figma `#f7f7f5`); selected L-selected-nav / D-selected-nav; label L-text-secondary / D-text-muted; count L-text-muted / D-text-muted.
 - Notion Mail (Windows capture, scale ≈ 1.25): item 38 file px → ≈ 30 tall, pitch 41 → ≈ 33. The scale comes from text: 14px labels (Figma) have a 12 file px cap height. Corrected in 2.2.4: the 2.2.2 estimate assumed the palette capture was exactly 2x; it is ≈ 1.71 (a downscaled retina capture). Figma page: row 32, 4 apart.
 - Type: label `--text-sm` (14px) at `--font-weight-label` (542), tracking `--tracking-label`; section header `--text-xs` (12px) at 568 (Figma).
+- Icons (2.2.7): `--icon-md` 20 in rows, `--icon-sm` 16 for section chevrons and panel properties, `--icon-lg` 24 for the switcher tile and the Notion Icons grid (Figma).
 - Figma: `figma-values.md` § Left sidebar.
 - Size (2.2.5): `--sidebar-row-height` 30 (Notion Mail); `--row-height-compact` 32 (Figma row); gap `--space-0_5` 2 (Notion Mail pitch 33 − 30) or `--space-1` 4 (Figma); inset `--space-1_5` 6 (Notion Mail 5.6); padding `--space-4` 16; icon gap `--space-3` 12; radius `--radius-sm` 4 (Figma and Notion Mail ≈ 3.9), `--radius-md` 9 (Figma Page 1 rows, 9.01).
 
