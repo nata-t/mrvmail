@@ -241,9 +241,10 @@ versions, and each value can be traced back to a reference.
     exported.
   - The free sample (194 icons) lacks common mail icons: search, archive,
     star, trash, settings, tag, paperclip, clock, reply, forward, envelope,
-    eye, lock, filter, refresh, download and plain chevrons. **User action:**
-    if you have the full-pack SVG files (1,120 icons), put them in
-    `design/references/figma-export/notion-icons-full/`.
+    eye, lock, filter, refresh, download and plain chevrons. **User action
+    (answered 2026-12-04):** draw them as derived icons from sample strokes;
+    full-pack SVGs, if added later, go in a notion-icons-full folder next to
+    the other Figma exports and replace them.
   - Batch `download_assets` calls (Figma budget, 2.1.2).
   - If the set lacks an icon:
     1. look in the full pack if it's licensed;
