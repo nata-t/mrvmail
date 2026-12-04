@@ -334,6 +334,11 @@ density and font scale can be switched.
 **Outcome:** Every shadcn primitive the app needs is added and edited to match
 the references, with a preview entry for each.
 
+**Order (changed 2026-12-04):** steps 2.6.1, 2.6.4 and 2.6.4a run before
+2.4.1, because every 2.4 check needs a preview entry and the overlay, and
+2.2.4, 2.2.7 and 2.2.7a wait on them too. The rest of 2.6 follows 2.5 as
+written.
+
 Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
 
 1. `pnpm dlx shadcn@latest add <list>`.
@@ -436,7 +441,7 @@ test and preview entry.
 **Outcome:** A dev-only screen that shows the whole design system and can
 compare any part of it with the references.
 
-- [ ] **2.6.1 Create `features/design-preview/`** in the standard feature layout.
+- [x] **2.6.1 Create `features/design-preview/`** in the standard feature layout.
   - Use one sub-folder per section: `tokens-colors/`, `tokens-type/`,
     `tokens-space/`, `tokens-radius-shadow/`, `tokens-motion/`, `icons/`,
     `primitives/`, `mail-blocks/`.
@@ -446,6 +451,8 @@ compare any part of it with the references.
     `?view=design-preview`. A small dev-only button in `app/app.tsx` opens it.
 
   **Check:** `just dev-web` with `?view=design-preview` shows the nav.
+  *(2026-12-04: section sub-folders are created as each section is filled in,
+  not as empty stubs; a nav entry names the step that fills it.)*
 - [ ] **2.6.2 Token sections.**
   - Color swatches show the token name, resolved value and contrast ratio
     against `--surface-base`, in both themes side by side (render each theme in
