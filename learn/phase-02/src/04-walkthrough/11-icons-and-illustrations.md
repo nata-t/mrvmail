@@ -72,7 +72,28 @@ surfaces it builds and the library entries it came from. The edit hook and
 
 ## Illustrations
 
-Step 2.2.7a adds the Club illustrations the same way; this page grows then.
+The 45 Club drawings (Notion, Office and Ecommerce Club) are exported the same
+way: one Figma call per set, cut locally. Each drawing sits on a background
+card in Figma; the card's position gives the drawing's `viewBox`, and the card
+itself is dropped. The drawings use only four colors, and three become tokens:
+
+```js
+{{#include ../../../../tools/design-refs/export-illustrations.mjs:color_tokens}}
+```
+
+In dark mode the tokens reverse the drawing: a light line on the dark surface.
+The colors are set through `style`, because `var()` inside SVG presentation
+attributes isn't reliable in every engine.
+
+Screens don't pick drawings directly. They name a **moment**, and one map says
+which drawing serves it:
+
+```ts
+{{#include ../../../../apps/desktop/src/shared/design-system/illustrations/illustration-uses.ts:illustration_uses}}
+```
+
+`<Illustration name="inbox-zero" />` loads its drawing as a separate chunk, so
+1.1 MB of drawings never sits in the main bundle.
 
 ## Try it
 

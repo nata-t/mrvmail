@@ -12,9 +12,10 @@ export function loadSection(refs) {
   return { meta, svg };
 }
 
-// Returns the inner markup of one style group, or null if the icon is missing.
-export function styleGroup(svg, name, style) {
-  const start = svg.indexOf(`<g id="Notion Icons / ${name}">`);
+// Returns the inner markup of one style group, or null if the drawing is
+// missing. `set` is the Figma group prefix ("Notion Icons", "Office Club", …).
+export function styleGroup(svg, name, style, set = "Notion Icons") {
+  const start = svg.indexOf(`<g id="${set} / ${name}">`);
   if (start < 0) return null;
   const from = svg.indexOf(`<g id="Style=${style}`, start);
   const open = svg.indexOf(">", from) + 1;

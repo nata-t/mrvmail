@@ -45,3 +45,10 @@ into single icons by `tools/design-refs/export-icons.mjs`. The mapping lives in
 
 **Derived (18),** built from sample strokes because the 194-icon sample lacks them (the user chose this over waiting for the full pack, 2026-12-04): `archive` (browser + minus), `trash` (browser + minus), `label` (delete-left + ellipsis), `reply` (share, mirrored), `star` (ranking-star), `attachment` (link stroke style), `snooze` (chevron-down-circle), `mail` (browser + chevron-down-circle), `search` (power-off + minus), `settings` (drawn gear + chevron-down-circle), `filter` (minus), `refresh` (power-off + arrow-left), `chevron-down` (chevron-down-circle), `chevron-up` (chevron-up-circle), `chevron-left` (chevron-left-circle), `chevron-right` (chevron-right-circle), `eye` (chevron-down-circle + drawn outline), `lock` (browser + power-off).
 If the full pack is added later, its icons replace these.
+
+## Exported illustrations (2.2.7a, 2026-12-04)
+
+All 45 sample drawings (Notion Club, Office Club, Ecommerce Club, 15 each) in
+both styles, one section export per set, cut by
+`tools/design-refs/export-illustrations.mjs`. App moments are mapped in
+`apps/desktop/src/shared/design-system/illustrations/illustration-uses.ts`.

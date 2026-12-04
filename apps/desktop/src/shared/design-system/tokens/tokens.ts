@@ -10,6 +10,7 @@ export const colorPrimitiveTokens = [
   "--gray-100",
   "--gray-150",
   "--gray-300",
+  "--gray-350",
   "--gray-400",
   "--gray-500",
   "--gray-600",
@@ -72,7 +73,13 @@ export const colorRoleTokens = [
 ] as const;
 
 // Theme-dependent effects, defined next to the color roles.
-export const effectRoleTokens = ["--shadow-popover", "--shadow-dialog"] as const;
+export const effectRoleTokens = [
+  "--illustration-ink",
+  "--illustration-paper",
+  "--illustration-tone",
+  "--shadow-popover",
+  "--shadow-dialog",
+] as const;
 
 export const spacingTokens = [
   "--space-0_5",
@@ -129,6 +136,9 @@ export const componentTokens = [
   "--icon-sm",
   "--icon-md",
   "--icon-lg",
+  "--illustration-sm",
+  "--illustration-md",
+  "--illustration-lg",
 ] as const;
 
 export const typographyTokens = [

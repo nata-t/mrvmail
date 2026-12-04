@@ -174,6 +174,9 @@ primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
   sample (`missing-reference`): `archive`, `trash`, `label`, `reply`, `star`, `attachment`, `snooze`, `mail`, `search`, `settings`, `filter`, `refresh`, `chevron-down`, `chevron-up`, `chevron-left`, `chevron-right`, `eye`, `lock`.
   They are derived from sample strokes (`tools/design-refs/icon-recipes.mjs`);
   the full pack would replace them.
+- **Illustrations in dark** (2.2.7a): the Club drawings are light-only. Dark
+  reverses them (ink `#e6e6e6` on `#191919`, tone `#5f5f5f`); derived. Sizes
+  `--illustration-sm/md/lg` (160, 240, 320 wide) are derived too.
 
 ## Figma sources
 

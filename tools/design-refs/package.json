@@ -9,7 +9,8 @@
     "measure": "node sample.mjs measure",
     "test": "node --test",
     "icons": "node export-icons.mjs && node icons-to-ts.mjs",
-    "icon-sheet": "node icon-sheet.mjs"
+    "icon-sheet": "node icon-sheet.mjs",
+    "illustrations": "node export-illustrations.mjs"
   },
   "dependencies": {
     "sharp": "^0.35.6"

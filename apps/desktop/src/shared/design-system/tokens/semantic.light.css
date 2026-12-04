@@ -32,6 +32,9 @@
   --warning: var(--yellow-500); /* derived: golden view icon in sidebar-item */
   --success: var(--green-500); /* derived: green view icon in sidebar-item */
   --focus-ring: color-mix(in srgb, var(--blue-500) 50%, transparent); /* derived from --accent */
+  --illustration-ink: var(--gray-1000); /* empty-state: Club drawings' black line */
+  --illustration-paper: var(--gray-0); /* empty-state: Club drawings' white fills */
+  --illustration-tone: var(--gray-350); /* empty-state: Club duotone gray */
   --shadow-popover: 0 8px 32px var(--black-a12); /* composer-toolbar slash menu */
   --shadow-dialog: 0 16px 48px var(--black-a20); /* composer-full window */
   /* ANCHOR_END: semantic_light */

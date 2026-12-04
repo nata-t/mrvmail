@@ -269,6 +269,8 @@ versions, and each value can be traced back to a reference.
 
   **Check:** the preview illustration gallery shows each mapping in both themes.
   `illustration-uses.ts` covers every moment listed.
+  *(2026-12-04: all 45 drawings exported, `Illustration` and the moment map
+  landed, and the moment test passes; tick after the gallery check in 2.6.4a.)*
 - [ ] **2.2.8 Add the typed token list and its test.**
   - `tokens/tokens.ts` exports token name arrays by group.
   - `tokens/tokens.test.ts` parses the CSS files and checks two things: every

@@ -31,6 +31,11 @@
   --success: var(--green-500); /* derived: green view icon, as in light */
   --focus-ring: color-mix(in srgb, var(--blue-500) 50%, transparent); /* derived from --accent */
 
+  /* Club drawings reversed: light line on the dark surface. Derived (no dark reference). */
+  --illustration-ink: var(--gray-100);
+  --illustration-paper: var(--gray-925);
+  --illustration-tone: var(--gray-600);
+
   /* Shadows don't show on dark surfaces; the references show a 1px lighter edge. */
   --shadow-popover: 0 0 0 1px var(--white-a6); /* command-palette, dropdown-menu edge */
   --shadow-dialog: 0 0 0 1px var(--white-a6); /* composer-full edge */

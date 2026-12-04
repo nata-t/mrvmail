@@ -57,6 +57,9 @@
   --icon-sm: 16px; /* sidebar-section chevron, contact-card property icons (Figma) */
   --icon-md: 20px; /* sidebar-item icons, list-header arrows (Figma) */
   --icon-lg: 24px; /* Notion Icons grid, sidebar-account-switcher tile (Figma) */
+  --illustration-sm: 160px; /* derived: inline empty-state in a list */
+  --illustration-md: 240px; /* derived: empty-state in a pane */
+  --illustration-lg: 320px; /* derived: onboarding-welcome, full-window empty-state */
   /* ANCHOR_END: component_tokens */
 }
 
