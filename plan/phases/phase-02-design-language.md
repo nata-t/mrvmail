@@ -133,7 +133,7 @@ ID, with states, themes and gaps listed.
   ones the user has been told about.
   *(2026-12-04: all 51 Figma entries already had a usage row, so nothing needed
   opening.)*
-- [ ] **2.1.5 Build the reference manifest.**
+- [x] **2.1.5 Build the reference manifest.**
   - `tools/design-refs/build-manifest.mjs` reads `catalog.md` and writes
     `design/references/manifest.json`: `{ surface, state, theme, file, figma? }[]`.
   - The Design Preview overlay uses this file.

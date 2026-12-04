@@ -1,0 +1,236 @@
+[
+  {
+    "surface": "app-frame",
+    "state": "annotated",
+    "theme": "light",
+    "file": "screenshots/app-frame__annotated__light__01.jpg",
+    "also": [
+      "ai-summary",
+      "list-header"
+    ]
+  },
+  {
+    "surface": "app-frame",
+    "state": "notion-page-2",
+    "theme": "light",
+    "file": "screenshots/app-frame__notion-page-2__light__01.png",
+    "figma": "fig:Ml8zBe:1:174",
+    "also": [
+      "contact-card",
+      "list-header",
+      "sidebar",
+      "sidebar-account-switcher",
+      "sidebar-item",
+      "sidebar-section",
+      "thread-view"
+    ]
+  },
+  {
+    "surface": "command-palette",
+    "state": "open",
+    "theme": "dark",
+    "file": "screenshots/command-palette__open__dark__01.jpg",
+    "also": [
+      "sidebar"
+    ]
+  },
+  {
+    "surface": "composer-full",
+    "state": "popup",
+    "theme": "dark",
+    "file": "screenshots/composer-full__popup__dark__01.avif",
+    "also": [
+      "composer-recipients",
+      "composer-toolbar",
+      "send-button-menu",
+      "sidebar"
+    ]
+  },
+  {
+    "surface": "composer-inline",
+    "state": "comment-input",
+    "theme": "light",
+    "file": "screenshots/composer-inline__comment-input__light__01.png",
+    "figma": "fig:Ml8zBe:1:225"
+  },
+  {
+    "surface": "composer-toolbar",
+    "state": "slash-menu",
+    "theme": "light",
+    "file": "screenshots/composer-toolbar__slash-menu__light__01.jpg",
+    "also": [
+      "calendar-week",
+      "composer-full",
+      "send-button-menu",
+      "snippets-picker"
+    ]
+  },
+  {
+    "surface": "contact-card",
+    "state": "side-panel",
+    "theme": "light",
+    "file": "screenshots/contact-card__side-panel__light__01.png",
+    "figma": "fig:Ml8zBe:1:176"
+  },
+  {
+    "surface": "dropdown-menu",
+    "state": "open",
+    "theme": "dark",
+    "file": "screenshots/dropdown-menu__open__dark__01.avif",
+    "also": [
+      "sidebar",
+      "views-list"
+    ]
+  },
+  {
+    "surface": "inbox-list",
+    "state": "default",
+    "theme": "dark",
+    "file": "screenshots/inbox-list__default__dark__01.avif",
+    "also": [
+      "inbox-row",
+      "sidebar",
+      "sidebar-item",
+      "toast"
+    ]
+  },
+  {
+    "surface": "inbox-list",
+    "state": "default",
+    "theme": "light",
+    "file": "screenshots/inbox-list__default__light__01.png",
+    "also": [
+      "date-group-header",
+      "inbox-row",
+      "label-pill",
+      "list-header",
+      "sidebar-item"
+    ]
+  },
+  {
+    "surface": "inbox-list",
+    "state": "grouped",
+    "theme": "dark",
+    "file": "screenshots/inbox-list__grouped__dark__01.avif",
+    "also": [
+      "date-group-header",
+      "inbox-row",
+      "label-pill",
+      "list-header"
+    ]
+  },
+  {
+    "surface": "inbox-list",
+    "state": "hover-row",
+    "theme": "light",
+    "file": "screenshots/inbox-list__hover-row__light__01.webp",
+    "also": [
+      "date-group-header",
+      "inbox-row",
+      "label-pill",
+      "row-hover-actions",
+      "sidebar"
+    ]
+  },
+  {
+    "surface": "inbox-list",
+    "state": "snippets",
+    "theme": "light",
+    "file": "screenshots/inbox-list__snippets__light__01.png",
+    "also": [
+      "inbox-row",
+      "label-pill",
+      "toast"
+    ]
+  },
+  {
+    "surface": "label-pill",
+    "state": "mobile-marketing",
+    "theme": "light",
+    "file": "screenshots/label-pill__mobile-marketing__light__01.webp"
+  },
+  {
+    "surface": "onboarding-welcome",
+    "state": "sign-in",
+    "theme": "light",
+    "file": "screenshots/onboarding-welcome__sign-in__light__01.webp",
+    "also": [
+      "account-connect",
+      "settings-row"
+    ]
+  },
+  {
+    "surface": "reader-split",
+    "state": "default",
+    "theme": "light",
+    "file": "screenshots/reader-split__default__light__01.jpeg",
+    "also": [
+      "attachment-chip",
+      "composer-inline",
+      "label-pill",
+      "message-card",
+      "thread-view"
+    ]
+  },
+  {
+    "surface": "reader-split",
+    "state": "selected",
+    "theme": "light",
+    "file": "screenshots/reader-split__selected__light__01.png",
+    "also": [
+      "list-header",
+      "message-header",
+      "row-selected",
+      "sidebar-item",
+      "thread-view"
+    ]
+  },
+  {
+    "surface": "sidebar",
+    "state": "default",
+    "theme": "light",
+    "file": "screenshots/sidebar__default__light__01.png",
+    "figma": "fig:Ml8zBe:1:956"
+  },
+  {
+    "surface": "sidebar-item",
+    "state": "default",
+    "theme": "light",
+    "file": "screenshots/sidebar-item__default__light__01.png",
+    "figma": "fig:Ml8zBe:1:968"
+  },
+  {
+    "surface": "sidebar-item",
+    "state": "hover-row",
+    "theme": "light",
+    "file": "screenshots/sidebar-item__hover-row__light__01.png",
+    "figma": "fig:Ml8zBe:1:1026"
+  },
+  {
+    "surface": "sidebar-item",
+    "state": "selected",
+    "theme": "light",
+    "file": "screenshots/sidebar-item__selected__light__01.png",
+    "figma": "fig:Ml8zBe:1:996"
+  },
+  {
+    "surface": "sidebar-section",
+    "state": "default",
+    "theme": "light",
+    "file": "screenshots/sidebar-section__default__light__01.png",
+    "figma": "fig:Ml8zBe:1:989"
+  },
+  {
+    "surface": "thread-view",
+    "state": "document",
+    "theme": "light",
+    "file": "screenshots/thread-view__document__light__01.png",
+    "figma": "fig:Ml8zBe:1:229"
+  },
+  {
+    "surface": "views-list",
+    "state": "mobile-marketing",
+    "theme": "light",
+    "file": "screenshots/views-list__mobile-marketing__light__01.jpeg"
+  }
+]

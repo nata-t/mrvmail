@@ -152,7 +152,7 @@ line up pixel for pixel with the Figma values.
 
 | File | Crop (x, y, w, h) | Frame part |
 |---|---|---|
-| `sidebar__default__light__01.png` | 0, 0, 256, 982 | Left sidebar (node 1:956) |
+| `sidebar__default__light__01.png` | 0, 0, 256, 982 | Left sidebar (1:956) |
 | `sidebar-item__default__light__01.png` | 0, 68, 256, 40 | "Search" row (1:968) |
 | `sidebar-item__selected__light__01.png` | 0, 288, 256, 48 | Selected "Designs" row (1:996) |
 | `sidebar-item__hover-row__light__01.png` | 0, 520, 256, 40 | "Travel plans 2025" row, `#f7f7f5` (1:1026) |
@@ -705,6 +705,7 @@ Missing states: dark theme (`missing-reference`)
 Labels and tags as pills. First used in Phase 12.
 
 References:
+- `screenshots/label-pill__mobile-marketing__light__01.webp` (tone only, mobile; not counted in coverage)
 - `screenshots/inbox-list__default__light__01.png` (shows this surface too)
 - `screenshots/inbox-list__grouped__dark__01.avif` (shows this surface too)
 - `screenshots/inbox-list__hover-row__light__01.webp` (shows this surface too)
@@ -726,6 +727,7 @@ Missing states: none known
 Views in the sidebar. First used in Phase 12.
 
 References:
+- `screenshots/views-list__mobile-marketing__light__01.jpeg` (tone only, mobile; not counted in coverage)
 - `screenshots/dropdown-menu__open__dark__01.avif` (shows this surface too)
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Careers (`fig:SMhKvO:2:20262`, U15); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 

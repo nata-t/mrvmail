@@ -1,0 +1,9 @@
+{
+  "name": "@mrvmail/design-refs",
+  "private": true,
+  "license": "MPL-2.0",
+  "type": "module",
+  "scripts": {
+    "manifest": "node build-manifest.mjs"
+  }
+}
