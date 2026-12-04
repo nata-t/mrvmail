@@ -151,7 +151,7 @@ ID, with states, themes and gaps listed.
 **Outcome:** Every visual value lives in token files, with light and dark
 versions, and each value can be traced back to a reference.
 
-- [ ] **2.2.1 Build a pixel sampler.**
+- [x] **2.2.1 Build a pixel sampler.**
   - `tools/design-refs/sample.mjs` uses `sharp`.
   - `pnpm -C tools/design-refs sample <file> <x> <y> [--scale 2]` prints the hex
     color at that point.

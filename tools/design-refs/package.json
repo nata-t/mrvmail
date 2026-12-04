@@ -4,6 +4,12 @@
   "license": "MPL-2.0",
   "type": "module",
   "scripts": {
-    "manifest": "node build-manifest.mjs"
+    "manifest": "node build-manifest.mjs",
+    "sample": "node sample.mjs sample",
+    "measure": "node sample.mjs measure",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }
