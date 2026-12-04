@@ -167,7 +167,7 @@ versions, and each value can be traced back to a reference.
 
   **Check:** every catalogue section has color measurements.
   **Design refs:** all catalogued surfaces.
-- [ ] **2.2.3 Write the color tokens.**
+- [x] **2.2.3 Write the color tokens.**
   - `apps/desktop/src/shared/design-system/tokens/primitives.css` holds raw color
     scales named by hue (`--gray-0 … --gray-1000`, `--blue-*`, `--red-*`, …),
     built from the sampled values.

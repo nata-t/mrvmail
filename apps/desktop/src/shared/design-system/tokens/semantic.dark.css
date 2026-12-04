@@ -1,0 +1,33 @@
+/*
+ * Role tokens, dark theme (Phase 2.2.3). Each comment names the catalogue
+ * surface the value was sampled from (design/references/catalog.md).
+ * "derived" means no reference shows the role yet (missing-reference).
+ */
+[data-theme="dark"] {
+  --surface-base: var(--gray-925); /* inbox-list */
+  --surface-raised: var(--gray-850); /* command-palette, dropdown-menu, composer-full */
+  --surface-sunken: var(--gray-900); /* sidebar */
+  --surface-hover: var(--gray-800); /* dropdown-menu, command-palette selected item */
+  --surface-selected: var(--gray-825); /* derived from sidebar-item selected */
+  --surface-selected-nav: var(--gray-825); /* sidebar-item selected */
+  --surface-backdrop: var(--black-a55); /* command-palette backdrop */
+
+  --text-primary: var(--gray-100); /* command-palette items, inbox-row unread sender */
+  --text-secondary: var(--gray-300); /* command-palette group labels */
+  --text-muted: var(--gray-400); /* inbox-row read sender, dropdown-menu labels */
+  --text-faint: var(--gray-500); /* command-palette shortcut hints */
+  --text-placeholder: var(--gray-600); /* command-palette input, composer-recipients */
+  --text-inverted: var(--gray-925); /* derived: the light theme's toast, reversed */
+
+  --border-subtle: var(--gray-800); /* command-palette footer line */
+  --border-strong: var(--gray-600); /* derived: no dark input border captured */
+  --divider: var(--gray-875); /* inbox-list date-group line */
+
+  --accent: var(--blue-500); /* composer-full Send */
+  --accent-text: var(--gray-0); /* text on composer-full Send */
+  --unread: var(--blue-500); /* inbox-row unread dot (sampled #2a8fe3) */
+  --danger: var(--red-450); /* derived: red view icon in sidebar-item */
+  --warning: var(--yellow-500); /* derived: golden view icon, as in light */
+  --success: var(--green-500); /* derived: green view icon, as in light */
+  --focus-ring: color-mix(in srgb, var(--blue-500) 50%, transparent); /* derived from --accent */
+}

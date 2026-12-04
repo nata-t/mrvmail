@@ -1,0 +1,36 @@
+/*
+ * Role tokens, light theme (Phase 2.2.3). Each comment names the catalogue
+ * surface the value was sampled from (design/references/catalog.md).
+ * "derived" means no reference shows the role yet (missing-reference).
+ */
+:root,
+[data-theme="light"] {
+  /* ANCHOR: semantic_light */
+  --surface-base: var(--gray-0); /* inbox-list, reader-split */
+  --surface-raised: var(--gray-0); /* composer-toolbar slash menu, composer-full */
+  --surface-sunken: var(--stone-50); /* sidebar */
+  --surface-hover: var(--gray-20); /* inbox-list hover row */
+  --surface-selected: var(--gray-50); /* row-selected in reader-split */
+  --surface-selected-nav: var(--stone-150); /* sidebar-item selected */
+  --surface-backdrop: var(--black-a55); /* derived from command-palette (dark) */
+
+  --text-primary: var(--stone-950); /* thread-view title, inbox-row unread sender */
+  --text-secondary: var(--stone-700); /* inbox-row read subject */
+  --text-muted: var(--stone-500); /* message-header date, "To me" */
+  --text-faint: var(--stone-400); /* thread-view "Add label" */
+  --text-placeholder: var(--stone-400); /* composer-full placeholders */
+  --text-inverted: var(--gray-0); /* toast text on its dark fill */
+
+  --border-subtle: var(--black-a8); /* contact-card panel border (Figma) */
+  --border-strong: var(--black-a10); /* composer-inline input border (Figma) */
+  --divider: var(--stone-60); /* date-group-header line, reader-split header */
+
+  --accent: var(--blue-500); /* onboarding-welcome Continue, send-button-menu */
+  --accent-text: var(--gray-0); /* text on onboarding-welcome Continue */
+  --unread: var(--blue-400); /* inbox-row unread dot */
+  --danger: var(--red-400); /* derived: red view icon in sidebar-item */
+  --warning: var(--yellow-500); /* derived: golden view icon in sidebar-item */
+  --success: var(--green-500); /* derived: green view icon in sidebar-item */
+  --focus-ring: color-mix(in srgb, var(--blue-500) 50%, transparent); /* derived from --accent */
+  /* ANCHOR_END: semantic_light */
+}

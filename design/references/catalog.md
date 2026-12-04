@@ -152,9 +152,14 @@ primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
 ### Not in any reference
 
 - **Focus ring:** no capture shows keyboard focus (`missing-reference`).
-  2.2.3 derives it from the accent and records the choice here.
+  2.2.3 uses the accent `#2383e2` at 50% (`--focus-ring`).
 - **Danger, warning, success:** no reference shows them yet
-  (`missing-reference`); the pill hues are the nearest source.
+  (`missing-reference`). 2.2.3 takes them from the colored view icons in the
+  sidebar: red `#d17468` (dark `#ce5c5d`), golden `#c19447`, green `#75987e`.
+- **Dark selected list row, dark input border, light backdrop:** not captured
+  (`missing-reference`). 2.2.3 uses the dark selected nav `#2d2d2d`, the dark
+  placeholder gray `#5f5f5f`, and the dark backdrop (black at 55%).
+- **Dividers** (found in 2.2.3): light list divider `#f5f5f4`, dark `#212121`.
 
 ## Figma sources
 

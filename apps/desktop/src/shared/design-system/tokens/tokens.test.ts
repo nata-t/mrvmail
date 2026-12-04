@@ -1,0 +1,56 @@
+/// <reference types="node" />
+
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { colorPrimitiveTokens, colorRoleTokens } from "./tokens";
+
+// Vitest stubs CSS imports (even "?raw"), so the files are read from disk.
+const read = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
+const primitivesCss = read("./primitives.css");
+const lightCss = read("./semantic.light.css");
+const darkCss = read("./semantic.dark.css");
+
+// ANCHOR: parse_tokens
+// Custom properties a CSS file defines ("--name: value;"), comments removed.
+function definedTokens(css: string): Set<string> {
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return new Set([...code.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1] ?? ""));
+}
+
+// Custom properties a CSS file reads through var(--name).
+function referencedTokens(css: string): Set<string> {
+  return new Set([...css.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1] ?? ""));
+}
+// ANCHOR_END: parse_tokens
+
+const primitives = definedTokens(primitivesCss);
+const light = definedTokens(lightCss);
+const dark = definedTokens(darkCss);
+
+describe("color tokens", () => {
+  it("defines every listed primitive, and lists every defined one", () => {
+    expect([...primitives].sort()).toEqual([...colorPrimitiveTokens].sort());
+  });
+
+  it("defines every role token in both themes", () => {
+    expect([...light].sort()).toEqual([...colorRoleTokens].sort());
+    expect([...dark].sort()).toEqual([...colorRoleTokens].sort());
+  });
+
+  it("builds role tokens only from defined primitives", () => {
+    for (const css of [lightCss, darkCss]) {
+      for (const name of referencedTokens(css)) {
+        expect(primitives, `${name} is not a primitive`).toContain(name);
+      }
+    }
+  });
+
+  it("keeps raw color values out of the role files", () => {
+    for (const css of [lightCss, darkCss]) {
+      const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
+      expect(code).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i);
+    }
+  });
+});

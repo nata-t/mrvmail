@@ -1,3 +1,76 @@
 # Token layers
 
-Primitive, semantic and component tokens. Written in step 2.2.3.
+**In one sentence:** colors live in two layers, a raw palette and a set of
+roles, so components ask for "muted text" and the theme decides which gray
+that is.
+
+**Where it lives:** `apps/desktop/src/shared/design-system/tokens/primitives.css` ·
+`semantic.light.css` · `semantic.dark.css` · `tokens.ts` · `tokens.test.ts`
+
+## The idea
+
+Thunderbird splits its theme in the same way. `colors.css` holds a palette
+named by hue and step (`--color-gray-10 … -90`), and `variables.css` builds
+named roles from it, switching light and dark in one place. mrvmail keeps that
+layering, with values from its own references:
+
+| Layer | File | Example |
+|---|---|---|
+| Primitive | `primitives.css` | `--stone-500: #92928f` |
+| Role, light | `semantic.light.css` | `--text-muted: var(--stone-500)` |
+| Role, dark | `semantic.dark.css` | `--text-muted: var(--gray-400)` |
+| Component | 2.2.5 | `--row-height`, `--sidebar-width` |
+
+Two details came from the measurements in step 2.2.2:
+
+- **Two grays.** Dark surfaces are neutral (`#191919`, `#202020`), but light
+  text and the light sidebar are slightly warm (`#22201c`, `#f6f6f4`). So there
+  is a neutral `gray` scale and a warm `stone` scale.
+- **More roles than planned.** The references show a separate fill for the
+  selected sidebar item, a backdrop behind the command palette, hairline list
+  dividers, and two faint text levels (hints and placeholders). Each became a
+  role.
+
+Every role carries a comment naming the catalogue surface it was sampled from.
+Roles no reference shows yet (the focus ring, danger, warning, success) say
+"derived" and are listed as `missing-reference` in the catalogue.
+
+## The code
+
+**File:** `apps/desktop/src/shared/design-system/tokens/semantic.light.css`
+
+```css
+{{#include ../../../../apps/desktop/src/shared/design-system/tokens/semantic.light.css:semantic_light}}
+```
+
+**What it does:** defines every role for the light theme from the palette.
+`semantic.dark.css` defines the same names under `[data-theme="dark"]`.
+
+**Why it's written this way:** a component written against roles works in
+both themes without knowing either. Changing a theme means editing one file.
+
+**File:** `apps/desktop/src/shared/design-system/tokens/tokens.test.ts`
+
+```ts
+{{#include ../../../../apps/desktop/src/shared/design-system/tokens/tokens.test.ts:parse_tokens}}
+```
+
+**What it does:** reads the custom properties each file defines and the ones
+it reads through `var()`. The tests then check that:
+
+- every listed role is defined in both themes;
+- no file defines a token missing from `tokens.ts`;
+- roles use only palette tokens, never raw colors.
+
+**Why it's written this way:** a role defined in light but not in dark would
+show the light color in dark mode. Vitest replaces CSS imports with empty
+stubs, so the test reads the files from disk.
+
+## Try it
+
+```bash
+pnpm -C apps/desktop vitest run src/shared/design-system/tokens
+```
+
+Delete `--unread` from `semantic.dark.css` and run it again: the test names
+the missing role.
