@@ -45,7 +45,13 @@ export function OverlayStage({
   const show = enabled && image !== null;
   const beside = show && mode === "side-by-side";
   return (
-    <div data-overlay-stage className="relative isolate w-max min-w-full" style={{ zoom }}>
+    <div
+      data-overlay-stage
+      // Side by side, the page and the reference sit next to each other and
+      // may be wider than the pane; otherwise the page keeps the pane's width.
+      className={cn("relative isolate", beside ? "w-max min-w-full" : "w-full")}
+      style={{ zoom }}
+    >
       <div className={cn("relative", beside && "flex items-start gap-6")}>
         {/* While the overlay is on, the content gets its own compositing layer, so
             its text is drawn the same way with or without a blended reference

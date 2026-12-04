@@ -1418,6 +1418,7 @@ Measurements (at 1x):
 - Colors: Figma panel `#f6f6f6`, labels `#7c7c7c`, values `#000000`, comments `#5b5b5b`.
 - Figma: `figma-values.md` § Right panel.
 - Side panel (2.4.3, `sheet.tsx`): `--side-panel-width` 356, `--surface-sunken`, 1px `--border-subtle` on the inner edge, padding 16 / 24, sections 32 apart. Overlay on `contact-card__side-panel__light__01`: the left edge and border column match (0px gap; border 226 vs 227).
+- Type check (2.2.4 / 2.6.2): the Design Preview's Type section rebuilds the panel's first block from tokens (`TypeSpecimen`). Compared with this crop at 1x in Chrome: the five rows start at y 59, 96, 133, 170, 207 (ref 59, 96, 132, 170, 207); title, label and value columns at x 17, 41, 179 (ref 17, 41, 179); "Created by" spans 41–112 in both. Sizes 12/568 and 14/500 with Figma's auto line height (`--leading-auto`) match within 1px. Colors differ: the Figma page uses `#7c7c7c` / `#000000`, the app uses the Notion Mail roles.
 - Size (2.2.5): sections `--space-8` 32 apart; property rows `--space-5` 20 apart; columns `--space-2_5` 10 apart; comment padding `--space-4` 16; side padding 16 and `--space-6` 24 (Figma); border `--border-width` 1px.
 
 Tokens used: filled in 2.2.

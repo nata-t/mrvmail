@@ -138,6 +138,7 @@
   --text-xl--line-height: var(--text-xl-leading);
   --text-2xl: var(--text-2xl);
   --text-2xl--line-height: var(--text-2xl-leading);
+  --leading-auto: var(--leading-auto);
 
   --font-weight-regular: var(--font-weight-regular);
   --font-weight-medium: var(--font-weight-medium);

@@ -133,6 +133,8 @@
   --font-weight-semibold: 600; /* thread-view headings */
   --font-weight-bold: 700; /* thread-view title */
 
+  --leading-auto: normal; /* Figma "auto" line height (Inter ≈ 1.21): contact-card property rows, section titles */
+
   --tracking-normal: 0;
   --tracking-label: -0.0034em; /* sidebar-item labels (Figma -0.0476px at 14px) */
   --tracking-tight: -0.02em; /* sidebar-account-switcher letter (Figma -0.4px at 20px) */

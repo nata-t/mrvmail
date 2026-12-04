@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { contrastRatio as contrast } from "../mail/label-pill/label-pill.logic";
+import { contrastRatio as contrast } from "./color-math";
 import { tagHues, tagTokens } from "./tokens.tags";
 
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tags.css"), "utf8");

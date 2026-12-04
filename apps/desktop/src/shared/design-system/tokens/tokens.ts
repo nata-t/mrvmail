@@ -132,6 +132,7 @@ export const typographyTokens = [
   "--font-weight-label-strong",
   "--font-weight-semibold",
   "--font-weight-bold",
+  "--leading-auto",
   "--tracking-normal",
   "--tracking-label",
   "--tracking-tight",

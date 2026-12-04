@@ -28,7 +28,8 @@ from one palette, `tags.css`: a fill and a text color per hue, per theme.
   and then chooses black or white text by contrast
   (`TagUtils.isColorContrastEnough`). Our hues are fixed, so the same idea runs
   as a test: every text color must reach 4.5:1 on its fill. The contrast math
-  lives with the label pill, which also needs it at run time (below).
+  is in `tokens/color-math.ts`, shared with the label pill, which also needs it
+  at run time (below), and with the Design Preview's color swatches.
 
 The test caught one sampled value: the pink pill's text measured `#7e6874`,
 only 4.1:1 on its fill. It is darkened to `#715a67` (5.1:1), and the catalogue

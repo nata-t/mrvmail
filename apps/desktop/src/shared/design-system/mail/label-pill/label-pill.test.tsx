@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { LabelPill } from "./label-pill";
-import { contrastRatio, readableTextOn } from "./label-pill.logic";
+import { readableTextOn } from "./label-pill.logic";
 import { LabelPillPreview } from "./label-pill.preview";
 
 const pillOf = (name: string) => screen.getByText(name).closest('[data-slot="label-pill"]');
@@ -12,11 +12,6 @@ describe("readableTextOn", () => {
     expect(readableTextOn("#ffd400")).toBe("#000000");
     expect(readableTextOn("#1f6f43")).toBe("#ffffff");
     expect(readableTextOn("#808080")).toBe("#ffffff");
-  });
-
-  it("measures contrast on the WCAG scale", () => {
-    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
-    expect(contrastRatio("#777777", "#777777")).toBe(1);
   });
 });
 

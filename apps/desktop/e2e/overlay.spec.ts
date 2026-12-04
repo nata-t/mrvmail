@@ -4,9 +4,12 @@ import { expect, test } from "@playwright/test";
 import { PNG } from "pngjs";
 
 // Phase 2.6.4 check: a screenshot of the preview, laid over the preview itself
-// in difference mode, must come out fully black.
+// in difference mode, must come out fully black. The tests use a short, static
+// section: an element screenshot of a stage taller than the window (Colors is
+// ≈ 2,500px inside a scrolling pane) is stitched by Playwright and does not
+// match itself, although the screen itself shows black.
 test("difference mode turns a matching reference black", async ({ page }, testInfo) => {
-  await page.goto("/?view=design-preview#colors");
+  await page.goto("/?view=design-preview#radius-shadow");
   await page.getByRole("button", { name: "Overlay" }).click();
   const stage = page.locator("[data-overlay-stage]");
 
@@ -28,7 +31,7 @@ test("difference mode turns a matching reference black", async ({ page }, testIn
 });
 
 test("a one-pixel nudge shows up in difference mode", async ({ page }, testInfo) => {
-  await page.goto("/?view=design-preview#colors");
+  await page.goto("/?view=design-preview#radius-shadow");
   await page.getByRole("button", { name: "Overlay" }).click();
   const stage = page.locator("[data-overlay-stage]");
   const reference = testInfo.outputPath("stage.png");

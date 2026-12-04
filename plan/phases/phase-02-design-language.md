@@ -180,7 +180,7 @@ versions, and each value can be traced back to a reference.
   - Each role token gets a comment naming the catalogue surface it came from.
 
   **Check:** the token test in 2.2.8 passes.
-- [ ] **2.2.4 Choose the font and write typography tokens.**
+- [x] **2.2.4 Choose the font and write typography tokens.**
   - Identify the font family or families from Figma, or from screenshot glyph
     shapes.
   - The font is decided: Inter, with JetBrains Mono for monospace (decision
@@ -196,7 +196,9 @@ versions, and each value can be traced back to a reference.
   **Check:** the Design Preview text matches the reference text in onion-skin
   mode (2.6).
   *(2026-12-04: fonts and type tokens landed; tick after the onion-skin check
-  in 2.6.4.)*
+  in 2.6.4.)* *(2026-12-04: checked in 2.6.2 with the Type section's specimen
+  of Figma Page 2's side panel against `contact-card__side-panel__light__01`
+  at 1x: every text line within 1px; see catalog.md § contact-card.)*
 - [x] **2.2.5 Write the spacing, radius, border, shadow, z-index and motion
   tokens.**
   - Measure padding and gaps with `measure` across surfaces, and fit them to a
@@ -454,7 +456,7 @@ compare any part of it with the references.
   **Check:** `just dev-web` with `?view=design-preview` shows the nav.
   *(2026-12-04: section sub-folders are created as each section is filled in,
   not as empty stubs; a nav entry names the step that fills it.)*
-- [ ] **2.6.2 Token sections.**
+- [x] **2.6.2 Token sections.**
   - Color swatches show the token name, resolved value and contrast ratio
     against `--surface-base`, in both themes side by side (render each theme in
     its own `data-theme` container).
