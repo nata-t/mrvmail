@@ -313,7 +313,8 @@ written down.
   - `apps/desktop/vitest.config.ts` (jsdom, setup file `src/test/setup.ts` with
     Testing Library matchers). Created early, in 1.3.7, so the status card's test
     could run; confirm it here.
-  - `apps/desktop/playwright.config.ts` runs against `just dev-web`. Locally it
+  - `apps/desktop/playwright.config.ts` runs browser mode (`vite --mode web`) on
+    its own port, 4173, so it never reuses a running `just dev` server. Locally it
     uses the installed Google Chrome (`channel: "chrome"`); CI installs
     Playwright's Chromium.
   - First e2e test: `apps/desktop/e2e/app-status.spec.ts` checks that the card
@@ -440,21 +441,21 @@ Command: `just ci`
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh, learn).
-- [ ] `just check-plan` passes.
-- [ ] Decision records 0001–0008 and 0011 exist.
-- [ ] The learning site `learn/phase-01/` builds with `just learn-phase 01`, all 8 walkthrough pages exist, and all includes resolve.
-- [ ] The hub lists Phase 1.
+- [x] The visible result works as described, checked by hand.
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh, learn).
+- [x] `just check-plan` passes.
+- [x] Decision records 0001–0008 and 0011 exist.
+- [x] The learning site `learn/phase-01/` builds with `just learn-phase 01`, all 8 walkthrough pages exist, and all includes resolve.
+- [x] The hub lists Phase 1.
 
 ## Post-phase checklist
 
-- [ ] Remove template leftovers (Tauri and Vite logos, sample CSS) and stray `TODO`s. The only TODO left should be `TODO(phase-4.1.2)`.
-- [ ] Record any decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md`.
-- [ ] No catalogue updates are needed (no real UI yet). Note that in `06-design.md`.
-- [ ] Take screenshots of the window and the hub into `learn/phase-01/src/images/` and fill `00-overview.md`.
-- [ ] Build the learning site (`just learn`), add the Phase 1 row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark Phase 1 done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 1`.
-- [ ] Demo to the user: the window, `mrv info`, the hub, and the lint failing on an oversized file.
+- [x] Remove template leftovers (Tauri and Vite logos, sample CSS) and stray `TODO`s. The only TODO left should be `TODO(phase-4.1.2)`. Tauri's default app icons in `src-tauri/icons/` stay: the window and bundle need an icon until Phase 32 adds `design/brand/icon.svg`.
+- [x] Record any decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md`.
+- [x] No catalogue updates are needed (no real UI yet). Note that in `06-design.md`.
+- [x] Take screenshots of the window and the hub into `learn/phase-01/src/images/` and fill `00-overview.md`.
+- [x] Build the learning site (`just learn`), add the Phase 1 row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Mark Phase 1 done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 1`.
+- [x] Demo to the user: the window, `mrv info`, the hub, and the lint failing on an oversized file.

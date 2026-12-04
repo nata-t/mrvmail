@@ -5,7 +5,7 @@ once its site exists.
 
 | Phase | Name | Status |
 |---|---|---|
-| 1 | [Project bootstrap and core handshake](phase-01/index.html) | In progress |
+| 1 | [Project bootstrap and core handshake](phase-01/index.html) | Done |
 | 2 | Design language and component preview | Not started |
 | 3 | App shell, tabs and navigation | Not started |
 | 4 | Local store and mailbox import | Not started |

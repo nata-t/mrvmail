@@ -30,4 +30,20 @@ path from the UI to the database and back.
 5. `just learn`, then open `learn/site/index.html` from the file manager: the
    hub, with a link to this site.
 
-Screenshots of the window and the hub are added when the phase is finished.
+## Screenshots
+
+The desktop window (`just dev`), filled by the Rust core:
+
+![The mrvmail window with the Core status card: version 0.1.0, the data folder under ~/.local/share, schema 1, 4 KB](images/window.png)
+
+The Core status card in browser mode (`just dev-web`), with sample values:
+
+![The Core status card showing version 0.1.0-mock, a mock data folder, schema 1 and 20 KB](images/card-browser-mode.png)
+
+The learning hub (`learn/site/index.html`) and its list of phases:
+
+![The learning hub's Phases page, with Phase 1 linked](images/hub-phases.png)
+
+A walkthrough page, with the real `open_database` code pulled from the source:
+
+![The "Opening the database" walkthrough page](images/site-walkthrough.png)
