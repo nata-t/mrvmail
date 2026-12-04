@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { colorPrimitiveTokens, colorRoleTokens } from "./tokens";
+import { colorPrimitiveTokens, colorRoleTokens, typographyTokens } from "./tokens";
 
 // Vitest stubs CSS imports (even "?raw"), so the files are read from disk.
 const read = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
 const primitivesCss = read("./primitives.css");
 const lightCss = read("./semantic.light.css");
 const darkCss = read("./semantic.dark.css");
+const typographyCss = read("./typography.css");
 
 // ANCHOR: parse_tokens
 // Custom properties a CSS file defines ("--name: value;"), comments removed.
@@ -51,6 +52,22 @@ describe("color tokens", () => {
     for (const css of [lightCss, darkCss]) {
       const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
       expect(code).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i);
+    }
+  });
+});
+
+describe("typography tokens", () => {
+  it("defines every listed token, and lists every defined one", () => {
+    expect([...definedTokens(typographyCss)].sort()).toEqual([...typographyTokens].sort());
+  });
+
+  it("points every font face at a bundled file", () => {
+    const files = [...typographyCss.matchAll(/url\("\.\.\/fonts\/([^"]+)"\)/g)].map(
+      (m) => m[1] ?? "",
+    );
+    expect(files).toHaveLength(8);
+    for (const file of files) {
+      expect(() => read(`../fonts/${file}`), file).not.toThrow();
     }
   });
 });

@@ -61,20 +61,23 @@ dx 0  dy 32  distance 32  (1x px)   row height, Figma says 32
 
 ## An `inbox-row` measurement
 
-The Windows capture `inbox-list__default__light__01.png` has no stated scale.
-The command palette capture is a retina Mac screenshot (scale 2), and its
-sidebar rows are 56 file pixels apart, so 28 at 1x. The same sidebar rows in the
-Windows capture are 41 pixels apart: 41 / 28 ≈ 1.5, Windows' 150% setting.
+The Windows capture `inbox-list__default__light__01.png` has no stated scale,
+and guessing one is easy to get wrong. A first guess assumed the command
+palette capture was exactly 2x, which made this capture 1.5x and rows 32px
+tall. Text gave a better anchor: the sidebar labels are 14px in Figma, Inter's
+capital letters are about 0.7 of the font size, and in this capture they are 12
+file pixels tall. 12 / (14 × 0.7) ≈ 1.25, Windows' 125% setting.
 
 With that scale, the distance between two unread dots is the row pitch:
 
 ```text
-$ pnpm -C tools/design-refs measure …/inbox-list__default__light__01.png 375 441 375 489 --scale 1.5
-dx 0  dy 32  distance 32  (1x px)
+$ pnpm -C tools/design-refs measure …/inbox-list__default__light__01.png 375 441 375 489 --scale 1.25
+dx 0  dy 38.4  distance 38.4  (1x px)
 ```
 
-So a Notion Mail inbox row is about 32px tall, which becomes `--row-height` in
-step 2.2.5.
+So a Notion Mail inbox row is about 39px tall, which becomes `--row-height` in
+step 2.2.5. The lesson: derive a capture's scale from something whose true size
+is known, and check it against a second feature.
 
 ## Try it
 

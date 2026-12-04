@@ -7,3 +7,5 @@ or if decision 0013 doesn't confirm the rights to ship it.
 
 | Pack | Source (library id) | Exported to | License / rights | Decision | Exported on |
 |---|---|---|---|---|---|
+| Inter 4 (variable, Latin, Latin Ext., Cyrillic, Greek) | Fontsource `@fontsource-variable/inter` 5.3.0 (Figma Page 1 text style) | `shared/design-system/fonts/inter-*.woff2` | SIL OFL 1.1, `fonts/LICENSE-Inter.txt` | 0012 | 2026-12-04 |
+| JetBrains Mono (variable, same subsets) | Fontsource `@fontsource-variable/jetbrains-mono` 5.3.0 | `shared/design-system/fonts/jetbrains-mono-*.woff2` | SIL OFL 1.1, `fonts/LICENSE-JetBrainsMono.txt` | 0012 | 2026-12-04 |

@@ -68,5 +68,32 @@ export const colorRoleTokens = [
   "--focus-ring",
 ] as const;
 
+export const typographyTokens = [
+  "--font-sans",
+  "--font-mono",
+  "--text-xs",
+  "--text-xs-leading",
+  "--text-sm",
+  "--text-sm-leading",
+  "--text-base",
+  "--text-base-leading",
+  "--text-lg",
+  "--text-lg-leading",
+  "--text-xl",
+  "--text-xl-leading",
+  "--text-2xl",
+  "--text-2xl-leading",
+  "--font-weight-regular",
+  "--font-weight-medium",
+  "--font-weight-label",
+  "--font-weight-label-strong",
+  "--font-weight-semibold",
+  "--font-weight-bold",
+  "--tracking-normal",
+  "--tracking-label",
+  "--tracking-tight",
+] as const;
+
 export type ColorPrimitiveToken = (typeof colorPrimitiveTokens)[number];
 export type ColorRoleToken = (typeof colorRoleTokens)[number];
+export type TypographyToken = (typeof typographyTokens)[number];

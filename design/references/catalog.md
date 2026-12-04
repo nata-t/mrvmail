@@ -367,7 +367,8 @@ References:
 
 Measurements (at 1x):
 - Colors: rest L-sidebar / D-sidebar; hover L-hover (Figma `#f7f7f5`); selected L-selected-nav / D-selected-nav; label L-text-secondary / D-text-muted; count L-text-muted / D-text-muted.
-- Notion Mail: pitch 28 (56 file px in the 2x `command-palette__open__dark__01.jpg`); Windows capture item 38 file px tall, pitch 41, so its scale is ≈ 1.5. Figma page: row 32, 4 apart.
+- Notion Mail (Windows capture, scale ≈ 1.25): item 38 file px → ≈ 30 tall, pitch 41 → ≈ 33. The scale comes from text: 14px labels (Figma) have a 12 file px cap height. Corrected in 2.2.4: the 2.2.2 estimate assumed the palette capture was exactly 2x; it is ≈ 1.71 (a downscaled retina capture). Figma page: row 32, 4 apart.
+- Type: label `--text-sm` (14px) at `--font-weight-label` (542), tracking `--tracking-label`; section header `--text-xs` (12px) at 568 (Figma).
 - Figma: `figma-values.md` § Left sidebar.
 
 Tokens used: filled in 2.2.
@@ -403,6 +404,7 @@ References:
 
 Measurements (at 1x):
 - Colors: D-raised, D-hover (selected), D-backdrop, D-divider, D-text-primary, D-text-secondary (groups), D-text-faint (shortcuts), D-placeholder.
+- Scale ≈ 1.71 (sidebar pitch 56 file px vs 33 at 1x). Items `--text-sm` (cap 18 file px → 14.9px), group labels `--text-xs` (cap 14 → 11.6px).
 
 Tokens used: filled in 2.2.
 
@@ -599,7 +601,8 @@ References:
 
 Measurements (at 1x):
 - Colors: unread sender L-text-primary / D-text-primary; subject L-text-primary / D-text-subject; read L-text-secondary / D-text-muted; date L-text-muted / D-text-faint; unread dot L-unread / D-accent; snippet L-text-muted / D-text-muted.
-- Row pitch ≈ 32 (49 file px in `inbox-list__default__light__01.png` at an estimated scale of 1.5; unread dots at y 441, 489, 538).
+- Row pitch ≈ 39 (49 file px in `inbox-list__default__light__01.png` at scale ≈ 1.25; unread dots at y 441, 489, 538). Corrected in 2.2.4: the 2.2.2 estimate used scale 1.5.
+- Type: sender, subject and date are one size; the sidebar label in the same capture has the same cap height (12 file px), so 14px (Figma sidebar label) → `--text-sm`. Unread sender bold, read sender regular.
 
 Tokens used: filled in 2.2.
 
@@ -695,6 +698,7 @@ References:
 
 Measurements (at 1x):
 - Colors: L-base; title L-text-primary; meta L-text-muted; divider L-divider.
+- Type: reader subject ≈ 1.67× the row text (cap 20 vs 12 file px) → `--text-xl` (24px, Figma heading 24); document title `--text-2xl` (Figma 32 bold); body `--text-base` 16 / 1.5 (Figma Text / normal).
 - Figma: `figma-values.md` § Document body.
 
 Tokens used: filled in 2.2.
@@ -910,6 +914,7 @@ References:
 
 Measurements (at 1x):
 - Colors: light L-base, L-text-faint placeholders, L-accent Send; dark D-raised, D-placeholder, D-text-secondary body, D-accent Send.
+- Type: body and fields use the row size, `--text-sm`; placeholders `--text-placeholder`. Font sizes not measured precisely (marketing composite, unknown scale).
 - Figma: `figma-values.md` § Document body.
 
 Tokens used: filled in 2.2.
