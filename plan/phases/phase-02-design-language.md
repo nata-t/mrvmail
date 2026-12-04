@@ -38,9 +38,9 @@ pixels turn black.
 - [x] Phase 1 is marked done in `plan/README.md`.
 - [x] **User decision:** the rights to ship the Notion Icons and Club illustration packs (decision 0013, `OPEN-QUESTIONS.md`). Development can go ahead without it; shipping can't (Phase 32).
 - [x] Run `python3 .claude/skills/mrvmail/scripts/design.py build` and `design.py coverage`, and read `design/references/usage-map.md` in full.
-- [ ] **User action:** screenshots are in `design/references/screenshots/` and links are in `design/references/figma-links.md`. At minimum these surfaces need a reference (light, and dark if available): `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `thread-view`, `message-card`, `composer-full`, `command-palette`, `settings-modal`, `dialog`, `dropdown-menu`, `tooltip`, `toast`, `empty-state`. If any are missing, list them for the user before starting 2.2.
+- [x] **User action:** screenshots are in `design/references/screenshots/` and links are in `design/references/figma-links.md`. At minimum these surfaces need a reference (light, and dark if available): `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `thread-view`, `message-card`, `composer-full`, `command-palette`, `settings-modal`, `dialog`, `dropdown-menu`, `tooltip`, `toast`, `empty-state`. If any are missing, list them for the user before starting 2.2. *(2026-12-04: listed; the user chose to continue and add captures later.)*
 - [x] **User action (if Figma links are private):** connect the Figma integration so frames can be read and exported. If it isn't connected, work from screenshots only and note this in the catalogue.
-- [ ] **User decision (made during 2.2.4):** which font to use. If the font in the references is proprietary or can't be bundled, pick the closest open font and get the user's OK.
+- [x] **User decision (made during 2.2.4):** which font to use. If the font in the references is proprietary or can't be bundled, pick the closest open font and get the user's OK. *(Decided early, 2026-12-04: Inter + JetBrains Mono, decision 0012.)*
 - [x] Read [07-design-language.md](../foundations/07-design-language.md) and [12-design-surfaces.md](../foundations/12-design-surfaces.md).
 - [x] Read every file in "Thunderbird reference files" below.
 
@@ -178,8 +178,9 @@ versions, and each value can be traced back to a reference.
 - [ ] **2.2.4 Choose the font and write typography tokens.**
   - Identify the font family or families from Figma, or from screenshot glyph
     shapes.
-  - Check the font's license, and decide with the user. Write the record in
-    `plan/decisions/0012-ui-font.md`.
+  - The font is decided: Inter, with JetBrains Mono for monospace (decision
+    `plan/decisions/0012-ui-font.md`, 2026-12-04). Ship each font's OFL
+    license file next to it.
   - Put the font files in `shared/design-system/fonts/` (woff2 only).
   - In `tokens/typography.css`, write `@font-face` rules and the type scale as
     tokens: `--font-sans`, `--font-mono`, `--text-xs … --text-2xl` (size and line

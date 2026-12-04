@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-04 | Decision 0012 recorded (Inter, JetBrains Mono); step 2.2.4 names the fonts instead of deciding them; Phase 2 reference-gap item answered (continue, mark gaps `missing-reference`) | The user answered the Phase 2 questions before 2.2.4, using the Figma text style found in Page 1 |
 | 2026-12-04 | Phase 1 done. Post-phase note: Tauri's default app icons stay until Phase 32's app icon; `Core::open` also tightens an existing data folder to 0700; Playwright serves browser mode on its own port (4173) | The bundle needs an icon; the webview engine creates the app data folder (0775) before the core sees it; with `just dev` running, e2e reused its Tauri-mode server on 1420 |
 | 2026-12-04 | 1.6: the theme copies only `index.hbs` and `highlight.js` and adds `head.hbs` for shared styles; `tsx` is an alias of mdBook's bundled TypeScript grammar instead of a custom highlight.js build; `--dest-dir` is given from the repo root; playground off in every book | Less vendored code to re-apply on mdBook upgrades; the bundled build lacked only `tsx`; mdBook 0.5 resolves `--dest-dir` from the current folder; snippets are excerpts |
 | 2026-12-04 | 1.5: `just bindings-fresh` recipe; `.config/nextest.toml` `ci` profile writes JUnit; `check-plan` runs in `just ci` but not in GitHub CI | One command per CI job; JUnit upload needs a profile; CI has no `../thunderbird-desktop` |
