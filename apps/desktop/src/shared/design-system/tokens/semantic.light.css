@@ -32,5 +32,7 @@
   --warning: var(--yellow-500); /* derived: golden view icon in sidebar-item */
   --success: var(--green-500); /* derived: green view icon in sidebar-item */
   --focus-ring: color-mix(in srgb, var(--blue-500) 50%, transparent); /* derived from --accent */
+  --shadow-popover: 0 8px 32px var(--black-a12); /* composer-toolbar slash menu */
+  --shadow-dialog: 0 16px 48px var(--black-a20); /* composer-full window */
   /* ANCHOR_END: semantic_light */
 }

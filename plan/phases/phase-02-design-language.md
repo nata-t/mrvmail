@@ -197,7 +197,7 @@ versions, and each value can be traced back to a reference.
   mode (2.6).
   *(2026-12-04: fonts and type tokens landed; tick after the onion-skin check
   in 2.6.4.)*
-- [ ] **2.2.5 Write the spacing, radius, border, shadow, z-index and motion
+- [x] **2.2.5 Write the spacing, radius, border, shadow, z-index and motion
   tokens.**
   - Measure padding and gaps with `measure` across surfaces, and fit them to a
     scale (`--space-0_5 … --space-12`).

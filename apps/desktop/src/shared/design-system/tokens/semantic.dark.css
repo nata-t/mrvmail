@@ -30,4 +30,8 @@
   --warning: var(--yellow-500); /* derived: golden view icon, as in light */
   --success: var(--green-500); /* derived: green view icon, as in light */
   --focus-ring: color-mix(in srgb, var(--blue-500) 50%, transparent); /* derived from --accent */
+
+  /* Shadows don't show on dark surfaces; the references show a 1px lighter edge. */
+  --shadow-popover: 0 0 0 1px var(--white-a6); /* command-palette, dropdown-menu edge */
+  --shadow-dialog: 0 0 0 1px var(--white-a6); /* composer-full edge */
 }

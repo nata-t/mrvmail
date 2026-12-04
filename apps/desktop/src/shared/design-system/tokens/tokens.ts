@@ -39,7 +39,10 @@ export const colorPrimitiveTokens = [
   "--green-500",
   "--black-a8",
   "--black-a10",
+  "--black-a12",
+  "--black-a20",
   "--black-a55",
+  "--white-a6",
 ] as const;
 
 export const colorRoleTokens = [
@@ -66,6 +69,63 @@ export const colorRoleTokens = [
   "--warning",
   "--success",
   "--focus-ring",
+] as const;
+
+// Theme-dependent effects, defined next to the color roles.
+export const effectRoleTokens = ["--shadow-popover", "--shadow-dialog"] as const;
+
+export const spacingTokens = [
+  "--space-0_5",
+  "--space-1",
+  "--space-1_5",
+  "--space-2",
+  "--space-2_5",
+  "--space-3",
+  "--space-4",
+  "--space-5",
+  "--space-6",
+  "--space-8",
+  "--space-10",
+  "--space-14",
+  "--space-20",
+] as const;
+
+export const radiusTokens = [
+  "--radius-xs",
+  "--radius-sm",
+  "--radius-md",
+  "--radius-lg",
+  "--radius-full",
+] as const;
+
+export const borderTokens = ["--border-width", "--border-width-thick"] as const;
+
+export const zIndexTokens = [
+  "--z-base",
+  "--z-sticky",
+  "--z-dropdown",
+  "--z-backdrop",
+  "--z-dialog",
+  "--z-popover",
+  "--z-toast",
+  "--z-tooltip",
+] as const;
+
+export const motionTokens = [
+  "--duration-fast",
+  "--duration-normal",
+  "--duration-slow",
+  "--ease-standard",
+  "--ease-out",
+] as const;
+
+export const componentTokens = [
+  "--row-height",
+  "--row-height-compact",
+  "--sidebar-row-height",
+  "--sidebar-width",
+  "--list-min-width",
+  "--reader-min-width",
 ] as const;
 
 export const typographyTokens = [

@@ -51,5 +51,8 @@
   /* Alpha blacks and whites, for borders and overlays. */
   --black-a8: rgb(0 0 0 / 0.08); /* Figma panel border */
   --black-a10: rgb(0 0 0 / 0.1); /* Figma input border */
+  --black-a12: rgb(0 0 0 / 0.12); /* slash-menu shadow, darkest ≈ 11% */
+  --black-a20: rgb(0 0 0 / 0.2); /* composer window shadow, darkest ≈ 27% near the edge */
   --black-a55: rgb(0 0 0 / 0.55); /* D-backdrop: #191919 under it reads #0b0b0b */
+  --white-a6: rgb(255 255 255 / 0.06); /* dark popover edge: #2d2d2d around #252525 */
 }

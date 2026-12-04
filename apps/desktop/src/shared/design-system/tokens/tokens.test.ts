@@ -4,7 +4,18 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { colorPrimitiveTokens, colorRoleTokens, typographyTokens } from "./tokens";
+import {
+  borderTokens,
+  colorPrimitiveTokens,
+  colorRoleTokens,
+  componentTokens,
+  effectRoleTokens,
+  motionTokens,
+  radiusTokens,
+  spacingTokens,
+  typographyTokens,
+  zIndexTokens,
+} from "./tokens";
 
 // Vitest stubs CSS imports (even "?raw"), so the files are read from disk.
 const read = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
@@ -12,17 +23,18 @@ const primitivesCss = read("./primitives.css");
 const lightCss = read("./semantic.light.css");
 const darkCss = read("./semantic.dark.css");
 const typographyCss = read("./typography.css");
+const scaleCss = read("./scale.css");
 
 // ANCHOR: parse_tokens
 // Custom properties a CSS file defines ("--name: value;"), comments removed.
 function definedTokens(css: string): Set<string> {
   const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  return new Set([...code.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1] ?? ""));
+  return new Set([...code.matchAll(/(--[a-z0-9_-]+)\s*:/g)].map((m) => m[1] ?? ""));
 }
 
 // Custom properties a CSS file reads through var(--name).
 function referencedTokens(css: string): Set<string> {
-  return new Set([...css.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1] ?? ""));
+  return new Set([...css.matchAll(/var\((--[a-z0-9_-]+)\)/g)].map((m) => m[1] ?? ""));
 }
 // ANCHOR_END: parse_tokens
 
@@ -36,8 +48,9 @@ describe("color tokens", () => {
   });
 
   it("defines every role token in both themes", () => {
-    expect([...light].sort()).toEqual([...colorRoleTokens].sort());
-    expect([...dark].sort()).toEqual([...colorRoleTokens].sort());
+    const roles = [...colorRoleTokens, ...effectRoleTokens].sort();
+    expect([...light].sort()).toEqual(roles);
+    expect([...dark].sort()).toEqual(roles);
   });
 
   it("builds role tokens only from defined primitives", () => {
@@ -68,6 +81,28 @@ describe("typography tokens", () => {
     expect(files).toHaveLength(8);
     for (const file of files) {
       expect(() => read(`../fonts/${file}`), file).not.toThrow();
+    }
+  });
+});
+
+describe("scale tokens", () => {
+  const listed = [
+    ...spacingTokens,
+    ...radiusTokens,
+    ...borderTokens,
+    ...zIndexTokens,
+    ...motionTokens,
+    ...componentTokens,
+  ];
+
+  it("defines every listed token, and lists every defined one", () => {
+    expect([...definedTokens(scaleCss)].sort()).toEqual([...listed].sort());
+  });
+
+  it("turns every duration off for reduced motion", () => {
+    const reduced = scaleCss.split("prefers-reduced-motion: reduce")[1] ?? "";
+    for (const name of motionTokens.filter((t) => t.startsWith("--duration"))) {
+      expect(reduced).toMatch(new RegExp(`${name}:\\s*0ms`));
     }
   });
 });

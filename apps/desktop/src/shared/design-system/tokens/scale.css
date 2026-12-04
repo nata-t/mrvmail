@@ -1,0 +1,66 @@
+/*
+ * Spacing, radius, border, z-index, motion and component tokens (Phase 2.2.5).
+ * Each value is listed under a surface's measurements in
+ * design/references/catalog.md; Figma values are in figma-values.md.
+ * "derived" means no reference shows it yet (missing-reference).
+ */
+:root {
+  /* ANCHOR: spacing */
+  --space-0_5: 2px; /* sidebar-item gap (Notion Mail pitch 33 − row 30) */
+  --space-1: 4px; /* sidebar-item gap (Figma), sidebar-section header gap */
+  --space-1_5: 6px; /* sidebar-item inset (Notion Mail), label-pill padding */
+  --space-2: 8px; /* sidebar padding, list-header icon gap, thread-view checklist gap */
+  --space-2_5: 10px; /* thread-view checkbox gap, contact-card column gap */
+  --space-3: 12px; /* sidebar-item icon gap, list-header right group */
+  --space-4: 16px; /* sidebar-item padding, list-header padding, contact-card comment */
+  --space-5: 20px; /* contact-card property rows */
+  --space-6: 24px; /* sidebar groups, thread-view heading gap, composer-inline padding */
+  --space-8: 32px; /* contact-card sections */
+  --space-10: 40px; /* thread-view nested checklist indent */
+  --space-14: 56px; /* thread-view block gap (Figma 54) */
+  --space-20: 80px; /* thread-view top padding */
+  /* ANCHOR_END: spacing */
+
+  --radius-xs: 3px; /* label-pill (≈ 2–3 measured) */
+  --radius-sm: 4px; /* sidebar-item, checkbox, avatar, input (Figma; Notion Mail ≈ 4) */
+  --radius-md: 9px; /* sidebar-item rows on Figma Page 1 (9.01) */
+  --radius-lg: 14px; /* command-palette panel (≈ 14) */
+  --radius-full: 9999px; /* unread dot */
+
+  --border-width: 1px; /* sidebar, contact-card, composer-inline borders (Figma) */
+  --border-width-thick: 3px; /* thread-view quote bar (Figma) */
+
+  /* Layers, lowest to highest. Derived: no reference shows stacking. */
+  --z-base: 0;
+  --z-sticky: 10; /* list-header, date-group-header */
+  --z-dropdown: 50; /* dropdown-menu, context-menu */
+  --z-backdrop: 100; /* command-palette, dialog backdrop */
+  --z-dialog: 110; /* dialog, settings-modal, command-palette */
+  --z-popover: 120; /* popovers and menus opened from a dialog */
+  --z-toast: 130; /* toast */
+  --z-tooltip: 140; /* tooltip */
+
+  /* Motion. Derived: the references are still images. */
+  --duration-fast: 100ms; /* hover fills */
+  --duration-normal: 150ms; /* menus and popovers opening */
+  --duration-slow: 250ms; /* dialogs, panels */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* ANCHOR: component_tokens */
+  --row-height: 40px; /* inbox-row (≈ 39.2 measured) */
+  --row-height-compact: 32px; /* derived: Figma sidebar-item row */
+  --sidebar-row-height: 30px; /* sidebar-item (Notion Mail ≈ 30.4) */
+  --sidebar-width: 244px; /* sidebar (Notion Mail; Figma page 256) */
+  --list-min-width: 360px; /* derived: reader-split list is 550 at a 1600 window */
+  --reader-min-width: 480px; /* derived: reader-split reader is 805 at a 1600 window */
+  /* ANCHOR_END: component_tokens */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+  }
+}

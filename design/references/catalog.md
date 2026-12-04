@@ -160,6 +160,12 @@ primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
   (`missing-reference`). 2.2.3 uses the dark selected nav `#2d2d2d`, the dark
   placeholder gray `#5f5f5f`, and the dark backdrop (black at 55%).
 - **Dividers** (found in 2.2.3): light list divider `#f5f5f4`, dark `#212121`.
+- **Motion** (2.2.5): the references are still images, so `--duration-fast`
+  100ms, `--duration-normal` 150ms, `--duration-slow` 250ms, `--ease-standard`
+  and `--ease-out` are derived, and all durations drop to 0 under
+  `prefers-reduced-motion`.
+- **Z-index** (2.2.5): no reference shows stacking; the `--z-*` order is derived.
+- **Radius for dialogs** (`--radius-xl`): no dialog captured yet; added when one is.
 
 ## Figma sources
 
@@ -283,6 +289,7 @@ References:
 Measurements (at 1x):
 - Colors: L-base, L-sidebar, L-divider; D-base, D-sidebar.
 - Figma: `figma-values.md` § Top bar.
+- Layer (2.2.5): content at `--z-base` (derived).
 
 Tokens used: filled in 2.2.
 
@@ -307,6 +314,7 @@ References:
 Measurements (at 1x):
 - Colors: L-sidebar, L-selected-nav, L-text-secondary, L-text-muted (section labels); D-sidebar, D-selected-nav, D-text-muted (labels `#8c8c8e`, counts `#909090`, section `#767676`).
 - Figma: `figma-values.md` § Left sidebar.
+- Size (2.2.5): `--sidebar-width` 244 (Notion Mail, 305 file px at 1.25; Figma page 256); padding `--space-2` 8 sides and `--space-4` 16 top and bottom; groups `--space-6` 24 apart; border `--border-width` 1px (Figma).
 
 Tokens used: filled in 2.2.
 
@@ -344,6 +352,7 @@ References:
 Measurements (at 1x):
 - Colors: L-sidebar, L-text-muted (Figma `#7c7c7c`); D-text-muted `#767676`.
 - Figma: `figma-values.md` § Left sidebar.
+- Size (2.2.5): header to chevron `--space-1` 4; header to rows `--space-2` 8 (Figma).
 
 Tokens used: filled in 2.2.
 
@@ -370,6 +379,7 @@ Measurements (at 1x):
 - Notion Mail (Windows capture, scale ≈ 1.25): item 38 file px → ≈ 30 tall, pitch 41 → ≈ 33. The scale comes from text: 14px labels (Figma) have a 12 file px cap height. Corrected in 2.2.4: the 2.2.2 estimate assumed the palette capture was exactly 2x; it is ≈ 1.71 (a downscaled retina capture). Figma page: row 32, 4 apart.
 - Type: label `--text-sm` (14px) at `--font-weight-label` (542), tracking `--tracking-label`; section header `--text-xs` (12px) at 568 (Figma).
 - Figma: `figma-values.md` § Left sidebar.
+- Size (2.2.5): `--sidebar-row-height` 30 (Notion Mail); `--row-height-compact` 32 (Figma row); gap `--space-0_5` 2 (Notion Mail pitch 33 − 30) or `--space-1` 4 (Figma); inset `--space-1_5` 6 (Notion Mail 5.6); padding `--space-4` 16; icon gap `--space-3` 12; radius `--radius-sm` 4 (Figma and Notion Mail ≈ 3.9), `--radius-md` 9 (Figma Page 1 rows, 9.01).
 
 Tokens used: filled in 2.2.
 
@@ -405,6 +415,7 @@ References:
 Measurements (at 1x):
 - Colors: D-raised, D-hover (selected), D-backdrop, D-divider, D-text-primary, D-text-secondary (groups), D-text-faint (shortcuts), D-placeholder.
 - Scale ≈ 1.71 (sidebar pitch 56 file px vs 33 at 1x). Items `--text-sm` (cap 18 file px → 14.9px), group labels `--text-xs` (cap 14 → 11.6px).
+- Size (2.2.5): panel ≈ 740 × 534, radius `--radius-lg` 14 (diagonal method); items ≈ 36 tall with radius ≈ 3 (`--radius-sm`). Dark edge `--shadow-popover` (1px `#2d2d2d` around `#252525`). Layers `--z-backdrop`, `--z-dialog`.
 
 Tokens used: filled in 2.2.
 
@@ -440,6 +451,7 @@ References:
 
 Measurements (at 1x):
 - Colors: small dark toast on both themes: about `#191919` with light text (low-resolution captures).
+- Layer (2.2.5): `--z-toast` (derived).
 
 Tokens used: filled in 2.2.
 
@@ -457,6 +469,7 @@ References:
 
 Measurements (at 1x):
 - Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
+- Layer (2.2.5): `--z-dropdown` (derived).
 
 Tokens used: filled in 2.2.
 
@@ -474,6 +487,7 @@ References:
 
 Measurements (at 1x):
 - Colors: D-raised, D-hover, D-text-subject (items), D-text-muted (group labels, inline text); light: L-base menu with L-hover (slash menu).
+- Edge (2.2.5): 1px lighter edge on dark (`--shadow-popover`); layer `--z-dropdown`.
 
 Tokens used: filled in 2.2.
 
@@ -491,6 +505,7 @@ References:
 
 Measurements (at 1x):
 - Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
+- Layer (2.2.5): `--z-tooltip` (derived).
 
 Tokens used: filled in 2.2.
 
@@ -508,6 +523,7 @@ References:
 
 Measurements (at 1x):
 - Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
+- Layer (2.2.5): `--z-dialog` over `--z-backdrop`; `--z-popover` for menus inside it (derived).
 
 Tokens used: filled in 2.2.
 
@@ -603,6 +619,7 @@ Measurements (at 1x):
 - Colors: unread sender L-text-primary / D-text-primary; subject L-text-primary / D-text-subject; read L-text-secondary / D-text-muted; date L-text-muted / D-text-faint; unread dot L-unread / D-accent; snippet L-text-muted / D-text-muted.
 - Row pitch ≈ 39 (49 file px in `inbox-list__default__light__01.png` at scale ≈ 1.25; unread dots at y 441, 489, 538). Corrected in 2.2.4: the 2.2.2 estimate used scale 1.5.
 - Type: sender, subject and date are one size; the sidebar label in the same capture has the same cap height (12 file px), so 14px (Figma sidebar label) → `--text-sm`. Unread sender bold, read sender regular.
+- Size (2.2.5): `--row-height` 40 (≈ 39.2 measured; accepted difference < 1px); unread dot `--radius-full`.
 
 Tokens used: filled in 2.2.
 
@@ -659,6 +676,7 @@ References:
 Measurements (at 1x):
 - Colors: L-base; title L-text-primary; icons L-unread; "Auto label" button L-base with L-divider border.
 - Figma: `figma-values.md` § Top bar.
+- Size (2.2.5): padding `--space-4` 16; arrow icons `--space-2` 8 apart; right group `--space-3` 12 apart (Figma top bar). Sticky layer `--z-sticky`.
 
 Tokens used: filled in 2.2.
 
@@ -700,6 +718,7 @@ Measurements (at 1x):
 - Colors: L-base; title L-text-primary; meta L-text-muted; divider L-divider.
 - Type: reader subject ≈ 1.67× the row text (cap 20 vs 12 file px) → `--text-xl` (24px, Figma heading 24); document title `--text-2xl` (Figma 32 bold); body `--text-base` 16 / 1.5 (Figma Text / normal).
 - Figma: `figma-values.md` § Document body.
+- Size (2.2.5): top padding `--space-20` 80; block gap `--space-14` 56 (Figma 54, accepted difference 2px until 2.6.5); heading to content `--space-6` 24; checklist rows `--space-2` 8; checkbox gap `--space-2_5` 10; nested indent `--space-10` 40; quote bar `--border-width-thick` 3 (Figma).
 
 Tokens used: filled in 2.2.
 
@@ -788,6 +807,7 @@ References:
 
 Measurements (at 1x):
 - Colors: L-base both panes, L-selected-row in the list, L-divider between header and body.
+- Size (2.2.5): list 550 and reader 805 at a 1600 window (split line at file x 993, scale 1.25). Minimums are derived: `--list-min-width` 360, `--reader-min-width` 480.
 
 Tokens used: filled in 2.2.
 
@@ -810,6 +830,7 @@ References:
 
 Measurements (at 1x):
 - Colors: L-pill-neutral, L-pill-blue, L-pill-yellow, L-pill-pink, L-pill-green; D-pill-yellow.
+- Size (2.2.5): height ≈ 20 and padding ≈ 6 (`--space-1_5`), from `reader-split__selected__light__01.png` at 1.25; radius `--radius-xs` 3 (≈ 2–3 measured).
 
 Tokens used: filled in 2.2.
 
@@ -916,6 +937,7 @@ Measurements (at 1x):
 - Colors: light L-base, L-text-faint placeholders, L-accent Send; dark D-raised, D-placeholder, D-text-secondary body, D-accent Send.
 - Type: body and fields use the row size, `--text-sm`; placeholders `--text-placeholder`. Font sizes not measured precisely (marketing composite, unknown scale).
 - Figma: `figma-values.md` § Document body.
+- Shadow (2.2.5): window ≈ 27% black near the edge, fading over ≈ 45px → `--shadow-dialog` `0 16px 48px` black 20%; dark: 1px edge.
 
 Tokens used: filled in 2.2.
 
@@ -935,6 +957,7 @@ References:
 Measurements (at 1x):
 - Colors: Figma input `#ffffff`, border `rgba(0,0,0,0.1)`, placeholder `#000000` at 30%.
 - Figma: `figma-values.md` § Right panel.
+- Size (2.2.5): outer padding `--space-6` 24 × `--space-4` 16; box padding 16 × `--space-3` 12; radius `--radius-sm` 4 (Figma).
 
 Tokens used: filled in 2.2.
 
@@ -970,6 +993,7 @@ References:
 
 Measurements (at 1x):
 - Colors: L-base menu, L-hover selected item, L-text-muted group labels, L-text-faint descriptions.
+- Shadow (2.2.5): slash menu ≈ 11% black under the edge, fading over ≈ 40px → `--shadow-popover` `0 8px 32px` black 12%.
 
 Tokens used: filled in 2.2.
 
@@ -1331,6 +1355,7 @@ References:
 Measurements (at 1x):
 - Colors: Figma panel `#f6f6f6`, labels `#7c7c7c`, values `#000000`, comments `#5b5b5b`.
 - Figma: `figma-values.md` § Right panel.
+- Size (2.2.5): sections `--space-8` 32 apart; property rows `--space-5` 20 apart; columns `--space-2_5` 10 apart; comment padding `--space-4` 16; side padding 16 and `--space-6` 24 (Figma); border `--border-width` 1px.
 
 Tokens used: filled in 2.2.
 
