@@ -150,6 +150,12 @@
     "file": "screenshots/label-pill__mobile-marketing__light__01.webp"
   },
   {
+    "surface": "list-header",
+    "state": "auto-label",
+    "theme": "light",
+    "file": "screenshots/list-header__auto-label__light__01.png"
+  },
+  {
     "surface": "onboarding-welcome",
     "state": "sign-in",
     "theme": "light",

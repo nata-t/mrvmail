@@ -1,6 +1,24 @@
 // Typed token names, by group (Phase 2.2.8). The Design Preview lists tokens
 // from here, and tokens.test.ts checks this list against the CSS files.
 
+import {
+  spacingTokens,
+  radiusTokens,
+  borderTokens,
+  zIndexTokens,
+  motionTokens,
+  componentTokens,
+} from "./tokens.scale";
+
+export {
+  spacingTokens,
+  radiusTokens,
+  borderTokens,
+  zIndexTokens,
+  motionTokens,
+  componentTokens,
+} from "./tokens.scale";
+
 export const colorPrimitiveTokens = [
   "--gray-0",
   "--gray-20",
@@ -65,6 +83,8 @@ export const colorRoleTokens = [
   "--divider",
   "--accent",
   "--accent-text",
+  "--accent-hover",
+  "--text-control",
   "--unread",
   "--danger",
   "--warning",
@@ -79,66 +99,7 @@ export const effectRoleTokens = [
   "--illustration-tone",
   "--shadow-popover",
   "--shadow-dialog",
-] as const;
-
-export const spacingTokens = [
-  "--space-0_5",
-  "--space-1",
-  "--space-1_5",
-  "--space-2",
-  "--space-2_5",
-  "--space-3",
-  "--space-4",
-  "--space-5",
-  "--space-6",
-  "--space-8",
-  "--space-10",
-  "--space-14",
-  "--space-20",
-] as const;
-
-export const radiusTokens = [
-  "--radius-xs",
-  "--radius-sm",
-  "--radius-md",
-  "--radius-lg",
-  "--radius-full",
-] as const;
-
-export const borderTokens = ["--border-width", "--border-width-thick"] as const;
-
-export const zIndexTokens = [
-  "--z-base",
-  "--z-sticky",
-  "--z-dropdown",
-  "--z-backdrop",
-  "--z-dialog",
-  "--z-popover",
-  "--z-toast",
-  "--z-tooltip",
-] as const;
-
-export const motionTokens = [
-  "--duration-fast",
-  "--duration-normal",
-  "--duration-slow",
-  "--ease-standard",
-  "--ease-out",
-] as const;
-
-export const componentTokens = [
-  "--row-height",
-  "--row-height-compact",
-  "--sidebar-row-height",
-  "--sidebar-width",
-  "--list-min-width",
-  "--reader-min-width",
-  "--icon-sm",
-  "--icon-md",
-  "--icon-lg",
-  "--illustration-sm",
-  "--illustration-md",
-  "--illustration-lg",
+  "--shadow-control",
 ] as const;
 
 export const typographyTokens = [

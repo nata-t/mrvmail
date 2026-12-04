@@ -54,6 +54,7 @@
   --sidebar-width: 244px; /* sidebar (Notion Mail; Figma page 256) */
   --list-min-width: 360px; /* derived: reader-split list is 550 at a 1600 window */
   --reader-min-width: 480px; /* derived: reader-split reader is 805 at a 1600 window */
+  --radius-button: 6px; /* list-header "Auto label" button (≈ 5.8 measured) */
   --icon-sm: 16px; /* sidebar-section chevron, contact-card property icons (Figma) */
   --icon-md: 20px; /* sidebar-item icons, list-header arrows (Figma) */
   --icon-lg: 24px; /* Notion Icons grid, sidebar-account-switcher tile (Figma) */

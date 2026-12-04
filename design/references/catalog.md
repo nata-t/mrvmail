@@ -652,7 +652,7 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (2.4.1, ghost icon buttons): icons `--text-muted` (`#92928f` vs `#8f8f8c` measured) in 28px squares; the hover tray around them comes with the row in Phase 11.
 
 Missing states: dark theme (`missing-reference`)
 
@@ -678,6 +678,7 @@ Missing states: dark theme (`missing-reference`)
 The bar above the list: view title, filters, sort/group menu. First used in Phase 3.
 
 References:
+- `screenshots/list-header__auto-label__light__01.png` (derived: the "Auto label" button cut from `inbox-list__default__light__01.png` and scaled by 0.8 to 1x)
 - `screenshots/app-frame__annotated__light__01.jpg` (shows this surface too)
 - `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
 - `screenshots/inbox-list__default__light__01.png` (shows this surface too)
@@ -687,12 +688,13 @@ References:
 
 Measurements (at 1x):
 - Colors: L-base; title L-text-primary; icons L-unread; "Auto label" button L-base with L-divider border.
+- "Auto label" button (2.4.1): ≈ 98 × 31, radius ≈ 6, 1px border `#eeedec`–`#f3f3f2`, soft shadow fading over ≈ 5px, padding 12 / 10, icon–label gap ≈ 8, label ≈ #656565 at ≈ 12.8px, icon `#8f8f8c`.
 - Figma: `figma-values.md` § Top bar.
 - Size (2.2.5): padding `--space-4` 16; arrow icons `--space-2` 8 apart; right group `--space-3` 12 apart (Figma top bar). Sticky layer `--z-sticky`.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (2.4.1, secondary button vs `list-header__auto-label__light__01.png` in difference mode): height 32 vs 31.2, radius 6 vs 5.8, padding 12 and gap 8 match within 1px. Width 116 vs 98 and right padding 12.8 vs 10.4: the label is 14px Inter (as Figma's 14px "Share") where the Windows capture renders ≈ 12.8px Segoe UI, so glyphs and text width differ. The AI sparkle icon is not in the Notion Icons sample (`missing-reference`); the preview uses `label`.
 
 Missing states: none known
 
@@ -1009,7 +1011,7 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (2.4.1, primary button): Send is 28 tall with a 4px radius; the marketing capture's scale is unknown, so only its proportions (87 × 28, tight corners) were compared. Hover (`--accent-hover`), focus ring and the danger variant are derived (`missing-reference`).
 
 Missing states: none known
 

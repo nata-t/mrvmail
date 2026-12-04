@@ -27,6 +27,12 @@
 
   --accent: var(--blue-500); /* onboarding-welcome Continue, send-button-menu */
   --accent-text: var(--gray-0); /* text on onboarding-welcome Continue */
+  --accent-hover: color-mix(
+    in srgb,
+    var(--blue-500) 88%,
+    var(--gray-1000)
+  ); /* derived: no hover captured */
+  --text-control: var(--stone-650); /* list-header "Auto label" button label (≈ #656565) */
   --unread: var(--blue-400); /* inbox-row unread dot */
   --danger: var(--red-400); /* derived: red view icon in sidebar-item */
   --warning: var(--yellow-500); /* derived: golden view icon in sidebar-item */
@@ -36,6 +42,7 @@
   --illustration-paper: var(--gray-0); /* empty-state: Club drawings' white fills */
   --illustration-tone: var(--gray-350); /* empty-state: Club duotone gray */
   --shadow-popover: 0 8px 32px var(--black-a12); /* composer-toolbar slash menu */
+  --shadow-control: 0 1px 3px var(--black-a8); /* list-header "Auto label" button, ≈ 6px fade below */
   --shadow-dialog: 0 16px 48px var(--black-a20); /* composer-full window */
   /* ANCHOR_END: semantic_light */
 }

@@ -351,7 +351,7 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
 5. Add a preview entry (2.6) and export the component from
    `shared/design-system/index.ts`.
 
-- [ ] **2.4.1 Buttons and toggles:** `button`, `toggle`, `toggle-group`.
+- [x] **2.4.1 Buttons and toggles:** `button`, `toggle`, `toggle-group`.
   - Variants: primary, secondary, ghost, subtle, danger, icon-only. Sizes: xs, sm, md.
 
   **Design refs:** `list-header`, `composer-toolbar`, `dialog`, `row-hover-actions`.

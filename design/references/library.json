@@ -1306,6 +1306,18 @@
     "usage_rows": []
   },
   {
+    "id": "shot:screenshots/list-header__auto-label__light__01.png",
+    "source": "screenshot",
+    "label": "list-header__auto-label__light__01",
+    "path": "design/references/screenshots/list-header__auto-label__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "list-header"
+    ],
+    "usage_rows": []
+  },
+  {
     "id": "shot:screenshots/onboarding-welcome__sign-in__light__01.webp",
     "source": "screenshot",
     "label": "onboarding-welcome__sign-in__light__01",

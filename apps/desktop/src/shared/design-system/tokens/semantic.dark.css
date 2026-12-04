@@ -25,6 +25,12 @@
 
   --accent: var(--blue-500); /* composer-full Send */
   --accent-text: var(--gray-0); /* text on composer-full Send */
+  --accent-hover: color-mix(
+    in srgb,
+    var(--blue-500) 88%,
+    var(--gray-1000)
+  ); /* derived, as in light */
+  --text-control: var(--gray-300); /* derived: no dark secondary button captured */
   --unread: var(--blue-500); /* inbox-row unread dot (sampled #2a8fe3) */
   --danger: var(--red-450); /* derived: red view icon in sidebar-item */
   --warning: var(--yellow-500); /* derived: golden view icon, as in light */
@@ -39,4 +45,5 @@
   /* Shadows don't show on dark surfaces; the references show a 1px lighter edge. */
   --shadow-popover: 0 0 0 1px var(--white-a6); /* command-palette, dropdown-menu edge */
   --shadow-dialog: 0 0 0 1px var(--white-a6); /* composer-full edge */
+  --shadow-control: 0 0 0 0 transparent; /* derived: dark buttons rely on their border */
 }

@@ -37,6 +37,8 @@
   --color-border-strong: var(--border-strong);
   --color-divider: var(--divider);
   --color-accent-text: var(--accent-text);
+  --color-accent-hover: var(--accent-hover);
+  --color-text-control: var(--text-control);
   --color-unread: var(--unread);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
@@ -90,9 +92,11 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-full: var(--radius-full);
+  --radius-button: var(--radius-button);
 
   --shadow-popover: var(--shadow-popover);
   --shadow-dialog: var(--shadow-dialog);
+  --shadow-control: var(--shadow-control);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);

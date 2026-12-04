@@ -21,7 +21,9 @@ export {
   type IllustrationMoment,
   type IllustrationStyle,
 } from "./illustrations/illustration-uses";
-export { Button, buttonVariants } from "./primitives/button";
+export { Button, buttonVariants, type ButtonProps } from "./primitives/button";
+export { Toggle, toggleVariants } from "./primitives/toggle";
+export { ToggleGroup, ToggleGroupItem } from "./primitives/toggle-group";
 export {
   Card,
   CardAction,

@@ -14,7 +14,7 @@ test("difference mode turns a matching reference black", async ({ page }, testIn
   const reference = testInfo.outputPath("stage.png");
   writeFileSync(reference, await stage.screenshot());
   await page.getByLabel("Reference file").setInputFiles(reference);
-  await page.getByRole("button", { name: "difference" }).click();
+  await page.getByRole("radio", { name: "difference" }).click();
   await expect(page.locator("[data-overlay-image]")).toHaveJSProperty("complete", true);
 
   const shot = PNG.sync.read(await stage.screenshot());
@@ -34,7 +34,7 @@ test("a one-pixel nudge shows up in difference mode", async ({ page }, testInfo)
   const reference = testInfo.outputPath("stage.png");
   writeFileSync(reference, await stage.screenshot());
   await page.getByLabel("Reference file").setInputFiles(reference);
-  await page.getByRole("button", { name: "difference" }).click();
+  await page.getByRole("radio", { name: "difference" }).click();
   await page.locator("body").press("ArrowRight");
 
   const shot = PNG.sync.read(await stage.screenshot());

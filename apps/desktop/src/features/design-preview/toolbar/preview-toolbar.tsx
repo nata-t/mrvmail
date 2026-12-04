@@ -1,6 +1,6 @@
 // design-ref: list-header | U4 (Page 1 top bar, fig:Ml8zBe:1:135; figma-values.md § Top bar)
 import {
-  Button,
+  Toggle,
   useTheme,
   type Density,
   type FontScale,
@@ -29,14 +29,9 @@ export function PreviewToolbar({ title, overlayOn, onToggleOverlay }: PreviewToo
         <Segmented label="Theme" options={THEMES} value={theme} onChange={setTheme} />
         <Segmented label="Density" options={DENSITIES} value={density} onChange={setDensity} />
         <Segmented label="Text" options={FONT_SCALES} value={fontScale} onChange={setFontScale} />
-        <Button
-          size="xs"
-          variant={overlayOn ? "secondary" : "ghost"}
-          aria-pressed={overlayOn}
-          onClick={onToggleOverlay}
-        >
+        <Toggle size="xs" pressed={overlayOn} onPressedChange={onToggleOverlay}>
           Overlay
-        </Button>
+        </Toggle>
       </div>
     </header>
   );

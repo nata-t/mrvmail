@@ -1,5 +1,5 @@
 // design-ref: list-header, quick-filters | U4 (Page 1 top bar); controls are a dev tool (missing-reference)
-import { Button } from "@/shared/design-system";
+import { Toggle } from "@/shared/design-system";
 
 import { Segmented } from "../segmented/segmented";
 import { overlayModes, zoomLevels } from "./overlay.logic";
@@ -37,16 +37,9 @@ export function OverlayControls({ overlay }: { overlay: OverlayState }) {
         onChange={overlay.setZoom}
         format={(z) => `${String(z)}x`}
       />
-      <Button
-        size="xs"
-        variant={overlay.grid ? "secondary" : "ghost"}
-        aria-pressed={overlay.grid}
-        onClick={() => {
-          overlay.setGrid(!overlay.grid);
-        }}
-      >
+      <Toggle size="xs" pressed={overlay.grid} onPressedChange={overlay.setGrid}>
         grid
-      </Button>
+      </Toggle>
       <span aria-label="Offset">
         offset {overlay.offset.x}, {overlay.offset.y} (arrow keys, Shift ×10)
       </span>

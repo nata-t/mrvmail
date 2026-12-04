@@ -12,6 +12,12 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* The Design Preview shows hover and focus states without a pointer or a
+   keyboard: .force-hover and .force-focus switch them on (2.6.3). Nothing else
+   uses these classes. */
+@custom-variant hover (@media (hover: hover) { &:is(:hover, .force-hover) });
+@custom-variant focus-visible (&:is(:focus-visible, .force-focus));
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -45,7 +45,7 @@ describe("reference overlay", () => {
     expect(image()).toHaveAttribute("src", "/__refs/screenshots/sidebar__default__light__01.png");
     expect(image()?.style.opacity).toBe("0.5");
 
-    fireEvent.click(screen.getByRole("button", { name: "difference" }));
+    fireEvent.click(screen.getByRole("radio", { name: "difference" }));
     expect(image()?.style.mixBlendMode).toBe("difference");
     expect(image()?.style.opacity).toBe("1");
   });

@@ -47,7 +47,7 @@ describe("DesignPreview", () => {
 
   it("switches the theme from the toolbar", () => {
     renderPreview();
-    fireEvent.click(screen.getByRole("button", { name: "dark" }));
+    fireEvent.click(screen.getByRole("radio", { name: "dark" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 });

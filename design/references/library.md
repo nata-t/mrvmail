@@ -76,6 +76,7 @@
 | `shot:screenshots/inbox-list__hover-row__light__01.webp` | inbox-list__hover-row__light__01 | — |  |
 | `shot:screenshots/inbox-list__snippets__light__01.png` | inbox-list__snippets__light__01 | — |  |
 | `shot:screenshots/label-pill__mobile-marketing__light__01.webp` | label-pill__mobile-marketing__light__01 | — |  |
+| `shot:screenshots/list-header__auto-label__light__01.png` | list-header__auto-label__light__01 | — |  |
 | `shot:screenshots/onboarding-welcome__sign-in__light__01.webp` | onboarding-welcome__sign-in__light__01 | — |  |
 | `shot:screenshots/reader-split__default__light__01.jpeg` | reader-split__default__light__01 | — |  |
 | `shot:screenshots/reader-split__selected__light__01.png` | reader-split__selected__light__01 | — |  |

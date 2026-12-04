@@ -1,5 +1,5 @@
-// design-ref: list-header | U19 (tab and segmented controls); refined with toggle-group in 2.4.1
-import { Button } from "@/shared/design-system";
+// design-ref: list-header, tab-bar | U19 (segmented controls); ToggleGroup primitive (2.4.1)
+import { ToggleGroup, ToggleGroupItem } from "@/shared/design-system";
 
 export interface SegmentedProps<T extends string | number> {
   label: string;
@@ -9,7 +9,7 @@ export interface SegmentedProps<T extends string | number> {
   format?: (value: T) => string;
 }
 
-/** A labelled row of buttons, one pressed. */
+/** A labelled single-choice group: one option is always on. */
 export function Segmented<T extends string | number>({
   label,
   options,
@@ -18,21 +18,24 @@ export function Segmented<T extends string | number>({
   format = String,
 }: SegmentedProps<T>) {
   return (
-    <div role="group" aria-label={label} className="flex items-center gap-1">
+    <div className="flex items-center gap-1">
       <span className="pr-1 text-xs text-text-muted">{label}</span>
-      {options.map((option) => (
-        <Button
-          key={option}
-          size="xs"
-          variant={option === value ? "secondary" : "ghost"}
-          aria-pressed={option === value}
-          onClick={() => {
-            onChange(option);
-          }}
-        >
-          {format(option)}
-        </Button>
-      ))}
+      <ToggleGroup
+        type="single"
+        size="xs"
+        aria-label={label}
+        value={String(value)}
+        onValueChange={(next) => {
+          const option = options.find((o) => String(o) === next);
+          if (option !== undefined) onChange(option);
+        }}
+      >
+        {options.map((option) => (
+          <ToggleGroupItem key={option} value={String(option)}>
+            {format(option)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
     </div>
   );
 }

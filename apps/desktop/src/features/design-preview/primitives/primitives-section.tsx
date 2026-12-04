@@ -1,0 +1,13 @@
+// design-ref: thread-view | U5 (Page 1 document column: blocks 56 apart)
+import { ButtonEntry } from "./button-entry";
+import { ToggleEntry } from "./toggle-entry";
+
+/** Every customized shadcn primitive; entries are added as 2.4 restyles them. */
+export function PrimitivesSection() {
+  return (
+    <div className="flex flex-col gap-14">
+      <ButtonEntry />
+      <ToggleEntry />
+    </div>
+  );
+}
