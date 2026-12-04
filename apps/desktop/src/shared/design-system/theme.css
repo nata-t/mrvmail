@@ -6,6 +6,7 @@
 @import "./tokens/semantic.dark.css";
 @import "./tokens/typography.css";
 @import "./tokens/scale.css";
+@import "./tokens/density.css";
 
 @custom-variant dark (&:is(.dark *));
 

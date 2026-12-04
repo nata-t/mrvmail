@@ -66,6 +66,21 @@ it reads through `var()`. The tests then check that:
 show the light color in dark mode. Vitest replaces CSS imports with empty
 stubs, so the test reads the files from disk.
 
+## Density and font scale
+
+Thunderbird's `UIDensity` sets one attribute on the root element, and
+`spacings.css` changes its spacing base under `[uidensity="compact"]`; no
+component knows which mode is on. mrvmail copies that:
+
+```css
+{{#include ../../../../apps/desktop/src/shared/design-system/tokens/density.css:density}}
+```
+
+Font size works the same way, as a ratio: every `--text-*` size is
+`calc(<size> * var(--font-scale))`, and `[data-font-scale="lg"]` sets the ratio
+to 1.125. Thunderbird sets one pixel size instead; a ratio keeps the steps of
+the type scale in proportion.
+
 ## Try it
 
 ```bash

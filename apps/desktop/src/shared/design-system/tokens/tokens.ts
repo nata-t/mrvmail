@@ -129,6 +129,7 @@ export const componentTokens = [
 ] as const;
 
 export const typographyTokens = [
+  "--font-scale",
   "--font-sans",
   "--font-mono",
   "--text-xs",

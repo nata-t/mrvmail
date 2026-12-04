@@ -24,6 +24,7 @@ const lightCss = read("./semantic.light.css");
 const darkCss = read("./semantic.dark.css");
 const typographyCss = read("./typography.css");
 const scaleCss = read("./scale.css");
+const densityCss = read("./density.css");
 
 // ANCHOR: parse_tokens
 // Custom properties a CSS file defines ("--name: value;"), comments removed.
@@ -103,6 +104,36 @@ describe("scale tokens", () => {
     const reduced = scaleCss.split("prefers-reduced-motion: reduce")[1] ?? "";
     for (const name of motionTokens.filter((t) => t.startsWith("--duration"))) {
       expect(reduced).toMatch(new RegExp(`${name}:\\s*0ms`));
+    }
+  });
+});
+
+describe("density and font scale", () => {
+  const block = (selector: string) => densityCss.split(selector)[1]?.split("}")[0] ?? "";
+
+  it("changes row heights in every non-default density", () => {
+    for (const density of ["compact", "relaxed"]) {
+      expect(block(`[data-density="${density}"]`)).toMatch(/--row-height:/);
+      expect(block(`[data-density="${density}"]`)).toMatch(/--sidebar-row-height:/);
+    }
+  });
+
+  it("only overrides tokens that scale.css defines", () => {
+    const scale = definedTokens(scaleCss);
+    const densityOnly = densityCss.split("Font scale")[0] ?? "";
+    for (const name of definedTokens(densityOnly)) {
+      expect(scale, name).toContain(name);
+    }
+  });
+
+  it("scales every text size by --font-scale", () => {
+    for (const size of ["xs", "sm", "base", "lg", "xl", "2xl"]) {
+      expect(typographyCss).toMatch(
+        new RegExp(`--text-${size}:\\s*calc\\(\\s*\\d+px \\* var\\(--font-scale\\)\\s*\\)`),
+      );
+    }
+    for (const step of ["sm", "lg", "xl"]) {
+      expect(block(`[data-font-scale="${step}"]`)).toMatch(/--font-scale:/);
     }
   });
 });

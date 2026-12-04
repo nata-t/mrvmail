@@ -212,7 +212,7 @@ versions, and each value can be traced back to a reference.
 
   **Check:** every value is listed under the measurements of at least one catalogue
   section.
-- [ ] **2.2.6 Add density and font scale.**
+- [x] **2.2.6 Add density and font scale.**
   - `[data-density="compact|normal|relaxed"]` changes the `--row-height-*` and
     spacing tokens.
   - `[data-font-scale]` multiplies the type scale.

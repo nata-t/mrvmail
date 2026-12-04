@@ -1,0 +1,40 @@
+/*
+ * Density and font scale (Phase 2.2.6). Like Thunderbird's UIDensity and
+ * spacings.css, one attribute on <html> changes the tokens and no component
+ * needs to know which mode is active. "normal" is the measured Notion Mail
+ * look (scale.css); compact and relaxed are derived, since Notion has no
+ * density setting.
+ */
+
+/* ANCHOR: density */
+[data-density="compact"] {
+  --row-height: var(--row-height-compact); /* 32 */
+  --sidebar-row-height: 26px;
+  --space-1_5: 4px;
+  --space-2: 6px;
+  --space-3: 10px;
+  --space-4: 12px;
+}
+
+[data-density="relaxed"] {
+  --row-height: 48px;
+  --sidebar-row-height: 34px;
+  --space-2: 10px;
+  --space-3: 14px;
+  --space-4: 20px;
+}
+/* ANCHOR_END: density */
+
+/* Font scale multiplies every --text-* size (typography.css), like
+   Thunderbird's UIFontSize, but as a ratio so the scale keeps its steps. */
+[data-font-scale="sm"] {
+  --font-scale: 0.875;
+}
+
+[data-font-scale="lg"] {
+  --font-scale: 1.125;
+}
+
+[data-font-scale="xl"] {
+  --font-scale: 1.25;
+}

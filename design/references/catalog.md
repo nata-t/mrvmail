@@ -165,6 +165,10 @@ primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
   and `--ease-out` are derived, and all durations drop to 0 under
   `prefers-reduced-motion`.
 - **Z-index** (2.2.5): no reference shows stacking; the `--z-*` order is derived.
+- **Density and font scale** (2.2.6): Notion has neither, so only `normal` is
+  measured. `compact` (rows 32, sidebar rows 26, spacing 4/6/10/12) and
+  `relaxed` (rows 48, sidebar rows 34, spacing 10/14/20) are derived, as are the
+  font scale steps 0.875, 1.125 and 1.25.
 - **Radius for dialogs** (`--radius-xl`): no dialog captured yet; added when one is.
 
 ## Figma sources

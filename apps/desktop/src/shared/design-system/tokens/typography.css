@@ -105,18 +105,24 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
+  --font-scale: 1; /* 2.2.6: [data-font-scale] in density.css changes it */
+
   /* ANCHOR: type_scale */
-  --text-xs: 12px; /* sidebar-section header, contact-card section title (Figma) */
+  --text-xs: calc(
+    12px * var(--font-scale)
+  ); /* sidebar-section header, contact-card section title (Figma) */
   --text-xs-leading: 1.5;
-  --text-sm: 14px; /* sidebar-item, inbox-row, contact-card values (Figma 14) */
+  --text-sm: calc(
+    14px * var(--font-scale)
+  ); /* sidebar-item, inbox-row, contact-card values (Figma 14) */
   --text-sm-leading: 1.5; /* contact-card comment text (Figma 14 / 1.5) */
-  --text-base: 16px; /* thread-view body (Figma Text / normal) */
+  --text-base: calc(16px * var(--font-scale)); /* thread-view body (Figma Text / normal) */
   --text-base-leading: 1.5;
-  --text-lg: 19px; /* thread-view quote (Figma) */
+  --text-lg: calc(19px * var(--font-scale)); /* thread-view quote (Figma) */
   --text-lg-leading: 1.3;
-  --text-xl: 24px; /* thread-view heading, reader-split subject */
+  --text-xl: calc(24px * var(--font-scale)); /* thread-view heading, reader-split subject */
   --text-xl-leading: 1.25; /* Figma 1; 1.25 so long subjects can wrap */
-  --text-2xl: 32px; /* thread-view page title (Figma Inter Bold 32) */
+  --text-2xl: calc(32px * var(--font-scale)); /* thread-view page title (Figma Inter Bold 32) */
   --text-2xl-leading: 1.25; /* Figma 1; as above */
   /* ANCHOR_END: type_scale */
 
