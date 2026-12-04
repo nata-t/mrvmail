@@ -32,3 +32,13 @@ for (const [name, value] of Object.entries(missingElementApis)) {
     Object.defineProperty(Element.prototype, name, { value, writable: true, configurable: true });
   }
 }
+
+// jsdom has no ResizeObserver; cmdk (the command palette) observes its list.
+if (typeof globalThis.ResizeObserver !== "function") {
+  class NoopResizeObserver {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = NoopResizeObserver;
+}

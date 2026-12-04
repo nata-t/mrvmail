@@ -33,10 +33,10 @@
   /* Layers, lowest to highest. Derived: no reference shows stacking. */
   --z-base: 0;
   --z-sticky: 10; /* list-header, date-group-header */
-  --z-dropdown: 50; /* dropdown-menu, context-menu */
+  --z-dropdown: 50; /* in-flow lists (none yet); portaled menus use --z-popover so they open over dialogs too */
   --z-backdrop: 100; /* command-palette, dialog backdrop */
   --z-dialog: 110; /* dialog, settings-modal, command-palette */
-  --z-popover: 120; /* popovers and menus opened from a dialog */
+  --z-popover: 120; /* popovers, select, dropdown-menu, context-menu (also when opened from a dialog) */
   --z-toast: 130; /* toast */
   --z-tooltip: 140; /* tooltip */
 
@@ -54,6 +54,9 @@
   --sidebar-width: 244px; /* sidebar (Notion Mail; Figma page 256) */
   --list-min-width: 360px; /* derived: reader-split list is 550 at a 1600 window */
   --reader-min-width: 480px; /* derived: reader-split reader is 805 at a 1600 window */
+  --menu-item-height: 36px; /* dropdown-menu and command-palette items (≈ 36 in both captures) */
+  --command-palette-width: 740px; /* command-palette panel (≈ 740) */
+  --command-list-max-height: 450px; /* command-palette: panel ≈ 534 − input 48 − footer 34 − borders */
   --side-panel-width: 356px; /* contact-card: Page 2 right panel (Figma) */
   --radius-button: 6px; /* list-header "Auto label" button (≈ 5.8 measured) */
   --icon-xs: 12px; /* the check inside an 18px thread-view checkbox (Figma: 12 × 9) */

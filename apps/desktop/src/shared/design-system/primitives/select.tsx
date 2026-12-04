@@ -5,6 +5,12 @@ import { Select as SelectPrimitive } from "radix-ui";
 import { cn } from "../cn";
 import { Icon } from "../icons/icon";
 import { fieldClasses } from "./input";
+import {
+  menuItemClasses,
+  menuLabelClasses,
+  menuPanelClasses,
+  menuSeparatorClasses,
+} from "./menu-classes";
 
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
@@ -59,7 +65,8 @@ function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          "relative z-(--z-popover) max-h-(--radix-select-content-available-height) min-w-36 overflow-x-hidden overflow-y-auto rounded-md bg-popover p-1 text-popover-foreground shadow-popover data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+          menuPanelClasses,
+          "relative max-h-(--radix-select-content-available-height) min-w-36",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className,
@@ -68,7 +75,7 @@ function SelectContent({
       >
         <SelectPrimitive.Viewport
           className={cn(
-            position === "popper" && "w-full min-w-(--radix-select-trigger-width) scroll-my-1",
+            position === "popper" && "w-full min-w-(--radix-select-trigger-width) scroll-my-1.5",
           )}
         >
           {children}
@@ -83,7 +90,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-2 py-1 text-xs font-label-strong text-text-muted", className)}
+      className={cn(menuLabelClasses, className)}
       {...props}
     />
   );
@@ -97,10 +104,7 @@ function SelectItem({
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(
-        "relative flex h-7 w-full cursor-default items-center gap-2 rounded-sm pr-8 pl-2 text-sm text-text-primary outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-surface-hover",
-        className,
-      )}
+      className={cn(menuItemClasses, "pr-8", className)}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -120,7 +124,7 @@ function SelectSeparator({
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("-mx-1 my-1 h-px bg-divider", className)}
+      className={cn(menuSeparatorClasses, className)}
       {...props}
     />
   );

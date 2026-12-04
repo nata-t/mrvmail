@@ -369,7 +369,7 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
   **Design refs:** `dialog`, `tooltip`, `contact-card`, `settings-modal`.
 
   **Check:** the overlay in difference mode shows no gap larger than 1px for each component (or the gap is recorded under Accepted differences), the preview entry renders, and `just test-web` passes.
-- [ ] **2.4.4 Menus and the command palette:** `dropdown-menu`, `context-menu`,
+- [x] **2.4.4 Menus and the command palette:** `dropdown-menu`, `context-menu`,
   `command`. Items have an icon, a label and a shortcut, and there are
   separators and group labels.
 

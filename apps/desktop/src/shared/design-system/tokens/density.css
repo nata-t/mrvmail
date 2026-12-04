@@ -10,6 +10,7 @@
 [data-density="compact"] {
   --row-height: var(--row-height-compact); /* 32 */
   --sidebar-row-height: 26px;
+  --menu-item-height: 30px;
   --space-1_5: 4px;
   --space-2: 6px;
   --space-3: 10px;
@@ -19,6 +20,7 @@
 [data-density="relaxed"] {
   --row-height: 48px;
   --sidebar-row-height: 34px;
+  --menu-item-height: 40px;
   --space-2: 10px;
   --space-3: 14px;
   --space-4: 20px;

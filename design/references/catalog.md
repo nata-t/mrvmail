@@ -427,11 +427,16 @@ References:
 Measurements (at 1x):
 - Colors: D-raised, D-hover (selected), D-backdrop, D-divider, D-text-primary, D-text-secondary (groups), D-text-faint (shortcuts), D-placeholder.
 - Scale ≈ 1.71 (sidebar pitch 56 file px vs 33 at 1x). Items `--text-sm` (cap 18 file px → 14.9px), group labels `--text-xs` (cap 14 → 11.6px).
+- Built (2.4.4): panel `--command-palette-width` 740, list `--command-list-max-height` 450; input row 48 (ref 49), search icon `--icon-sm`, placeholder `text-base` (cap 21 → 12.3 → 16.9px); items inset 8 (`p-2`), padding 10, icon to label 8, height `--menu-item-height` 36; headings `text-xs` `--text-secondary`, area 28 for the first group and 40 between groups (`pt-5`); shortcuts `text-xs` `--text-faint` (cap 15 → 8.8 → 12.1px); footer 35 (ref 34), `text-xs` muted. Lines `#303030` → `--border-subtle`. Measured in Chrome: every edge within 1px.
 - Size (2.2.5): panel ≈ 740 × 534, radius `--radius-lg` 14 (diagonal method); items ≈ 36 tall with radius ≈ 3 (`--radius-sm`). Dark edge `--shadow-popover` (1px `#2d2d2d` around `#252525`). Layers `--z-backdrop`, `--z-dialog`.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Panel top 56 (`top-14`) from the window top; the capture's 44 includes a macOS title bar we don't have.
+- Panel height follows the content (the capture fills 534 because its list scrolls).
+- Footer hints use the text arrows ↑↓ and ↵: the Notion Icons have no arrow keys.
+- Items `text-sm` 14 against ≈ 14.9 measured (the type scale has no 15).
 
 Missing states: light theme (`missing-reference`)
 
@@ -482,10 +487,12 @@ References:
 Measurements (at 1x):
 - Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 - Layer (2.2.5): `--z-dropdown` (derived).
+- Built (2.4.4) with the dropdown-menu classes (`menu-classes.ts`); layer `--z-popover`.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Whole look taken from `dropdown-menu` (no capture); the overlay check does not apply. Recheck when a right-click menu is captured.
 
 Missing states: all (`missing-reference`)
 
@@ -500,10 +507,14 @@ References:
 Measurements (at 1x):
 - Colors: D-raised, D-hover, D-text-subject (items), D-text-muted (group labels, inline text); light: L-base menu with L-hover (slash menu).
 - Edge (2.2.5): 1px lighter edge on dark (`--shadow-popover`); layer `--z-dropdown`.
+- Size (2.4.4, scale ≈ 1.36 from the sidebar pitch 45 vs 33): item pitch ≈ 37 → `--menu-item-height` 36; panel inset ≈ 5 → `p-1.5`; item padding ≈ 9 → `px-2`; icon ≈ 15.4 → `--icon-sm`; icon to label ≈ 12.5 → `gap-3`; group label row ≈ 26 (`text-xs`, `py-1`). Items `text-sm` (cap ≈ 10.3). Built: `menu-classes.ts`, shared with select and context menus.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Layer `--z-popover` instead of `--z-dropdown`: menus are portaled and must open over dialogs.
+- Panel radius `--radius-md` 9: the capture's corner is too soft to measure (≈ 7–9).
+- No separator in the capture; ours is 1px `--border-subtle` (the palette's line color), 4 above and below.
 
 Missing states: light theme (`missing-reference`)
 
