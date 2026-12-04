@@ -32,7 +32,14 @@ for (const [name, source] of Object.entries(iconSources)) {
   const derived = "derived" in source;
   const files = iconStyles.map((style) => (derived ? `${name}.${style}.derived.svg` : `${source.set}.${style}.svg`));
   const [regular, duotone] = files.map(parse);
-  set[name] = { viewBox: regular.viewBox, regular: regular.body, duotone: duotone.body, derived };
+  // Each style has its own viewBox: in the Figma export the duotone cell sits
+  // 48px right of the regular one.
+  set[name] = {
+    viewBox: { regular: regular.viewBox, duotone: duotone.viewBox },
+    regular: regular.body,
+    duotone: duotone.body,
+    derived,
+  };
 }
 
 writeFileSync(join(iconsDir, "icon-set.generated.json"), JSON.stringify(set, null, 2) + "\n");

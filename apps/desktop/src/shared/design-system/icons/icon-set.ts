@@ -3,7 +3,7 @@ import type { IconName } from "./icon-names";
 import data from "./icon-set.generated.json";
 
 export interface IconEntry {
-  viewBox: string;
+  viewBox: { regular: string; duotone: string };
   regular: string;
   duotone: string;
   derived: boolean;

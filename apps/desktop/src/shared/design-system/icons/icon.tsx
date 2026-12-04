@@ -23,7 +23,7 @@ export function Icon({ name, style = "regular", size = "md", label, className }:
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={icon.viewBox}
+      viewBox={icon.viewBox[style]}
       fill="none"
       data-icon={name}
       data-icon-style={style}
