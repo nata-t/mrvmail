@@ -171,3 +171,21 @@ export const typographyTokens = [
 export type ColorPrimitiveToken = (typeof colorPrimitiveTokens)[number];
 export type ColorRoleToken = (typeof colorRoleTokens)[number];
 export type TypographyToken = (typeof typographyTokens)[number];
+
+// ANCHOR: token_groups
+// Every group, in the order the Design Preview shows them (2.6.2).
+export const tokenGroups = {
+  "Color palette": colorPrimitiveTokens,
+  "Color roles": colorRoleTokens,
+  Effects: effectRoleTokens,
+  Typography: typographyTokens,
+  Spacing: spacingTokens,
+  Radius: radiusTokens,
+  Borders: borderTokens,
+  Layers: zIndexTokens,
+  Motion: motionTokens,
+  Components: componentTokens,
+} as const;
+// ANCHOR_END: token_groups
+
+export type TokenGroup = keyof typeof tokenGroups;

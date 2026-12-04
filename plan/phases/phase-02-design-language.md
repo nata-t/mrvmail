@@ -271,14 +271,16 @@ versions, and each value can be traced back to a reference.
   `illustration-uses.ts` covers every moment listed.
   *(2026-12-04: all 45 drawings exported, `Illustration` and the moment map
   landed, and the moment test passes; tick after the gallery check in 2.6.4a.)*
-- [ ] **2.2.8 Add the typed token list and its test.**
+- [x] **2.2.8 Add the typed token list and its test.**
   - `tokens/tokens.ts` exports token name arrays by group.
   - `tokens/tokens.test.ts` parses the CSS files and checks two things: every
     listed token is defined in both light and dark, and no CSS token is missing
     from the list.
 
   **Check:** `just test-web`.
-- [ ] **2.2.9 Commit.** `feat(design-system): add tokens extracted from references`.
+- [x] **2.2.9 Commit.** `feat(design-system): add tokens extracted from references`.
+  *(2.2.4, 2.2.7 and 2.2.7a stay open until their checks run in 2.6.4 and
+  2.6.4a.)*
 
 ### 2.3 shadcn setup and theming
 

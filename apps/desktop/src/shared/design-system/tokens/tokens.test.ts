@@ -1,6 +1,8 @@
 /// <reference types="node" />
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
@@ -13,12 +15,15 @@ import {
   motionTokens,
   radiusTokens,
   spacingTokens,
+  tokenGroups,
   typographyTokens,
   zIndexTokens,
 } from "./tokens";
 
 // Vitest stubs CSS imports (even "?raw"), so the files are read from disk.
-const read = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
+// Plain paths: under jsdom the global URL is not the one node:fs accepts.
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (name: string) => readFileSync(join(here, name), "utf8");
 const primitivesCss = read("./primitives.css");
 const lightCss = read("./semantic.light.css");
 const darkCss = read("./semantic.dark.css");
@@ -134,6 +139,26 @@ describe("density and font scale", () => {
     }
     for (const step of ["sm", "lg", "xl"]) {
       expect(block(`[data-font-scale="${step}"]`)).toMatch(/--font-scale:/);
+    }
+  });
+});
+
+describe("every token file", () => {
+  const cssFiles = readdirSync(here).filter((f) => f.endsWith(".css"));
+  const listed = new Set<string>(Object.values(tokenGroups).flat());
+
+  it("lists every token any token file defines", () => {
+    for (const file of cssFiles) {
+      for (const name of definedTokens(read(`./${file}`))) {
+        expect(listed, `${name} in ${file}`).toContain(name);
+      }
+    }
+  });
+
+  it("is imported by theme.css", () => {
+    const theme = read("../theme.css");
+    for (const file of cssFiles) {
+      expect(theme, file).toContain(`@import "./tokens/${file}";`);
     }
   });
 });
