@@ -20,6 +20,8 @@
   --text-placeholder: var(--gray-600); /* command-palette input, composer-recipients */
   --text-inverted: var(--gray-925); /* derived: the light theme's toast, reversed */
   --text-on-inverse: var(--gray-100); /* toast text */
+  --pill-neutral: var(--gray-800); /* derived: no dark neutral pill captured */
+  --pill-neutral-text: var(--gray-300); /* derived */
 
   --border-subtle: var(--gray-800); /* command-palette footer line */
   --border-strong: var(--gray-600); /* derived: no dark input border captured */

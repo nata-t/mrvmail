@@ -469,10 +469,14 @@ References:
 Measurements (at 1x):
 - Colors: small dark toast on both themes: about `#191919` with light text (low-resolution captures).
 - Layer (2.2.5): `--z-toast` (derived).
+- Size (2.4.5, `inbox-list__default__dark__01` at ≈ 1.09): pill 167 × 27 file px → ≈ 153 × 25, fully round, fill `#000`, text ≈ 12px medium, side padding ≈ 14, ≈ 22 from the right and 24 from the bottom. Built (`sonner.tsx`): `--surface-inverse`, `--text-on-inverse`, `text-xs` medium, `min-h-6`, `px-3.5`, `--radius-full`, offset `--space-6`. Measured in Chrome: 24 tall, 24 from the bottom and right, `#000`, 12 / 500.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- 24 from the right against ≈ 22 (one offset token for both edges).
+- The undo action (underlined, semi-bold) and the two-line pill with a description are derived; the captured pill has neither.
+- Status icons (check, info, warning, error) are derived; the captured pill has none.
 
 Missing states: none known
 
@@ -588,7 +592,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Skeletons (2.4.5) are still `--surface-hover` blocks with `--radius-sm`: no capture, and pulsing effects are outside the reference look. Progress is a 4px `--surface-hover` track with a `--accent` fill (derived).
 
 Missing states: all (`missing-reference`)
 
@@ -605,7 +610,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Inline errors use `Alert` (2.4.5), built from the sidebar notice card in `inbox-list__snippets__light__01` (raised card, subtle edge, `--radius-md`, padding 12, medium title, muted text, link, round 20px close button). The capture is ≈ 0.37 scale, so the sizes are approximate. The danger variant (error icon and title in `--danger`) is derived.
 
 Missing states: all (`missing-reference`)
 
@@ -859,6 +865,7 @@ References:
 
 Measurements (at 1x):
 - Colors: L-pill-neutral, L-pill-blue, L-pill-yellow, L-pill-pink, L-pill-green; D-pill-yellow.
+- Tokens (2.4.5): `--pill-neutral` / `--pill-neutral-text` (L-pill-neutral; dark derived), used by `Badge` `neutral`. The colored pills come in 2.5.2.
 - Size (2.2.5): height ≈ 20 and padding ≈ 6 (`--space-1_5`), from `reader-split__selected__light__01.png` at 1.25; radius `--radius-xs` 3 (≈ 2–3 measured).
 
 Tokens used: filled in 2.2.
@@ -932,7 +939,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Its building blocks (2.4.5) are derived: `Progress`, `Badge` (count and accent) and `Alert`. The indicator itself is checked when sync status is built (Phase 9).
 
 Missing states: all (`missing-reference`)
 

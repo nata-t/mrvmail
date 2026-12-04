@@ -376,7 +376,7 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
   **Design refs:** `dropdown-menu`, `context-menu`, `command-palette`.
 
   **Check:** the overlay in difference mode shows no gap larger than 1px for each component (or the gap is recorded under Accepted differences), the preview entry renders, and `just test-web` passes.
-- [ ] **2.4.5 Feedback:** `sonner` (toasts, including an undo-action variant),
+- [x] **2.4.5 Feedback:** `sonner` (toasts, including an undo-action variant),
   `skeleton`, `badge`, `progress`, `alert`.
 
   **Design refs:** `toast`, `loading-state`, `error-state`, `sync-status`.

@@ -1,5 +1,6 @@
 // design-ref: thread-view | U5 (Page 1 document column: blocks 56 apart)
 import { ButtonEntry } from "./button-entry";
+import { FeedbackEntry } from "./feedback-entry";
 import { FormEntry } from "./form-entry";
 import { MenuEntry } from "./menu-entry";
 import { OverlayEntry } from "./overlay-entry";
@@ -14,6 +15,7 @@ export function PrimitivesSection() {
       <FormEntry />
       <OverlayEntry />
       <MenuEntry />
+      <FeedbackEntry />
     </div>
   );
 }

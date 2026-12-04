@@ -80,6 +80,8 @@ export const colorRoleTokens = [
   "--text-placeholder",
   "--text-inverted",
   "--text-on-inverse",
+  "--pill-neutral",
+  "--pill-neutral-text",
   "--border-subtle",
   "--border-strong",
   "--divider",

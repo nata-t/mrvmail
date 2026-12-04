@@ -22,6 +22,8 @@
   --text-placeholder: var(--stone-400); /* composer-full placeholders */
   --text-inverted: var(--gray-0); /* toast text on its dark fill */
   --text-on-inverse: var(--gray-100); /* toast text */
+  --pill-neutral: var(--stone-100); /* label-pill: sender pill (L-pill-neutral) */
+  --pill-neutral-text: var(--stone-650); /* label-pill: sender pill text */
 
   --border-subtle: var(--black-a8); /* contact-card panel border (Figma) */
   --border-strong: var(--black-a10); /* composer-inline input border (Figma) */
