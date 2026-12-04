@@ -81,6 +81,18 @@ screenshots, and one section per surface (under "Surfaces") in the format from
 | `ai-chat` | 39 | ❌ | ❌ | — |
 | `ai-settings` | 35 | ❌ | ❌ | — |
 
+## Missing references
+
+Reported to the user on 2026-12-04 (step 2.1.6). Each gap is marked
+`missing-reference` in its section below. The number is the phase that first
+builds the surface. The user chose to continue and add captures later.
+
+- **No reference at all (36):** `dialog` (2), `tooltip` (2), `empty-state` (3), `error-state` (3), `keyboard-shortcuts-sheet` (3), `loading-state` (3), `settings-modal` (3), `tab-bar` (3), `import-wizard` (4), `remote-content-banner` (5), `oauth-waiting` (7), `folder-tree` (8), `sync-status` (9), `notifications-desktop` (10), `context-menu` (11), `view-editor` (12), `composer-attachments` (13), `signature-editor` (14), `quick-filters` (15), `search-bar` (15), `search-results` (15), `auto-label-setup` (16), `rule-editor` (16), `junk-banner` (17), `contacts-list` (22), `invite-card` (23), `calendar-event-editor` (24), `calendar-month` (24), `key-assistant` (25), `key-manager` (25), `security-indicator` (25), `integrations-list` (34), `ai-settings` (35), `ai-digest` (36), `ai-compose` (37), `ai-chat` (39).
+- **Light only, dark missing (18):** `app-frame` (3), `reader-split` (3), `sidebar-section` (3), `attachment-chip` (5), `message-card` (5), `message-header` (5), `thread-view` (5), `account-connect` (6), `onboarding-welcome` (6), `settings-row` (6), `row-hover-actions` (11), `row-selected` (11), `sidebar-account-switcher` (12), `composer-inline` (14), `snippets-picker` (14), `contact-card` (22), `calendar-week` (24), `ai-summary` (36).
+- **Dark only, light missing (4):** `command-palette` (3), `dropdown-menu` (3), `views-list` (12), `composer-recipients` (13).
+- **Most wanted (needed by Phases 2–3):** `tab-bar`, `keyboard-shortcuts-sheet`, `tooltip`, `dialog`, `empty-state`, `loading-state`, `error-state`, `settings-modal`, `command-palette`, `dropdown-menu`, plus a dark
+  `sidebar-section`, and clear captures of `toast` and `message-card`.
+
 ## Figma sources
 
 Every link in `figma-links.md`, with what was read and where the result is.

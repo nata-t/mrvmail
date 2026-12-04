@@ -12,6 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const refs = join(root, "design/references");
 const NAME = /^([a-z0-9-]+)__([a-z0-9-]+)__(light|dark)__(\d{2})\.[a-z]+$/;
 
+// ANCHOR: parse_catalog
 // Splits catalog.md into its "## <surface>" sections under "# Surfaces".
 function surfaceSections(catalog) {
   const body = catalog.split(/^# Surfaces$/m)[1] ?? "";
@@ -29,6 +30,7 @@ function referencedFiles(text) {
   }
   return found;
 }
+// ANCHOR_END: parse_catalog
 
 // Figma node for exports and crops: "Status" or "Frame part" cells naming a file.
 function figmaSources(catalog) {

@@ -12,6 +12,7 @@ pattern='^([a-z0-9-]+)__[a-z0-9-]+__(light|dark)__[0-9]{2}\.(png|jpg|jpeg|webp|a
 known_surfaces=$(grep -oE '^\| `[a-z0-9-]+`' plan/foundations/12-design-surfaces.md | tr -d '|` ')
 
 problems=0
+# ANCHOR: name_check
 for path in "$dir"/*; do
   name=$(basename "$path")
   [ "$name" = .gitkeep ] && continue
@@ -23,6 +24,7 @@ for path in "$dir"/*; do
     problems=$((problems + 1))
   fi
 done
+# ANCHOR_END: name_check
 
 [ "$problems" -eq 0 ] && echo "reference names: ok" && exit 0
 echo "$problems problem(s)"

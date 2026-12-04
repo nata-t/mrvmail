@@ -139,12 +139,12 @@ ID, with states, themes and gaps listed.
   - The Design Preview overlay uses this file.
 
   **Check:** the manifest lists every renamed file.
-- [ ] **2.1.6 Report coverage to the user.** List the missing surfaces and states
+- [x] **2.1.6 Report coverage to the user.** List the missing surfaces and states
   in the phase notes, and continue with what exists.
 
   **Check:** the user has seen the coverage list (in the step summary or chat),
   and `catalog.md` marks each gap `missing-reference`.
-- [ ] **2.1.7 Commit.** `docs(design): catalogue notion mail references`.
+- [x] **2.1.7 Commit.** `docs(design): catalogue notion mail references`.
 
 ### 2.2 Design tokens
 
