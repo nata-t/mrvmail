@@ -421,7 +421,7 @@ test and preview entry.
   **Design refs:** `sidebar-item`, `inbox-row`, `command-palette`, `tooltip`.
 
   **Check:** the block's test passes (`just test-web`), its preview entry shows every variant in both themes, and the overlay matches the reference.
-- [ ] **2.5.4 `empty-state/`, `error-state/`, `list-skeleton/`**: an
+- [x] **2.5.4 `empty-state/`, `error-state/`, `list-skeleton/`**: an
   `<Illustration>` slot (default from `illustration-uses.ts`, never blank),
   plus title, body and action slots. Skeleton rows are the height of
   `--row-height`.

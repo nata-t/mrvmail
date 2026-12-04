@@ -579,7 +579,9 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- `EmptyState` (2.5.4, `mail/empty-state/`): no capture shows one; the layout is derived from Page 1's document blocks (U5): the drawing (`--illustration-md` 240 in a pane, `--illustration-sm` 160 inline), a `text-base` semibold title, `text-sm` `--text-muted` body, then the action, centered, 16 apart in a pane and 12 inline. The drawing always comes from `illustration-uses.ts` unless replaced; it is never blank. Default moment `inbox-zero`.
+- Some Club drawings sit small inside their catalog cell (`research-panel` for no search results); the cells are kept as exported so every drawing has the same box.
 
 Missing states: all (`missing-reference`)
 
@@ -597,6 +599,7 @@ Measurements (at 1x):
 Tokens used: filled in 2.2.
 
 Accepted differences:
+- `ListSkeleton` (2.5.4, `mail/list-skeleton/`): rows `--row-height` (40) with the inbox-row layout of `inbox-list__default__light__01` (dot slot, sender, subject of varying width, date) as still blocks; a busy `role="status"` region. Measured in Chrome: rows 40 tall.
 - Skeletons (2.4.5) are still `--surface-hover` blocks with `--radius-sm`: no capture, and pulsing effects are outside the reference look. Progress is a 4px `--surface-hover` track with a `--accent` fill (derived).
 
 Missing states: all (`missing-reference`)
@@ -615,6 +618,7 @@ Measurements (at 1x):
 Tokens used: filled in 2.2.
 
 Accepted differences:
+- `ErrorState` (2.5.4, `mail/error-state/`): no capture shows one; the layout is derived from Page 1's document blocks (U5): the drawing (`--illustration-md` 240 in a pane, `--illustration-sm` 160 inline), a `text-base` semibold title, `text-sm` `--text-muted` body, then the action, centered, 16 apart in a pane and 12 inline. The drawing always comes from `illustration-uses.ts` unless replaced; it is never blank. Default moment `sync-error`; announced (`role="alert"`); `onRetry` adds a "Try again" secondary button.
 - Inline errors use `Alert` (2.4.5), built from the sidebar notice card in `inbox-list__snippets__light__01` (raised card, subtle edge, `--radius-md`, padding 12, medium title, muted text, link, round 20px close button). The capture is ≈ 0.37 scale, so the sizes are approximate. The danger variant (error icon and title in `--danger`) is derived.
 
 Missing states: all (`missing-reference`)
