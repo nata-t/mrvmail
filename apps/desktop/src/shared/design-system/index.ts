@@ -23,6 +23,22 @@ export {
 } from "./illustrations/illustration-uses";
 export { Button, buttonVariants, type ButtonProps } from "./primitives/button";
 export { Toggle, toggleVariants } from "./primitives/toggle";
+export { Checkbox } from "./primitives/checkbox";
+export { fieldClasses, Input } from "./primitives/input";
+export { Label } from "./primitives/label";
+export { RadioGroup, RadioGroupItem } from "./primitives/radio-group";
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "./primitives/select";
+export { Switch } from "./primitives/switch";
+export { Textarea } from "./primitives/textarea";
 export { ToggleGroup, ToggleGroupItem } from "./primitives/toggle-group";
 export {
   Card,

@@ -14,7 +14,7 @@ export function PreviewNav({ sections, current, onSelect }: PreviewNavProps) {
   return (
     <nav
       aria-label="Design Preview sections"
-      className="flex w-(--sidebar-width) shrink-0 flex-col gap-6 border-r border-border-subtle bg-surface-sunken px-2 py-4"
+      className="flex w-(--sidebar-width) shrink-0 flex-col gap-6 overflow-y-auto border-r border-border-subtle bg-surface-sunken px-2 py-4"
     >
       <p className="px-4 text-xs font-label-strong text-text-muted">Design Preview</p>
       <ul className="flex flex-col gap-1">

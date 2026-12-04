@@ -34,6 +34,7 @@
   ); /* derived: no hover captured */
   --text-control: var(--stone-650); /* list-header "Auto label" button label (≈ #656565) */
   --unread: var(--blue-400); /* inbox-row unread dot */
+  --check: var(--cyan-500); /* thread-view checked checkbox (Figma Page 1) */
   --danger: var(--red-400); /* derived: red view icon in sidebar-item */
   --warning: var(--yellow-500); /* derived: golden view icon in sidebar-item */
   --success: var(--green-500); /* derived: green view icon in sidebar-item */

@@ -357,7 +357,7 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
   **Design refs:** `list-header`, `composer-toolbar`, `dialog`, `row-hover-actions`.
 
   **Check:** the overlay in difference mode shows no gap larger than 1px for each component (or the gap is recorded under Accepted differences), the preview entry renders, and `just test-web` passes.
-- [ ] **2.4.2 Form controls:** `input`, `textarea`, `label`, `checkbox`, `switch`,
+- [x] **2.4.2 Form controls:** `input`, `textarea`, `label`, `checkbox`, `switch`,
   `radio-group`, `select`.
 
   **Design refs:** `settings-row`, `search-bar`, `view-editor`.

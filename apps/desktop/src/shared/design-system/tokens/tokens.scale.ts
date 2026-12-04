@@ -54,6 +54,7 @@ export const componentTokens = [
   "--list-min-width",
   "--reader-min-width",
   "--radius-button",
+  "--icon-xs",
   "--icon-sm",
   "--icon-md",
   "--icon-lg",

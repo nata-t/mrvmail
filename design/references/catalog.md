@@ -883,7 +883,7 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (2.4.2): select, radio and switch are derived (see settings-row); no view-editor capture yet (`missing-reference`).
 
 Missing states: all (`missing-reference`)
 
@@ -1097,7 +1097,7 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (2.4.2): the search field uses the shared input look until Phase 15 builds the search bar with operator chips; no search-bar capture yet (`missing-reference`).
 
 Missing states: all (`missing-reference`)
 
@@ -1250,7 +1250,7 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (2.4.2, form controls): checkbox matches the Figma Page 1 checkbox exactly (18 × 18, radius 4, 1px ink border, checked `#2eaadc`) except the check glyph, which is the hand-drawn Notion Icons `check` instead of Figma's vector tick. Inputs match the Figma comment input (radius 4, 1px border at 10% black, 14px text) at the buttons' 32px height, as in the sign-in form; the placeholder uses `--text-placeholder` (`#a9a8a6`) where Figma's 30% black gives ≈ `#b3b3b3`. Radio, switch and the select menu are derived (`missing-reference`): radio from the checkbox, switch on the accent, the select menu from the dropdown and slash-menu references.
 
 Missing states: dark theme (`missing-reference`)
 

@@ -32,6 +32,7 @@
   ); /* derived, as in light */
   --text-control: var(--gray-300); /* derived: no dark secondary button captured */
   --unread: var(--blue-500); /* inbox-row unread dot (sampled #2a8fe3) */
+  --check: var(--cyan-500); /* derived: same as light */
   --danger: var(--red-450); /* derived: red view icon in sidebar-item */
   --warning: var(--yellow-500); /* derived: golden view icon, as in light */
   --success: var(--green-500); /* derived: green view icon, as in light */

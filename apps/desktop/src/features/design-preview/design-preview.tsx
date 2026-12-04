@@ -13,9 +13,9 @@ export function DesignPreview() {
   const { section, select } = useDesignPreview();
   const overlay = useOverlay();
   return (
-    <div className="flex min-h-screen bg-surface-base text-text-primary">
+    <div className="flex h-screen overflow-hidden bg-surface-base text-text-primary">
       <PreviewNav sections={previewSections} current={section.id} onSelect={select} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <PreviewToolbar
           title={section.label}
           overlayOn={overlay.enabled}
@@ -24,7 +24,7 @@ export function DesignPreview() {
           }}
         />
         {overlay.enabled && <OverlayControls overlay={overlay} />}
-        <main aria-label={section.label} className="flex-1 overflow-auto p-6">
+        <main aria-label={section.label} className="min-h-0 flex-1 overflow-auto p-6">
           <OverlayStage overlay={overlay}>
             <SectionView
               section={section}

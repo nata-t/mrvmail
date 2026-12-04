@@ -3,13 +3,13 @@ import { cn } from "../cn";
 import type { IconName, IconStyle } from "./icon-names";
 import { iconSet } from "./icon-set";
 
-export type IconSize = "sm" | "md" | "lg";
+export type IconSize = "xs" | "sm" | "md" | "lg";
 
 export interface IconProps {
   name: IconName;
   /** Regular for UI chrome; duotone for empty states, onboarding and section headers (U1). */
   style?: IconStyle;
-  /** sm 16, md 20, lg 24 (--icon-* tokens, from the Figma page icons). */
+  /** xs 12, sm 16, md 20, lg 24 (--icon-* tokens, from the Figma page icons). */
   size?: IconSize;
   /** Accessible name. Without it the icon is decorative and hidden from assistive tech. */
   label?: string;

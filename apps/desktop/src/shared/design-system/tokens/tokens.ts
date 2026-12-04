@@ -86,6 +86,7 @@ export const colorRoleTokens = [
   "--accent-hover",
   "--text-control",
   "--unread",
+  "--check",
   "--danger",
   "--warning",
   "--success",

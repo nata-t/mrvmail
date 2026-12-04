@@ -20,3 +20,15 @@ if (typeof window.matchMedia !== "function") {
     }),
   });
 }
+
+// jsdom lacks the pointer-capture and scrolling APIs Radix Select calls.
+const missingElementApis = {
+  hasPointerCapture: () => false,
+  releasePointerCapture: () => undefined,
+  scrollIntoView: () => undefined,
+};
+for (const [name, value] of Object.entries(missingElementApis)) {
+  if (!(name in Element.prototype)) {
+    Object.defineProperty(Element.prototype, name, { value, writable: true, configurable: true });
+  }
+}
