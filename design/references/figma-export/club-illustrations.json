@@ -1,0 +1,293 @@
+{
+ "read": "2026-12-04",
+ "default_size": "600x500",
+ "sets": {
+  "notion-club": {
+   "source": "fig:b8rhGY:14363:9",
+   "illustrations": [
+    {
+     "name": "bill",
+     "frame": "14355:1992",
+     "regular": "14355:1901",
+     "duotone": "14355:1991"
+    },
+    {
+     "name": "cookie",
+     "frame": "14355:2246",
+     "regular": "14355:2220",
+     "duotone": "14355:2245"
+    },
+    {
+     "name": "design-proposal",
+     "frame": "14355:2121",
+     "regular": "14355:2107",
+     "duotone": "14355:2120"
+    },
+    {
+     "name": "gauge-price-sensitivity",
+     "frame": "14355:2094",
+     "regular": "14355:2074",
+     "duotone": "14355:2093"
+    },
+    {
+     "name": "improve-signup-experience",
+     "frame": "14355:2318",
+     "regular": "14355:2303",
+     "duotone": "14355:2317"
+    },
+    {
+     "name": "measure-subscriber-satisfaction",
+     "frame": "14355:2195",
+     "regular": "14355:2158",
+     "duotone": "14355:2194"
+    },
+    {
+     "name": "newsletter",
+     "frame": "14355:2474",
+     "regular": "14355:2423",
+     "duotone": "14355:2473"
+    },
+    {
+     "name": "no-answer",
+     "frame": "14355:1533",
+     "regular": "14355:1494",
+     "duotone": "14355:1532"
+    },
+    {
+     "name": "ranking",
+     "frame": "14355:1612",
+     "regular": "14355:1572",
+     "duotone": "14355:1611"
+    },
+    {
+     "name": "recruit-directly",
+     "frame": "14355:2373",
+     "regular": "14355:2345",
+     "duotone": "14355:2372"
+    },
+    {
+     "name": "research-panel",
+     "frame": "14355:2055",
+     "regular": "14355:2023",
+     "duotone": "14355:2054"
+    },
+    {
+     "name": "reviewing",
+     "frame": "14355:1383",
+     "regular": "14355:1279",
+     "duotone": "14355:1382"
+    },
+    {
+     "name": "scale-a-process",
+     "frame": "14355:2289",
+     "regular": "14355:2267",
+     "duotone": "14355:2288"
+    },
+    {
+     "name": "sucking-into-the-work",
+     "frame": "14355:1456",
+     "regular": "14355:1419",
+     "duotone": "14355:1455"
+    },
+    {
+     "name": "woman-typing-on-machine",
+     "frame": "14355:1811",
+     "regular": "14355:1711",
+     "duotone": "14355:1810"
+    }
+   ]
+  },
+  "office-club": {
+   "source": "fig:b8rhGY:14363:8",
+   "illustrations": [
+    {
+     "name": "growing",
+     "frame": "14355:363",
+     "regular": "14355:318",
+     "duotone": "14355:362"
+    },
+    {
+     "name": "handing-key",
+     "frame": "14355:839",
+     "regular": "14355:819",
+     "duotone": "14355:838"
+    },
+    {
+     "name": "handshake",
+     "frame": "14355:800",
+     "regular": "14355:763",
+     "duotone": "14355:799"
+    },
+    {
+     "name": "hi-five",
+     "frame": "14355:274",
+     "regular": "14355:208",
+     "duotone": "14355:273"
+    },
+    {
+     "name": "lighthouse",
+     "frame": "14355:894",
+     "regular": "14355:866",
+     "duotone": "14355:893"
+    },
+    {
+     "name": "money-profits",
+     "frame": "14355:959",
+     "regular": "14355:926",
+     "duotone": "14355:958"
+    },
+    {
+     "name": "on-the-laptop",
+     "frame": "14355:478",
+     "regular": "14355:420",
+     "duotone": "14355:477"
+    },
+    {
+     "name": "project-development",
+     "frame": "14355:727",
+     "regular": "14355:665",
+     "duotone": "14355:726"
+    },
+    {
+     "name": "puzzle",
+     "frame": "14355:1078",
+     "regular": "14355:1066",
+     "duotone": "14355:1077"
+    },
+    {
+     "name": "sling-shot",
+     "frame": "14355:1176",
+     "regular": "14355:1150",
+     "duotone": "14355:1175"
+    },
+    {
+     "name": "taking-note",
+     "frame": "14355:1055",
+     "regular": "14355:1020",
+     "duotone": "14355:1054"
+    },
+    {
+     "name": "target",
+     "frame": "14355:986",
+     "regular": "14355:972",
+     "duotone": "14355:985"
+    },
+    {
+     "name": "thinking",
+     "frame": "14355:145",
+     "regular": "14355:76",
+     "duotone": "14355:144"
+    },
+    {
+     "name": "time-flies",
+     "frame": "14355:1125",
+     "regular": "14355:1101",
+     "duotone": "14355:1124"
+    },
+    {
+     "name": "work-balance",
+     "frame": "14355:604",
+     "regular": "14355:541",
+     "duotone": "14355:603",
+     "size": "800x500"
+    }
+   ]
+  },
+  "ecommerce-club": {
+   "source": "fig:b8rhGY:14363:10",
+   "illustrations": [
+    {
+     "name": "air-delivery",
+     "frame": "14355:3210",
+     "regular": "14355:3169",
+     "duotone": "14355:3209"
+    },
+    {
+     "name": "analyzing-market-price",
+     "frame": "14355:2887",
+     "regular": "14355:2821",
+     "duotone": "14355:2886"
+    },
+    {
+     "name": "buy-domain",
+     "frame": "14355:3127",
+     "regular": "14355:3059",
+     "duotone": "14355:3126",
+     "size": "800x500"
+    },
+    {
+     "name": "chat-service-circle",
+     "frame": "14355:3388",
+     "regular": "14355:3345",
+     "duotone": "14355:3387"
+    },
+    {
+     "name": "contactless-payment-1",
+     "frame": "14355:2992",
+     "regular": "14355:2939",
+     "duotone": "14355:2991"
+    },
+    {
+     "name": "easy-shopping",
+     "frame": "14355:2609",
+     "regular": "14355:2541",
+     "duotone": "14355:2608"
+    },
+    {
+     "name": "gift-card",
+     "frame": "14355:3272",
+     "regular": "14355:3254",
+     "duotone": "14355:3271"
+    },
+    {
+     "name": "improve-conversion-rate",
+     "frame": "14355:3614",
+     "regular": "14355:3592",
+     "duotone": "14355:3613"
+    },
+    {
+     "name": "launch-project",
+     "frame": "14355:3510",
+     "regular": "14355:3489",
+     "duotone": "14355:3509"
+    },
+    {
+     "name": "marketing",
+     "frame": "14355:2756",
+     "regular": "14355:2682",
+     "duotone": "14355:2755"
+    },
+    {
+     "name": "newtons-cradle-in-full-stop",
+     "frame": "14355:3571",
+     "regular": "14355:3540",
+     "duotone": "14355:3570"
+    },
+    {
+     "name": "notification",
+     "frame": "14355:3303",
+     "regular": "14355:3287",
+     "duotone": "14355:3302"
+    },
+    {
+     "name": "reduce-customer-churn",
+     "frame": "14355:3641",
+     "regular": "14355:3627",
+     "duotone": "14355:3640"
+    },
+    {
+     "name": "secured-payment",
+     "frame": "14355:3237",
+     "regular": "14355:3223",
+     "duotone": "14355:3236"
+    },
+    {
+     "name": "willingness-to-pay",
+     "frame": "14355:3469",
+     "regular": "14355:3428",
+     "duotone": "14355:3468"
+    }
+   ]
+  }
+ }
+}

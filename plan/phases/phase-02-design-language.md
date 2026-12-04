@@ -90,7 +90,7 @@ ID, with states, themes and gaps listed.
   - Open every screenshot to view it.
 
   **Check:** the count in the table equals the number of files and links.
-- [ ] **2.1.2 Read the Figma frames.**
+- [x] **2.1.2 Read the Figma frames.**
   - For each Figma link, use the Figma integration to list frames. If it isn't
     available, ask the user to export the frames as PNG.
   - Export each relevant frame as a 1x PNG into `screenshots/` using the naming
@@ -98,6 +98,9 @@ ID, with states, themes and gaps listed.
   - Record the frame name and node ID in the catalogue.
   - Collect exact values (colors, fonts, spacing, radii) from Figma's design
     context. These values beat anything measured from screenshots.
+  - **Budget:** the account allows about 20 Figma MCP calls a month (Starter
+    plans). Read the highest-value frames first, crop surfaces locally from one
+    export, and record every unread link with the phase that will read it.
 
   **Check:** every Figma link has at least one catalogue entry, or a note saying
   why it doesn't.
@@ -232,6 +235,12 @@ versions, and each value can be traced back to a reference.
   - Add a row per exported pack to `design/references/asset-licenses.md`:
     source Figma entry, pack, license status (from decision 0013) and the date
     exported.
+  - The free sample (194 icons) lacks common mail icons: search, archive,
+    star, trash, settings, tag, paperclip, clock, reply, forward, envelope,
+    eye, lock, filter, refresh, download and plain chevrons. **User action:**
+    if you have the full-pack SVG files (1,120 icons), put them in
+    `design/references/figma-export/notion-icons-full/`.
+  - Batch `download_assets` calls (Figma budget, 2.1.2).
   - If the set lacks an icon:
     1. look in the full pack if it's licensed;
     2. otherwise draw one on the same grid and stroke, and name it

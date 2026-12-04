@@ -58,6 +58,20 @@
 | `fig:BcnycV:2977:67` | Full packs / Notion Club | U2 | Previews the full 150-illustration Notion Club collection through four contact sheets and provides purchase information. |
 | `fig:BcnycV:2977:35` | Full packs / Office Club | U2 | Previews the full 151-illustration workplace collection through four contact sheets and provides purchase information. |
 
+## surface-capture
+
+| ID | Label | Use for (usage map) | Description |
+|---|---|---|---|
+| `shot:screenshots/app-frame__notion-page-2__light__01.png` | app-frame__notion-page-2__light__01 | — |  |
+| `shot:screenshots/composer-inline__comment-input__light__01.png` | composer-inline__comment-input__light__01 | — |  |
+| `shot:screenshots/contact-card__side-panel__light__01.png` | contact-card__side-panel__light__01 | — |  |
+| `shot:screenshots/sidebar-item__default__light__01.png` | sidebar-item__default__light__01 | — |  |
+| `shot:screenshots/sidebar-item__hover-row__light__01.png` | sidebar-item__hover-row__light__01 | — |  |
+| `shot:screenshots/sidebar-item__selected__light__01.png` | sidebar-item__selected__light__01 | — |  |
+| `shot:screenshots/sidebar-section__default__light__01.png` | sidebar-section__default__light__01 | — |  |
+| `shot:screenshots/sidebar__default__light__01.png` | sidebar__default__light__01 | — |  |
+| `shot:screenshots/thread-view__document__light__01.png` | thread-view__document__light__01 | — |  |
+
 ## unsorted-screenshot
 
 | ID | Label | Use for (usage map) | Description |

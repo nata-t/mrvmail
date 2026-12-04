@@ -1188,6 +1188,30 @@
     "usage_rows": []
   },
   {
+    "id": "shot:screenshots/app-frame__notion-page-2__light__01.png",
+    "source": "screenshot",
+    "label": "app-frame__notion-page-2__light__01",
+    "path": "design/references/screenshots/app-frame__notion-page-2__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "app-frame"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/composer-inline__comment-input__light__01.png",
+    "source": "screenshot",
+    "label": "composer-inline__comment-input__light__01",
+    "path": "design/references/screenshots/composer-inline__comment-input__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "composer-inline"
+    ],
+    "usage_rows": []
+  },
+  {
     "id": "shot:screenshots/composing-email-in-notion-mail.avif",
     "source": "screenshot",
     "label": "composing-email-in-notion-mail",
@@ -1195,6 +1219,18 @@
     "description": "",
     "kind": "unsorted-screenshot",
     "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/contact-card__side-panel__light__01.png",
+    "source": "screenshot",
+    "label": "contact-card__side-panel__light__01",
+    "path": "design/references/screenshots/contact-card__side-panel__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "contact-card"
+    ],
     "usage_rows": []
   },
   {
@@ -1295,6 +1331,78 @@
     "description": "",
     "kind": "unsorted-screenshot",
     "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/sidebar-item__default__light__01.png",
+    "source": "screenshot",
+    "label": "sidebar-item__default__light__01",
+    "path": "design/references/screenshots/sidebar-item__default__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "sidebar-item"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/sidebar-item__hover-row__light__01.png",
+    "source": "screenshot",
+    "label": "sidebar-item__hover-row__light__01",
+    "path": "design/references/screenshots/sidebar-item__hover-row__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "sidebar-item"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/sidebar-item__selected__light__01.png",
+    "source": "screenshot",
+    "label": "sidebar-item__selected__light__01",
+    "path": "design/references/screenshots/sidebar-item__selected__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "sidebar-item"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/sidebar-section__default__light__01.png",
+    "source": "screenshot",
+    "label": "sidebar-section__default__light__01",
+    "path": "design/references/screenshots/sidebar-section__default__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "sidebar-section"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/sidebar__default__light__01.png",
+    "source": "screenshot",
+    "label": "sidebar__default__light__01",
+    "path": "design/references/screenshots/sidebar__default__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "sidebar"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/thread-view__document__light__01.png",
+    "source": "screenshot",
+    "label": "thread-view__document__light__01",
+    "path": "design/references/screenshots/thread-view__document__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "thread-view"
+    ],
     "usage_rows": []
   }
 ]
