@@ -52,7 +52,8 @@ phase names them and records the choice.
 | `just bench` | Runs `mrv-bench` and writes the report |
 | `just check-plan` | Checks plan structure and Thunderbird paths |
 | `just design-refs N` | `design.py refs N`: the references to use for a phase (added in 2.1) |
-| `just ci` | Everything CI runs, in order |
+| `just bindings-fresh` | `just bindings`, then fails if `bindings.ts` changed |
+| `just ci` | Everything CI runs, in order, then `check-plan` (local only: CI has no Thunderbird checkout) |
 
 **Recipes added by later phases.** Each phase's steps create these.
 

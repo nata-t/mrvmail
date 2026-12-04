@@ -1,0 +1,21 @@
+name: Set up Linux build dependencies
+description: >
+  Installs the system packages Tauri 2 needs on Ubuntu (WebKitGTK 4.1 and
+  friends, from the Tauri prerequisites page) and caches them between runs.
+
+runs:
+  using: composite
+  steps:
+    - name: Install and cache apt packages
+      uses: awalsh128/cache-apt-pkgs-action@v2
+      with:
+        packages: >-
+          libwebkit2gtk-4.1-dev
+          libayatana-appindicator3-dev
+          librsvg2-dev
+          libxdo-dev
+          libssl-dev
+          build-essential
+          file
+        # Bump to refresh the cache when the package list changes.
+        version: "1"

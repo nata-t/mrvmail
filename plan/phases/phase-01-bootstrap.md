@@ -326,20 +326,22 @@ written down.
 
 **Outcome:** Every push runs the same checks as `just ci`.
 
-- [ ] **1.5.1 Create `.github/actions/setup-linux-deps/action.yml`.** It installs
+- [x] **1.5.1 Create `.github/actions/setup-linux-deps/action.yml`.** It installs
   the WebKitGTK and Tauri apt packages and caches them.
 
   **Check:** YAML lint passes (`pnpm dlx yaml-lint`).
-- [ ] **1.5.2 Create `.github/workflows/ci.yml`** with jobs `lint`,
+- [x] **1.5.2 Create `.github/workflows/ci.yml`** with jobs `lint`,
   `rust-tests`, `web-tests`, `bindings-fresh` and `learn` (from
   04-tooling-and-ci). Cache cargo and pnpm.
 
   **Check:** `act -j lint` if `act` is installed; otherwise review by eye.
   Pushing needs the user's approval.
-- [ ] **1.5.3 Make `just ci` run the same steps in the same order** locally.
+- [x] **1.5.3 Make `just ci` run the same steps in the same order** locally:
+  `lint sizes test-rust test-web e2e bindings-fresh learn check-plan`. `check-plan`
+  runs only locally, because CI has no Thunderbird checkout.
 
   **Check:** `just ci` passes.
-- [ ] **1.5.4 Commit.** `ci: add lint, test, bindings and learn jobs`.
+- [x] **1.5.4 Commit.** `ci: add lint, test, bindings and learn jobs`.
 
 ### 1.6 Learning-site tooling and the hub
 

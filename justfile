@@ -55,6 +55,10 @@ sizes:
 bindings:
     cargo run -q -p mrvmail-desktop -- --export-bindings
 
+# Fail if bindings.ts doesn't match the Rust commands (the CI bindings-fresh job)
+bindings-fresh: bindings
+    git diff --exit-code -- apps/desktop/src/shared/core-client/bindings.ts
+
 # Build every learning site into learn/site/
 learn:
     @just _later learn 1.6.4
@@ -67,8 +71,9 @@ learn-phase phase:
 check-plan:
     @just _later check-plan 1.6.5
 
-# Everything CI runs, in the same order
-ci: lint sizes test bindings learn check-plan
+# Everything CI runs, in the same order as .github/workflows/ci.yml, then the plan
+# check (CI has no Thunderbird checkout)
+ci: lint sizes test-rust test-web e2e bindings-fresh learn check-plan
 
 [private]
 _later recipe step:
