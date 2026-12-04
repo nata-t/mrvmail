@@ -67,6 +67,7 @@
 | `shot:screenshots/Notion-command-bar.jpg` | Notion-command-bar | — |  |
 | `shot:screenshots/action-view (1).webp` | action-view (1) | — |  |
 | `shot:screenshots/action-view.webp` | action-view | — |  |
+| `shot:screenshots/composing-email-in-notion-mail.avif` | composing-email-in-notion-mail | — |  |
 | `shot:screenshots/images (1).jpeg` | images (1) | — |  |
 | `shot:screenshots/images.jpeg` | images | — |  |
 | `shot:screenshots/images.png` | images | — |  |
@@ -74,6 +75,9 @@
 | `shot:screenshots/notion-calendar.jpg` | notion-calendar | — |  |
 | `shot:screenshots/notion-mail-03-filter.png` | notion-mail-03-filter | — |  |
 | `shot:screenshots/notion-mail-09-side-view.png` | notion-mail-09-side-view | — |  |
+| `shot:screenshots/notion-mail-promotions.avif` | notion-mail-promotions | — |  |
+| `shot:screenshots/replaced-notion-mail-with-outlook-1.avif` | replaced-notion-mail-with-outlook-1 | — |  |
+| `shot:screenshots/replaced-notion-mail-with-outlook-3.avif` | replaced-notion-mail-with-outlook-3 | — |  |
 
 ## wallpaper
 

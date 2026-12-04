@@ -1188,6 +1188,16 @@
     "usage_rows": []
   },
   {
+    "id": "shot:screenshots/composing-email-in-notion-mail.avif",
+    "source": "screenshot",
+    "label": "composing-email-in-notion-mail",
+    "path": "design/references/screenshots/composing-email-in-notion-mail.avif",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
     "id": "shot:screenshots/images (1).jpeg",
     "source": "screenshot",
     "label": "images (1)",
@@ -1252,6 +1262,36 @@
     "source": "screenshot",
     "label": "notion-mail-09-side-view",
     "path": "design/references/screenshots/notion-mail-09-side-view.png",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/notion-mail-promotions.avif",
+    "source": "screenshot",
+    "label": "notion-mail-promotions",
+    "path": "design/references/screenshots/notion-mail-promotions.avif",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/replaced-notion-mail-with-outlook-1.avif",
+    "source": "screenshot",
+    "label": "replaced-notion-mail-with-outlook-1",
+    "path": "design/references/screenshots/replaced-notion-mail-with-outlook-1.avif",
+    "description": "",
+    "kind": "unsorted-screenshot",
+    "surfaces": [],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/replaced-notion-mail-with-outlook-3.avif",
+    "source": "screenshot",
+    "label": "replaced-notion-mail-with-outlook-3",
+    "path": "design/references/screenshots/replaced-notion-mail-with-outlook-3.avif",
     "description": "",
     "kind": "unsorted-screenshot",
     "surfaces": [],

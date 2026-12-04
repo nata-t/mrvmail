@@ -4,7 +4,7 @@ import re
 
 from common import DESIGN
 
-IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg"}
 KIND_RULES = [
     ("pack-preview", ("full packs",)),
     ("icon-set", ("icon",)),

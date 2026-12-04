@@ -20,7 +20,10 @@ def current_phase():
 
 
 def library_counts():
-    links = (DESIGN / "figma-links.md").read_text().count("figma.com/") if (DESIGN / "figma-links.md").exists() else 0
+    path = DESIGN / "figma-links.md"
+    text = path.read_text() if path.exists() else ""
+    # Count link lines only, not the commented example.
+    links = sum(1 for line in text.splitlines() if line.startswith("- ") and "figma.com/" in line)
     folder = DESIGN / "screenshots"
     shots = sum(1 for p in folder.rglob("*") if p.is_file() and p.name != ".gitkeep") if folder.exists() else 0
     return links, shots
