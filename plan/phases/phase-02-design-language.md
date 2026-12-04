@@ -35,14 +35,14 @@ pixels turn black.
 
 ## Pre-phase checklist
 
-- [ ] Phase 1 is marked done in `plan/README.md`.
+- [x] Phase 1 is marked done in `plan/README.md`.
 - [x] **User decision:** the rights to ship the Notion Icons and Club illustration packs (decision 0013, `OPEN-QUESTIONS.md`). Development can go ahead without it; shipping can't (Phase 32).
-- [ ] Run `python3 .claude/skills/mrvmail/scripts/design.py build` and `design.py coverage`, and read `design/references/usage-map.md` in full.
+- [x] Run `python3 .claude/skills/mrvmail/scripts/design.py build` and `design.py coverage`, and read `design/references/usage-map.md` in full.
 - [ ] **User action:** screenshots are in `design/references/screenshots/` and links are in `design/references/figma-links.md`. At minimum these surfaces need a reference (light, and dark if available): `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `thread-view`, `message-card`, `composer-full`, `command-palette`, `settings-modal`, `dialog`, `dropdown-menu`, `tooltip`, `toast`, `empty-state`. If any are missing, list them for the user before starting 2.2.
-- [ ] **User action (if Figma links are private):** connect the Figma integration so frames can be read and exported. If it isn't connected, work from screenshots only and note this in the catalogue.
+- [x] **User action (if Figma links are private):** connect the Figma integration so frames can be read and exported. If it isn't connected, work from screenshots only and note this in the catalogue.
 - [ ] **User decision (made during 2.2.4):** which font to use. If the font in the references is proprietary or can't be bundled, pick the closest open font and get the user's OK.
-- [ ] Read [07-design-language.md](../foundations/07-design-language.md) and [12-design-surfaces.md](../foundations/12-design-surfaces.md).
-- [ ] Read every file in "Thunderbird reference files" below.
+- [x] Read [07-design-language.md](../foundations/07-design-language.md) and [12-design-surfaces.md](../foundations/12-design-surfaces.md).
+- [x] Read every file in "Thunderbird reference files" below.
 
 ## Thunderbird reference files
 
@@ -83,7 +83,7 @@ None.
 **Outcome:** `design/references/catalog.md` maps every reference to a surface
 ID, with states, themes and gaps listed.
 
-- [ ] **2.1.1 Take inventory of the references.**
+- [x] **2.1.1 Take inventory of the references.**
   - List every file in `design/references/screenshots/` and every link in
     `figma-links.md` into a temporary table: file or link, size, and a short
     description of what it shows.
