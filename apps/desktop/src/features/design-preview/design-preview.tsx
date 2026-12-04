@@ -1,20 +1,12 @@
 // design-ref: app-frame, sidebar, thread-view | U4, U5 (Page 1 layout, fig:Ml8zBe:1:132)
-import { previewSections, type PreviewSection } from "./design-preview.logic";
+import { previewSections } from "./design-preview.logic";
 import { PreviewNav } from "./nav/preview-nav";
 import { OverlayControls } from "./overlay/overlay-controls";
 import { OverlayStage } from "./overlay/overlay-stage";
 import { useOverlay } from "./overlay/use-overlay";
+import { SectionView } from "./section-view";
 import { PreviewToolbar } from "./toolbar/preview-toolbar";
 import { useDesignPreview } from "./use-design-preview";
-
-// Sections not built yet say which step fills them in.
-function SectionPending({ section }: { section: PreviewSection }) {
-  return (
-    <p className="text-sm text-text-muted">
-      {section.label} arrives in step {section.step}.
-    </p>
-  );
-}
 
 /** Dev-only screen showing the whole design system (Phase 2.6). */
 export function DesignPreview() {
@@ -34,7 +26,13 @@ export function DesignPreview() {
         {overlay.enabled && <OverlayControls overlay={overlay} />}
         <main aria-label={section.label} className="flex-1 overflow-auto p-6">
           <OverlayStage overlay={overlay}>
-            <SectionPending section={section} />
+            <SectionView
+              section={section}
+              onOpenReference={(key, url) => {
+                overlay.chooseImage(key, url);
+                overlay.setEnabled(true);
+              }}
+            />
           </OverlayStage>
         </main>
       </div>

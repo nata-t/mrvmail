@@ -62,6 +62,22 @@ Phase 2 therefore:
 - saves every result to disk, so nothing is read twice;
 - records each unread link in `catalog.md` with the phase that will read it.
 
+## The library browser
+
+The Design Preview's **Library** section lists every entry of `library.json`,
+grouped by kind, with its usage rows and surfaces. Choosing a surface filters
+it with the same rule `design.py refs` uses:
+
+```ts
+{{#include ../../../../apps/desktop/src/features/design-preview/library/library.logic.ts:by_surface}}
+```
+
+On the real library, the browser and `design.py refs 2` agree on all 25
+surfaces of Phase 2 (253 entries compared). Clicking a picture opens it in the
+reference overlay. Figma entries show a picture only when one exists on disk
+(the frames exported in Phase 2.1 and 2.2, or `cache/<id>.png`), because
+fetching the rest would spend the month's Figma calls.
+
 ## Try it
 
 ```bash

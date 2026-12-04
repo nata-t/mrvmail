@@ -63,6 +63,15 @@ image with that name.
 typo in `<Icon name="…">` fails the type check, and no icon package can sneak
 in: lint blocks icon libraries, and `lucide-react` isn't installed.
 
+## A bug the gallery caught
+
+The first version stored one `viewBox` per icon, taken from the regular style.
+In the Figma export the duotone drawing sits 48px to the right, so every
+duotone icon cut from the sample was drawn outside its box and rendered blank.
+The unit tests checked the markup but not where it lands; the Design
+Preview's icon gallery made the empty column obvious. Each style now has its
+own `viewBox`, and a test checks that each style's first point falls inside it.
+
 ## The provenance rule
 
 Every UI `.tsx` in `features/` and `shared/design-system/` starts with a line

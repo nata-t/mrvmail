@@ -10,7 +10,7 @@ export {
 } from "./theme/theme-context";
 export { useTheme } from "./theme/use-theme";
 export { Icon, type IconProps, type IconSize } from "./icons/icon";
-export { type IconName, type IconStyle } from "./icons/icon-names";
+export { iconSources, type IconName, type IconStyle } from "./icons/icon-names";
 export {
   Illustration,
   type IllustrationProps,

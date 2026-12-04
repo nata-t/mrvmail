@@ -31,8 +31,10 @@ describe("DesignPreview", () => {
       "Radius & Shadow",
       "Motion",
       "Icons",
+      "Illustrations",
       "Primitives",
       "Mail blocks",
+      "Library",
     ]);
   });
 

@@ -89,6 +89,10 @@ export function useOverlay() {
     chooseReference: (file: string) => {
       choose(file ? { key: file, url: referenceUrl(file) } : null);
     },
+    /** Any picture by URL: a library thumbnail or a Figma export. */
+    chooseImage: (key: string, url: string) => {
+      choose({ key, url });
+    },
     chooseLocalFile: (file: File) => {
       choose({ key: `local:${file.name}`, url: URL.createObjectURL(file) });
     },

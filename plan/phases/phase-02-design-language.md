@@ -221,7 +221,7 @@ versions, and each value can be traced back to a reference.
   `UIFontSize.sys.mjs`.
 
   **Check:** switching the attribute in devtools changes row heights.
-- [ ] **2.2.7 Export the Notion Icons and add the `Icon` component.**
+- [x] **2.2.7 Export the Notion Icons and add the `Icon` component.**
   - The icon set is **Notion Icons** (usage row U1), not an icon package. Add the
     exported icon list to `plan/decisions/0013-icon-set.md` (written
     2026-12-03, shipping rights: yes).
@@ -255,7 +255,7 @@ versions, and each value can be traced back to a reference.
   installed (`pnpm why lucide-react` prints nothing).
   *(2026-12-04: icons, recipes and the `Icon` component landed; tick after the
   gallery comparison in 2.6.4a.)*
-- [ ] **2.2.7a Export the illustrations and add the `Illustration` component.**
+- [x] **2.2.7a Export the illustrations and add the `Illustration` component.**
   - From Components / Notion Club, Office Club and Ecommerce Club (usage rows
     U2, U3), export every illustration as SVG in both styles to
     `shared/design-system/illustrations/svg/<set>/<name>.<style>.svg`.
@@ -480,7 +480,7 @@ compare any part of it with the references.
 
   **Check:** overlaying a screenshot of the preview itself in difference mode
   gives a fully black area.
-- [ ] **2.6.4a Add the library browser** (`design-preview/library/`).
+- [x] **2.6.4a Add the library browser** (`design-preview/library/`).
   - It reads `design/references/library.json` and lists every entry by kind,
     with its usage rows and surfaces.
   - It shows a thumbnail: screenshots directly, and Figma entries through a
@@ -491,6 +491,9 @@ compare any part of it with the references.
 
   **Check:** the browser lists all entries from `library.json`, and filtering by
   surface shows the same entries as `design.py refs 2`.
+  *(2026-12-04: Figma thumbnails come from the frames already exported in 2.1
+  and 2.2, or `cache/<id>.png` when present, to save Figma calls; pack
+  previews are left out of the surface filter, as in `design.py`.)*
 - [ ] **2.6.5 Run a pixel pass.**
   - For each catalogued surface that has a matching component, overlay the
     reference and fix every difference larger than 1px.

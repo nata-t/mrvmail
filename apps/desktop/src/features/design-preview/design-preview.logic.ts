@@ -19,8 +19,10 @@ export const previewSections: readonly PreviewSection[] = [
   { id: "radius-shadow", label: "Radius & Shadow", icon: "views", step: "2.6.2" },
   { id: "motion", label: "Motion", icon: "refresh", step: "2.6.2" },
   { id: "icons", label: "Icons", icon: "star", step: "2.6.4a" },
+  { id: "illustrations", label: "Illustrations", icon: "home", step: "2.6.4a" },
   { id: "primitives", label: "Primitives", icon: "settings", step: "2.6.3" },
   { id: "mail-blocks", label: "Mail blocks", icon: "mail", step: "2.6.3" },
+  { id: "library", label: "Library", icon: "folder", step: "2.6.4a" },
 ];
 // ANCHOR_END: sections
 
