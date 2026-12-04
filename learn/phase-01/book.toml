@@ -6,3 +6,7 @@ src = "src"
 
 [output.html]
 theme = "../theme"
+
+# Snippets are excerpts, not runnable examples: no playground wrapper.
+[output.html.playground]
+runnable = false

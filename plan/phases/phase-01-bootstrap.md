@@ -348,37 +348,40 @@ written down.
 **Outcome:** `just learn` builds the hub and the Phase 1 site into
 `learn/site/`, and both open from the file system.
 
-- [ ] **1.6.1 Install mdBook.**
+- [x] **1.6.1 Install mdBook.**
   - `just setup` runs `cargo install mdbook --locked` if missing.
   - Record the version in decision 0005.
 
   **Check:** `mdbook --version`.
-- [ ] **1.6.2 Create the shared theme `learn/theme/`.**
+- [x] **1.6.2 Create the shared theme `learn/theme/`.**
   - Start from mdBook's default theme: run `mdbook init --theme` in a temp folder
-    and copy `theme/`.
+    and copy only the files we change (`index.hbs`, `highlight.js`); mdBook
+    falls back to its own copy of everything else.
   - Edit `index.hbs` to add an "All phases" link (`{{path_to_root}}../index.html`)
     in the menu bar.
-  - Add `custom.css` for the File/What/Why blocks.
-  - Add a `highlight.js` build that includes typescript, tsx, rust, sql, toml,
-    bash, json and css.
+  - Add the File/What/Why styles in `head.hbs` (mdBook's `additional-css` copies
+    files relative to each book, so a shared stylesheet can't live there).
+  - mdBook's bundled highlight.js 10.1.1 already covers typescript, rust, sql,
+    toml, bash, json and css; register `tsx` as a TypeScript alias at its end.
 
   **Check:** a sample page highlights TSX.
-- [ ] **1.6.3 Create the hub `learn/hub/`.**
+- [x] **1.6.3 Create the hub `learn/hub/`.**
   - `book.toml`: title "mrvmail — learning hub", `theme = "../theme"`,
     `build-dir = "../site"`.
   - Pages from 08-learning-sites: `index.md`, `phases.md`, `architecture.md`,
     `how-to-run.md`, `glossary.md`.
 
   **Check:** `mdbook build learn/hub` creates `learn/site/index.html`.
-- [ ] **1.6.4 Add the build scripts.**
+- [x] **1.6.4 Add the build scripts.**
   - `tools/scripts/build-learn.sh` builds the hub, then each `learn/phase-*`,
-    with `--dest-dir learn/site/phase-NN`.
+    with `--dest-dir learn/site/phase-NN` (relative to the repo root: mdBook
+    0.5 resolves it from the current folder, not the book).
   - `tools/scripts/check-learn-anchors.sh` finds every `{{#include path:anchor}}`
     and fails if `ANCHOR: anchor` is missing from that file.
   - Wire both into `just learn` and `just learn-phase N`.
 
   **Check:** a broken anchor makes `just learn` fail.
-- [ ] **1.6.5 Build `tools/check-plan`.**
+- [x] **1.6.5 Build `tools/check-plan`.**
   - `tools/check-plan/check-plan.sh` checks three things:
     1. every `plan/phases/*.md` has all headings from
        [11-phase-template.md](../foundations/11-phase-template.md);
@@ -388,14 +391,14 @@ written down.
   - Wire it to `just check-plan`.
 
   **Check:** `just check-plan` passes on the plan as written.
-- [ ] **1.6.6 Write the Phase 1 learning site `learn/phase-01/`** with the pages
+- [x] **1.6.6 Write the Phase 1 learning site `learn/phase-01/`** with the pages
   listed below.
   - Add the anchors `open_database`, `migrate`, `core_open`, `core_info_command`,
     `transport_interface` and `use_core_info` in the code.
 
   **Check:** `just learn-phase 01` passes the anchor check. Open
   `learn/site/phase-01/index.html` from the file manager.
-- [ ] **1.6.7 Commit.** `docs(learn): add learning-site tooling, hub and phase 1 site`.
+- [x] **1.6.7 Commit.** `docs(learn): add learning-site tooling, hub and phase 1 site`.
 
 ## Learning site pages
 

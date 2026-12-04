@@ -28,6 +28,7 @@ fn is_declaration(path: &Path) -> bool {
     stem.and_then(Path::extension).is_some_and(|ext| ext == "d")
 }
 
+// ANCHOR: count_code_lines
 /// Lines that hold code: not blank, not only a comment. A line with code
 /// and a trailing comment counts. Comment markers inside strings are not
 /// recognized; that only ever undercounts, which is the safe direction.
@@ -38,6 +39,7 @@ pub fn count_code_lines(text: &str, _lang: Lang) -> usize {
         .filter(|line| has_code(line.trim(), &mut in_block))
         .count()
 }
+// ANCHOR_END: count_code_lines
 
 fn has_code(line: &str, in_block: &mut bool) -> bool {
     let mut rest = line;

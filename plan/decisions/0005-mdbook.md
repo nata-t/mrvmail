@@ -18,7 +18,9 @@ can't drift.
 
 ## Decision
 mdBook, with a shared theme in `learn/theme/` and a hub in `learn/hub/`.
-Version: 0.5.4 (to be confirmed in step 1.6.1).
+Version: 0.5.4 (confirmed in step 1.6.1). Sites turn the Rust playground off
+(`[output.html.playground] runnable = false`): snippets are excerpts, not
+runnable examples.
 
 ## Consequences
 - Anchors (`// ANCHOR: name`) are the only comments allowed to exist just for

@@ -1,0 +1,17 @@
+[book]
+title = "mrvmail — learning hub"
+authors = ["natnael tadele"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../site"
+
+[output.html]
+theme = "../theme"
+# The hub is the "All phases" page, so it hides that link.
+additional-css = ["hub.css"]
+
+# Snippets are excerpts, not runnable examples: no playground wrapper.
+[output.html.playground]
+runnable = false

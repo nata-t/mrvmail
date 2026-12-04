@@ -61,15 +61,15 @@ bindings-fresh: bindings
 
 # Build every learning site into learn/site/
 learn:
-    @just _later learn 1.6.4
+    tools/scripts/build-learn.sh
 
 # Build one phase's learning site, for example `just learn-phase 01`
 learn-phase phase:
-    @just _later "learn-phase {{phase}}" 1.6.4
+    tools/scripts/build-learn.sh {{phase}}
 
 # Check the plan's structure and Thunderbird paths
 check-plan:
-    @just _later check-plan 1.6.5
+    tools/check-plan/check-plan.sh
 
 # Everything CI runs, in the same order as .github/workflows/ci.yml, then the plan
 # check (CI has no Thunderbird checkout)

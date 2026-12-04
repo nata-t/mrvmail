@@ -1,0 +1,19 @@
+/* Shared styles for every mrvmail learning site (plan/foundations/08-learning-sites.md). */
+
+/* The "All phases" link back to the hub, in the menu bar. */
+.all-phases-link {
+  margin-inline-end: 1rem;
+  font-size: 0.9em;
+  text-decoration: none;
+}
+
+/* File / What / Why blocks: a paragraph that starts with a bold label. */
+.content p:has(> strong:first-child) {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--quote-border);
+}
+
+/* Long paths in "Where it lives" lines wrap instead of scrolling the page. */
+.content p code {
+  overflow-wrap: anywhere;
+}
