@@ -388,12 +388,12 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
   **Design refs:** `app-frame`, `sidebar`, `reader-split`, `settings-modal`.
 
   **Check:** the overlay in difference mode shows no gap larger than 1px for each component (or the gap is recorded under Accepted differences), the preview entry renders, and `just test-web` passes.
-- [ ] **2.4.7 Write a component test for each customized primitive**, next to it
+- [x] **2.4.7 Write a component test for each customized primitive**, next to it
   in `primitives/<name>.test.tsx`. Cover keyboard behavior and roles: focus ring
   visible, Escape closes overlays, arrow keys move in menus.
 
   **Check:** `just test-web`.
-- [ ] **2.4.8 Commit.** One commit per step above, for example
+- [x] **2.4.8 Commit.** One commit per step above, for example
   `feat(design-system): customize menus and command palette`.
 
 ### 2.5 Mail-specific components
