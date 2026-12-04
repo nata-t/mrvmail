@@ -113,7 +113,7 @@ ID, with states, themes and gaps listed.
 
   **Check:** no file in `screenshots/` breaks the naming pattern
   (`tools/scripts/check-ref-names.sh`, written in this step).
-- [ ] **2.1.4 Write `catalog.md`.**
+- [x] **2.1.4 Write `catalog.md`.**
   - One section per surface, in the format from 07-design-language: references,
     measurements (empty for now), tokens used, accepted differences, missing
     states.

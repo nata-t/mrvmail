@@ -1,7 +1,85 @@
 # Reference catalogue
 
-Built in Phase 2.1. One section per surface follows in step 2.1.4. The format is
-in `plan/foundations/07-design-language.md`.
+Built in Phase 2.1. It has a coverage table, the Figma sources, the renamed
+screenshots, and one section per surface (under "Surfaces") in the format from
+`plan/foundations/07-design-language.md`. Exact Figma values are in
+`figma-values.md`; measured screenshot values are added in step 2.2.2.
+
+## Coverage
+
+✅ means at least one screenshot or Figma export shows the surface in that theme, directly or as part of a larger capture. Tone-only images (the two App Store captures) don't count. "States" lists the states named in files made for that surface.
+
+| Surface | Phase | Light | Dark | States |
+|---|---|---|---|---|
+| `app-frame` | 3 | ✅ | ❌ | annotated, notion-page-2 |
+| `sidebar` | 3 | ✅ | ✅ | default |
+| `sidebar-account-switcher` | 12 | ✅ | ❌ | — |
+| `sidebar-section` | 3 | ✅ | ❌ | default |
+| `sidebar-item` | 3 | ✅ | ✅ | default, hover-row, selected |
+| `tab-bar` | 3 | ❌ | ❌ | — |
+| `command-palette` | 3 | ❌ | ✅ | open |
+| `keyboard-shortcuts-sheet` | 3 | ❌ | ❌ | — |
+| `toast` | 11 | ✅ | ✅ | — |
+| `context-menu` | 11 | ❌ | ❌ | — |
+| `dropdown-menu` | 3 | ❌ | ✅ | open |
+| `tooltip` | 2 | ❌ | ❌ | — |
+| `dialog` | 2 | ❌ | ❌ | — |
+| `empty-state` | 3 | ❌ | ❌ | — |
+| `loading-state` | 3 | ❌ | ❌ | — |
+| `error-state` | 3 | ❌ | ❌ | — |
+| `inbox-list` | 3 | ✅ | ✅ | default, grouped, hover-row, snippets |
+| `inbox-row` | 3 | ✅ | ✅ | — |
+| `row-hover-actions` | 11 | ✅ | ❌ | — |
+| `row-selected` | 11 | ✅ | ❌ | — |
+| `list-header` | 3 | ✅ | ✅ | — |
+| `date-group-header` | 4 | ✅ | ✅ | — |
+| `thread-view` | 5 | ✅ | ❌ | document |
+| `message-card` | 5 | ✅ | ❌ | — |
+| `message-header` | 5 | ✅ | ❌ | — |
+| `remote-content-banner` | 5 | ❌ | ❌ | — |
+| `attachment-chip` | 5 | ✅ | ❌ | — |
+| `reader-split` | 3 | ✅ | ❌ | default, selected |
+| `label-pill` | 12 | ✅ | ✅ | — |
+| `views-list` | 12 | ❌ | ✅ | — |
+| `view-editor` | 12 | ❌ | ❌ | — |
+| `folder-tree` | 8 | ❌ | ❌ | — |
+| `sync-status` | 9 | ❌ | ❌ | — |
+| `junk-banner` | 17 | ❌ | ❌ | — |
+| `composer-full` | 13 | ✅ | ✅ | popup |
+| `composer-inline` | 14 | ✅ | ❌ | comment-input |
+| `composer-recipients` | 13 | ❌ | ✅ | — |
+| `composer-toolbar` | 13 | ✅ | ✅ | slash-menu |
+| `composer-attachments` | 13 | ❌ | ❌ | — |
+| `send-button-menu` | 14 | ✅ | ✅ | — |
+| `snippets-picker` | 14 | ✅ | ❌ | — |
+| `signature-editor` | 14 | ❌ | ❌ | — |
+| `search-bar` | 15 | ❌ | ❌ | — |
+| `search-results` | 15 | ❌ | ❌ | — |
+| `quick-filters` | 15 | ❌ | ❌ | — |
+| `rule-editor` | 16 | ❌ | ❌ | — |
+| `auto-label-setup` | 16 | ❌ | ❌ | — |
+| `onboarding-welcome` | 6 | ✅ | ❌ | sign-in |
+| `account-connect` | 6 | ✅ | ❌ | — |
+| `oauth-waiting` | 7 | ❌ | ❌ | — |
+| `settings-modal` | 3 | ❌ | ❌ | — |
+| `settings-row` | 6 | ✅ | ❌ | — |
+| `notifications-desktop` | 10 | ❌ | ❌ | — |
+| `import-wizard` | 4 | ❌ | ❌ | — |
+| `integrations-list` | 34 | ❌ | ❌ | — |
+| `security-indicator` | 25 | ❌ | ❌ | — |
+| `key-manager` | 25 | ❌ | ❌ | — |
+| `key-assistant` | 25 | ❌ | ❌ | — |
+| `contact-card` | 22 | ✅ | ❌ | side-panel |
+| `contacts-list` | 22 | ❌ | ❌ | — |
+| `invite-card` | 23 | ❌ | ❌ | — |
+| `calendar-week` | 24 | ✅ | ❌ | — |
+| `calendar-month` | 24 | ❌ | ❌ | — |
+| `calendar-event-editor` | 24 | ❌ | ❌ | — |
+| `ai-summary` | 36 | ✅ | ❌ | — |
+| `ai-digest` | 36 | ❌ | ❌ | — |
+| `ai-compose` | 37 | ❌ | ❌ | — |
+| `ai-chat` | 39 | ❌ | ❌ | — |
+| `ai-settings` | 35 | ❌ | ❌ | — |
 
 ## Figma sources
 
@@ -110,3 +188,1220 @@ removed.
 
 No reference needed a new surface: the two App Store images are tone
 references, named after the closest surface they show.
+
+# Surfaces
+
+## app-frame
+
+Overall window: title bar area, outer padding, pane arrangement. First used in Phase 3.
+
+References:
+- `screenshots/app-frame__annotated__light__01.jpg`
+- `screenshots/app-frame__notion-page-2__light__01.png`
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Top bar.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## sidebar
+
+Left sidebar: account switcher, Inbox, Views, folders/labels, footer. First used in Phase 3.
+
+References:
+- `screenshots/sidebar__default__light__01.png`
+- `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
+- `screenshots/command-palette__open__dark__01.jpg` (shows this surface too)
+- `screenshots/composer-full__popup__dark__01.avif` (shows this surface too)
+- `screenshots/dropdown-menu__open__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__default__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__hover-row__light__01.webp` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Left sidebar.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## sidebar-account-switcher
+
+The account and workspace menu at the top of the sidebar. First used in Phase 12.
+
+References:
+- `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Left sidebar.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## sidebar-section
+
+Collapsible group header in the sidebar. First used in Phase 3.
+
+References:
+- `screenshots/sidebar-section__default__light__01.png`
+- `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Left sidebar.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## sidebar-item
+
+One row in the sidebar (icon, label, count, hover, selected). First used in Phase 3.
+
+References:
+- `screenshots/sidebar-item__default__light__01.png`
+- `screenshots/sidebar-item__hover-row__light__01.png`
+- `screenshots/sidebar-item__selected__light__01.png`
+- `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
+- `screenshots/inbox-list__default__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__default__light__01.png` (shows this surface too)
+- `screenshots/reader-split__selected__light__01.png` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Left sidebar.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## tab-bar
+
+The tab strip (our addition; follow the closest Notion tab and segmented styles). First used in Phase 3.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## command-palette
+
+⌘K / Ctrl+K palette: input, groups, items, shortcuts. First used in Phase 3.
+
+References:
+- `screenshots/command-palette__open__dark__01.jpg`
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Guides (`fig:SMhKvO:2:21723`, U14); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: light theme (`missing-reference`)
+
+## keyboard-shortcuts-sheet
+
+The shortcut help overlay. First used in Phase 3.
+
+References:
+- Figma: Guides (`fig:SMhKvO:2:21723`, U14)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## toast
+
+Toasts, including undo toasts. First used in Phase 11.
+
+References:
+- `screenshots/inbox-list__default__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__snippets__light__01.png` (shows this surface too)
+- Figma: Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## context-menu
+
+Right-click menus. First used in Phase 11.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## dropdown-menu
+
+Menus from buttons. First used in Phase 3.
+
+References:
+- `screenshots/dropdown-menu__open__dark__01.avif`
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: light theme (`missing-reference`)
+
+## tooltip
+
+Tooltips with shortcut hints. First used in Phase 2.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## dialog
+
+Modal dialogs. First used in Phase 2.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## empty-state
+
+Inbox zero and empty folders or views. First used in Phase 3.
+
+References:
+- Figma: Components / Notion Wallpapers (`fig:b8rhGY:14366:8`, U17); Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Wallpapers (`fig:b8rhGY:14366:74`, U17); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3); …
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## loading-state
+
+Skeletons and spinners. First used in Phase 3.
+
+References:
+- Figma: Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); Catalog / Office Club (`fig:b8rhGY:14363:12`, U2)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## error-state
+
+Inline and full-pane errors. First used in Phase 3.
+
+References:
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); …
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## inbox-list
+
+The message list: rows, density, dividers, date groups. First used in Phase 3.
+
+References:
+- `screenshots/inbox-list__default__dark__01.avif`
+- `screenshots/inbox-list__default__light__01.png`
+- `screenshots/inbox-list__grouped__dark__01.avif`
+- `screenshots/inbox-list__hover-row__light__01.webp`
+- `screenshots/inbox-list__snippets__light__01.png`
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## inbox-row
+
+One row: avatar, sender, subject, snippet, labels, time, unread state. First used in Phase 3.
+
+References:
+- `screenshots/inbox-list__default__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__default__light__01.png` (shows this surface too)
+- `screenshots/inbox-list__grouped__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__hover-row__light__01.webp` (shows this surface too)
+- `screenshots/inbox-list__snippets__light__01.png` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## row-hover-actions
+
+Action buttons shown when hovering a row. First used in Phase 11.
+
+References:
+- `screenshots/inbox-list__hover-row__light__01.webp` (shows this surface too)
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## row-selected
+
+Selected and multi-selected rows, plus the bulk action bar. First used in Phase 11.
+
+References:
+- `screenshots/reader-split__selected__light__01.png` (shows this surface too)
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## list-header
+
+The bar above the list: view title, filters, sort/group menu. First used in Phase 3.
+
+References:
+- `screenshots/app-frame__annotated__light__01.jpg` (shows this surface too)
+- `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
+- `screenshots/inbox-list__default__light__01.png` (shows this surface too)
+- `screenshots/inbox-list__grouped__dark__01.avif` (shows this surface too)
+- `screenshots/reader-split__selected__light__01.png` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Top bar.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## date-group-header
+
+"Today", "Yesterday", "Last week" group headers. First used in Phase 4.
+
+References:
+- `screenshots/inbox-list__default__light__01.png` (shows this surface too)
+- `screenshots/inbox-list__grouped__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__hover-row__light__01.webp` (shows this surface too)
+- Figma: Careers (`fig:SMhKvO:2:20262`, U15)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## thread-view
+
+Opened thread: subject header, message cards, collapse/expand. First used in Phase 5.
+
+References:
+- `screenshots/thread-view__document__light__01.png`
+- `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
+- `screenshots/reader-split__default__light__01.jpeg` (shows this surface too)
+- `screenshots/reader-split__selected__light__01.png` (shows this surface too)
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Document body.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## message-card
+
+One message inside a thread: header, body, attachments. First used in Phase 5.
+
+References:
+- `screenshots/reader-split__default__light__01.jpeg` (shows this surface too)
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Document body.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## message-header
+
+Sender, recipients, date, details popover. First used in Phase 5.
+
+References:
+- `screenshots/reader-split__selected__light__01.png` (shows this surface too)
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Right panel.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## remote-content-banner
+
+"Images blocked" style banner. First used in Phase 5.
+
+References:
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## attachment-chip
+
+Attachment tiles and chips, plus the preview. First used in Phase 5.
+
+References:
+- `screenshots/reader-split__default__light__01.jpeg` (shows this surface too)
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## reader-split
+
+Split view (list and reader side by side) and full view. First used in Phase 3.
+
+References:
+- `screenshots/reader-split__default__light__01.jpeg`
+- `screenshots/reader-split__selected__light__01.png`
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## label-pill
+
+Labels and tags as pills. First used in Phase 12.
+
+References:
+- `screenshots/inbox-list__default__light__01.png` (shows this surface too)
+- `screenshots/inbox-list__grouped__dark__01.avif` (shows this surface too)
+- `screenshots/inbox-list__hover-row__light__01.webp` (shows this surface too)
+- `screenshots/inbox-list__snippets__light__01.png` (shows this surface too)
+- `screenshots/reader-split__default__light__01.jpeg` (shows this surface too)
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## views-list
+
+Views in the sidebar. First used in Phase 12.
+
+References:
+- `screenshots/dropdown-menu__open__dark__01.avif` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Careers (`fig:SMhKvO:2:20262`, U15); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: light theme (`missing-reference`)
+
+## view-editor
+
+Creating and editing a View: filters, grouping, icon, name. First used in Phase 12.
+
+References:
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## folder-tree
+
+Nested folders and labels with expand/collapse. First used in Phase 8.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## sync-status
+
+Sync indicator and per-account status. First used in Phase 9.
+
+References:
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## junk-banner
+
+"This message may be junk" banner with Not junk action. First used in Phase 17.
+
+References:
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## composer-full
+
+Full composer (tab or window). First used in Phase 13.
+
+References:
+- `screenshots/composer-full__popup__dark__01.avif`
+- `screenshots/composer-toolbar__slash-menu__light__01.jpg` (shows this surface too)
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21); Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Document body.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## composer-inline
+
+Inline reply composer inside a thread. First used in Phase 14.
+
+References:
+- `screenshots/composer-inline__comment-input__light__01.png`
+- `screenshots/reader-split__default__light__01.jpeg` (shows this surface too)
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Right panel.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## composer-recipients
+
+To/Cc/Bcc fields with pills and autocomplete. First used in Phase 13.
+
+References:
+- `screenshots/composer-full__popup__dark__01.avif` (shows this surface too)
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: light theme (`missing-reference`)
+
+## composer-toolbar
+
+Formatting toolbar and slash-command menu. First used in Phase 13.
+
+References:
+- `screenshots/composer-toolbar__slash-menu__light__01.jpg`
+- `screenshots/composer-full__popup__dark__01.avif` (shows this surface too)
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## composer-attachments
+
+Attachment area in the composer. First used in Phase 13.
+
+References:
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## send-button-menu
+
+Send button with the schedule and undo menu. First used in Phase 14.
+
+References:
+- `screenshots/composer-full__popup__dark__01.avif` (shows this surface too)
+- `screenshots/composer-toolbar__slash-menu__light__01.jpg` (shows this surface too)
+- Figma: Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: none known
+
+## snippets-picker
+
+Templates and snippets picker. First used in Phase 14.
+
+References:
+- `screenshots/composer-toolbar__slash-menu__light__01.jpg` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## signature-editor
+
+Signature settings. First used in Phase 14.
+
+References:
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## search-bar
+
+Search input with operator chips. First used in Phase 15.
+
+References:
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## search-results
+
+Search results list and empty results. First used in Phase 15.
+
+References:
+- Figma: Careers (`fig:SMhKvO:2:20262`, U15); Guides (`fig:SMhKvO:2:21723`, U14); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); Catalog / Office Club (`fig:b8rhGY:14363:12`, U2)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## quick-filters
+
+Filter chips above the list. First used in Phase 15.
+
+References:
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## rule-editor
+
+Filter and rule editor. First used in Phase 16.
+
+References:
+- Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## auto-label-setup
+
+Notion Mail's auto-label setup (shape reference for rules and AI labels). First used in Phase 16.
+
+References:
+- Figma: Pricing (`fig:SMhKvO:2:27245`, U8,U9); Notion Ai (`fig:SMhKvO:2:29943`, U8); Connection (`fig:SMhKvO:2:23892`, U12); Make Integration (`fig:SMhKvO:2:27003`, U12)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## onboarding-welcome
+
+First-run welcome screen. First used in Phase 6.
+
+References:
+- `screenshots/onboarding-welcome__sign-in__light__01.webp`
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Sign Up (`fig:SMhKvO:2:26960`, U7); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Components / Notion Wallpapers (`fig:b8rhGY:14366:8`, U17); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); …
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## account-connect
+
+Add/connect account flow screens. First used in Phase 6.
+
+References:
+- `screenshots/onboarding-welcome__sign-in__light__01.webp` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Sign Up (`fig:SMhKvO:2:26960`, U7); Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Connection (`fig:SMhKvO:2:23892`, U12); Make Integration (`fig:SMhKvO:2:27003`, U12); …
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## oauth-waiting
+
+"Continue in your browser" waiting state. First used in Phase 7.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Sign Up (`fig:SMhKvO:2:26960`, U7); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## settings-modal
+
+Settings layout: navigation and content area. First used in Phase 3.
+
+References:
+- Figma: Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Pricing (`fig:SMhKvO:2:27245`, U8,U9)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## settings-row
+
+One setting: label, description, control. First used in Phase 6.
+
+References:
+- `screenshots/onboarding-welcome__sign-in__light__01.webp` (shows this surface too)
+- Figma: Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Pricing (`fig:SMhKvO:2:27245`, U8,U9); Contact Sales (`fig:SMhKvO:2:26722`, U10,U20)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## notifications-desktop
+
+Desktop notification content (OS-styled; text and layout only). First used in Phase 10.
+
+References:
+- Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## import-wizard
+
+Import flows (mailbox import, Thunderbird profile import). First used in Phase 4.
+
+References:
+- Figma: Switch from Evernote (`fig:SMhKvO:2:20909`, U13)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## integrations-list
+
+Plugins and integrations list and connect flow. First used in Phase 34.
+
+References:
+- Figma: Connection (`fig:SMhKvO:2:23892`, U12); Make Integration (`fig:SMhKvO:2:27003`, U12)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## security-indicator
+
+Lock/seal badges and detail popover in the message header and composer. First used in Phase 25.
+
+References:
+- Figma: Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Right panel.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## key-manager
+
+OpenPGP keys, collected keys and S/MIME certificates manager. First used in Phase 25.
+
+References:
+- Figma: Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Pricing (`fig:SMhKvO:2:27245`, U8,U9)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## key-assistant
+
+Composer helper that resolves missing recipient keys. First used in Phase 25.
+
+References:
+- Figma: Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## contact-card
+
+Contact hover card and detail view. First used in Phase 22.
+
+References:
+- `screenshots/contact-card__side-panel__light__01.png`
+- `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
+- Figma: Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Right panel.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## contacts-list
+
+Contacts tab list. First used in Phase 22.
+
+References:
+- Figma: Careers (`fig:SMhKvO:2:20262`, U15); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); Catalog / Office Club (`fig:b8rhGY:14363:12`, U2)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## invite-card
+
+Calendar invitation card in a message. First used in Phase 23.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## calendar-week
+
+Calendar week view (Notion Calendar references). First used in Phase 24.
+
+References:
+- `screenshots/composer-toolbar__slash-menu__light__01.jpg` (shows this surface too)
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Components / Notion Wallpapers (`fig:b8rhGY:14366:8`, U17); Catalog / Notion Wallpapers (`fig:b8rhGY:14366:74`, U17)
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## calendar-month
+
+Calendar month grid. First used in Phase 24.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## calendar-event-editor
+
+Event editor. First used in Phase 24.
+
+References:
+- Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## ai-summary
+
+Summary block on a thread. First used in Phase 36.
+
+References:
+- `screenshots/app-frame__annotated__light__01.jpg` (shows this surface too)
+- Figma: Pricing (`fig:SMhKvO:2:27245`, U8,U9); Notion Ai (`fig:SMhKvO:2:29943`, U8); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); …
+
+Measurements (at 1x):
+- Figma: `figma-values.md` § Right panel.
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: dark theme (`missing-reference`)
+
+## ai-digest
+
+Daily digest view/tab. First used in Phase 36.
+
+References:
+- Figma: Pricing (`fig:SMhKvO:2:27245`, U8,U9); Notion Ai (`fig:SMhKvO:2:29943`, U8); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); Catalog / Office Club (`fig:b8rhGY:14363:12`, U2)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## ai-compose
+
+AI writing menu and inline suggestions in the composer. First used in Phase 37.
+
+References:
+- Figma: Pricing (`fig:SMhKvO:2:27245`, U8,U9); Notion Ai (`fig:SMhKvO:2:29943`, U8)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## ai-chat
+
+Chat panel. First used in Phase 39.
+
+References:
+- Figma: Pricing (`fig:SMhKvO:2:27245`, U8,U9); Notion Ai (`fig:SMhKvO:2:29943`, U8); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); Catalog / Office Club (`fig:b8rhGY:14363:12`, U2)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
+
+## ai-settings
+
+AI and privacy settings. First used in Phase 35.
+
+References:
+- Figma: Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Pricing (`fig:SMhKvO:2:27245`, U8,U9); Notion Ai (`fig:SMhKvO:2:29943`, U8)
+- `missing-reference`: no screenshot shows this surface yet.
+
+Measurements (at 1x):
+- none yet (2.2.2).
+
+Tokens used: filled in 2.2.
+
+Accepted differences: none yet.
+
+Missing states: all (`missing-reference`)
