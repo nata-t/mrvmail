@@ -67,8 +67,17 @@ in: lint blocks icon libraries, and `lucide-react` isn't installed.
 
 Every UI `.tsx` in `features/` and `shared/design-system/` starts with a line
 like `// design-ref: * | U1 (Components / Notion Icons, …)`, naming the
-surfaces it builds and the library entries it came from. The edit hook and
-`check_work.py` reject files without it; lint enforces it from step 2.3.4a.
+surfaces it builds and the library entries it came from. Three tools enforce
+it: the edit hook while an agent writes the file, `check_work.py` over the
+tree, and the `mrv/require-design-ref` lint rule in CI, which accepts a line
+of this shape in the first 8 lines:
+
+```js
+{{#include ../../../../apps/desktop/eslint-rules/require-design-ref.js:design_ref_format}}
+```
+
+Lint also refuses imports from icon packages (`lucide-react`, `react-icons`,
+`@heroicons/*` and others), so `<Icon>` stays the only way to draw an icon.
 
 ## Illustrations
 

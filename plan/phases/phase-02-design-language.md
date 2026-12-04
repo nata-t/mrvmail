@@ -314,7 +314,7 @@ density and font scale can be switched.
   - Register it in `eslint.config.js`.
 
   **Check:** a temporary `className="w-[37px]"` in a feature fails lint.
-- [ ] **2.3.4a Add the provenance and icon lint rules.**
+- [x] **2.3.4a Add the provenance and icon lint rules.**
   - `apps/desktop/eslint-rules/require-design-ref.js` requires a
     `// design-ref: <surfaces> | <usage rows / library ids>` line in the first 8
     lines of every `.tsx` under `src/features/` and `src/shared/design-system/`,

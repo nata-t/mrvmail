@@ -43,7 +43,16 @@ const boundaryRules = {
   "no-restricted-imports": [
     "error",
     {
+      // Icons come only from Notion Icons through <Icon> (decision 0013).
+      paths: ["lucide-react", "@radix-ui/react-icons", "@tabler/icons-react"].map((name) => ({
+        name,
+        message: "Icons come from Notion Icons only: use <Icon> from @/shared/design-system.",
+      })),
       patterns: [
+        {
+          group: ["react-icons", "react-icons/*", "@heroicons/*", "@phosphor-icons/*"],
+          message: "Icons come from Notion Icons only: use <Icon> from @/shared/design-system.",
+        },
         {
           regex: "^@/shared/(utils|components|hooks|lib)(/|$)",
           message: "No dumping folders in shared/ (03-repo-layout). Name the folder by its domain.",
@@ -93,6 +102,13 @@ export default tseslint.config(
     files: ["src/features/**/*.{ts,tsx}"],
     plugins: { mrv },
     rules: { "mrv/no-raw-design-values": "error" },
+  },
+  {
+    // Every UI file names its design references (07-design-language; Phase 2.3.4a).
+    files: ["src/features/**/*.tsx", "src/shared/design-system/**/*.tsx"],
+    ignores: ["**/*.test.tsx", "**/*.fixtures.tsx", "**/index.tsx"],
+    plugins: { mrv },
+    rules: { "mrv/require-design-ref": "error" },
   },
   {
     // CLI-generated shadcn primitives (decision 0004): restyled, but their
