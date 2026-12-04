@@ -13,6 +13,7 @@ setup:
     cargo fetch
     command -v cargo-nextest >/dev/null || cargo install cargo-nextest --locked
     command -v mdbook >/dev/null || cargo install mdbook --locked
+    ln -sf ../../tools/scripts/pre-commit.sh .git/hooks/pre-commit
 
 # Run the desktop app in development mode (`MRV_DATA_DIR=./.devdata just dev` keeps data in the repo)
 dev:
@@ -36,15 +37,19 @@ test-web:
 
 # Run the Playwright tests in browser mode
 e2e:
-    @just _later e2e 1.4.6
+    pnpm -C apps/desktop e2e
 
 # Lint Rust and TypeScript
 lint:
-    @just _later lint 1.4.1
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo fmt --all --check
+    pnpm -C apps/desktop typecheck
+    pnpm -C apps/desktop lint
+    pnpm -C apps/desktop format:check
 
 # Enforce the file size limits
 sizes:
-    @just _later sizes 1.4.4
+    cargo run -q -p check-file-sizes
 
 # Regenerate the TypeScript bindings from Rust
 bindings:

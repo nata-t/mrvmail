@@ -4,7 +4,13 @@ import type { Transport } from "./transport";
 
 const TransportContext = createContext<Transport | null>(null);
 
-export function TransportProvider({ transport, children }: { transport: Transport; children: ReactNode }) {
+export function TransportProvider({
+  transport,
+  children,
+}: {
+  transport: Transport;
+  children: ReactNode;
+}) {
   return <TransportContext.Provider value={transport}>{children}</TransportContext.Provider>;
 }
 

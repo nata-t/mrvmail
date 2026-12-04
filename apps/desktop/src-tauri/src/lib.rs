@@ -1,5 +1,6 @@
 //! The desktop shell: opens mrv-core and exposes its commands to the webview.
 //! No mail logic lives here (02-architecture).
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 mod bindings;
 mod core_state;

@@ -262,35 +262,40 @@ SQLite, runs migration `0101_app_meta.sql`, and returns `CoreInfo`.
 **Outcome:** The rules in 01-rules-for-agents are enforced by tools, not just
 written down.
 
-- [ ] **1.4.1 Set up ESLint and Prettier** (`apps/desktop/eslint.config.js`).
+- [x] **1.4.1 Set up ESLint and Prettier** (`apps/desktop/eslint.config.js`).
   - `typescript-eslint` strict-type-checked, `react-hooks`, `jsx-a11y`.
   - `max-lines` 200 (300 for `*.test.*`), `max-lines-per-function` 40,
-    `complexity` 10, `max-depth` 3, `max-params` 4.
+    `complexity` 10, `max-depth` 3, `max-params` 4. ESLint can't tell a
+    component from a helper, so `.tsx` files get the 100-line component limit.
+  - ESLint 9: `eslint-plugin-jsx-a11y` 6.10 doesn't support ESLint 10 yet.
   - Prettier config in `apps/desktop/.prettierrc`.
 
   **Check:** `just lint` passes on the current code, and fails on a temporary
   250-line file. Delete that file afterwards.
-- [ ] **1.4.2 Set up feature boundaries.**
+- [x] **1.4.2 Set up feature boundaries.**
   - Add `eslint-plugin-boundaries` with elements `app` (`src/app/**`),
     `feature` (`src/features/*`, captured by name) and `shared`
     (`src/shared/*`, captured by name).
-  - Rules: features import other features only through `index.ts`; `shared`
-    never imports `feature`.
+  - Rules (the v7 `boundaries/dependencies` rule; `element-types` and
+    `entry-point` are deprecated): features import other features only through
+    `index.ts`; `shared` never imports `feature`. Test helpers live in
+    `src/test/` (element `test-support`), so feature tests never import `app/`.
   - Add `no-restricted-imports` for `@/shared/(utils|components|hooks|lib)`.
   - Exclude only `src/shared/design-system/primitives/**` from `max-lines`
     (CLI-generated files), listed explicitly.
 
   **Check:** a temporary deep import from one feature into another fails lint.
-- [ ] **1.4.3 Set up the Rust lints.**
+- [x] **1.4.3 Set up the Rust lints.**
   - Add `[lints] workspace = true` to every crate.
   - Add `#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]`
     at each crate root.
 
   **Check:** `cargo clippy --workspace --all-targets -- -D warnings`.
-- [ ] **1.4.4 Build `tools/check-file-sizes`.**
+- [x] **1.4.4 Build `tools/check-file-sizes`.**
   - `src/main.rs`: argument parsing.
-  - `src/count.rs`: `count_code_lines(text, lang)` skips blank lines and `//`,
-    `/* */` and `#` comments.
+  - `src/count.rs`: `count_code_lines(text, lang)` skips blank lines and `//`
+    and `/* */` comments. A leading `#` is code in Rust and TypeScript (an
+    attribute, a private field), so it is not skipped.
   - `src/walk.rs`: walks `apps/` and `crates/`, skipping `target`,
     `node_modules` and the allowlist.
   - `src/limits.rs`: 200 for source, 300 for files named `*_tests.rs`,
@@ -299,21 +304,23 @@ written down.
   - `allowlist.txt` lists `apps/desktop/src/shared/core-client/bindings.ts`.
 
   **Check:** `just sizes`, plus unit tests for `count_code_lines`.
-- [ ] **1.4.5 Add the pre-commit hook.**
+- [x] **1.4.5 Add the pre-commit hook.**
   - `tools/scripts/pre-commit.sh` runs `just lint` and `just sizes` on staged files.
   - `just setup` installs it into `.git/hooks/pre-commit`.
 
   **Check:** committing a file that breaks a rule is refused.
-- [ ] **1.4.6 Set up Vitest and Playwright.**
+- [x] **1.4.6 Set up Vitest and Playwright.**
   - `apps/desktop/vitest.config.ts` (jsdom, setup file `src/test/setup.ts` with
     Testing Library matchers). Created early, in 1.3.7, so the status card's test
     could run; confirm it here.
-  - `apps/desktop/playwright.config.ts` runs against `just dev-web`.
+  - `apps/desktop/playwright.config.ts` runs against `just dev-web`. Locally it
+    uses the installed Google Chrome (`channel: "chrome"`); CI installs
+    Playwright's Chromium.
   - First e2e test: `apps/desktop/e2e/app-status.spec.ts` checks that the card
     shows the fixture version.
 
   **Check:** `just test-web` and `just e2e` pass.
-- [ ] **1.4.7 Commit.** `chore: enforce lint, size limits and feature boundaries`.
+- [x] **1.4.7 Commit.** `chore: enforce lint, size limits and feature boundaries`.
 
 ### 1.5 CI
 

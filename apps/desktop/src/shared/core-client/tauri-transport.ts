@@ -1,7 +1,8 @@
 import { commands } from "./bindings";
 import { CoreRequestError, type Transport } from "./transport";
 
-type CommandResult<T> = { status: "ok"; data: T } | { status: "error"; error: CoreRequestError["error"] };
+type CommandResult<T> =
+  { status: "ok"; data: T } | { status: "error"; error: CoreRequestError["error"] };
 
 function unwrap<T>(result: CommandResult<T>): T {
   if (result.status === "error") {

@@ -1,5 +1,6 @@
 // Prevents an extra console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 /// `--export-bindings` writes `bindings.ts` and exits without opening a window
 /// (used by `just bindings` and the CI freshness check).

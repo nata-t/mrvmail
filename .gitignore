@@ -18,4 +18,6 @@ dist/
 .env.local
 learn/site/
 bench/results/
+apps/desktop/test-results/
+apps/desktop/playwright-report/
 *.log

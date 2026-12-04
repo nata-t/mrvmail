@@ -1,7 +1,7 @@
 [workspace]
-# tools/check-file-sizes joins in step 1.4.4. Cargo rejects a member pattern
-# that matches no crate, so members are added when they are created.
-members = ["crates/*", "apps/desktop/src-tauri"]
+# Cargo rejects a member pattern that matches no crate, so members are added
+# when they are created.
+members = ["crates/*", "apps/desktop/src-tauri", "tools/check-file-sizes"]
 resolver = "3"
 
 [workspace.package]

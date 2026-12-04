@@ -27,6 +27,8 @@ Pin exact versions, as of 2026-12-03:
 | mdBook | 0.5.4 | decision 0005 |
 | cargo-nextest | 0.9.152 | (developer tool, not pinned) |
 | tauri-cli | 2.13.0 | `apps/desktop` dependencies (1.2.1) |
+| ESLint | 9.39 (not 10: `eslint-plugin-jsx-a11y` 6.10 supports up to 9) | `apps/desktop/package.json` |
+| Playwright | 1.65 (locally on the installed Google Chrome) | `apps/desktop/package.json` |
 
 Library versions are pinned by `Cargo.lock` and `pnpm-lock.yaml`.
 

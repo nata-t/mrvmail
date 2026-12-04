@@ -11,8 +11,7 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   // `vite --mode web` runs the UI in a plain browser against MockTransport.
-  define:
-    mode === "web" ? { "import.meta.env.VITE_TRANSPORT": JSON.stringify("mock") } : {},
+  define: mode === "web" ? { "import.meta.env.VITE_TRANSPORT": JSON.stringify("mock") } : {},
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
@@ -23,7 +22,7 @@ export default defineConfig(({ mode }) => ({
     port: 1420,
     strictPort: true,
     host: host ?? false,
-    hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
+    ws: host ? { protocol: "ws", host, port: 1421 } : undefined,
     watch: { ignored: ["**/src-tauri/**"] },
   },
 }));

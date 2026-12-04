@@ -1,0 +1,2 @@
+# Generated files only, one path per line, relative to the repo root.
+apps/desktop/src/shared/core-client/bindings.ts
