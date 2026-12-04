@@ -172,6 +172,35 @@ export type ColorPrimitiveToken = (typeof colorPrimitiveTokens)[number];
 export type ColorRoleToken = (typeof colorRoleTokens)[number];
 export type TypographyToken = (typeof typographyTokens)[number];
 
+// shadcn/ui's own variables, defined from our roles in shadcn-bridge.css.
+export const shadcnBridgeTokens = [
+  "--background",
+  "--foreground",
+  "--card",
+  "--card-foreground",
+  "--popover",
+  "--popover-foreground",
+  "--primary",
+  "--primary-foreground",
+  "--secondary",
+  "--secondary-foreground",
+  "--muted",
+  "--muted-foreground",
+  "--destructive",
+  "--border",
+  "--input",
+  "--ring",
+  "--radius",
+  "--sidebar",
+  "--sidebar-foreground",
+  "--sidebar-primary",
+  "--sidebar-primary-foreground",
+  "--sidebar-accent",
+  "--sidebar-accent-foreground",
+  "--sidebar-border",
+  "--sidebar-ring",
+] as const;
+
 // ANCHOR: token_groups
 // Every group, in the order the Design Preview shows them (2.6.2).
 export const tokenGroups = {
@@ -185,6 +214,7 @@ export const tokenGroups = {
   Layers: zIndexTokens,
   Motion: motionTokens,
   Components: componentTokens,
+  "shadcn bridge": shadcnBridgeTokens,
 } as const;
 // ANCHOR_END: token_groups
 

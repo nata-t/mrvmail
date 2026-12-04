@@ -162,3 +162,23 @@ describe("every token file", () => {
     }
   });
 });
+
+describe("shadcn bridge", () => {
+  const bridge = read("./shadcn-bridge.css");
+
+  it("builds shadcn's variables only from our role and scale tokens", () => {
+    const ours = new Set<string>([...colorRoleTokens, ...radiusTokens]);
+    for (const name of referencedTokens(bridge)) {
+      expect(ours, name).toContain(name);
+    }
+  });
+
+  it("makes the primary button our accent", () => {
+    expect(bridge).toMatch(/--primary:\s*var\(--accent\);/);
+    expect(bridge).toMatch(/--primary-foreground:\s*var\(--accent-text\);/);
+  });
+
+  it("recomputes in nested theme containers", () => {
+    expect(bridge).toMatch(/:root,\s*\[data-theme\]\s*\{/);
+  });
+});

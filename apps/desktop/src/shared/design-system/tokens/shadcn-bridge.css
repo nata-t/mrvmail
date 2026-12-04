@@ -1,0 +1,44 @@
+/*
+ * shadcn/ui variables → our role tokens (Phase 2.3.1). shadcn primitives read
+ * these, so they pick up the reference look without per-component edits.
+ *
+ * Applied on every [data-theme] container too, not only :root: a custom
+ * property that reads var() is resolved where it is declared, so a nested
+ * dark container (the Design Preview shows both themes side by side) needs
+ * its own copy to see its own role values.
+ *
+ * Name clash: shadcn's --accent is a hover fill, ours is the blue accent. We
+ * keep ours and point Tailwind's accent color at --surface-hover instead
+ * (theme.css, @theme), since shadcn only reaches --accent through utilities.
+ */
+/* ANCHOR: bridge */
+:root,
+[data-theme] {
+  --background: var(--surface-base);
+  --foreground: var(--text-primary);
+  --card: var(--surface-base);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-text);
+  --secondary: var(--surface-hover);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--text-muted);
+  --destructive: var(--danger);
+  --border: var(--border-subtle);
+  --input: var(--border-strong);
+  --ring: var(--focus-ring);
+  --radius: var(--radius-sm);
+
+  --sidebar: var(--surface-sunken);
+  --sidebar-foreground: var(--text-secondary);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--accent-text);
+  --sidebar-accent: var(--surface-selected-nav);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border-subtle);
+  --sidebar-ring: var(--focus-ring);
+}
+/* ANCHOR_END: bridge */

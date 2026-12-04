@@ -287,7 +287,7 @@ versions, and each value can be traced back to a reference.
 **Outcome:** shadcn components pick up our tokens automatically, and the theme,
 density and font scale can be switched.
 
-- [ ] **2.3.1 Write `tokens/shadcn-bridge.css`.** It maps shadcn's variables
+- [x] **2.3.1 Write `tokens/shadcn-bridge.css`.** It maps shadcn's variables
   (`--background`, `--foreground`, `--card`, `--popover`, `--primary`,
   `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`,
   `--ring`, `--radius`, and the sidebar variables) to our semantic tokens.
