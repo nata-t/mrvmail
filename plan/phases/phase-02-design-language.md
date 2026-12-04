@@ -158,7 +158,7 @@ versions, and each value can be traced back to a reference.
   - `measure <file> <x1> <y1> <x2> <y2>` prints the distance in 1x pixels.
 
   **Check:** sampling a known white pixel prints `#ffffff`.
-- [ ] **2.2.2 Extract colors.**
+- [x] **2.2.2 Extract colors.**
   - For each surface in the coverage table, sample the backgrounds, text (primary,
     secondary, muted), borders, hover and selected fills, accents, the unread
     indicator, and the focus ring. Do it in both themes.

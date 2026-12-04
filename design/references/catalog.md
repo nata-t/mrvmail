@@ -93,6 +93,69 @@ builds the surface. The user chose to continue and add captures later.
 - **Most wanted (needed by Phases 2–3):** `tab-bar`, `keyboard-shortcuts-sheet`, `tooltip`, `dialog`, `empty-state`, `loading-state`, `error-state`, `settings-modal`, `command-palette`, `dropdown-menu`, plus a dark
   `sidebar-section`, and clear captures of `toast` and `message-card`.
 
+## Color measurements
+
+Sampled in step 2.2.2 with `pnpm -C tools/design-refs sample … --box 3` and a
+histogram of each region. Equal colors are grouped; each surface section cites
+the groups. Text in the Windows captures (`inbox-list__default__light__01`,
+`reader-split__selected__light__01`) has ClearType color fringes, so text
+values come from large text or the macOS captures. Figma values (exact) are in
+`figma-values.md` and win where both exist.
+
+**Text is primary ink at lower strengths.** Light muted text `#92928f` is
+primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
+2.2.3 can model text as one ink at several strengths.
+
+### Light
+
+| Group | Value | Where it was sampled |
+|---|---|---|
+| L-base | `#ffffff` | list, reader, composer, menus, sign-in page |
+| L-sidebar | `#f6f6f4` | Notion Mail sidebar (Figma page sidebar: `#f6f6f6`) |
+| L-hover | `#f6f6f6` (menus `#f5f5f5`) | hovered list row; selected slash-menu item (Figma hover row `#f7f7f5`) |
+| L-selected-row | `#f1f1f1` | selected list row (reader-split) |
+| L-selected-nav | `#e9e9e8` | selected sidebar item (Figma `#e9e9e9`) |
+| L-text-primary | `#22201c` | reader title, unread sender; headings on sign-in `#000000`; Figma page text `#000000` |
+| L-text-secondary | `#464541` | read subject; sidebar labels on macOS `#494949`–`#555555`; Figma sidebar label `#5b5b5b` |
+| L-text-muted | `#92928f` | reader date, "To me"; slash-menu group label `#747474`; Figma section header `#7c7c7c` |
+| L-text-faint | `#a9a8a6` | "Add label"; slash-menu description `#a4a4a4`; composer placeholder `#b4b4b4` |
+| L-divider | `#f5f5f4` | list date-group divider, reader header divider (Figma panel border `rgba(0,0,0,0.08)`, input border `rgba(0,0,0,0.1)`) |
+| L-accent | `#2383e2` | sign-in Continue button, composer Send button |
+| L-unread | `#4380da` | unread dot, list-header icons (Windows capture) |
+| L-check | `#2eaadc` | checked checkbox (Figma Page 1) |
+| L-pill-neutral | `#f0f0ee` / text `#615f5c` | sender pill |
+| L-pill-blue | `#d5e1ea` / text `#455866` | "Action Required" |
+| L-pill-yellow | `#fbecca` / text `#6d6042` | "Notion Support" |
+| L-pill-pink | `#f6e2eb` / text `#7e6874` | "Networking" |
+| L-pill-green | `#ddebdb` / text `#2f4336` | "Updates [Gmail]" |
+
+### Dark
+
+| Group | Value | Where it was sampled |
+|---|---|---|
+| D-base | `#191919` | list background |
+| D-sidebar | `#202020` | sidebar |
+| D-raised | `#252525` | command palette, dropdown menu, composer popup |
+| D-hover | `#313131` | selected command, selected menu item |
+| D-selected-nav | `#2d2d2d` | selected sidebar item |
+| D-backdrop | `#0b0b0b` | app behind the command palette (about 55% black over `#191919`) |
+| D-divider | `#303030` | command palette footer line |
+| D-text-primary | `#e6e6e6` | command items, unread sender `#ebe9ec` |
+| D-text-subject | `#d2d2d2` | unread subject, menu items `#cecece` |
+| D-text-secondary | `#a5a5a5` | palette group labels, composer body `#a8a8a8` |
+| D-text-muted | `#8d8d8d` | read sender `#898989`, menu group label, inline muted text `#929292`, snippet `#878586` |
+| D-text-faint | `#757575` | shortcut hints; list dates `#666666` |
+| D-placeholder | `#5f5f5f` | palette input, composer "Add recipient" |
+| D-accent | `#2387e6` | composer Send button; unread dot `#2a8fe3` |
+| D-pill-yellow | `#534c33` / text `#e4dcc9` | "Akiflow" label |
+
+### Not in any reference
+
+- **Focus ring:** no capture shows keyboard focus (`missing-reference`).
+  2.2.3 derives it from the accent and records the choice here.
+- **Danger, warning, success:** no reference shows them yet
+  (`missing-reference`); the pill hues are the nearest source.
+
 ## Figma sources
 
 Every link in `figma-links.md`, with what was read and where the result is.
@@ -213,6 +276,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: L-base, L-sidebar, L-divider; D-base, D-sidebar.
 - Figma: `figma-values.md` § Top bar.
 
 Tokens used: filled in 2.2.
@@ -236,6 +300,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: L-sidebar, L-selected-nav, L-text-secondary, L-text-muted (section labels); D-sidebar, D-selected-nav, D-text-muted (labels `#8c8c8e`, counts `#909090`, section `#767676`).
 - Figma: `figma-values.md` § Left sidebar.
 
 Tokens used: filled in 2.2.
@@ -253,6 +318,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: L-sidebar, L-text-primary; Figma tile `#000000` with white letter.
 - Figma: `figma-values.md` § Left sidebar.
 
 Tokens used: filled in 2.2.
@@ -271,6 +337,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: L-sidebar, L-text-muted (Figma `#7c7c7c`); D-text-muted `#767676`.
 - Figma: `figma-values.md` § Left sidebar.
 
 Tokens used: filled in 2.2.
@@ -294,6 +361,8 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: rest L-sidebar / D-sidebar; hover L-hover (Figma `#f7f7f5`); selected L-selected-nav / D-selected-nav; label L-text-secondary / D-text-muted; count L-text-muted / D-text-muted.
+- Notion Mail: pitch 28 (56 file px in the 2x `command-palette__open__dark__01.jpg`); Windows capture item 38 file px tall, pitch 41, so its scale is ≈ 1.5. Figma page: row 32, 4 apart.
 - Figma: `figma-values.md` § Left sidebar.
 
 Tokens used: filled in 2.2.
@@ -311,7 +380,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -328,7 +397,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Guides (`fig:SMhKvO:2:21723`, U14); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: D-raised, D-hover (selected), D-backdrop, D-divider, D-text-primary, D-text-secondary (groups), D-text-faint (shortcuts), D-placeholder.
 
 Tokens used: filled in 2.2.
 
@@ -345,7 +414,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -363,7 +432,7 @@ References:
 - Figma: Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: small dark toast on both themes: about `#191919` with light text (low-resolution captures).
 
 Tokens used: filled in 2.2.
 
@@ -380,7 +449,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -397,7 +466,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: D-raised, D-hover, D-text-subject (items), D-text-muted (group labels, inline text); light: L-base menu with L-hover (slash menu).
 
 Tokens used: filled in 2.2.
 
@@ -414,7 +483,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -431,7 +500,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -448,7 +517,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -465,7 +534,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -482,7 +551,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -503,7 +572,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-base, L-divider, L-hover, L-selected-row; D-base.
 
 Tokens used: filled in 2.2.
 
@@ -524,7 +593,8 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: unread sender L-text-primary / D-text-primary; subject L-text-primary / D-text-subject; read L-text-secondary / D-text-muted; date L-text-muted / D-text-faint; unread dot L-unread / D-accent; snippet L-text-muted / D-text-muted.
+- Row pitch ≈ 32 (49 file px in `inbox-list__default__light__01.png` at an estimated scale of 1.5; unread dots at y 441, 489, 538).
 
 Tokens used: filled in 2.2.
 
@@ -541,7 +611,7 @@ References:
 - Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: row L-hover; icons L-text-faint (`#b1b1b1`).
 
 Tokens used: filled in 2.2.
 
@@ -558,7 +628,7 @@ References:
 - Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-selected-row.
 
 Tokens used: filled in 2.2.
 
@@ -579,6 +649,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: L-base; title L-text-primary; icons L-unread; "Auto label" button L-base with L-divider border.
 - Figma: `figma-values.md` § Top bar.
 
 Tokens used: filled in 2.2.
@@ -598,7 +669,7 @@ References:
 - Figma: Careers (`fig:SMhKvO:2:20262`, U15)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-text-primary (dark `#c1bfc2`); divider L-divider.
 
 Tokens used: filled in 2.2.
 
@@ -618,6 +689,7 @@ References:
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: L-base; title L-text-primary; meta L-text-muted; divider L-divider.
 - Figma: `figma-values.md` § Document body.
 
 Tokens used: filled in 2.2.
@@ -635,6 +707,7 @@ References:
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: L-base, L-text-primary, L-text-muted.
 - Figma: `figma-values.md` § Document body.
 
 Tokens used: filled in 2.2.
@@ -652,6 +725,7 @@ References:
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: sender L-text-primary; "To me" and date L-text-muted.
 - Figma: `figma-values.md` § Right panel.
 
 Tokens used: filled in 2.2.
@@ -669,7 +743,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -686,7 +760,7 @@ References:
 - Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-base with L-text-muted (low-resolution capture only).
 
 Tokens used: filled in 2.2.
 
@@ -704,7 +778,7 @@ References:
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-base both panes, L-selected-row in the list, L-divider between header and body.
 
 Tokens used: filled in 2.2.
 
@@ -726,7 +800,7 @@ References:
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-pill-neutral, L-pill-blue, L-pill-yellow, L-pill-pink, L-pill-green; D-pill-yellow.
 
 Tokens used: filled in 2.2.
 
@@ -744,7 +818,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Careers (`fig:SMhKvO:2:20262`, U15); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: D-raised menu (New view), D-text-subject, D-text-muted.
 
 Tokens used: filled in 2.2.
 
@@ -761,7 +835,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -778,7 +852,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -795,7 +869,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -812,7 +886,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -830,6 +904,7 @@ References:
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21); Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3)
 
 Measurements (at 1x):
+- Colors: light L-base, L-text-faint placeholders, L-accent Send; dark D-raised, D-placeholder, D-text-secondary body, D-accent Send.
 - Figma: `figma-values.md` § Document body.
 
 Tokens used: filled in 2.2.
@@ -848,6 +923,7 @@ References:
 - Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: Figma input `#ffffff`, border `rgba(0,0,0,0.1)`, placeholder `#000000` at 30%.
 - Figma: `figma-values.md` § Right panel.
 
 Tokens used: filled in 2.2.
@@ -865,7 +941,7 @@ References:
 - Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: D-placeholder ("Add recipient"), D-text-faint (Cc/Bcc).
 
 Tokens used: filled in 2.2.
 
@@ -883,7 +959,7 @@ References:
 - Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-base menu, L-hover selected item, L-text-muted group labels, L-text-faint descriptions.
 
 Tokens used: filled in 2.2.
 
@@ -900,7 +976,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -918,7 +994,7 @@ References:
 - Figma: Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-accent / D-accent button with white text.
 
 Tokens used: filled in 2.2.
 
@@ -935,7 +1011,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-base menu, L-hover, L-text-muted, L-text-faint.
 
 Tokens used: filled in 2.2.
 
@@ -952,7 +1028,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -969,7 +1045,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -986,7 +1062,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1003,7 +1079,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1020,7 +1096,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1037,7 +1113,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1054,7 +1130,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Sign Up (`fig:SMhKvO:2:26960`, U7); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Notion (`fig:92IsJ3:5001:8`, U4,U7,U19); Components / Notion Wallpapers (`fig:b8rhGY:14366:8`, U17); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); …
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-base, L-text-primary heading (`#000000`), L-text-faint subtitle (`#afafad`), L-accent button.
 
 Tokens used: filled in 2.2.
 
@@ -1071,7 +1147,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Sign Up (`fig:SMhKvO:2:26960`, U7); Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Connection (`fig:SMhKvO:2:23892`, U12); Make Integration (`fig:SMhKvO:2:27003`, U12); …
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: provider buttons L-base (`#fffdfc`) with L-divider border, L-text-secondary label.
 
 Tokens used: filled in 2.2.
 
@@ -1088,7 +1164,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1105,7 +1181,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1122,7 +1198,7 @@ References:
 - Figma: Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Pricing (`fig:SMhKvO:2:27245`, U8,U9); Contact Sales (`fig:SMhKvO:2:26722`, U10,U20)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: input L-base with L-divider border, label and helper L-text-faint.
 
 Tokens used: filled in 2.2.
 
@@ -1139,7 +1215,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1156,7 +1232,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1173,7 +1249,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1190,6 +1266,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 - Figma: `figma-values.md` § Right panel.
 
 Tokens used: filled in 2.2.
@@ -1207,7 +1284,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1224,7 +1301,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1242,6 +1319,7 @@ References:
 - Figma: Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
 Measurements (at 1x):
+- Colors: Figma panel `#f6f6f6`, labels `#7c7c7c`, values `#000000`, comments `#5b5b5b`.
 - Figma: `figma-values.md` § Right panel.
 
 Tokens used: filled in 2.2.
@@ -1259,7 +1337,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1276,7 +1354,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1293,7 +1371,7 @@ References:
 - Figma: Homepage (`fig:SMhKvO:2:23323`, U4,U7,U16,U19,U22); Personal Use (`fig:SMhKvO:2:24934`, U7,U16,U22); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Components / Notion Wallpapers (`fig:b8rhGY:14366:8`, U17); Catalog / Notion Wallpapers (`fig:b8rhGY:14366:74`, U17)
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: L-base, L-accent availability blocks, L-text-muted hours.
 
 Tokens used: filled in 2.2.
 
@@ -1310,7 +1388,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1327,7 +1405,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1344,6 +1422,7 @@ References:
 - Figma: Pricing (`fig:SMhKvO:2:27245`, U8,U9); Notion Ai (`fig:SMhKvO:2:29943`, U8); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21); Components / Notion Club (`fig:b8rhGY:14363:9`, U2); Components / Office Club (`fig:b8rhGY:14363:8`, U2); Catalog / Notion Club (`fig:b8rhGY:14363:13`, U2); …
 
 Measurements (at 1x):
+- Colors: hover card shown under yellow annotation only; no reliable colors.
 - Figma: `figma-values.md` § Right panel.
 
 Tokens used: filled in 2.2.
@@ -1361,7 +1440,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1378,7 +1457,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1395,7 +1474,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 
@@ -1412,7 +1491,7 @@ References:
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- none yet (2.2.2).
+- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 
 Tokens used: filled in 2.2.
 

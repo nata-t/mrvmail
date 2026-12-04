@@ -59,8 +59,22 @@ $ pnpm -C tools/design-refs measure …/app-frame__notion-page-2__light__01.png 
 dx 0  dy 32  distance 32  (1x px)   row height, Figma says 32
 ```
 
-Step 2.2.2 adds a measurement from an `inbox-row` capture here, once each
-screenshot's scale is known.
+## An `inbox-row` measurement
+
+The Windows capture `inbox-list__default__light__01.png` has no stated scale.
+The command palette capture is a retina Mac screenshot (scale 2), and its
+sidebar rows are 56 file pixels apart, so 28 at 1x. The same sidebar rows in the
+Windows capture are 41 pixels apart: 41 / 28 ≈ 1.5, Windows' 150% setting.
+
+With that scale, the distance between two unread dots is the row pitch:
+
+```text
+$ pnpm -C tools/design-refs measure …/inbox-list__default__light__01.png 375 441 375 489 --scale 1.5
+dx 0  dy 32  distance 32  (1x px)
+```
+
+So a Notion Mail inbox row is about 32px tall, which becomes `--row-height` in
+step 2.2.5.
 
 ## Try it
 
