@@ -142,3 +142,5 @@ export {
 } from "./mail/sender-avatar/sender-avatar";
 export { hueFor } from "./mail/sender-avatar/sender-avatar.logic";
 export { SenderAvatarPreview } from "./mail/sender-avatar/sender-avatar.preview";
+export { LabelPill, type LabelPillProps } from "./mail/label-pill/label-pill";
+export { LabelPillPreview } from "./mail/label-pill/label-pill.preview";

@@ -1,5 +1,5 @@
 // design-ref: thread-view | U5 (Page 1 document column: blocks 56 apart)
-import { SenderAvatarPreview } from "@/shared/design-system";
+import { LabelPillPreview, SenderAvatarPreview } from "@/shared/design-system";
 
 import { PreviewEntry } from "../primitives/preview-grid";
 
@@ -9,6 +9,9 @@ export function MailBlocksSection() {
     <div className="flex flex-col gap-14">
       <PreviewEntry title="Sender avatar">
         <SenderAvatarPreview />
+      </PreviewEntry>
+      <PreviewEntry title="Label pill">
+        <LabelPillPreview />
       </PreviewEntry>
     </div>
   );

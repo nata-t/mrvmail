@@ -409,7 +409,7 @@ test and preview entry.
   **Design refs:** `inbox-row`, `message-header`.
 
   **Check:** the block's test passes (`just test-web`), its preview entry shows every variant in both themes, and the overlay matches the reference.
-- [ ] **2.5.2 `label-pill/`**: `label-pill.tsx` exports `LabelPill`, a colored label pill readable in both themes.
+- [x] **2.5.2 `label-pill/`**: `label-pill.tsx` exports `LabelPill`, a colored label pill readable in both themes.
   Copy the contrast approach of `TB/mail/themes/shared/mail/tagColors.css`.
   Variants: default, removable.
 

@@ -874,6 +874,7 @@ References:
 Measurements (at 1x):
 - Colors: L-pill-neutral, L-pill-blue, L-pill-yellow, L-pill-pink, L-pill-green; D-pill-yellow.
 - Tag palette (2.5.1, `tags.css`): one fill and text pair per hue (gray, brown, orange, yellow, green, blue, pink, red) per theme. Measured: light gray, yellow, green, blue, pink and dark yellow; the rest derived at the same lightness. A test keeps every pair at 4.5:1 or more (the contrast idea of Thunderbird's `TagUtils.isColorContrastEnough`).
+- Built (2.5.2, `mail/label-pill/`): `sm` for rows (`inbox-list__default__light__01` at 1.25: 120 × 24 file px → ≈ 96 × 19, cap 11 → 12px text, padding ≈ 6–8) and `md` for the reader header (`reader-split__selected__light__01`: 140 × 26 → ≈ 112 × 21, 14px text); padding `--space-1_5`, radius `--radius-xs`. Measured in Chrome with the same text: `sm` "Erica Schneider" 101 × 20, `md` "Updates [Gmail]" 119 × 21, colors exact.
 - Tokens (2.4.5): `--pill-neutral` / `--pill-neutral-text` (L-pill-neutral; dark derived), used by `Badge` `neutral`. The colored pills come in 2.5.2.
 - Size (2.2.5): height ≈ 20 and padding ≈ 6 (`--space-1_5`), from `reader-split__selected__light__01.png` at 1.25; radius `--radius-xs` 3 (≈ 2–3 measured).
 
@@ -881,6 +882,8 @@ Tokens used: filled in 2.2.
 
 Accepted differences:
 - Light pink text `#715a67` against `#7e6874` measured: the measured pair is 4.1:1, below AA.
+- Pills are 5–7px wider for the same text: Inter (decision 0012) is wider than the Segoe UI of the Windows captures. Heights are within 1px.
+- The remove button (a 12px close icon, 60% until hovered or focused) and custom colors (black or white text by contrast, as Thunderbird) are derived: no capture shows them.
 
 Missing states: none known
 
