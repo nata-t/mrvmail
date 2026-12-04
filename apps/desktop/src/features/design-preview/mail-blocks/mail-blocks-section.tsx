@@ -1,5 +1,11 @@
 // design-ref: thread-view | U5 (Page 1 document column: blocks 56 apart)
-import { LabelPillPreview, SenderAvatarPreview } from "@/shared/design-system";
+import {
+  CountBadgePreview,
+  KbdHintPreview,
+  LabelPillPreview,
+  SenderAvatarPreview,
+  UnreadDotPreview,
+} from "@/shared/design-system";
 
 import { PreviewEntry } from "../primitives/preview-grid";
 
@@ -12,6 +18,15 @@ export function MailBlocksSection() {
       </PreviewEntry>
       <PreviewEntry title="Label pill">
         <LabelPillPreview />
+      </PreviewEntry>
+      <PreviewEntry title="Unread dot">
+        <UnreadDotPreview />
+      </PreviewEntry>
+      <PreviewEntry title="Count badge">
+        <CountBadgePreview />
+      </PreviewEntry>
+      <PreviewEntry title="Keyboard hint">
+        <KbdHintPreview />
       </PreviewEntry>
     </div>
   );

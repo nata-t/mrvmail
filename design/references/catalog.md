@@ -396,7 +396,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Counts (2.5.3, `mail/count-badge/`): digits as tall as the label's capitals in both captures, so the label's `--text-sm` in `--text-muted` (dark sampled `#909090`, token `#8d8d8d`); "99+" over 99. The accent bubble is derived.
 
 Missing states: none known
 
@@ -435,6 +436,7 @@ Measurements (at 1x):
 Tokens used: filled in 2.2.
 
 Accepted differences:
+- Shortcut text (2.5.3, `mail/kbd-hint/`): `text-xs` `--text-faint`, no key caps, chords as "Ctrl A" and sequences as "G then T". The capture mixes "Control+F", "Control E" and "⌘ A"; we write one form.
 - Panel top 56 (`top-14`) from the window top; the capture's 44 includes a macOS title bar we don't have.
 - Panel height follows the content (the capture fills 534 because its list scrolls).
 - Footer hints use the text arrows ↑↓ and ↵: the Notion Icons have no arrow keys.
@@ -659,6 +661,7 @@ Measurements (at 1x):
 Tokens used: filled in 2.2.
 
 Accepted differences:
+- Unread dot (2.5.3, `mail/unread-dot/`): 8 file px at 1.25 → 6px, `--unread`; measured in Chrome 6 × 6 `#4380da` (dark `#2383e2` against `#2a8fe3` sampled through AVIF). As a toggle it is a 16px button labelled "Mark as read" / "Mark as unread", like Thunderbird's read-status cell (derived: no capture shows the dot being clicked).
 - Sender avatars (2.5.1, `mail/sender-avatar/`): no capture shows one (Notion Mail rows have none). Built from the account avatar circle and the tag palette (`tags.css`): initials in `--tag-<hue>-text` on `--tag-<hue>`, the hue hashed from the address (FNV-1a), sizes 16 / 20 / 24. Recheck if a capture with avatars is added.
 
 Missing states: none known

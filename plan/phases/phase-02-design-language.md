@@ -416,7 +416,7 @@ test and preview entry.
   **Design refs:** `label-pill`, `inbox-row`.
 
   **Check:** the block's test passes (`just test-web`), its preview entry shows every variant in both themes, and the overlay matches the reference.
-- [ ] **2.5.3 `unread-dot/`, `count-badge/`, `kbd-hint/`**.
+- [x] **2.5.3 `unread-dot/`, `count-badge/`, `kbd-hint/`**.
 
   **Design refs:** `sidebar-item`, `inbox-row`, `command-palette`, `tooltip`.
 
