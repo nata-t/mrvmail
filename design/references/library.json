@@ -1138,53 +1138,15 @@
     ]
   },
   {
-    "id": "shot:screenshots/23c9bd19-af33-4e56-9769-9d97d0c1b292.webp",
+    "id": "shot:screenshots/app-frame__annotated__light__01.jpg",
     "source": "screenshot",
-    "label": "23c9bd19-af33-4e56-9769-9d97d0c1b292",
-    "path": "design/references/screenshots/23c9bd19-af33-4e56-9769-9d97d0c1b292.webp",
+    "label": "app-frame__annotated__light__01",
+    "path": "design/references/screenshots/app-frame__annotated__light__01.jpg",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
-    "usage_rows": []
-  },
-  {
-    "id": "shot:screenshots/Notion-Mail-on-the-iOS-AppStore.webp",
-    "source": "screenshot",
-    "label": "Notion-Mail-on-the-iOS-AppStore",
-    "path": "design/references/screenshots/Notion-Mail-on-the-iOS-AppStore.webp",
-    "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
-    "usage_rows": []
-  },
-  {
-    "id": "shot:screenshots/Notion-command-bar.jpg",
-    "source": "screenshot",
-    "label": "Notion-command-bar",
-    "path": "design/references/screenshots/Notion-command-bar.jpg",
-    "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
-    "usage_rows": []
-  },
-  {
-    "id": "shot:screenshots/action-view (1).webp",
-    "source": "screenshot",
-    "label": "action-view (1)",
-    "path": "design/references/screenshots/action-view (1).webp",
-    "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
-    "usage_rows": []
-  },
-  {
-    "id": "shot:screenshots/action-view.webp",
-    "source": "screenshot",
-    "label": "action-view",
-    "path": "design/references/screenshots/action-view.webp",
-    "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "app-frame"
+    ],
     "usage_rows": []
   },
   {
@@ -1196,6 +1158,30 @@
     "kind": "surface-capture",
     "surfaces": [
       "app-frame"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/command-palette__open__dark__01.jpg",
+    "source": "screenshot",
+    "label": "command-palette__open__dark__01",
+    "path": "design/references/screenshots/command-palette__open__dark__01.jpg",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "command-palette"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/composer-full__popup__dark__01.avif",
+    "source": "screenshot",
+    "label": "composer-full__popup__dark__01",
+    "path": "design/references/screenshots/composer-full__popup__dark__01.avif",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "composer-full"
     ],
     "usage_rows": []
   },
@@ -1212,13 +1198,15 @@
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/composing-email-in-notion-mail.avif",
+    "id": "shot:screenshots/composer-toolbar__slash-menu__light__01.jpg",
     "source": "screenshot",
-    "label": "composing-email-in-notion-mail",
-    "path": "design/references/screenshots/composing-email-in-notion-mail.avif",
+    "label": "composer-toolbar__slash-menu__light__01",
+    "path": "design/references/screenshots/composer-toolbar__slash-menu__light__01.jpg",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "composer-toolbar"
+    ],
     "usage_rows": []
   },
   {
@@ -1234,103 +1222,123 @@
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/images (1).jpeg",
+    "id": "shot:screenshots/dropdown-menu__open__dark__01.avif",
     "source": "screenshot",
-    "label": "images (1)",
-    "path": "design/references/screenshots/images (1).jpeg",
+    "label": "dropdown-menu__open__dark__01",
+    "path": "design/references/screenshots/dropdown-menu__open__dark__01.avif",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "dropdown-menu"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/images.jpeg",
+    "id": "shot:screenshots/inbox-list__default__dark__01.avif",
     "source": "screenshot",
-    "label": "images",
-    "path": "design/references/screenshots/images.jpeg",
+    "label": "inbox-list__default__dark__01",
+    "path": "design/references/screenshots/inbox-list__default__dark__01.avif",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "inbox-list"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/images.png",
+    "id": "shot:screenshots/inbox-list__default__light__01.png",
     "source": "screenshot",
-    "label": "images",
-    "path": "design/references/screenshots/images.png",
+    "label": "inbox-list__default__light__01",
+    "path": "design/references/screenshots/inbox-list__default__light__01.png",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "inbox-list"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/interface.jpg",
+    "id": "shot:screenshots/inbox-list__grouped__dark__01.avif",
     "source": "screenshot",
-    "label": "interface",
-    "path": "design/references/screenshots/interface.jpg",
+    "label": "inbox-list__grouped__dark__01",
+    "path": "design/references/screenshots/inbox-list__grouped__dark__01.avif",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "inbox-list"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/notion-calendar.jpg",
+    "id": "shot:screenshots/inbox-list__hover-row__light__01.webp",
     "source": "screenshot",
-    "label": "notion-calendar",
-    "path": "design/references/screenshots/notion-calendar.jpg",
+    "label": "inbox-list__hover-row__light__01",
+    "path": "design/references/screenshots/inbox-list__hover-row__light__01.webp",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "inbox-list"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/notion-mail-03-filter.png",
+    "id": "shot:screenshots/inbox-list__snippets__light__01.png",
     "source": "screenshot",
-    "label": "notion-mail-03-filter",
-    "path": "design/references/screenshots/notion-mail-03-filter.png",
+    "label": "inbox-list__snippets__light__01",
+    "path": "design/references/screenshots/inbox-list__snippets__light__01.png",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "inbox-list"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/notion-mail-09-side-view.png",
+    "id": "shot:screenshots/label-pill__mobile-marketing__light__01.webp",
     "source": "screenshot",
-    "label": "notion-mail-09-side-view",
-    "path": "design/references/screenshots/notion-mail-09-side-view.png",
+    "label": "label-pill__mobile-marketing__light__01",
+    "path": "design/references/screenshots/label-pill__mobile-marketing__light__01.webp",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "label-pill"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/notion-mail-promotions.avif",
+    "id": "shot:screenshots/onboarding-welcome__sign-in__light__01.webp",
     "source": "screenshot",
-    "label": "notion-mail-promotions",
-    "path": "design/references/screenshots/notion-mail-promotions.avif",
+    "label": "onboarding-welcome__sign-in__light__01",
+    "path": "design/references/screenshots/onboarding-welcome__sign-in__light__01.webp",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "onboarding-welcome"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/replaced-notion-mail-with-outlook-1.avif",
+    "id": "shot:screenshots/reader-split__default__light__01.jpeg",
     "source": "screenshot",
-    "label": "replaced-notion-mail-with-outlook-1",
-    "path": "design/references/screenshots/replaced-notion-mail-with-outlook-1.avif",
+    "label": "reader-split__default__light__01",
+    "path": "design/references/screenshots/reader-split__default__light__01.jpeg",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "reader-split"
+    ],
     "usage_rows": []
   },
   {
-    "id": "shot:screenshots/replaced-notion-mail-with-outlook-3.avif",
+    "id": "shot:screenshots/reader-split__selected__light__01.png",
     "source": "screenshot",
-    "label": "replaced-notion-mail-with-outlook-3",
-    "path": "design/references/screenshots/replaced-notion-mail-with-outlook-3.avif",
+    "label": "reader-split__selected__light__01",
+    "path": "design/references/screenshots/reader-split__selected__light__01.png",
     "description": "",
-    "kind": "unsorted-screenshot",
-    "surfaces": [],
+    "kind": "surface-capture",
+    "surfaces": [
+      "reader-split"
+    ],
     "usage_rows": []
   },
   {
@@ -1402,6 +1410,18 @@
     "kind": "surface-capture",
     "surfaces": [
       "thread-view"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/views-list__mobile-marketing__light__01.jpeg",
+    "source": "screenshot",
+    "label": "views-list__mobile-marketing__light__01",
+    "path": "design/references/screenshots/views-list__mobile-marketing__light__01.jpeg",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "views-list"
     ],
     "usage_rows": []
   }

@@ -62,36 +62,30 @@
 
 | ID | Label | Use for (usage map) | Description |
 |---|---|---|---|
+| `shot:screenshots/app-frame__annotated__light__01.jpg` | app-frame__annotated__light__01 | — |  |
 | `shot:screenshots/app-frame__notion-page-2__light__01.png` | app-frame__notion-page-2__light__01 | — |  |
+| `shot:screenshots/command-palette__open__dark__01.jpg` | command-palette__open__dark__01 | — |  |
+| `shot:screenshots/composer-full__popup__dark__01.avif` | composer-full__popup__dark__01 | — |  |
 | `shot:screenshots/composer-inline__comment-input__light__01.png` | composer-inline__comment-input__light__01 | — |  |
+| `shot:screenshots/composer-toolbar__slash-menu__light__01.jpg` | composer-toolbar__slash-menu__light__01 | — |  |
 | `shot:screenshots/contact-card__side-panel__light__01.png` | contact-card__side-panel__light__01 | — |  |
+| `shot:screenshots/dropdown-menu__open__dark__01.avif` | dropdown-menu__open__dark__01 | — |  |
+| `shot:screenshots/inbox-list__default__dark__01.avif` | inbox-list__default__dark__01 | — |  |
+| `shot:screenshots/inbox-list__default__light__01.png` | inbox-list__default__light__01 | — |  |
+| `shot:screenshots/inbox-list__grouped__dark__01.avif` | inbox-list__grouped__dark__01 | — |  |
+| `shot:screenshots/inbox-list__hover-row__light__01.webp` | inbox-list__hover-row__light__01 | — |  |
+| `shot:screenshots/inbox-list__snippets__light__01.png` | inbox-list__snippets__light__01 | — |  |
+| `shot:screenshots/label-pill__mobile-marketing__light__01.webp` | label-pill__mobile-marketing__light__01 | — |  |
+| `shot:screenshots/onboarding-welcome__sign-in__light__01.webp` | onboarding-welcome__sign-in__light__01 | — |  |
+| `shot:screenshots/reader-split__default__light__01.jpeg` | reader-split__default__light__01 | — |  |
+| `shot:screenshots/reader-split__selected__light__01.png` | reader-split__selected__light__01 | — |  |
 | `shot:screenshots/sidebar-item__default__light__01.png` | sidebar-item__default__light__01 | — |  |
 | `shot:screenshots/sidebar-item__hover-row__light__01.png` | sidebar-item__hover-row__light__01 | — |  |
 | `shot:screenshots/sidebar-item__selected__light__01.png` | sidebar-item__selected__light__01 | — |  |
 | `shot:screenshots/sidebar-section__default__light__01.png` | sidebar-section__default__light__01 | — |  |
 | `shot:screenshots/sidebar__default__light__01.png` | sidebar__default__light__01 | — |  |
 | `shot:screenshots/thread-view__document__light__01.png` | thread-view__document__light__01 | — |  |
-
-## unsorted-screenshot
-
-| ID | Label | Use for (usage map) | Description |
-|---|---|---|---|
-| `shot:screenshots/23c9bd19-af33-4e56-9769-9d97d0c1b292.webp` | 23c9bd19-af33-4e56-9769-9d97d0c1b292 | — |  |
-| `shot:screenshots/Notion-Mail-on-the-iOS-AppStore.webp` | Notion-Mail-on-the-iOS-AppStore | — |  |
-| `shot:screenshots/Notion-command-bar.jpg` | Notion-command-bar | — |  |
-| `shot:screenshots/action-view (1).webp` | action-view (1) | — |  |
-| `shot:screenshots/action-view.webp` | action-view | — |  |
-| `shot:screenshots/composing-email-in-notion-mail.avif` | composing-email-in-notion-mail | — |  |
-| `shot:screenshots/images (1).jpeg` | images (1) | — |  |
-| `shot:screenshots/images.jpeg` | images | — |  |
-| `shot:screenshots/images.png` | images | — |  |
-| `shot:screenshots/interface.jpg` | interface | — |  |
-| `shot:screenshots/notion-calendar.jpg` | notion-calendar | — |  |
-| `shot:screenshots/notion-mail-03-filter.png` | notion-mail-03-filter | — |  |
-| `shot:screenshots/notion-mail-09-side-view.png` | notion-mail-09-side-view | — |  |
-| `shot:screenshots/notion-mail-promotions.avif` | notion-mail-promotions | — |  |
-| `shot:screenshots/replaced-notion-mail-with-outlook-1.avif` | replaced-notion-mail-with-outlook-1 | — |  |
-| `shot:screenshots/replaced-notion-mail-with-outlook-3.avif` | replaced-notion-mail-with-outlook-3 | — |  |
+| `shot:screenshots/views-list__mobile-marketing__light__01.jpeg` | views-list__mobile-marketing__light__01 | — |  |
 
 ## wallpaper
 

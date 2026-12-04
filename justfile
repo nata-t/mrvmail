@@ -39,13 +39,14 @@ test-web:
 e2e:
     pnpm -C apps/desktop e2e
 
-# Lint Rust and TypeScript
+# Lint Rust, TypeScript and reference screenshot names
 lint:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo fmt --all --check
     pnpm -C apps/desktop typecheck
     pnpm -C apps/desktop lint
     pnpm -C apps/desktop format:check
+    tools/scripts/check-ref-names.sh
 
 # Enforce the file size limits
 sizes:

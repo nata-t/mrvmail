@@ -104,7 +104,7 @@ ID, with states, themes and gaps listed.
 
   **Check:** every Figma link has at least one catalogue entry, or a note saying
   why it doesn't.
-- [ ] **2.1.3 Sort and rename.**
+- [x] **2.1.3 Sort and rename.**
   - Give each screenshot a surface ID and state from 12-design-surfaces.md.
   - Rename it to `<surface-id>__<state>__<theme>__<nn>.<ext>` with `git mv`.
   - Note the original name in the catalogue.

@@ -82,3 +82,31 @@ line up pixel for pixel with the Figma values.
 | `contact-card__side-panel__light__01.png` | 1156, 0, 356, 982 | Right panel (1:176) |
 | `thread-view__document__light__01.png` | 256, 0, 900, 982 | Document column (1:229) |
 | `composer-inline__comment-input__light__01.png` | 1156, 880, 356, 102 | Comment input (1:225) |
+
+## Renamed screenshots
+
+Step 2.1.3 renamed every collected screenshot. A file is named after the
+surface it shows best; the last column lists the other surfaces it also serves.
+`action-view (1).webp` was a byte-identical copy of `action-view.webp` and was
+removed.
+
+| File | Original name | Also serves |
+|---|---|---|
+| `onboarding-welcome__sign-in__light__01.webp` | `23c9bd19-af33-4e56-9769-9d97d0c1b292.webp` | `account-connect`, `settings-row` (input, primary button) |
+| `inbox-list__hover-row__light__01.webp` | `action-view.webp` | `inbox-row`, `row-hover-actions`, `label-pill`, `date-group-header`, `sidebar` |
+| `composer-full__popup__dark__01.avif` | `composing-email-in-notion-mail.avif` | `send-button-menu`, `composer-recipients`, `composer-toolbar`, `sidebar` |
+| `views-list__mobile-marketing__light__01.jpeg` | `images (1).jpeg` | tone only (U18); mobile |
+| `reader-split__default__light__01.jpeg` | `images.jpeg` | `thread-view`, `message-card`, `composer-inline`, `attachment-chip`, `label-pill` |
+| `inbox-list__snippets__light__01.png` | `images.png` | `inbox-row`, `toast`, `label-pill` |
+| `app-frame__annotated__light__01.jpg` | `interface.jpg` | `list-header`, `ai-summary`; layout only (yellow annotation) |
+| `composer-toolbar__slash-menu__light__01.jpg` | `notion-calendar.jpg` | `composer-full`, `snippets-picker`, `calendar-week`, `send-button-menu` |
+| `command-palette__open__dark__01.jpg` | `Notion-command-bar.jpg` | `kbd-hint`, `sidebar` |
+| `inbox-list__default__light__01.png` | `notion-mail-03-filter.png` | `inbox-row`, `date-group-header`, `list-header`, `sidebar-item`, `label-pill` |
+| `reader-split__selected__light__01.png` | `notion-mail-09-side-view.png` | `thread-view`, `message-header`, `row-selected`, `sidebar-item`, `list-header` |
+| `label-pill__mobile-marketing__light__01.webp` | `Notion-Mail-on-the-iOS-AppStore.webp` | tone only (U18); mobile |
+| `inbox-list__default__dark__01.avif` | `notion-mail-promotions.avif` | `inbox-row`, `sidebar`, `sidebar-item`, `toast` |
+| `inbox-list__grouped__dark__01.avif` | `replaced-notion-mail-with-outlook-1.avif` | `inbox-row`, `date-group-header`, `list-header`, `label-pill` |
+| `dropdown-menu__open__dark__01.avif` | `replaced-notion-mail-with-outlook-3.avif` | `views-list`, `sidebar` |
+
+No reference needed a new surface: the two App Store images are tone
+references, named after the closest surface they show.
