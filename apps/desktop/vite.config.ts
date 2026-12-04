@@ -5,11 +5,13 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+import { serveReferences } from "./vite.serve-references";
+
 const host = process.env.TAURI_DEV_HOST;
 
 // https://v2.tauri.app/start/frontend/vite/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serveReferences()],
   // `vite --mode web` runs the UI in a plain browser against MockTransport.
   define: mode === "web" ? { "import.meta.env.VITE_TRANSPORT": JSON.stringify("mock") } : {},
   resolve: {

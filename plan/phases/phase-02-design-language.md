@@ -467,7 +467,7 @@ compare any part of it with the references.
   `.force-hover` class used only in the preview.
 
   **Check:** visual inspection, plus a test that each component appears.
-- [ ] **2.6.4 Build the reference overlay**, `design-preview/overlay/`.
+- [x] **2.6.4 Build the reference overlay**, `design-preview/overlay/`.
   - Choose a reference from `manifest.json`, filtered by surface. In dev, serve
     `design/references` through Vite `server.fs.allow` and an alias `@refs`.
   - Three modes:

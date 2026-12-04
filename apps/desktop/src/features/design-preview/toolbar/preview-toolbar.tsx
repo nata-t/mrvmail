@@ -7,48 +7,36 @@ import {
   type ThemeSetting,
 } from "@/shared/design-system";
 
-interface Choice<T extends string> {
-  label: string;
-  options: readonly T[];
-  value: T;
-  onChange: (value: T) => void;
-}
-
-function Segmented<T extends string>({ label, options, value, onChange }: Choice<T>) {
-  return (
-    <div role="group" aria-label={label} className="flex items-center gap-1">
-      <span className="pr-1 text-xs text-text-muted">{label}</span>
-      {options.map((option) => (
-        <Button
-          key={option}
-          size="xs"
-          variant={option === value ? "secondary" : "ghost"}
-          aria-pressed={option === value}
-          onClick={() => {
-            onChange(option);
-          }}
-        >
-          {option}
-        </Button>
-      ))}
-    </div>
-  );
-}
+import { Segmented } from "../segmented/segmented";
 
 const THEMES: readonly ThemeSetting[] = ["light", "dark", "system"];
 const DENSITIES: readonly Density[] = ["compact", "normal", "relaxed"];
 const FONT_SCALES: readonly FontScale[] = ["sm", "md", "lg", "xl"];
 
-/** Theme, density and font scale switches, for checking every section in each. */
-export function PreviewToolbar({ title }: { title: string }) {
+export interface PreviewToolbarProps {
+  title: string;
+  overlayOn: boolean;
+  onToggleOverlay: () => void;
+}
+
+/** Theme, density and font scale switches, and the overlay toggle. */
+export function PreviewToolbar({ title, overlayOn, onToggleOverlay }: PreviewToolbarProps) {
   const { theme, setTheme, density, setDensity, fontScale, setFontScale } = useTheme();
   return (
-    <header className="flex items-center justify-between gap-6 border-b border-divider p-4">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-divider p-4">
       <h1 className="text-sm font-label tracking-label text-text-primary">{title}</h1>
-      <div className="flex items-center gap-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <Segmented label="Theme" options={THEMES} value={theme} onChange={setTheme} />
         <Segmented label="Density" options={DENSITIES} value={density} onChange={setDensity} />
         <Segmented label="Text" options={FONT_SCALES} value={fontScale} onChange={setFontScale} />
+        <Button
+          size="xs"
+          variant={overlayOn ? "secondary" : "ghost"}
+          aria-pressed={overlayOn}
+          onClick={onToggleOverlay}
+        >
+          Overlay
+        </Button>
       </div>
     </header>
   );
