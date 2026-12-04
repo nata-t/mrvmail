@@ -1,0 +1,130 @@
+/*
+ * Tailwind's theme, rebuilt from our tokens (Phase 2.3.2). `inline` makes each
+ * utility read our variable directly (bg-surface-hover → var(--surface-hover)),
+ * so utilities resolve per element and follow nested [data-theme] containers
+ * and [data-density].
+ *
+ * Tailwind's default palette, radii, shadows, font sizes, weights and
+ * tracking are removed: only reference-derived values compile. Spacing keeps
+ * Tailwind's 4px base (shadcn's h-7 and friends still work) but our scale's
+ * steps point at the density-aware --space-* tokens.
+ */
+/* ANCHOR: tailwind_theme */
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --font-*: initial;
+
+  /* Our roles, named after the tokens: bg-surface-hover, text-text-muted, … */
+  --color-surface-base: var(--surface-base);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-selected-nav: var(--surface-selected-nav);
+  --color-surface-backdrop: var(--surface-backdrop);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-text-placeholder: var(--text-placeholder);
+  --color-text-inverted: var(--text-inverted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-accent-text: var(--accent-text);
+  --color-unread: var(--unread);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-focus-ring: var(--focus-ring);
+
+  /* shadcn's names, through shadcn-bridge.css. Its "accent" is a hover fill. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--surface-hover);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --spacing-0_5: var(--space-0_5);
+  --spacing-1: var(--space-1);
+  --spacing-1_5: var(--space-1_5);
+  --spacing-2: var(--space-2);
+  --spacing-2_5: var(--space-2_5);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-10: var(--space-10);
+  --spacing-14: var(--space-14);
+  --spacing-20: var(--space-20);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
+
+  --shadow-popover: var(--shadow-popover);
+  --shadow-dialog: var(--shadow-dialog);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+
+  --text-xs: var(--text-xs);
+  --text-xs--line-height: var(--text-xs-leading);
+  --text-sm: var(--text-sm);
+  --text-sm--line-height: var(--text-sm-leading);
+  --text-base: var(--text-base);
+  --text-base--line-height: var(--text-base-leading);
+  --text-lg: var(--text-lg);
+  --text-lg--line-height: var(--text-lg-leading);
+  --text-xl: var(--text-xl);
+  --text-xl--line-height: var(--text-xl-leading);
+  --text-2xl: var(--text-2xl);
+  --text-2xl--line-height: var(--text-2xl-leading);
+
+  --font-weight-regular: var(--font-weight-regular);
+  --font-weight-medium: var(--font-weight-medium);
+  --font-weight-label: var(--font-weight-label);
+  --font-weight-label-strong: var(--font-weight-label-strong);
+  --font-weight-semibold: var(--font-weight-semibold);
+  --font-weight-bold: var(--font-weight-bold);
+
+  --tracking-normal: var(--tracking-normal);
+  --tracking-label: var(--tracking-label);
+  --tracking-tight: var(--tracking-tight);
+
+  --ease-standard: var(--ease-standard);
+  --ease-out: var(--ease-out);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-standard);
+}
+/* ANCHOR_END: tailwind_theme */

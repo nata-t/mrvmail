@@ -53,6 +53,37 @@ and on every element with a `data-theme` attribute.
 - **Dark mode.** shadcn's `dark:` variants used a `.dark` class. They now
   follow `[data-theme="dark"]`, the attribute the theme provider sets.
 
+## The Tailwind theme
+
+Tailwind turns class names into CSS from its *theme*. By default the theme has
+a full color palette (`bg-blue-500`), its own radii, shadows and type sizes.
+`tailwind-theme.css` empties each of those namespaces and refills them from
+our tokens:
+
+```css
+{{#include ../../../../apps/desktop/src/shared/design-system/tokens/tailwind-theme.css:tailwind_theme}}
+```
+
+The result, checked on a real build:
+
+| Class | Compiles to |
+|---|---|
+| `bg-blue-500` | nothing (no such color) |
+| `bg-surface-hover` | `background-color: var(--surface-hover)` |
+| `p-4` | `padding: var(--space-4)`, which shrinks in compact density |
+| `p-1.5` | `padding: var(--space-1_5)` |
+| `rounded-lg` | `border-radius: var(--radius-lg)` |
+| `font-label` | `font-weight: var(--font-weight-label)` (542) |
+
+Two choices worth knowing:
+
+- **`@theme inline`.** Without `inline`, Tailwind would declare
+  `--color-surface-hover` once on the root, and a nested dark container would
+  inherit the light value. Inline, each utility reads the role token itself.
+- **Spacing keeps its 4px base.** shadcn's generated classes use steps like
+  `h-7` that aren't on our scale. They keep working until sub-phase 2.4
+  rewrites the primitives; our own steps point at the density tokens.
+
 ## Try it
 
 ```bash

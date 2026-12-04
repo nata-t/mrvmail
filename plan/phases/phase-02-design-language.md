@@ -293,7 +293,7 @@ density and font scale can be switched.
   `--ring`, `--radius`, and the sidebar variables) to our semantic tokens.
 
   **Check:** the default shadcn `Button` already shows our accent color.
-- [ ] **2.3.2 Expose tokens as Tailwind utilities.** Use Tailwind's theme
+- [x] **2.3.2 Expose tokens as Tailwind utilities.** Use Tailwind's theme
   configuration (`@theme` in CSS for v4, or `tailwind.config` for older
   versions). Map colors, spacing, radii, font sizes, shadows and durations to
   our tokens, and remove Tailwind's default palette so raw colors can't be used.

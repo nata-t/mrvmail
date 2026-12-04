@@ -145,10 +145,12 @@ describe("density and font scale", () => {
 
 describe("every token file", () => {
   const cssFiles = readdirSync(here).filter((f) => f.endsWith(".css"));
+  // tailwind-theme.css defines Tailwind theme keys, not tokens (tested below).
+  const tokenFiles = cssFiles.filter((f) => f !== "tailwind-theme.css");
   const listed = new Set<string>(Object.values(tokenGroups).flat());
 
   it("lists every token any token file defines", () => {
-    for (const file of cssFiles) {
+    for (const file of tokenFiles) {
       for (const name of definedTokens(read(`./${file}`))) {
         expect(listed, `${name} in ${file}`).toContain(name);
       }
@@ -180,5 +182,28 @@ describe("shadcn bridge", () => {
 
   it("recomputes in nested theme containers", () => {
     expect(bridge).toMatch(/:root,\s*\[data-theme\]\s*\{/);
+  });
+});
+
+describe("tailwind theme", () => {
+  const theme = read("./tailwind-theme.css");
+
+  it("removes Tailwind's default palette and scales", () => {
+    for (const ns of ["color", "radius", "shadow", "text", "font-weight", "tracking", "font"]) {
+      expect(theme, ns).toContain(`--${ns}-*: initial;`);
+    }
+  });
+
+  it("exposes every color role as a utility color, except the clashing accent", () => {
+    for (const role of colorRoleTokens.filter((t) => t !== "--accent")) {
+      expect(theme, role).toContain(`--color-${role.slice(2)}: var(${role});`);
+    }
+    expect(theme).toContain("--color-accent: var(--surface-hover);");
+  });
+
+  it("points every spacing step at its density-aware token", () => {
+    for (const step of spacingTokens) {
+      expect(theme, step).toContain(`--spacing-${step.slice("--space-".length)}: var(${step});`);
+    }
   });
 });
