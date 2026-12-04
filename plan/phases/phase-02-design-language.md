@@ -327,7 +327,7 @@ density and font scale can be switched.
   **Check:** a temporary component without the line, or importing
   `lucide-react`, fails lint. `python3 .claude/skills/mrvmail/scripts/check_work.py`
   passes.
-- [ ] **2.3.5 Commit.** `feat(design-system): bridge tokens to shadcn and add theming`.
+- [x] **2.3.5 Commit.** `feat(design-system): bridge tokens to shadcn and add theming`.
 
 ### 2.4 Customizing the primitives
 
