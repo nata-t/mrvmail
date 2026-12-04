@@ -54,6 +54,7 @@
   --sidebar-width: 244px; /* sidebar (Notion Mail; Figma page 256) */
   --list-min-width: 360px; /* derived: reader-split list is 550 at a 1600 window */
   --reader-min-width: 480px; /* derived: reader-split reader is 805 at a 1600 window */
+  --side-panel-width: 356px; /* contact-card: Page 2 right panel (Figma) */
   --radius-button: 6px; /* list-header "Auto label" button (≈ 5.8 measured) */
   --icon-xs: 12px; /* the check inside an 18px thread-view checkbox (Figma: 12 × 9) */
   --icon-sm: 16px; /* sidebar-section chevron, contact-card property icons (Figma) */

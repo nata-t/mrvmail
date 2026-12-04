@@ -27,12 +27,14 @@
   --color-surface-selected: var(--surface-selected);
   --color-surface-selected-nav: var(--surface-selected-nav);
   --color-surface-backdrop: var(--surface-backdrop);
+  --color-surface-inverse: var(--surface-inverse);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-text-faint: var(--text-faint);
   --color-text-placeholder: var(--text-placeholder);
   --color-text-inverted: var(--text-inverted);
+  --color-text-on-inverse: var(--text-on-inverse);
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
   --color-divider: var(--divider);

@@ -53,6 +53,7 @@ export const componentTokens = [
   "--sidebar-width",
   "--list-min-width",
   "--reader-min-width",
+  "--side-panel-width",
   "--radius-button",
   "--icon-xs",
   "--icon-sm",

@@ -1,6 +1,7 @@
 // design-ref: thread-view | U5 (Page 1 document column: blocks 56 apart)
 import { ButtonEntry } from "./button-entry";
 import { FormEntry } from "./form-entry";
+import { OverlayEntry } from "./overlay-entry";
 import { ToggleEntry } from "./toggle-entry";
 
 /** Every customized shadcn primitive; entries are added as 2.4 restyles them. */
@@ -10,6 +11,7 @@ export function PrimitivesSection() {
       <ButtonEntry />
       <ToggleEntry />
       <FormEntry />
+      <OverlayEntry />
     </div>
   );
 }

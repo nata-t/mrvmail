@@ -13,6 +13,7 @@
   --surface-selected: var(--gray-50); /* row-selected in reader-split */
   --surface-selected-nav: var(--stone-150); /* sidebar-item selected */
   --surface-backdrop: var(--black-a55); /* derived from command-palette (dark) */
+  --surface-inverse: var(--gray-925); /* toast: the small dark "download" toast, ≈ #191919 */
 
   --text-primary: var(--stone-950); /* thread-view title, inbox-row unread sender */
   --text-secondary: var(--stone-700); /* inbox-row read subject */
@@ -20,6 +21,7 @@
   --text-faint: var(--stone-400); /* thread-view "Add label" */
   --text-placeholder: var(--stone-400); /* composer-full placeholders */
   --text-inverted: var(--gray-0); /* toast text on its dark fill */
+  --text-on-inverse: var(--gray-100); /* toast text */
 
   --border-subtle: var(--black-a8); /* contact-card panel border (Figma) */
   --border-strong: var(--black-a10); /* composer-inline input border (Figma) */

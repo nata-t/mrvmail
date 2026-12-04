@@ -363,7 +363,7 @@ Steps 2.4.1 to 2.4.6 each follow the same five-part routine:
   **Design refs:** `settings-row`, `search-bar`, `view-editor`.
 
   **Check:** the overlay in difference mode shows no gap larger than 1px for each component (or the gap is recorded under Accepted differences), the preview entry renders, and `just test-web` passes.
-- [ ] **2.4.3 Overlays:** `dialog`, `alert-dialog`, `sheet`, `popover`, `hover-card`,
+- [x] **2.4.3 Overlays:** `dialog`, `alert-dialog`, `sheet`, `popover`, `hover-card`,
   `tooltip`. Tooltips support a shortcut hint slot.
 
   **Design refs:** `dialog`, `tooltip`, `contact-card`, `settings-modal`.

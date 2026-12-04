@@ -11,6 +11,7 @@
   --surface-selected: var(--gray-825); /* derived from sidebar-item selected */
   --surface-selected-nav: var(--gray-825); /* sidebar-item selected */
   --surface-backdrop: var(--black-a55); /* command-palette backdrop */
+  --surface-inverse: var(--gray-1000); /* toast: dark on dark in inbox-list__default__dark__01 */
 
   --text-primary: var(--gray-100); /* command-palette items, inbox-row unread sender */
   --text-secondary: var(--gray-300); /* command-palette group labels */
@@ -18,6 +19,7 @@
   --text-faint: var(--gray-500); /* command-palette shortcut hints */
   --text-placeholder: var(--gray-600); /* command-palette input, composer-recipients */
   --text-inverted: var(--gray-925); /* derived: the light theme's toast, reversed */
+  --text-on-inverse: var(--gray-100); /* toast text */
 
   --border-subtle: var(--gray-800); /* command-palette footer line */
   --border-strong: var(--gray-600); /* derived: no dark input border captured */

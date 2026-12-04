@@ -49,3 +49,34 @@ export {
   CardHeader,
   CardTitle,
 } from "./primitives/card";
+export {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./primitives/dialog";
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "./primitives/alert-dialog";
+export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "./primitives/sheet";
+export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./primitives/popover";
+export { HoverCard, HoverCardContent, HoverCardTrigger } from "./primitives/hover-card";
+export { Tooltip, TooltipContent, TooltipTrigger } from "./primitives/tooltip";

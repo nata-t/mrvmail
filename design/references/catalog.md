@@ -169,7 +169,7 @@ primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
   measured. `compact` (rows 32, sidebar rows 26, spacing 4/6/10/12) and
   `relaxed` (rows 48, sidebar rows 34, spacing 10/14/20) are derived, as are the
   font scale steps 0.875, 1.125 and 1.25.
-- **Radius for dialogs** (`--radius-xl`): no dialog captured yet; added when one is.
+- **Radius for dialogs**: no dialog captured yet; 2.4.3 uses the command palette's `--radius-lg` 14. A `--radius-xl` is added only if a captured dialog differs.
 - **Icons** (2.2.7): 18 icons the app needs are not in the Notion Icons
   sample (`missing-reference`): `archive`, `trash`, `label`, `reply`, `star`, `attachment`, `snooze`, `mail`, `search`, `settings`, `filter`, `refresh`, `chevron-down`, `chevron-up`, `chevron-left`, `chevron-right`, `eye`, `lock`.
   They are derived from sample strokes (`tools/design-refs/icon-recipes.mjs`);
@@ -518,10 +518,12 @@ References:
 Measurements (at 1x):
 - Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 - Layer (2.2.5): `--z-tooltip` (derived).
+- Built (2.4.3) from the small dark "download" toasts (`inbox-list__snippets__light__01`, `inbox-list__default__dark__01`): `--surface-inverse` (#191919 light, #000 dark) with `--text-on-inverse`, `text-xs` medium, `--radius-sm`, padding 4 / 8, 6 from the trigger. The shortcut hint sits after the label in `--text-faint`. Dark adds the 1px `--shadow-popover` edge.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Whole look derived (no capture); the overlay check does not apply. Recheck when a tooltip is captured.
 
 Missing states: all (`missing-reference`)
 
@@ -536,10 +538,12 @@ References:
 Measurements (at 1x):
 - Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
 - Layer (2.2.5): `--z-dialog` over `--z-backdrop`; `--z-popover` for menus inside it (derived).
+- Built (2.4.3) from the command palette panel (`command-palette__open__dark__01`): `--surface-raised`, `--radius-lg` 14, backdrop `--surface-backdrop` (black 55%); shadow `--shadow-dialog` (the composer window's in light, a 1px edge in dark). Padding 24, gap 16, close button top-right (ghost icon button). Alert dialogs share the panel, 448 wide; dialogs 512.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Panel size, padding and title style derived (no capture); the overlay check does not apply. Recheck when a dialog is captured.
 
 Missing states: all (`missing-reference`)
 
@@ -1233,7 +1237,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- The 2.4.3 dialog and side panel are its building blocks; the layout itself is checked when settings are built (Phase 3).
 
 Missing states: all (`missing-reference`)
 
@@ -1369,11 +1374,15 @@ References:
 Measurements (at 1x):
 - Colors: Figma panel `#f6f6f6`, labels `#7c7c7c`, values `#000000`, comments `#5b5b5b`.
 - Figma: `figma-values.md` § Right panel.
+- Side panel (2.4.3, `sheet.tsx`): `--side-panel-width` 356, `--surface-sunken`, 1px `--border-subtle` on the inner edge, padding 16 / 24, sections 32 apart. Overlay on `contact-card__side-panel__light__01`: the left edge and border column match (0px gap; border 226 vs 227).
 - Size (2.2.5): sections `--space-8` 32 apart; property rows `--space-5` 20 apart; columns `--space-2_5` 10 apart; comment padding `--space-4` 16; side padding 16 and `--space-6` 24 (Figma); border `--border-width` 1px.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Fill `#f6f6f4` (`--surface-sunken`, the Notion Mail sidebar stone) against Figma's neutral `#f6f6f6`: one fill for both side surfaces.
+- The sheet adds a backdrop and a close button; the reference panel is docked. A docked panel is built with `contact-card` in Phase 22.
+- Panel content (page properties, comments) differs from the preview's demo text.
 
 Missing states: dark theme (`missing-reference`)
 
