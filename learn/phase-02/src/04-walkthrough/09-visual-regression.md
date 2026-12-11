@@ -44,6 +44,11 @@ section's pane one window at a time and compares each window with its baseline.
   Scrolling by the pane's height and taking a 1280×800 window shot avoids that.
 - **The Library is left out.** Its thumbnails come from a gitignored cache, so
   it looks different on every machine.
+- **No color tolerance either.** `maxDiffPixels: 0` only counts pixels whose
+  color moved by more than `threshold`, which is 0.2 by default. Changing
+  `--radius-md` from 9 to 8px only shifts the anti-aliased corners a little, and
+  at 0.2 all 19 tests still passed. With `threshold: 0` the same change fails 8
+  of them, in both themes.
 - **Animations are off.** `animations: "disabled"` cancels the Motion section's
   endless Web Animations, so each dot is shot at its starting point.
 
@@ -78,4 +83,5 @@ just e2e-visual --update-snapshots
 ```
 
 When a test fails, `apps/desktop/test-results/` holds the expected, actual and
-diff images for each window that changed.
+diff images for each window that changed. In CI the `web-tests` job uploads them
+as the `visual-diffs` artifact, next to the full traces.

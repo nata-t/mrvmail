@@ -530,10 +530,14 @@ compare any part of it with the references.
   from one browser build and one font stack. Each section is shot one window at
   a time down its scrolling pane (56 baselines). The Library is left out: its
   thumbnails come from a gitignored cache.)*
-- [ ] **2.7.2 Add baselines to CI** in the `web-tests` job. On failure, upload
+- [x] **2.7.2 Add baselines to CI** in the `web-tests` job. On failure, upload
   the diff images.
 
   **Check:** changing one token makes the test fail locally. Revert the change.
+  *(2026-12-11: `--radius-md` 9 → 8px first passed all 19 tests: Playwright's
+  default per-pixel `threshold` of 0.2 hid the anti-aliasing change. With
+  `threshold: 0` it fails 8; reverted, two runs pass. CI pulls the image after
+  checking its tag against `@playwright/test`, and uploads `visual-diffs`.)*
 - [ ] **2.7.3 Commit.** `test(design-system): add visual regression baselines`.
 
 ## Learning site pages

@@ -18,9 +18,11 @@ export default defineConfig({
     baseURL: `http://localhost:${String(port)}`,
     trace: "retain-on-failure",
   },
-  // Visual baselines (2.7.1) must match pixel for pixel.
+  // Visual baselines (2.7.1) must match pixel for pixel. `threshold` is the
+  // per-pixel color tolerance (0.2 by default): left at that, a 1px radius
+  // change only shifts anti-aliased edges a little and passes unseen (2.7.2).
   expect: {
-    toHaveScreenshot: { maxDiffPixels: 0, animations: "disabled", caret: "hide" },
+    toHaveScreenshot: { maxDiffPixels: 0, threshold: 0, animations: "disabled", caret: "hide" },
   },
   projects: [
     {

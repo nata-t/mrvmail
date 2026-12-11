@@ -64,6 +64,17 @@ jobs:
           tool: just
       - run: pnpm install --frozen-lockfile
       - run: pnpm -C apps/desktop exec playwright install --with-deps chromium
+      # The visual baselines run in Playwright's image (just e2e-visual); its
+      # tag must match the installed @playwright/test.
+      - name: Pull the Playwright image
+        run: |
+          image="$(just --evaluate playwright_image)"
+          version="$(node -p "require('./apps/desktop/node_modules/@playwright/test/package.json').version")"
+          if [[ "$image" != *":v$version-"* ]]; then
+            echo "::error::$image does not match @playwright/test $version (justfile playwright_image)"
+            exit 1
+          fi
+          docker pull "$image"
       - run: just test-web
       - run: just e2e
       - uses: actions/upload-artifact@v7
@@ -71,6 +82,15 @@ jobs:
         with:
           name: playwright-traces
           path: apps/desktop/test-results/
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-diffs
+          path: |
+            apps/desktop/test-results/**/*-expected.png
+            apps/desktop/test-results/**/*-actual.png
+            apps/desktop/test-results/**/*-diff.png
+          if-no-files-found: ignore
 
   bindings-fresh:
     runs-on: ubuntu-latest
