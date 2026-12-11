@@ -5,7 +5,9 @@ mrvmail has two halves. The full description is in
 
 ```text
 React UI (apps/desktop/src)
-  features/*  ──►  shared/core-client  ──►  Transport
+  features/*  ──►  shared/design-system: tokens, primitives, mail blocks, icons
+      │
+      └──────►  shared/core-client  ──►  Transport
                                               │
                TauriTransport (desktop) ◄─────┴────► MockTransport (browser, tests)
                       │
@@ -29,5 +31,8 @@ mrv-core (crates/): Core facade ─► mailbox, accounts, sync, search, …
 5. **Bodies outside JSON.** Message bodies are served, already sanitized,
    through the `mrv://` scheme.
 6. **Every long task is a job** that survives restarts and reports progress.
+7. **Built from the reference library.** Every screen is assembled from the
+   design system, whose tokens and components are measured from the user's
+   Notion references. Nothing is styled from scratch in a feature.
 
 Each phase site's **Architecture** page shows how that phase's pieces fit in.

@@ -576,7 +576,7 @@ Command: `just test-web && just e2e`
 
 1. Open `?view=design-preview` → the section nav shows Colors, Type, Space, Radius & Shadow, Motion, Icons, Primitives, Mail blocks.
 2. Colors → each swatch shows its name, value and contrast, in light and dark side by side.
-3. Overlay → choose `inbox-row__default__light__01`, use difference mode, and line up the row → almost all black, and any leftover differences are in the catalogue.
+3. Overlay → in Primitives, choose `list-header__auto-label__light__01`, use difference mode, and nudge it onto the "Auto label" button → black except the label's glyphs (Inter against Segoe UI), which the catalogue lists under `list-header`. *(Changed 2026-12-11: no `inbox-row` capture exists, and the row itself is built in Phase 3.)*
 4. Switch the theme to dark → every component changes, and none shows a light-only color.
 5. Switch density to compact → row heights shrink to `--row-height-compact`.
 6. Hover and focus each primitive with the keyboard → the focus ring matches the `--focus-ring` reference.
@@ -584,24 +584,24 @@ Command: `just test-web && just e2e`
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes, including the visual baselines.
-- [ ] Every catalogued surface that has a component has been through the pixel pass (2.6.5) with its accepted differences recorded.
-- [ ] Decisions 0012 (font) and 0013 (icon set and license status) are recorded.
-- [ ] Every icon in the app comes from the Notion Icons export, every empty or error state has a library illustration, and every UI `.tsx` has a `design-ref` line (lint and `check_work.py` pass).
-- [ ] `design/references/usage-map.md` gives every surface at least one row.
-- [ ] No hex or arbitrary values exist in `src/features/` (lint rule active).
-- [ ] The learning site `learn/phase-02/` builds with `just learn-phase 02`, all 11 walkthrough pages exist, and all includes resolve.
-- [ ] The hub lists Phase 2.
+- [x] The visible result works as described, checked by hand.
+- [x] Every step above is ticked.
+- [x] `just ci` passes, including the visual baselines.
+- [x] Every catalogued surface that has a component has been through the pixel pass (2.6.5) with its accepted differences recorded.
+- [x] Decisions 0012 (font) and 0013 (icon set and license status) are recorded.
+- [x] Every icon in the app comes from the Notion Icons export, every empty or error state has a library illustration, and every UI `.tsx` has a `design-ref` line (lint and `check_work.py` pass).
+- [x] `design/references/usage-map.md` gives every surface at least one row.
+- [x] No hex or arbitrary values exist in `src/features/` (lint rule active).
+- [x] The learning site `learn/phase-02/` builds with `just learn-phase 02`, all 11 walkthrough pages exist, and all includes resolve.
+- [x] The hub lists Phase 2.
 
 ## Post-phase checklist
 
-- [ ] Remove unused shadcn files and icons that aren't in `icon-names.ts`.
-- [ ] Record decisions and plan changes, including any new surfaces added to 12-design-surfaces.md.
-- [ ] Update `design/references/catalog.md`: measurements, accepted differences, and the missing-references list.
-- [ ] Take screenshots of each preview section, plus one overlay in difference mode, into `learn/phase-02/src/images/`, and fill `00-overview.md`.
-- [ ] Build the learning site, add the Phase 2 row to the hub, and merge the glossary.
-- [ ] Mark Phase 2 done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 2`.
-- [ ] Demo to the user: the preview, an overlay comparison, the theme and density switches, and the list of missing references they could add.
+- [x] Remove unused shadcn files and icons that aren't in `icon-names.ts`.
+- [x] Record decisions and plan changes, including any new surfaces added to 12-design-surfaces.md.
+- [x] Update `design/references/catalog.md`: measurements, accepted differences, and the missing-references list.
+- [x] Take screenshots of each preview section, plus one overlay in difference mode, into `learn/phase-02/src/images/`, and fill `00-overview.md`.
+- [x] Build the learning site, add the Phase 2 row to the hub, and merge the glossary.
+- [x] Mark Phase 2 done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 2`.
+- [x] Demo to the user: the preview, an overlay comparison, the theme and density switches, and the list of missing references they could add.

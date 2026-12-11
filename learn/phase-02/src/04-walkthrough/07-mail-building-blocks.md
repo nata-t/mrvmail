@@ -73,7 +73,7 @@ copied directly:
 - **Only `#rrggbb` is accepted.** The color goes into an inline style, so
   anything else (a server sending `red; background: url(x)`) falls back to the
   gray pill. The test covers that case.
-- **Removable pills** add a small close button named "Remove <label>", so a
+- **Removable pills** add a small close button named "Remove &lt;label&gt;", so a
   screen reader says which label it removes.
 
 ## Try it

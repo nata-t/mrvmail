@@ -1,9 +1,10 @@
 // Our icon names → their source (Phase 2.2.7). `set` names an icon in the
 // Notion Icons sample (design/references/figma-export/notion-icons.json).
 // `derived` icons are missing from the sample and are built from sample
-// strokes by tools/design-refs/derive-icons.mjs; `from` names the source.
+// strokes by tools/design-refs/export-icons.mjs from the recipes in icon-recipes.mjs;
+// `from` names the source.
 // This file is the single list: the export tools import it, and so does
-// the Icon component through icon-set.generated.ts.
+// the Icon component through icon-set.ts (over icon-set.generated.json).
 
 export const iconSources = {
   // Mail folders and views

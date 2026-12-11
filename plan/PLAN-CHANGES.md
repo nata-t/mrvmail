@@ -6,6 +6,8 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-11 | Phase 2 done. Post-phase notes: the fixed learning pages are written from the finished phase; the hub's architecture page gains the design system; the overview's section screenshots are the light visual baselines | Close of Phase 2 |
+| 2026-12-11 | Phase 2 manual check 3 overlays `list-header__auto-label__light__01` on the Auto label button instead of `inbox-row__default__light__01` | That capture doesn't exist, and the inbox row is built in Phase 3 |
 | 2026-12-11 | 2.7.1: visual tests run in Playwright's Docker image through a new `just e2e-visual` recipe, and `just e2e` calls it; 04-tooling-and-ci lists the recipe. The Library section has no baselines | Pixel-exact baselines need the same browser build and font rendering locally and in CI (user's choice); Library thumbnails come from a gitignored cache |
 | 2026-12-11 | Decision 0029 recorded: light `--text-muted` darkened from the sampled `#92928f` to `#706f6c` (primitive `--stone-600` replaces `--stone-500`), noted in `catalog.md` as an accepted difference; Figma access question closed (keep rationing on Starter) | The user answered the Phase 2 questions |
 | 2026-12-04 | 2.4.2: new tokens `--check` (Figma checkbox fill) and `--icon-xs` (12); `fieldClasses` shared by input, textarea and the select trigger; jsdom polyfills for Radix Select in the test setup; the Design Preview is a fixed-height screen whose content pane scrolls (the whole window scrolled before) | Figma checkbox values; one field look across controls; a layout bug found while checking the form entry |

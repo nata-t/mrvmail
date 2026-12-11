@@ -48,6 +48,7 @@ const primitives = definedTokens(primitivesCss);
 const light = definedTokens(lightCss);
 const dark = definedTokens(darkCss);
 
+// ANCHOR: color_token_tests
 describe("color tokens", () => {
   it("defines every listed primitive, and lists every defined one", () => {
     expect([...primitives].sort()).toEqual([...colorPrimitiveTokens].sort());
@@ -74,6 +75,7 @@ describe("color tokens", () => {
     }
   });
 });
+// ANCHOR_END: color_token_tests
 
 describe("typography tokens", () => {
   it("defines every listed token, and lists every defined one", () => {
