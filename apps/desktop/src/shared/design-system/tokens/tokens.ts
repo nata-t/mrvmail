@@ -46,7 +46,7 @@ export const colorPrimitiveTokens = [
   "--stone-100",
   "--stone-150",
   "--stone-400",
-  "--stone-500",
+  "--stone-600",
   "--stone-650",
   "--stone-700",
   "--stone-950",

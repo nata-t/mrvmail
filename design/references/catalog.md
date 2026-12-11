@@ -106,6 +106,10 @@ values come from large text or the macOS captures. Figma values (exact) are in
 primary `#22201c` at about 50% on white; `#a9a8a6` is about 40%. The tokens in
 2.2.3 can model text as one ink at several strengths.
 
+The sampled `#92928f` is 3.1:1 on white, below AA for small text, so the
+`--text-muted` token is `#706f6c` (decision 0029). Muted text darker than the
+references is an accepted difference on every surface.
+
 ### Light
 
 | Group | Value | Where it was sampled |
@@ -685,7 +689,7 @@ Tokens used: filled in 2.2.
 
 - `IconButton` (2.5.5, `mail/icon-button/`): the reader toolbar in `reader-split__selected__light__01` has ≈ 14px glyphs on a 41 file px pitch (≈ 33 at 1x), so 28px ghost buttons with `--icon-sm` icons, 4 apart; measured in Chrome: 28 wide, pitch 32. The label names the button and fills a tooltip, with the shortcut as a `KbdHint`; toggles are announced as pressed and take `--surface-selected-nav` (derived).
 
-Accepted differences (2.4.1, ghost icon buttons): icons `--text-muted` (`#92928f` vs `#8f8f8c` measured) in 28px squares; the hover tray around them comes with the row in Phase 11.
+Accepted differences (2.4.1, ghost icon buttons): icons `--text-muted` (`#706f6c` since decision 0029; `#8f8f8c` measured) in 28px squares; the hover tray around them comes with the row in Phase 11.
 
 Missing states: dark theme (`missing-reference`)
 

@@ -35,7 +35,7 @@
   --stone-100: #f0f0ee; /* L-pill-neutral background */
   --stone-150: #e9e9e8; /* L-selected-nav */
   --stone-400: #a9a8a6; /* L-text-faint */
-  --stone-500: #92928f; /* L-text-muted */
+  --stone-600: #706f6c; /* L-text-muted: sampled #92928f, darkened for AA (decision 0029) */
   --stone-650: #615f5c; /* L-pill-neutral text */
   --stone-700: #464541; /* L-text-secondary */
   --stone-950: #22201c; /* L-text-primary */

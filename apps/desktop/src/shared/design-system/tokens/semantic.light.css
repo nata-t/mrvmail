@@ -17,7 +17,7 @@
 
   --text-primary: var(--stone-950); /* thread-view title, inbox-row unread sender */
   --text-secondary: var(--stone-700); /* inbox-row read subject */
-  --text-muted: var(--stone-500); /* message-header date, "To me" */
+  --text-muted: var(--stone-600); /* message-header date, "To me" */
   --text-faint: var(--stone-400); /* thread-view "Add label" */
   --text-placeholder: var(--stone-400); /* composer-full placeholders */
   --text-inverted: var(--gray-0); /* toast text on its dark fill */
