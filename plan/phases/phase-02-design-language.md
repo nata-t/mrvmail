@@ -512,7 +512,7 @@ compare any part of it with the references.
   *(2026-12-11: the overlays made while building 2.4 and 2.5 stand; this pass
   matched `Card`, the one part still in its shadcn look, to the sidebar notice
   card, and recorded the 0029 muted color and the hover fix in the catalogue.)*
-- [ ] **2.6.6 Commit.** `feat(design-preview): add preview screen and reference overlay`.
+- [x] **2.6.6 Commit.** `feat(design-preview): add preview screen and reference overlay`.
 
 ### 2.7 Visual regression baseline
 
