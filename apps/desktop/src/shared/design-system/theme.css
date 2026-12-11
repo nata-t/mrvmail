@@ -13,11 +13,23 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* ANCHOR: forced_states */
 /* The Design Preview shows hover and focus states without a pointer or a
    keyboard: .force-hover and .force-focus switch them on (2.6.3). Nothing else
-   uses these classes. */
-@custom-variant hover (@media (hover: hover) { &:is(:hover, .force-hover) });
+   uses these classes. The hover variant needs the block form: the one-line
+   form takes a selector only, and a media query there is printed verbatim. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &.force-hover {
+    @slot;
+  }
+}
 @custom-variant focus-visible (&:is(:focus-visible, .force-focus));
+/* ANCHOR_END: forced_states */
 
 @layer base {
   * {

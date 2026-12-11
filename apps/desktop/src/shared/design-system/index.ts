@@ -113,6 +113,13 @@ export {
   ContextMenuTrigger,
 } from "./primitives/context-menu";
 export {
+  menuItemClasses,
+  menuLabelClasses,
+  menuPanelClasses,
+  menuSeparatorClasses,
+  menuShortcutClasses,
+} from "./primitives/menu-classes";
+export {
   Command,
   CommandDialog,
   CommandEmpty,

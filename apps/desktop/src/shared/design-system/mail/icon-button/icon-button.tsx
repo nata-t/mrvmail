@@ -1,6 +1,7 @@
 // design-ref: row-hover-actions, composer-toolbar, list-header | reader-split__selected__light__01 toolbar (glyphs ≈ 14 → 16px icons, pitch ≈ 33 → 28px buttons 4 apart), inbox-list__hover-row__light__01 (muted icons in 28px squares); tooltip from tooltip.tsx
 import type { ComponentProps } from "react";
 
+import { cn } from "../../cn";
 import { Icon } from "../../icons/icon";
 import type { IconName } from "../../icons/icon-names";
 import { Button } from "../../primitives/button";
@@ -29,6 +30,7 @@ export function IconButton({
   pressed,
   size = "sm",
   tooltipSide = "bottom",
+  className,
   ...props
 }: IconButtonProps) {
   return (
@@ -41,7 +43,10 @@ export function IconButton({
           aria-label={label}
           aria-pressed={pressed}
           data-slot="icon-button"
-          className="aria-pressed:bg-surface-selected-nav aria-pressed:text-text-primary"
+          className={cn(
+            "aria-pressed:bg-surface-selected-nav aria-pressed:text-text-primary",
+            className,
+          )}
           {...props}
         >
           <Icon name={icon} size={size === "xs" ? "xs" : "sm"} />

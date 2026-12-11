@@ -34,6 +34,11 @@ export function IconButtonPreview() {
         <IconButton icon="forward" label="Forward" shortcut="f" size="xs" />
         <IconButton icon="archive" label="Archive" size="xs" disabled />
       </div>
+      <div aria-label="Forced states" role="group" className="flex items-center gap-1">
+        <IconButton icon="archive" label="Archive (hover)" className="force-hover" />
+        <IconButton icon="archive" label="Archive (focus)" className="force-focus" />
+        <IconButton icon="star" label="Star (pressed)" pressed />
+      </div>
     </ThemePair>
   );
 }

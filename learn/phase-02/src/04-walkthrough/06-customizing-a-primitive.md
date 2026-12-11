@@ -85,11 +85,39 @@ Chrome against the captures:
 Differences that remain are listed under "Accepted differences" for
 `dropdown-menu` and `command-palette` in `design/references/catalog.md`.
 
+## 5. Show every state without a pointer
+
+A hover state only shows while the pointer is over the element, and a focus ring
+only while the keyboard has focus. A side-by-side comparison of states needs them
+held on. The Design Preview does that with two classes that nothing else uses:
+
+```css
+{{#include ../../../../apps/desktop/src/shared/design-system/theme.css:forced_states}}
+```
+
+**Why it's written this way:**
+
+- **It redefines Tailwind's own `hover` and `focus-visible`.** Every `hover:`
+  class in every primitive now also answers to `.force-hover`, so the preview
+  forces a state without each component knowing about it.
+- **`hover` needs the block form.** The one-line `@custom-variant name (…);`
+  takes a selector only. A media query written there is copied verbatim into
+  the CSS as an invalid `@media` condition, and the browser drops every `hover:`
+  rule. That bug shipped in 2.4.1 and was caught when the forced states were
+  checked in 2.6.3.
+- **`.force-hover` sits outside `(hover: hover)`,** so the forced state shows
+  even on a touch screen, where real hover styles stay off.
+- **Menus are held open with data attributes.** Radix marks the active item
+  with `data-highlighted`, so the preview's "states" row builds a panel from the
+  same `menu-classes.ts` strings and sets the attribute by hand.
+
 ## Try it
 
 ```bash
-pnpm -C apps/desktop vitest run src/features/design-preview/primitives/menu-entry.test.tsx
+pnpm -C apps/desktop vitest run src/features/design-preview/primitives/menu-entry.test.tsx src/features/design-preview/preview-inventory.test.tsx
 ```
 
 The tests open the dropdown with the keyboard, toggle a checkbox item, open the
 context menu with a right-click, and filter the palette down to one command.
+The inventory test fails if a file in `primitives/` or `mail/` has no entry in
+the preview, and checks that the forced states are on.

@@ -23,6 +23,7 @@ import {
   Icon,
 } from "@/shared/design-system";
 
+import { MenuStates } from "./menu-states";
 import { PaletteDemo } from "./palette-demo";
 import { PreviewEntry, PreviewRow } from "./preview-grid";
 
@@ -100,6 +101,9 @@ export function MenuEntry() {
       </PreviewRow>
       <PreviewRow label="palette">
         <PaletteDemo />
+      </PreviewRow>
+      <PreviewRow label="states">
+        <MenuStates />
       </PreviewRow>
     </PreviewEntry>
   );

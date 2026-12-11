@@ -66,6 +66,26 @@ function TabsDemo() {
   );
 }
 
+/** Tab triggers with hover, focus and disabled forced on. */
+function TabStates() {
+  return (
+    <Tabs defaultValue="active">
+      <TabsList aria-label="Tab states">
+        <TabsTrigger value="active">active</TabsTrigger>
+        <TabsTrigger value="hover" className="force-hover">
+          hover
+        </TabsTrigger>
+        <TabsTrigger value="focus" className="force-focus">
+          focus
+        </TabsTrigger>
+        <TabsTrigger value="disabled" disabled>
+          disabled
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+}
+
 export function LayoutEntry() {
   return (
     <PreviewEntry title="Layout">
@@ -81,6 +101,9 @@ export function LayoutEntry() {
       </PreviewRow>
       <PreviewRow label="tabs">
         <TabsDemo />
+      </PreviewRow>
+      <PreviewRow label="tab states">
+        <TabStates />
       </PreviewRow>
       <PreviewRow label="avatar">
         <Avatar size="sm">

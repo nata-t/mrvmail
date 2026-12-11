@@ -465,11 +465,16 @@ compare any part of it with the references.
   - Motion shows animated dots using each duration and easing.
 
   **Check:** each section renders and has a component test.
-- [ ] **2.6.3 Primitive and mail-block sections.** For each component, show
+- [x] **2.6.3 Primitive and mail-block sections.** For each component, show
   every variant and state: hover and focus forced through `data-state` or a
   `.force-hover` class used only in the preview.
 
   **Check:** visual inspection, plus a test that each component appears.
+  *(2026-12-11: `preview-inventory.test.tsx` fails when a file in `primitives/`
+  or a mail block has no entry. Checking the forced states found that the
+  `hover` variant from 2.4.1 compiled to an invalid `@media` rule, so no hover
+  style worked; `theme.css` now uses the block form. `Card` was added to the
+  preview still in its shadcn look; it is matched in 2.6.5.)*
 - [x] **2.6.4 Build the reference overlay**, `design-preview/overlay/`.
   - Choose a reference from `manifest.json`, filtered by surface. In dev, serve
     `design/references` through Vite `server.fs.allow` and an alias `@refs`.
