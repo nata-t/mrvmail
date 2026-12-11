@@ -3,6 +3,10 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# Playwright's image for the visual baselines; keep its version equal to
+# @playwright/test in apps/desktop/package.json.
+playwright_image := "mcr.microsoft.com/playwright:v1.65.2-noble"
+
 # List the recipes
 default:
     @just --list
@@ -35,9 +39,18 @@ test-rust:
 test-web:
     pnpm -r test
 
-# Run the Playwright tests in browser mode
+# Run the Playwright tests in browser mode, then the visual baselines
 e2e:
-    pnpm -C apps/desktop e2e
+    pnpm -C apps/desktop e2e --project=chromium
+    just e2e-visual
+
+# ANCHOR: e2e_visual
+# Run the visual baselines in Playwright's image, so every machine renders the same pixels (`just e2e-visual --update-snapshots` rewrites them)
+e2e-visual *args:
+    docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp -e CI \
+        -v "$PWD:$PWD" -w "$PWD/apps/desktop" {{playwright_image}} \
+        npx playwright test --project=visual {{args}}
+# ANCHOR_END: e2e_visual
 
 # Lint Rust, TypeScript and reference screenshot names
 lint:

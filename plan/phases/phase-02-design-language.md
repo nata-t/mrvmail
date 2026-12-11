@@ -518,13 +518,18 @@ compare any part of it with the references.
 
 **Outcome:** Any accidental visual change to the design system fails a test.
 
-- [ ] **2.7.1 Add Playwright visual tests.**
+- [x] **2.7.1 Add Playwright visual tests.**
   - `apps/desktop/e2e/visual/design-preview.spec.ts` opens each preview section
     in light and dark, then runs `toHaveScreenshot()` with `maxDiffPixels: 0`.
   - Fonts are bundled, so rendering is stable.
   - Run in a fixed viewport (1280×800) with animations off.
 
   **Check:** `just e2e` creates baselines, and a second run passes.
+  *(2026-12-11: the visual tests run in Playwright's Docker image
+  (`just e2e-visual`, chosen by the user), so local and CI screenshots come
+  from one browser build and one font stack. Each section is shot one window at
+  a time down its scrolling pane (56 baselines). The Library is left out: its
+  thumbnails come from a gitignored cache.)*
 - [ ] **2.7.2 Add baselines to CI** in the `web-tests` job. On failure, upload
   the diff images.
 

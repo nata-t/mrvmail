@@ -43,7 +43,8 @@ phase names them and records the choice.
 | `just dev-web` | Runs the React app in the browser with `MockTransport` |
 | `just test` | `cargo nextest run --workspace` + `pnpm -r test` |
 | `just test-rust` / `just test-web` | One side only |
-| `just e2e` | Playwright tests (browser mode) |
+| `just e2e` | Playwright tests (browser mode), then `just e2e-visual` |
+| `just e2e-visual` | Visual baselines in Playwright's Docker image, the same pixels on every machine (`--update-snapshots` rewrites them) |
 | `just lint` | `cargo clippy -D warnings`, `cargo fmt --check`, `eslint`, `prettier --check`, `tsc --noEmit` |
 | `just sizes` | `tools/check-file-sizes` (line limits from the rules) |
 | `just bindings` | Regenerates `bindings.ts` from Rust (also runs in `just dev`) |
