@@ -538,7 +538,7 @@ compare any part of it with the references.
   default per-pixel `threshold` of 0.2 hid the anti-aliasing change. With
   `threshold: 0` it fails 8; reverted, two runs pass. CI pulls the image after
   checking its tag against `@playwright/test`, and uploads `visual-diffs`.)*
-- [ ] **2.7.3 Commit.** `test(design-system): add visual regression baselines`.
+- [x] **2.7.3 Commit.** `test(design-system): add visual regression baselines`.
 
 ## Learning site pages
 
