@@ -5,6 +5,16 @@ screenshots, and one section per surface (under "Surfaces") in the format from
 `plan/foundations/07-design-language.md`. Exact Figma values are in
 `figma-values.md`; measured screenshot values are added in step 2.2.2.
 
+**Pixel pass (2.6.5, 2026-12-11).** Every surface with a built component has
+its "Accepted differences" filled in. The overlays were made as each part was
+built (2.4 and 2.5); since then two things changed, and both are accepted here:
+- Light muted text is `#706f6c`, darker than the `#92928f` sampled (decision
+  0029), on every surface that uses `--text-muted`.
+- Hover styles did not apply before `c517ca3` (the `hover` variant compiled to
+  an invalid rule). No capture shows a hovered button, toggle or tab, so their
+  hover fills (`--surface-hover`, `--accent-hover`) stay derived; resting
+  states, which the overlays compared, are unchanged.
+
 ## Coverage
 
 ✅ means at least one screenshot or Figma export shows the surface in that theme, directly or as part of a larger capture. Tone-only images (the two App Store captures) don't count. "States" lists the states named in files made for that surface.
@@ -308,7 +318,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- `Card` (2.6.5): no capture shows a card in the window itself, so it takes the sidebar notice card in `inbox-list__snippets__light__01`, as `Alert` does: `--surface-raised`, 1px `--border-subtle`, `--radius-md` 9, padding 12 (`sm`) or 16, a medium title and `--text-muted` description. Measured in Chrome: the `sm` card and the alert agree on radius, edge, fill, padding and title weight. The footer's top line is `--border-subtle` with no fill (shadcn's tinted footer has no reference). The window layout itself is checked when it is built (Phase 3).
 
 Missing states: dark theme (`missing-reference`)
 

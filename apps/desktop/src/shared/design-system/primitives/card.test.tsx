@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./card";
 
 describe("Card", () => {
-  it("lays out its slots with the large radius", () => {
+  it("lays out its slots as the sidebar notice card", () => {
     render(
       <Card>
         <CardHeader>
@@ -15,7 +15,7 @@ describe("Card", () => {
       </Card>,
     );
     const card = screen.getByText("Body").closest('[data-slot="card"]');
-    expect(card).toHaveClass("rounded-lg");
+    expect(card).toHaveClass("rounded-md", "border-border-subtle", "bg-surface-raised");
     expect(screen.getByText("Account")).toHaveAttribute("data-slot", "card-title");
     expect(screen.getByText("Connected")).toHaveAttribute("data-slot", "card-description");
   });

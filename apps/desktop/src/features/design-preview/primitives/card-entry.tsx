@@ -1,4 +1,4 @@
-// design-ref: app-frame | card.tsx as Phase 1 left it (shadcn default, not yet matched to a reference; checked in the 2.6.5 pixel pass)
+// design-ref: app-frame, error-state | card.tsx, matched to the inbox-list__snippets__light__01 sidebar notice card (2.6.5)
 import {
   Button,
   Card,
