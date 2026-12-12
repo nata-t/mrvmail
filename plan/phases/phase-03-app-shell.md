@@ -28,7 +28,7 @@ placeholder.
 - [x] `design/references/catalog.md` has entries for `app-frame`, `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `reader-split`, `command-palette`, `settings-modal`. `tab-bar` and `keyboard-shortcuts-sheet` may be `missing-reference`; follow the nearest surface and tell the user.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 3` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 - [x] **User decision:** Ctrl+K opens the command palette. Thunderbird uses Ctrl+K to focus the quick filter (`key_quickSearchFocus`). Confirm the palette gets Ctrl+K; the quick filter (Phase 15.7) then uses Ctrl+Shift+K.
-- [ ] Read every file in "Thunderbird reference files" below.
+- [x] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 
 ## Thunderbird reference files
@@ -40,15 +40,17 @@ placeholder.
 | `TB/mail/base/content/widgets/tabmail-tabs.js` | Drag start refuses tabs that can't close; drop indicator | **Copy** the rule; **Skip** dragging tabs between windows |
 | `TB/mail/modules/SessionStoreManager.sys.mjs` | `_loadSessionFile` (a bad file means "no state", never a crash), `_saveState`, periodic save, save on quit | **Simplify**: save on every change (debounced) into `settings`, not a JSON file |
 | `TB/mail/modules/ShortcutsManager.sys.mjs` | `shortcuts[]` entries (`id`, `key`, per-platform `modifiers`, `context`), `matches()` (exact modifier match, context filter, throws when two shortcuts match) | **Copy** the data shape and the matcher |
-| `TB/mail/base/content/mainKeySet.inc.xhtml` | The default keys (`key_close`, `key_undoCloseTab`, `key_toggleMessagePane`, `key_nextMsg`, `key_nextUnreadMsg`, `NUM_SELECT_TAB_MODIFIER` = Alt on GNOME); letters come from `TB/mail/locales/en-US/chrome/messenger/messenger.dtd` | **Copy** as the starting keymap |
-| `TB/mail/base/content/about3Pane.js` | `paneLayout` splitters, `restoreState` (per-tab pane visibility), `mail.pane_config.dynamic` layouts, `folderPane`, `threadPane`, `sortController` commands | **Copy** the behaviors; **Skip** the wide layout |
+| `TB/mail/base/content/mainKeySet.inc.xhtml` | The default keys (`key_close`, `key_undoCloseTab`, `key_toggleMessagePane`, `key_nextMsg`, `key_nextUnreadMsg`, `NUM_SELECT_TAB_MODIFIER` = Alt on GNOME); letters come from `TB/mail/locales/en-US/chrome/messenger/messenger.dtd`, except `closeCmd.key` (W) in `TB/mail/locales/en-US/chrome/communicator/utilityOverlay.dtd` | **Copy** as the starting keymap |
+| `TB/mail/base/content/about3Pane.js` | `restoreState` (per-tab pane visibility), `folderPane`, `threadPane`, `sortController` commands | **Copy** the behaviors |
+| `TB/mail/base/content/widgets/pane-layout.mjs`, `widgets/pane-splitter.mjs` | `paneLayout`: `mail.pane_config.dynamic` layouts (default 2, vertical, in `all-thunderbird.js`), splitter sizes stored globally | **Copy** the behaviors; **Skip** the wide layout |
+| `TB/mail/base/content/mailCommon.js`, `TB/mailnews/base/src/nsMsgDBView.cpp` | `_navigate` and `NavigateFromPos` (L5019): next-unread wraps, previous-unread doesn't | **Copy**; **Skip** jumping to the next folder (`msgViewNavigation.js`) for now |
 | `TB/mailnews/db/panorama/src/FolderComparator.cpp` | Special-folder order: Inbox, Drafts, Templates, Sent, Archives, Junk, Trash, Virtual, Outbox, then by name | **Copy** for the folder tree |
 
 **Thunderbird tests to port:**
 
 - `TB/mail/test/browser/tabmail/browser_closing.js`: closing returns to the opener only if you didn't switch away; closing the last of several message tabs selects its neighbor.
 - `TB/mail/test/browser/tabmail/browser_dragndrop.js`: `test_tab_reorder_tabbar`, `test_tab_undo`, `test_tab_recentlyClosed`.
-- `TB/mail/test/browser/session-store/browser_sessionStore.js`: `test_bad_session_file_simple`, `test_message_pane_width_persistence`, `test_message_pane_height_persistence`.
+- `TB/mail/test/browser/session-store/browser_sessionStore.js`: `test_bad_session_file_simple`, `test_message_pane_width_persistence`, `test_message_pane_height_persistence`. All three are `.skip()` upstream (Bug 1753963); port the scenarios anyway.
 - `TB/mailnews/db/panorama/test/xpcshell/test_sort.js`: `testSpecialFolders`.
 
 ## Notion Mail design reference
@@ -239,7 +241,7 @@ Phase 4 changes no component.
   choosing "Subject" reopens the view and the first row changes. **Design
   refs:** `list-header`, `dropdown-menu`.
 - [ ] **3.4.4 Add selection logic.**
-  - `selection/selection.logic.ts`: `selectNext`, `selectPrevious`, `selectNextUnread` and `selectPreviousUnread`. The unread moves wrap around at the end, like `cmd_nextUnreadMsg`.
+  - `selection/selection.logic.ts`: `selectNext`, `selectPrevious`, `selectNextUnread` and `selectPreviousUnread`. Next and previous stop at the ends. `selectNextUnread` wraps to the top and returns nothing when the only unread message is the current one; `selectPreviousUnread` stops at the top. This is `nextUnreadMessage` and `previousUnreadMessage` in `nsMsgDBView::NavigateFromPos`.
   - `selection/use-selection.ts` keeps the selected `MessageId` in the mail tab state.
   - Multi-select is Phase 11.
 
@@ -264,10 +266,11 @@ The design preview is a dev-only tab.
   **Check:** `tab-registry.test.ts`.
 - [ ] **3.5.2 Add tab logic and the store.** `features/tabs/tabs.logic.ts` holds pure functions; `tabs.store.ts` (Zustand) only calls them.
   - `openTab(type, state, { background })`. When `maxTabs` is reached, switch to the existing tab instead.
-  - `closeTab(id)` respects `canClose` and pushes `{ tab, index }` onto `recentlyClosed` (max 10).
-    - It selects the opener if the user hasn't switched tabs since opening.
+  - `closeTab(id, { noUndo })` respects `canClose` and pushes `{ tab, index }` onto `recentlyClosed` (newest first, max 10). Tabs closed with `noUndo`, and tabs whose `persist` returns null, are not pushed.
+    - It selects the opener if the user hasn't switched tabs since opening. Any switch clears the opener.
     - Otherwise it selects the tab now at the closed index, or the previous one.
-  - `undoCloseTab()` restores the tab at its old index.
+    - Closing a tab that isn't selected leaves the selection alone.
+  - `undoCloseTab()` restores the newest entry at `min(index, tabs.length)` and selects it.
   - `moveTab(id, toIndex)`: the first mail tab stays at index 0.
   - `switchTo(id)`, `updateTabState(id, patch)`.
 
@@ -275,7 +278,7 @@ The design preview is a dev-only tab.
 - [ ] **3.5.3 Build `tab-bar/`.**
   - `tab-bar.tsx` and `tab-item.tsx`: icon, title, close button on hover. The tab strip scrolls when it overflows.
   - Middle-click closes a tab (`onAuxClick`, `button === 1`).
-  - Drag to reorder with `@dnd-kit/sortable` on the horizontal axis. Tabs that can't close can't be dragged (`tabmail-tabs.js`).
+  - Drag to reorder with `@dnd-kit/sortable` on the horizontal axis. Tabs that can't close can't be dragged, nothing drops in front of them, and the dropped tab becomes selected (`tabmail-tabs.js`).
   - Write decision `plan/decisions/0014-tab-drag-and-drop.md`: dnd-kit versus native HTML5 drag on WebKitGTK.
 
   **Check:** component tests for middle-click and keyboard reorder (dnd-kit keyboard sensor), ported from `test_tab_reorder_tabbar`.
@@ -331,12 +334,12 @@ sheet read the same registry.
     | `tabs.close` | Ctrl+W, Ctrl+F4 | `key_close`, `key_close2` |
     | `tabs.undoClose` | Ctrl+Shift+T | `key_undoCloseTab` |
     | `tabs.next` / `tabs.previous` | Ctrl+Tab, Ctrl+PageDown / Ctrl+Shift+Tab, Ctrl+PageUp | tabmail |
-    | `tabs.select1` … `tabs.select9` | Alt+1 … Alt+9 | `NUM_SELECT_TAB_MODIFIER` (GNOME) |
+    | `tabs.select1` … `tabs.select8`, `tabs.selectLast` | Alt+1 … Alt+8, Alt+9 | `NUM_SELECT_TAB_MODIFIER` (GNOME), `key_selectLastTab` |
     | `layout.toggleReader` | F8 | `key_toggleMessagePane` |
     | `list.next` / `list.previous` | F / B | `key_nextMsg`, `key_previousMsg` |
     | `list.nextUnread` / `list.previousUnread` | N / P | `key_nextUnreadMsg`, `key_previousUnreadMsg` |
     | `message.openInTab` | Enter | `mailMessageTab` |
-    | `compose.new` | Ctrl+N | `key_newMessage2` |
+    | `compose.new` | Ctrl+N, Ctrl+M | `key_newMessage2`, `key_newMessage` |
     | `search.open` | Ctrl+Shift+F | `search-messages` |
     | `settings.open` | Ctrl+, | ours |
     | `shortcuts.show` | ? | ours |

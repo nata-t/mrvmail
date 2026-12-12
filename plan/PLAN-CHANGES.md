@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-12 | Phase 3: 3.4.4 says only next-unread wraps; the Thunderbird table cites `pane-layout.mjs`/`pane-splitter.mjs` for `paneLayout`, `mailCommon.js`/`nsMsgDBView.cpp` for unread navigation, `utilityOverlay.dtd` for `closeCmd.key`, and notes the session-store tests are skipped upstream; 3.5.2 adds `noUndo`, selection rules and undo selecting the restored tab; 3.5.3 selects the dropped tab; 3.6.2 binds Alt+9 to the last tab and Ctrl+M to new message | The Phase 3 study found these in Thunderbird's source (`NavigateFromPos` wraps only `nextUnreadMessage`) |
 | 2026-12-12 | 3.1.1: the settings repository lives in `crates/mrv-store/src/repos/settings/`, not `src/settings/` | 02-architecture puts repositories in `src/repos/<domain>/`, as later phases do |
 | 2026-12-11 | Phase 2 done. Post-phase notes: the fixed learning pages are written from the finished phase; the hub's architecture page gains the design system; the overview's section screenshots are the light visual baselines | Close of Phase 2 |
 | 2026-12-11 | Phase 2 manual check 3 overlays `list-header__auto-label__light__01` on the Auto label button instead of `inbox-row__default__light__01` | That capture doesn't exist, and the inbox row is built in Phase 3 |
