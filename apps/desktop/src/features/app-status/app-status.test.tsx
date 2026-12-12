@@ -18,6 +18,7 @@ describe("AppStatus", () => {
 
   it("says so when the core fails", async () => {
     const failing = {
+      ...createMockTransport(),
       coreInfo: () =>
         Promise.reject(new CoreRequestError({ kind: "Internal", message: "disk full" })),
     };

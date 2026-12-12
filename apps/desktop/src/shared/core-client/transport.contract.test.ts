@@ -1,0 +1,137 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { FolderNode, ViewOptions, ViewRow } from "./bindings";
+import { CoreRequestError } from "./core-error";
+import { DEMO_MESSAGE_COUNT } from "./demo/demo-mail.fixtures";
+import { createMockTransport, type MockTransport } from "./mock-transport";
+
+const newestFirst: ViewOptions = { sort: "Date", descending: true, grouping: "Unthreaded" };
+
+function flatten(nodes: FolderNode[]): FolderNode[] {
+  return nodes.flatMap((node) => [node, ...flatten(node.children)]);
+}
+
+function dateOf(row: ViewRow): number {
+  return row.kind === "Message" ? row.date : row.kind === "Thread" ? row.newest.date : 0;
+}
+
+async function inboxOf(transport: MockTransport, account: string): Promise<FolderNode> {
+  const roots = await transport.listFolders();
+  const inbox = roots.find((r) => r.name === account)?.children.find((f) => f.name === "Inbox");
+  if (!inbox) throw new Error(`no ${account} inbox`);
+  return inbox;
+}
+
+/** One suite every transport must pass. Phase 4 runs it against the real core too. */
+function transportContract(name: string, make: () => MockTransport) {
+  describe(`${name}: settings`, () => {
+    it("reads a missing setting as null", async () => {
+      expect(await make().settingsGet("app", "ui.tabs")).toBeNull();
+    });
+
+    it("round-trips a value per scope", async () => {
+      const transport = make();
+      await transport.settingsSet("app", "ui.panes", { vertical: [20, 30, 50] });
+      await transport.settingsSet("account:1", "ui.panes", [1]);
+      expect(await transport.settingsGet("app", "ui.panes")).toEqual({ vertical: [20, 30, 50] });
+      expect(await transport.settingsGet("account:1", "ui.panes")).toEqual([1]);
+      expect(await transport.settingsGet("account:2", "ui.panes")).toBeNull();
+    });
+
+    it("emits SettingChanged after a write, until unsubscribed", async () => {
+      const transport = make();
+      const listener = vi.fn();
+      const stop = transport.onEvent(listener);
+      await transport.settingsSet("app", "ui.theme", { theme: "dark" });
+      expect(listener).toHaveBeenCalledWith({
+        kind: "SettingChanged",
+        scope: "app",
+        key: "ui.theme",
+      });
+      stop();
+      await transport.settingsSet("app", "ui.theme", { theme: "light" });
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it("rejects bad keys and oversize values as InvalidInput", async () => {
+      const transport = make();
+      const invalid = { error: { kind: "InvalidInput" } };
+      await expect(transport.settingsGet("app", "UI/tabs")).rejects.toMatchObject(invalid);
+      await expect(
+        transport.settingsSet("app", "ui.tabs", "x".repeat(300_000)),
+      ).rejects.toBeInstanceOf(CoreRequestError);
+      expect(await transport.settingsGet("app", "ui.tabs")).toBeNull();
+    });
+  });
+
+  describe(`${name}: folders and views`, () => {
+    it("lists one root per account with every folder and message below", async () => {
+      const roots = await make().listFolders();
+      expect(roots.map((r) => r.name)).toEqual(["Work", "Personal"]);
+      const folders = flatten(roots).filter((node) => node.parent_id !== null);
+      expect(folders).toHaveLength(14);
+      expect(folders.reduce((sum, f) => sum + f.total_count, 0)).toBe(DEMO_MESSAGE_COUNT);
+    });
+
+    it("opens a folder view whose count matches the folder, newest first", async () => {
+      const transport = make();
+      const inbox = await inboxOf(transport, "Work");
+      const handle = await transport.openView({ kind: "Folder", value: inbox.id }, newestFirst);
+      expect(await transport.viewCount(handle)).toBe(inbox.total_count);
+      const window = await transport.viewWindow(handle, 0, 50);
+      expect(window).toMatchObject({ offset: 0, total: inbox.total_count });
+      expect(window.rows).toHaveLength(50);
+      const dates = window.rows.map(dateOf);
+      expect(dates).toEqual([...dates].sort((a, b) => b - a));
+    });
+
+    it("collapses threads in a threaded view", async () => {
+      const transport = make();
+      const spec = { kind: "Folder", value: (await inboxOf(transport, "Work")).id } as const;
+      const flat = await transport.viewCount(await transport.openView(spec, newestFirst));
+      const threaded = await transport.openView(spec, { ...newestFirst, grouping: "Threaded" });
+      const { rows } = await transport.viewWindow(threaded, 0, flat);
+      expect(rows.length).toBeLessThan(flat);
+      const counted = rows.reduce(
+        (sum, row) => sum + (row.kind === "Thread" ? row.message_count : 0),
+        0,
+      );
+      expect(counted).toBe(flat);
+    });
+
+    it("rejects a closed view as InvalidInput", async () => {
+      const transport = make();
+      const handle = await transport.openView({ kind: "Unread" }, newestFirst);
+      await transport.closeView(handle);
+      await expect(transport.viewCount(handle)).rejects.toMatchObject({
+        error: { kind: "InvalidInput" },
+      });
+    });
+  });
+
+  describe(`${name}: events`, () => {
+    it("delivers emitted events to every listener", () => {
+      const transport = make();
+      const [first, second] = [vi.fn(), vi.fn()];
+      transport.onEvent(first);
+      transport.onEvent(second);
+      transport.emit({ kind: "MessagesChanged", view_ids: [3] });
+      expect(first).toHaveBeenCalledWith({ kind: "MessagesChanged", view_ids: [3] });
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+  });
+}
+
+transportContract("MockTransport", () => createMockTransport());
+
+describe("MockTransport in browser mode", () => {
+  it("keeps settings across a reload through localStorage", async () => {
+    localStorage.clear();
+    await createMockTransport({ persistSettings: true }).settingsSet("app", "ui.theme", {
+      theme: "dark",
+    });
+    const reloaded = createMockTransport({ persistSettings: true });
+    expect(await reloaded.settingsGet("app", "ui.theme")).toEqual({ theme: "dark" });
+    expect(await createMockTransport().settingsGet("app", "ui.theme")).toBeNull();
+  });
+});

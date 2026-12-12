@@ -123,7 +123,7 @@ feature follows.
   - Export the types with `tauri_specta::Builder::typ::<T>()`.
 
   **Check:** `cargo nextest run -p mrv-types views` (insta JSON snapshots) and `just bindings`.
-- [ ] **3.1.5 Grow the `Transport`.**
+- [x] **3.1.5 Grow the `Transport`.**
   - `shared/core-client/transport.ts` adds `settingsGet`, `settingsSet`, `onEvent(listener) => Unsubscribe`, `listFolders`, `openView`, `viewWindow`, `viewCount`, `closeView`.
   - `shared/core-client/demo/demo-mail.fixtures.ts`: 2 accounts, 14 folders, 2,000 messages generated from a fixed seed, with threads, typed with the bindings.
   - `demo/demo-mail-source.ts` serves folders and views from those fixtures. `demo/demo-view.logic.ts` sorts and threads in memory for `Unthreaded` and `Threaded`.
