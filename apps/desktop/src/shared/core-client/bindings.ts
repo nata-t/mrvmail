@@ -25,6 +25,8 @@ export const events = {
 };
 
 /* Types */
+export type AccountId = number;
+
 /**
  *  What a failed command returns to the UI. The core-client exposes it as the
  *  `CoreError` union.
@@ -48,7 +50,7 @@ export type CommandErrorKind =
  *  [`CoreEvent`] as the webview receives it. It mirrors the core's enum so
  *  that mrv-core needs no Tauri types; `kind` names the variant.
  */
-export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; scope: string; key: string };
+export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; scope: string; key: string } | { kind: "MessagesChanged"; view_ids: ViewHandle[] } | { kind: "FolderCountsChanged"; folder_ids: FolderId[] };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {
@@ -58,7 +60,137 @@ export type CoreInfo = {
 	db_size_bytes: number,
 };
 
+export type FolderId = number;
+
+/**  One folder and its subfolders, as the sidebar draws them. */
+export type FolderNode = {
+	id: FolderId,
+	account_id: AccountId,
+	parent_id: FolderId | null,
+	name: string,
+	/**  `nsMsgFolderFlags` bits, such as Inbox `0x1000` and Trash `0x100`. */
+	flags: number,
+	total_count: number,
+	unread_count: number,
+	children: FolderNode[],
+};
+
+/**
+ *  The heading of a group: a date bucket such as `today`, a year, or the
+ *  shared subject, sender or recipients.
+ */
+export type GroupHeaderRow = {
+	key: string,
+	message_count: number,
+};
+
+/**
+ *  `nsILiveView::Grouping`. `GroupedBySort` only works with `Date`,
+ *  `Subject`, `Sender` and `Recipients`.
+ */
+export type Grouping = "Unthreaded" | "Threaded" | "GroupedBySort";
+
+export type MessageId = number;
+
+/**  What the message list needs to draw one message. */
+export type MessageRow = {
+	id: MessageId,
+	thread_id: ThreadId | null,
+	/**  Unix milliseconds. */
+	date: number,
+	sender: string | null,
+	sender_name: string | null,
+	recipients: string | null,
+	subject: string | null,
+	snippet: string | null,
+	/**  `nsMsgMessageFlags` bits: read `0x1`, replied `0x2`, starred `0x4`. */
+	flags: number,
+	has_attachments: boolean,
+};
+
+/**  `nsILiveView::SortColumn`. */
+export type SortColumn = "Date" | "Subject" | "Sender" | "Recipients" | 
+/**  Unread first when ascending. */
+"ReadFlag" | 
+/**  Starred first when ascending. */
+"MarkedFlag";
+
+export type ThreadId = number;
+
+/**  A thread in a threaded view, drawn from its newest message. */
+export type ThreadRow = {
+	thread_id: ThreadId,
+	newest: MessageRow,
+	message_count: number,
+	unread_count: number,
+	expanded: boolean,
+};
+
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
+
+/**
+ *  An open view in the core. The UI asks for windows of rows through it and
+ *  closes it when the list unmounts.
+ */
+export type ViewHandle = number;
+
+/**
+ *  How a view orders and groups its rows. The defaults are Panorama's
+ *  (`LiveView.h`): newest first, not threaded.
+ */
+export type ViewOptions = {
+	sort: SortColumn,
+	descending: boolean,
+	grouping: Grouping,
+};
+
+/**
+ *  One row of a view's window. Row types only travel from the core to the
+ *  UI, so they are `Serialize` only: that keeps one TypeScript type per row
+ *  instead of separate read and write shapes.
+ */
+export type ViewRow = {
+	kind: "Message",
+} & MessageRow | 
+/**  A thread collapsed to its newest message (threaded views). */
+{
+	kind: "Thread",
+} & ThreadRow | 
+/**  The heading above a group (grouped views). */
+{
+	kind: "GroupHeader",
+} & GroupHeaderRow;
+
+/**
+ *  Which messages a view shows: one variant per `LiveView::InitWith*` in
+ *  Thunderbird's Panorama (`TB/mailnews/db/panorama/src/LiveView.cpp`).
+ *  Phase 4 implements it; Phase 3's demo source fakes it.
+ */
+export type ViewSpec = 
+/**  One folder (`initWithFolder`). */
+{ kind: "Folder"; value: FolderId } | 
+/**  Several folders at once, such as a unified inbox (`initWithFolders`). */
+{ kind: "Folders"; value: FolderId[] } | 
+/**  Messages with one tag, by tag key (`initWithTag`). */
+{ kind: "Tag"; value: string } | 
+/**  Every unread message (`initWithUnreadMessages`). */
+{ kind: "Unread" } | 
+/**  Every starred message (`initWithFlaggedMessages`). */
+{ kind: "Flagged" } | 
+/**  Messages dated in `[start, end)`, Unix milliseconds (`initWithDateRange`). */
+{ kind: "DateRange"; value: {
+	start: number,
+	end: number,
+} } | 
+/**  One conversation, always oldest first (`initWithConversation`). */
+{ kind: "Thread"; value: ThreadId };
+
+/**  A slice of a view: `rows` start at `offset`, out of `total` rows. */
+export type ViewWindow = {
+	offset: number,
+	rows: ViewRow[],
+	total: number,
+};
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

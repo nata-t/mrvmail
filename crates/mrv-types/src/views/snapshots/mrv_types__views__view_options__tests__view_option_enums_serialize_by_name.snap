@@ -1,0 +1,21 @@
+---
+source: crates/mrv-types/src/views/view_options.rs
+expression: "([SortColumn::Date, SortColumn::Subject, SortColumn::Sender],\n[SortColumn::Recipients, SortColumn::ReadFlag, SortColumn::MarkedFlag],\n[Grouping::Unthreaded, Grouping::Threaded, Grouping::GroupedBySort],)"
+---
+[
+  [
+    "Date",
+    "Subject",
+    "Sender"
+  ],
+  [
+    "Recipients",
+    "ReadFlag",
+    "MarkedFlag"
+  ],
+  [
+    "Unthreaded",
+    "Threaded",
+    "GroupedBySort"
+  ]
+]

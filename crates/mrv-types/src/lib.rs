@@ -3,6 +3,11 @@
 
 mod ids;
 mod version;
+mod views;
 
 pub use ids::{AccountId, FolderId, JobId, MessageId, ThreadId};
 pub use version::CORE_VERSION;
+pub use views::{
+    FolderNode, GroupHeaderRow, Grouping, MessageRow, SortColumn, ThreadRow, ViewHandle,
+    ViewOptions, ViewRow, ViewSpec, ViewWindow,
+};

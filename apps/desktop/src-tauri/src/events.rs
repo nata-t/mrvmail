@@ -1,4 +1,5 @@
 use mrv_core::CoreEvent;
+use mrv_types::{FolderId, ViewHandle};
 use serde::Serialize;
 use tauri::AppHandle;
 use tauri_specta::Event;
@@ -12,6 +13,8 @@ use tokio::sync::broadcast::{Receiver, error::RecvError};
 pub enum CoreEventPayload {
     Started,
     SettingChanged { scope: String, key: String },
+    MessagesChanged { view_ids: Vec<ViewHandle> },
+    FolderCountsChanged { folder_ids: Vec<FolderId> },
 }
 
 impl From<CoreEvent> for CoreEventPayload {
@@ -19,6 +22,10 @@ impl From<CoreEvent> for CoreEventPayload {
         match event {
             CoreEvent::Started => Self::Started,
             CoreEvent::SettingChanged { scope, key } => Self::SettingChanged { scope, key },
+            CoreEvent::MessagesChanged { view_ids } => Self::MessagesChanged { view_ids },
+            CoreEvent::FolderCountsChanged { folder_ids } => {
+                Self::FolderCountsChanged { folder_ids }
+            }
         }
     }
 }
@@ -66,5 +73,13 @@ mod tests {
         );
         let started = serde_json::to_value(CoreEventPayload::from(CoreEvent::Started)).unwrap();
         assert_eq!(started, serde_json::json!({ "kind": "Started" }));
+        let changed = CoreEvent::MessagesChanged {
+            view_ids: vec![ViewHandle(2)],
+        };
+        let json = serde_json::to_value(CoreEventPayload::from(changed)).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({ "kind": "MessagesChanged", "view_ids": [2] })
+        );
     }
 }

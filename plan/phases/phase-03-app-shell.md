@@ -113,7 +113,7 @@ feature follows.
   - `src-tauri/src/events.rs`: `CoreEventPayload` (`#[serde(tag = "kind")]`, `tauri_specta::Event`) mirrors `CoreEvent`. A task reads `core.events()` and emits each event to the webview.
 
   **Check:** `just bindings` writes `settingsGet`, `settingsSet` and the `CoreEventPayload` type.
-- [ ] **3.1.4 Define the view contract in `mrv-types`.** Phase 4 implements it;
+- [x] **3.1.4 Define the view contract in `mrv-types`.** Phase 4 implements it;
   defining it now means demo fixtures are typed by the real bindings.
   - `crates/mrv-types/src/views/view_spec.rs`: `enum ViewSpec { Folder(FolderId), Folders(Vec<FolderId>), Tag(String), Unread, Flagged, DateRange { start, end }, Thread(ThreadId) }`, one variant per `LiveView::InitWith*` in `TB/mailnews/db/panorama/src/LiveView.cpp`.
   - `view_options.rs`: `ViewOptions { sort: SortColumn, descending: bool, grouping: Grouping }`. `SortColumn` and `Grouping` copy the enums in `TB/mailnews/db/panorama/public/nsILiveView.idl`.

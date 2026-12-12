@@ -1,0 +1,38 @@
+---
+source: crates/mrv-types/src/views/view_spec.rs
+expression: "vec![ViewSpec::Folder(FolderId(3)),\nViewSpec::Folders(vec![FolderId(3), FolderId(9)]),\nViewSpec::Tag(\"$label1\".into()), ViewSpec::Unread, ViewSpec::Flagged,\nViewSpec::DateRange { start: 0, end: 86_400_000 },\nViewSpec::Thread(ThreadId(5)),]"
+---
+[
+  {
+    "kind": "Folder",
+    "value": 3
+  },
+  {
+    "kind": "Folders",
+    "value": [
+      3,
+      9
+    ]
+  },
+  {
+    "kind": "Tag",
+    "value": "$label1"
+  },
+  {
+    "kind": "Unread"
+  },
+  {
+    "kind": "Flagged"
+  },
+  {
+    "kind": "DateRange",
+    "value": {
+      "start": 0,
+      "end": 86400000
+    }
+  },
+  {
+    "kind": "Thread",
+    "value": 5
+  }
+]

@@ -1,0 +1,25 @@
+---
+source: crates/mrv-types/src/views/folder_node.rs
+expression: inbox
+---
+{
+  "id": 1,
+  "account_id": 1,
+  "parent_id": null,
+  "name": "Inbox",
+  "flags": 4096,
+  "total_count": 4,
+  "unread_count": 1,
+  "children": [
+    {
+      "id": 2,
+      "account_id": 1,
+      "parent_id": 1,
+      "name": "Receipts",
+      "flags": 0,
+      "total_count": 4,
+      "unread_count": 1,
+      "children": []
+    }
+  ]
+}

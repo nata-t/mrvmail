@@ -1,0 +1,9 @@
+---
+source: crates/mrv-types/src/views/view_options.rs
+expression: "ViewOptions::default()"
+---
+{
+  "sort": "Date",
+  "descending": true,
+  "grouping": "Unthreaded"
+}

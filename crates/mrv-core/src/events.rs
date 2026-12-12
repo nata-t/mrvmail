@@ -1,3 +1,4 @@
+use mrv_types::{FolderId, ViewHandle};
 use serde::Serialize;
 use tokio::sync::broadcast;
 
@@ -11,6 +12,16 @@ pub enum CoreEvent {
     SettingChanged {
         scope: String,
         key: String,
+    },
+    /// Rows changed in these open views. Live views emit it from Phase 4.6;
+    /// until then only tests and the demo transport send it.
+    MessagesChanged {
+        view_ids: Vec<ViewHandle>,
+    },
+    /// Total or unread counts changed for these folders. Emitted from
+    /// Phase 4.6, like `MessagesChanged`.
+    FolderCountsChanged {
+        folder_ids: Vec<FolderId>,
     },
 }
 

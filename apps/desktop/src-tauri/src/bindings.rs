@@ -14,7 +14,18 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::settings::commands::settings_set,
         ])
         .events(collect_events![crate::events::CoreEventPayload])
+        // The view contract (3.1.4): no command uses it until Phase 4.6, but
+        // the demo fixtures are typed with it now.
+        .typ::<mrv_types::ViewSpec>()
+        .typ::<mrv_types::ViewOptions>()
+        .typ::<mrv_types::ViewHandle>()
+        .typ::<mrv_types::ViewWindow>()
+        .typ::<mrv_types::FolderNode>()
         .error_handling(ErrorHandlingMode::Result)
+        // One TypeScript type per Rust type. Phase mode splits every type with
+        // an `Option` field into `_Serialize` and `_Deserialize` shapes; none of
+        // our types use directional serde attributes, so the split adds nothing.
+        .disable_serde_phases()
         // Byte counts and row IDs stay far below 2^53, so a JS number holds them exactly.
         .dangerously_cast_bigints_to_number()
 }

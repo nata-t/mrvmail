@@ -1,0 +1,47 @@
+---
+source: crates/mrv-types/src/views/view_row_tests.rs
+expression: window
+---
+{
+  "offset": 200,
+  "rows": [
+    {
+      "kind": "GroupHeader",
+      "key": "today",
+      "message_count": 2
+    },
+    {
+      "kind": "Message",
+      "id": 7,
+      "thread_id": 1,
+      "date": 1765000000000,
+      "sender": "ada@example.com",
+      "sender_name": "Ada Lovelace",
+      "recipients": "me@example.com",
+      "subject": "Notes on the engine",
+      "snippet": "Here are my notes",
+      "flags": 1,
+      "has_attachments": true
+    },
+    {
+      "kind": "Thread",
+      "thread_id": 1,
+      "newest": {
+        "id": 8,
+        "thread_id": 1,
+        "date": 1765000000000,
+        "sender": "ada@example.com",
+        "sender_name": "Ada Lovelace",
+        "recipients": "me@example.com",
+        "subject": "Notes on the engine",
+        "snippet": "Here are my notes",
+        "flags": 1,
+        "has_attachments": true
+      },
+      "message_count": 3,
+      "unread_count": 1,
+      "expanded": false
+    }
+  ],
+  "total": 2000
+}
