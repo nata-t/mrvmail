@@ -179,7 +179,7 @@ resizable panes whose sizes survive restarts.
   **Check:** a test moves a
   divider, remounts, and gets the same sizes (ported
   `test_message_pane_width_persistence` and `…_height_persistence`).
-- [ ] **3.2.4 Add pane toggles.** `three-pane/pane-actions.ts` exports
+- [x] **3.2.4 Add pane toggles.** `three-pane/pane-actions.ts` exports
   `toggleSidebar`, `toggleReader` and `cycleLayoutMode`. Visibility is per mail
   tab (`restoreState` in `about3Pane.js`); sizes are global. Keys are bound in
   3.6.4. **Check:** a component test hides and shows the reader.
