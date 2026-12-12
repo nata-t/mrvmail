@@ -82,7 +82,7 @@ CREATE TABLE settings (scope TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NU
   PRIMARY KEY(scope, key));                            -- scope: 'app' | 'account:<id>' | 'identity:<id>'
 ```
 
-Keys written in this phase (scope `app`): `ui.tabs`, `ui.panes`, `ui.sidebar`,
+Keys written in this phase (scope `app`): `ui.tabs`, `ui.panes` (`{ sidebarWidth, listWidth, listHeight }` in pixels), `ui.sidebar`,
 `ui.theme`.
 
 ## Sub-phases and steps
@@ -169,11 +169,14 @@ resizable panes whose sizes survive restarts.
 
   **Check:** `three-pane.logic.test.ts` covers each mode with each pane hidden.
   **Design refs:** `reader-split`, `app-frame`.
-- [ ] **3.2.3 Persist pane sizes.** `three-pane/use-pane-sizes.ts` reads and
-  writes `ui.panes` (`{ vertical: number[], horizontal: number[] }`) through
-  `useSetting`, debounced 300 ms after `onLayout`. Minimum sizes come from
-  `--sidebar-width`, `--list-min-width` and `--reader-min-width`. A
-  `ResizeObserver` turns pixels into percentages. **Check:** a test moves a
+- [x] **3.2.3 Persist pane sizes.** `three-pane/use-pane-sizes.ts` reads and
+  writes `ui.panes` (`{ sidebarWidth, listWidth, listHeight }`, in pixels,
+  `null` for the default) through `useSetting`, debounced 300 ms after a
+  layout change the user made (`onLayoutChanged` with `isUserInteraction`), as
+  Thunderbird saves on `splitter-resized`. Minimum sizes come from
+  `--sidebar-width`, `--list-min-width`, `--reader-min-width` and
+  `--pane-min-height`; react-resizable-panels 4 takes pixel sizes directly.
+  **Check:** a test moves a
   divider, remounts, and gets the same sizes (ported
   `test_message_pane_width_persistence` and `…_height_persistence`).
 - [ ] **3.2.4 Add pane toggles.** `three-pane/pane-actions.ts` exports

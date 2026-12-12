@@ -37,4 +37,5 @@ function ResizableHandle({ className, ...props }: ResizablePrimitive.SeparatorPr
 }
 // ANCHOR_END: resizable_handle
 
+export type { PanelImperativeHandle } from "react-resizable-panels";
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup };
