@@ -147,7 +147,7 @@ feature follows.
   warning, never a crash (`test_bad_session_file_simple`). `setValue` updates
   the cache first, then calls `settingsSet`. **Check:** `use-setting.test.tsx`
   (valid, invalid, missing, optimistic write).
-- [ ] **3.1.8 Commit.** `feat(core-client): settings commands, core events and view contract`.
+- [x] **3.1.8 Commit.** `feat(core-client): settings commands, core events and view contract`.
 
 ### 3.2 Layout and resizable panes
 
