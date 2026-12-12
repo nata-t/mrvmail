@@ -22,8 +22,10 @@ fi
 web=$(grep -E '^apps/desktop/[^/].*\.(ts|tsx|js)$' <<<"$staged" | grep -v '^apps/desktop/src-tauri/' | sed 's|^apps/desktop/||' || true)
 if [ -n "$web" ]; then
   echo "pre-commit: eslint, prettier and tsc"
+  # --no-warn-ignored: generated files such as bindings.ts are ignored on
+  # purpose, and naming one here must not count as a warning.
   # shellcheck disable=SC2086 # one argument per file
-  (cd apps/desktop && pnpm exec eslint --max-warnings 0 $web && pnpm exec prettier --check $web && pnpm typecheck)
+  (cd apps/desktop && pnpm exec eslint --max-warnings 0 --no-warn-ignored $web && pnpm exec prettier --check $web && pnpm typecheck)
 fi
 
 echo "pre-commit: file sizes"
