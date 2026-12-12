@@ -184,7 +184,7 @@ resizable panes whose sizes survive restarts.
   tab (`restoreState` in `about3Pane.js`); sizes are global. Keys are bound in
   3.6.4. **Check:** a component test hides and shows the reader.
   **Design refs:** `reader-split`.
-- [ ] **3.2.5 Commit.** `feat(app-shell): window frame and resizable three-pane layout`.
+- [x] **3.2.5 Commit.** `feat(app-shell): window frame and resizable three-pane layout`.
 
 ### 3.3 Sidebar with demo data
 
