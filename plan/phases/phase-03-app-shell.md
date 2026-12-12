@@ -132,7 +132,7 @@ feature follows.
   - `core-error.ts`: the `CoreError` union and `toCoreError(unknown)`.
 
   **Check:** `shared/core-client/transport.contract.test.ts` runs one suite against `MockTransport`.
-- [ ] **3.1.6 Add query keys, the event hook and invalidation rules.**
+- [x] **3.1.6 Add query keys, the event hook and invalidation rules.**
   - `shared/core-client/query/query-keys.ts`: `defineQueryKeys("settings", { value: (scope, key) => [...] })` returns typed key builders.
   - `query/query-client.ts`: `createQueryClient()` with `staleTime: Infinity`, because core events, not timers, mark data stale.
   - `events/use-core-event.ts`: `useCoreEvent(kind, handler)`.

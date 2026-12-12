@@ -3,6 +3,7 @@ import { render, type RenderResult } from "@testing-library/react";
 import type { ReactElement } from "react";
 
 import {
+  CoreEventBridge,
   createMockTransport,
   createQueryClient,
   TransportProvider,
@@ -16,7 +17,10 @@ export function renderWithCore(
 ): RenderResult {
   return render(
     <TransportProvider transport={transport}>
-      <QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>
+      <QueryClientProvider client={createQueryClient()}>
+        <CoreEventBridge />
+        {ui}
+      </QueryClientProvider>
     </TransportProvider>,
   );
 }

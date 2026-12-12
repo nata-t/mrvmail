@@ -16,6 +16,14 @@ export type {
 } from "./bindings";
 export { CoreRequestError, toCoreError, type CoreError } from "./core-error";
 export { createTransport } from "./create-transport";
+export { CoreEventBridge } from "./events/core-event-bridge";
+export {
+  registerInvalidation,
+  type CoreEventKind,
+  type CoreEventOf,
+  type InvalidationRule,
+} from "./events/invalidation-registry";
+export { useCoreEvent } from "./events/use-core-event";
 export { FolderFlag, hasFlag, MessageFlag } from "./mail-flags";
 export { defaultMockFixtures, mockCoreInfo, type MockFixtures } from "./mock-fixtures";
 export {
@@ -23,6 +31,8 @@ export {
   type MockTransport,
   type MockTransportOptions,
 } from "./mock-transport";
-export { createQueryClient } from "./query-client";
+export { createQueryClient } from "./query/query-client";
+export { defineQueryKeys, type QueryKeys } from "./query/query-keys";
+export { settingsKeys } from "./settings/settings.queries";
 export type { JsonValue, SettingScope, Transport, Unsubscribe } from "./transport";
 export { TransportProvider, useTransport } from "./transport-context";
