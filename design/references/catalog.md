@@ -320,6 +320,7 @@ Tokens used: filled in 2.2.
 
 Accepted differences:
 - `Card` (2.6.5): no capture shows a card in the window itself, so it takes the sidebar notice card in `inbox-list__snippets__light__01`, as `Alert` does: `--surface-raised`, 1px `--border-subtle`, `--radius-md` 9, padding 12 (`sm`) or 16, a medium title and `--text-muted` description. Measured in Chrome: the `sm` card and the alert agree on radius, edge, fill, padding and title weight. The footer's top line is `--border-subtle` with no fill (shadcn's tinted footer has no reference). The window layout itself is checked when it is built (Phase 3).
+- Title-bar strip (3.2.1, `features/app-shell/`): no capture shows an in-app title bar or tabs (Notion Mail has neither, and the window keeps its system decorations). The strip that holds the tab bar is derived from Page 2's chrome: `--sidebar` fill and a 1px `--border-subtle` bottom edge against the `--background` canvas. Its height comes from the tab bar (3.5.3).
 
 Missing states: dark theme (`missing-reference`)
 

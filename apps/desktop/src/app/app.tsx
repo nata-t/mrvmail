@@ -1,5 +1,6 @@
-// design-ref: app-frame | U4 fig:Ml8zBe:1:132 (page canvas and column only, Phase 1)
+// design-ref: app-frame | U4 fig:Ml8zBe:1:132 (page canvas and column only, Phase 1); the frame itself is AppShell
 import { Providers } from "@/app/providers";
+import { AppShell } from "@/features/app-shell";
 import { AppStatus } from "@/features/app-status";
 import { DesignPreview, wantsDesignPreview } from "@/features/design-preview";
 import { Button, Icon } from "@/shared/design-system";
@@ -27,12 +28,13 @@ export function App() {
       {showPreview ? (
         <DesignPreview />
       ) : (
-        <main className="min-h-screen bg-background text-foreground">
+        <AppShell>
+          {/* The status card moves to Settings → About in 3.7.5; tabs fill the host from 3.5. */}
           <div className="mx-auto max-w-3xl px-6 pt-16">
             <AppStatus />
           </div>
           {import.meta.env.DEV && <DevPreviewButton />}
-        </main>
+        </AppShell>
       )}
     </Providers>
   );

@@ -154,7 +154,7 @@ feature follows.
 **Outcome:** The window has its frame, and the mail layout has three
 resizable panes whose sizes survive restarts.
 
-- [ ] **3.2.1 Create `features/app-shell/`** in the standard feature layout.
+- [x] **3.2.1 Create `features/app-shell/`** in the standard feature layout.
   `app-shell.tsx` renders the title-bar area, the tab bar slot and the tab
   host slot. `app/app.tsx` renders `<AppShell/>`; the Phase 1 status card moves
   to the About settings page in 3.7.5. **Check:** component test renders both
