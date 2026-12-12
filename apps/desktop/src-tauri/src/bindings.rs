@@ -1,15 +1,19 @@
 use std::path::PathBuf;
 
 use specta_typescript::Typescript;
-use tauri_specta::{Builder, ErrorHandlingMode, collect_commands};
+use tauri_specta::{Builder, ErrorHandlingMode, collect_commands, collect_events};
 
-/// Every command the webview may call. `bindings.ts` is generated from this.
+/// Every command the webview may call, and every event it hears.
+/// `bindings.ts` is generated from this.
 pub fn builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
         // Commands are listed by path: Tauri finds their generated helpers next to them.
         .commands(collect_commands![
-            crate::features::app_info::commands::core_info
+            crate::features::app_info::commands::core_info,
+            crate::features::settings::commands::settings_get,
+            crate::features::settings::commands::settings_set,
         ])
+        .events(collect_events![crate::events::CoreEventPayload])
         .error_handling(ErrorHandlingMode::Result)
         // Byte counts and row IDs stay far below 2^53, so a JS number holds them exactly.
         .dangerously_cast_bigints_to_number()

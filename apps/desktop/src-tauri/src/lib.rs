@@ -5,6 +5,7 @@
 mod bindings;
 mod core_state;
 mod error;
+mod events;
 mod features;
 
 pub use bindings::export_bindings;
@@ -28,7 +29,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .invoke_handler(specta.invoke_handler())
         .setup(move |app| {
             specta.mount_events(app);
-            core_state::open_core(app)
+            core_state::open_core(app)?;
+            let core = app.state::<CoreState>();
+            events::forward_core_events(app.handle().clone(), core.0.events().subscribe());
+            Ok(())
         })
         .build(tauri::generate_context!())?;
     app.run(|handle, event| {

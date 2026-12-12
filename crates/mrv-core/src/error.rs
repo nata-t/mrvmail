@@ -17,6 +17,9 @@ pub enum CoreError {
     #[error("could not start logging: {0}")]
     Logging(String),
 
+    #[error("`{0}` is not a valid setting scope")]
+    InvalidSettingScope(String),
+
     #[error("`{0}` is not a valid setting key")]
     InvalidSettingKey(String),
 

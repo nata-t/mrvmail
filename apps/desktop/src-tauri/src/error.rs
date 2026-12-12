@@ -1,18 +1,60 @@
+use mrv_core::CoreError;
 use serde::Serialize;
+
+/// What kind of failure a command hit, so the UI can react without parsing
+/// the message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
+pub enum CommandErrorKind {
+    /// The arguments were wrong: a bad setting key or scope, a value too large.
+    InvalidInput,
+    /// Something failed inside the core, such as a database error.
+    Internal,
+}
 
 /// What a failed command returns to the UI. The core-client exposes it as the
 /// `CoreError` union.
 #[derive(Debug, Serialize, specta::Type)]
-#[serde(tag = "kind")]
-pub enum CommandError {
-    Core { message: String },
+pub struct CommandError {
+    pub kind: CommandErrorKind,
+    pub message: String,
 }
 
-impl From<mrv_core::CoreError> for CommandError {
-    fn from(error: mrv_core::CoreError) -> Self {
-        tracing::warn!(%error, "command failed");
-        Self::Core {
+impl From<CoreError> for CommandError {
+    fn from(error: CoreError) -> Self {
+        let kind = match error {
+            CoreError::InvalidSettingScope(_)
+            | CoreError::InvalidSettingKey(_)
+            | CoreError::SettingTooLarge { .. } => CommandErrorKind::InvalidInput,
+            CoreError::Store(_) | CoreError::DataDir { .. } | CoreError::Logging(_) => {
+                CommandErrorKind::Internal
+            }
+        };
+        tracing::warn!(%error, ?kind, "command failed");
+        Self {
+            kind,
             message: error.to_string(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bad_arguments_are_invalid_input() {
+        let error = CommandError::from(CoreError::InvalidSettingKey("UI".into()));
+        assert_eq!(error.kind, CommandErrorKind::InvalidInput);
+        assert_eq!(error.message, "`UI` is not a valid setting key");
+    }
+
+    #[test]
+    fn core_failures_are_internal() {
+        let error = CommandError::from(CoreError::Logging("no disk".into()));
+        let json = serde_json::to_value(&error).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({ "kind": "Internal", "message": "could not start logging: no disk" })
+        );
     }
 }

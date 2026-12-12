@@ -4,11 +4,24 @@
 
 import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 import type { InvokeOptions } from "@tauri-apps/api/core";
+import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
 	/**  Version, data folder, schema version and database size for the status card. */
 	coreInfo: (options?: InvokeOptions) => typedError<CoreInfo, CommandError>(__TAURI_INVOKE("core_info", undefined, options)),
+	/**
+	 *  One setting's JSON value, or `null` if it was never set. `scope` is `app`
+	 *  or `account:<id>`; `key` is dotted lowercase, such as `ui.tabs`.
+	 */
+	settingsGet: (scope: string, key: string, options?: InvokeOptions) => typedError<Value | null, CommandError>(__TAURI_INVOKE("settings_get", { scope, key }, options)),
+	/**  Stores one setting. The core then emits `SettingChanged`. */
+	settingsSet: (scope: string, key: string, value: Value, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("settings_set", { scope, key, value }, options)),
+};
+
+/** Events */
+export const events = {
+	coreEventPayload: makeEvent<CoreEventPayload, CoreEventPayload>("core-event-payload"),
 };
 
 /* Types */
@@ -16,7 +29,26 @@ export const commands = {
  *  What a failed command returns to the UI. The core-client exposes it as the
  *  `CoreError` union.
  */
-export type CommandError = { kind: "Core"; message: string };
+export type CommandError = {
+	kind: CommandErrorKind,
+	message: string,
+};
+
+/**
+ *  What kind of failure a command hit, so the UI can react without parsing
+ *  the message.
+ */
+export type CommandErrorKind = 
+/**  The arguments were wrong: a bad setting key or scope, a value too large. */
+"InvalidInput" | 
+/**  Something failed inside the core, such as a database error. */
+"Internal";
+
+/**
+ *  [`CoreEvent`] as the webview receives it. It mirrors the core's enum so
+ *  that mrv-core needs no Tauri types; `kind` names the variant.
+ */
+export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; scope: string; key: string };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {
@@ -26,6 +58,8 @@ export type CoreInfo = {
 	db_size_bytes: number,
 };
 
+export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
+
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {
     try {
@@ -34,4 +68,29 @@ async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; dat
         if (e instanceof Error) throw e;
         return { status: "error", error: e as any };
     }
+}
+
+type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
+
+type EventEmitTo<T> = [T] extends [null] ? (target: __TAURI_EVENT.EventTarget | string) => Promise<void> : (target: __TAURI_EVENT.EventTarget | string, payload: T) => Promise<void>;
+
+function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload: TEmit) => unknown, deserialize?: (payload: any) => TListen) {
+    const mapEvent = (cb: __TAURI_EVENT.EventCallback<TListen>) => (event: __TAURI_EVENT.Event<any>) => cb({ ...event, payload: deserialize ? deserialize(event.payload) : event.payload });
+    const mapPayload = (payload: TEmit) => serialize ? serialize(payload) : payload;
+
+    const base = {
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => __TAURI_EVENT.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => __TAURI_EVENT.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    };
+
+    const fn = (target: import("@tauri-apps/api/webview").Webview | import("@tauri-apps/api/window").Window) => ({
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => target.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => target.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    });
+
+    return Object.assign(fn, base);
 }

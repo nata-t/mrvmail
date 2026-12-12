@@ -18,7 +18,8 @@ describe("AppStatus", () => {
 
   it("says so when the core fails", async () => {
     const failing = {
-      coreInfo: () => Promise.reject(new CoreRequestError({ kind: "Core", message: "disk full" })),
+      coreInfo: () =>
+        Promise.reject(new CoreRequestError({ kind: "Internal", message: "disk full" })),
     };
     renderWithCore(<AppStatus />, failing);
     expect(await screen.findByRole("alert")).toHaveTextContent("disk full");

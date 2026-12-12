@@ -105,7 +105,7 @@ feature follows.
   - `Core::settings() -> &SettingsService`.
 
   **Check:** `crates/mrv-core/tests/settings.rs`: set, get, invalid key, oversize value, event emitted.
-- [ ] **3.1.3 Expose settings commands and forward core events.**
+- [x] **3.1.3 Expose settings commands and forward core events.**
   - `src-tauri/src/error.rs`: `CommandError { kind: CommandErrorKind, message: String }` (serde, specta), built from `CoreError`.
   - `src-tauri/src/features/settings/commands.rs`: `settings_get(scope, key)` and `settings_set(scope, key, value)`, each under 15 lines.
   - `src-tauri/src/events.rs`: `CoreEventPayload` (`#[serde(tag = "kind")]`, `tauri_specta::Event`) mirrors `CoreEvent`. A task reads `core.events()` and emits each event to the webview.
