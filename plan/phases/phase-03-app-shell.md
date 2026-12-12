@@ -99,7 +99,7 @@ feature follows.
   - `Store::with_conn(|c| …)` wraps the Phase 1 mutex. Keep `TODO(phase-4.1.2)`.
 
   **Check:** `cargo nextest run -p mrv-store settings` (upsert, missing key, two scopes).
-- [ ] **3.1.2 Add `SettingsService` to `mrv-core`.**
+- [x] **3.1.2 Add `SettingsService` to `mrv-core`.**
   - `crates/mrv-core/src/settings/key.rs`: `SettingKey::parse(&str)` accepts `^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$`, at most 128 bytes.
   - `crates/mrv-core/src/settings/service.rs`: `get(&self, scope, key) -> Result<Option<serde_json::Value>, CoreError>` and `set(&self, scope, key, value)`. `set` rejects values over 256 KiB and emits `CoreEvent::SettingChanged { scope, key }`.
   - `Core::settings() -> &SettingsService`.

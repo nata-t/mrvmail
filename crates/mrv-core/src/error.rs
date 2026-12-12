@@ -16,4 +16,10 @@ pub enum CoreError {
 
     #[error("could not start logging: {0}")]
     Logging(String),
+
+    #[error("`{0}` is not a valid setting key")]
+    InvalidSettingKey(String),
+
+    #[error("the value for setting `{key}` is {bytes} bytes, over the 256 KiB limit")]
+    SettingTooLarge { key: String, bytes: usize },
 }

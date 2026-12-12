@@ -7,6 +7,11 @@ use tokio::sync::broadcast;
 #[serde(tag = "type")]
 pub enum CoreEvent {
     Started,
+    /// A setting was written. `scope` is its stored text: `app` or `account:<id>`.
+    SettingChanged {
+        scope: String,
+        key: String,
+    },
 }
 
 /// Fan-out of [`CoreEvent`]s to any number of listeners. A listener that

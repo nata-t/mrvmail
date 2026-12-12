@@ -8,6 +8,7 @@ mod error;
 mod events;
 mod info;
 mod logging;
+mod settings;
 
 pub use crate::core::Core;
 pub use config::{CoreConfig, DATA_DIR_ENV};
@@ -15,3 +16,5 @@ pub use error::CoreError;
 pub use events::{CoreEvent, EventBus};
 pub use info::CoreInfo;
 pub use logging::{LogGuard, init_logging};
+pub use mrv_store::SettingScope;
+pub use settings::{MAX_SETTING_BYTES, SettingKey, SettingsService};
