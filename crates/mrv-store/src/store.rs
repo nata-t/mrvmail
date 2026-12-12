@@ -54,6 +54,20 @@ impl Store {
         db::read_meta(&self.conn(), key)
     }
 
+    /// Runs `f` with the connection. Repositories take a `&Connection`, so
+    /// callers reach them through this until the writer actor replaces the
+    /// mutex (Phase 4.1.2).
+    ///
+    /// # Errors
+    ///
+    /// Whatever `f` returns.
+    pub fn with_conn<T>(
+        &self,
+        f: impl FnOnce(&Connection) -> Result<T, StoreError>,
+    ) -> Result<T, StoreError> {
+        f(&self.conn())
+    }
+
     /// Size of the main database file in bytes. Recent writes can still sit in
     /// the `-wal` file until a checkpoint, so this is a lower bound.
     ///

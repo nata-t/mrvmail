@@ -6,7 +6,10 @@ use crate::StoreError;
 // ANCHOR: migrations
 /// Every migration, in order. Files are named `PPNN_<name>.sql` (phase, then
 /// sequence) and are never edited once committed: a change is a new file.
-const MIGRATION_LIST: &[M<'static>] = &[M::up(include_str!("../../migrations/0101_app_meta.sql"))];
+const MIGRATION_LIST: &[M<'static>] = &[
+    M::up(include_str!("../../migrations/0101_app_meta.sql")),
+    M::up(include_str!("../../migrations/0301_settings.sql")),
+];
 const MIGRATIONS: Migrations<'static> = Migrations::from_slice(MIGRATION_LIST);
 // ANCHOR_END: migrations
 
@@ -46,18 +49,18 @@ mod tests {
     }
 
     #[test]
-    fn migrate_reaches_version_1() {
+    fn migrate_reaches_the_latest_version() {
         let dir = tempfile::tempdir().unwrap();
         let mut conn = open_database(&dir.path().join("db.sqlite")).unwrap();
-        assert_eq!(migrate(&mut conn).unwrap(), 1);
+        assert_eq!(migrate(&mut conn).unwrap(), 2);
         let tables: i64 = conn
             .query_row(
-                "SELECT count(*) FROM sqlite_master WHERE name = 'app_meta'",
+                "SELECT count(*) FROM sqlite_master WHERE name IN ('app_meta', 'settings')",
                 [],
                 |r| r.get(0),
             )
             .unwrap();
-        assert_eq!(tables, 1);
+        assert_eq!(tables, 2);
     }
 
     #[test]
@@ -65,6 +68,6 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut conn = open_database(&dir.path().join("db.sqlite")).unwrap();
         migrate(&mut conn).unwrap();
-        assert_eq!(migrate(&mut conn).unwrap(), 1);
+        assert_eq!(migrate(&mut conn).unwrap(), 2);
     }
 }

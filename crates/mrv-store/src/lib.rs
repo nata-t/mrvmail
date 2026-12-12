@@ -3,8 +3,10 @@
 
 mod db;
 mod error;
+mod repos;
 mod store;
 
 pub use db::open_database;
 pub use error::StoreError;
+pub use repos::settings::{SettingScope, delete_setting, get_setting, set_setting};
 pub use store::Store;

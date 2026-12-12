@@ -92,10 +92,10 @@ settings, core events and the view contract that Phase 4 implements. Query
 keys, `useCoreEvent` and invalidation rules form the pattern every later
 feature follows.
 
-- [ ] **3.1.1 Add the settings table and repository.**
+- [x] **3.1.1 Add the settings table and repository.**
   - Add `0301_settings.sql` and register it in `src/db/migrate.rs`.
-  - `crates/mrv-store/src/settings/scope.rs`: `enum SettingScope { App, Account(AccountId) }` with `fn as_db_key(&self) -> String` (`app`, `account:<id>`). `Identity` arrives in 6.1.
-  - `crates/mrv-store/src/settings/settings_repo.rs`: `get_setting(conn, &SettingScope, key) -> Result<Option<String>, StoreError>`, `set_setting(conn, scope, key, json)` (upsert), `delete_setting`.
+  - `crates/mrv-store/src/repos/settings/scope.rs`: `enum SettingScope { App, Account(AccountId) }` with `fn as_db_key(&self) -> String` (`app`, `account:<id>`). `Identity` arrives in 6.1.
+  - `crates/mrv-store/src/repos/settings/settings_repo.rs`: `get_setting(conn, &SettingScope, key) -> Result<Option<String>, StoreError>`, `set_setting(conn, scope, key, json)` (upsert), `delete_setting`.
   - `Store::with_conn(|c| …)` wraps the Phase 1 mutex. Keep `TODO(phase-4.1.2)`.
 
   **Check:** `cargo nextest run -p mrv-store settings` (upsert, missing key, two scopes).
@@ -424,7 +424,7 @@ Site: `learn/phase-03/`. Walkthrough topics:
 
 | Test | Location | Covers |
 |---|---|---|
-| Settings repo | `crates/mrv-store/src/settings/settings_repo.rs` | Upsert, scopes, missing keys |
+| Settings repo | `crates/mrv-store/src/repos/settings/settings_repo.rs` | Upsert, scopes, missing keys |
 | Settings service | `crates/mrv-core/tests/settings.rs` | Key validation, size limit, `SettingChanged` |
 | View types | `crates/mrv-types/src/views/*.rs` | JSON shape snapshots |
 | Transport contract | `src/shared/core-client/transport.contract.test.ts` | MockTransport honors the contract |
