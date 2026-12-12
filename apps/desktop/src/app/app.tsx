@@ -2,6 +2,7 @@
 import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { AppStatus } from "@/features/app-status";
+import { defaultPaneLayout, ThreePane } from "@/features/three-pane";
 import { DesignPreview, wantsDesignPreview } from "@/features/design-preview";
 import { Button, Icon } from "@/shared/design-system";
 
@@ -29,10 +30,18 @@ export function App() {
         <DesignPreview />
       ) : (
         <AppShell>
-          {/* The status card moves to Settings → About in 3.7.5; tabs fill the host from 3.5. */}
-          <div className="mx-auto max-w-3xl px-6 pt-16">
-            <AppStatus />
-          </div>
+          {/* Slots fill in 3.3 (sidebar) and 3.4 (list, reader); the status card
+              moves to Settings → About in 3.7.5. */}
+          <ThreePane
+            layout={defaultPaneLayout}
+            sidebar={null}
+            list={null}
+            reader={
+              <div className="mx-auto max-w-3xl px-6 pt-16">
+                <AppStatus />
+              </div>
+            }
+          />
           {import.meta.env.DEV && <DevPreviewButton />}
         </AppShell>
       )}

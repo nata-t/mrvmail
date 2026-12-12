@@ -878,6 +878,8 @@ Tokens used: filled in 2.2.
 
 Accepted differences:
 - The reader's soft shadow onto the list belongs to the reader pane and is built with it (Phase 3); the handle is the line only.
+- Reader shadow (3.2.2, `features/three-pane/`): `--shadow-pane-edge`, an inset shadow on the list's right edge drawn above the rows (`::after`), since gradients are off-limits. Measured in Chrome at 1280, outwards from the line: 246, 248, 250, 251, 253, 253, 254 against the capture's 248, 250, 251, 252, 253, 253 (≤ 2 levels darker next to the line). Dark has no capture, so the token is transparent there and the 1px line carries the split.
+- Resizing the window (3.2.2): the sidebar and the list keep their pixel width and the reader takes the difference (`groupResizeBehavior="preserve-pixel-size"`), as Thunderbird's message pane is `resize-with-window`. Default split 40 / 60 (the capture's 550 / 805).
 - The handle turns `--border-strong` on hover and `--accent` while dragged or focused (derived: the capture is still).
 - Scrollbars (`ScrollArea`, 2.4.6) are derived: no capture shows one. A 6px round `--scrollbar-thumb` thumb inside `--scrollbar-size` 10, floating over the content and shown on hover or scroll.
 

@@ -52,4 +52,5 @@
   --shadow-popover: 0 0 0 1px var(--white-a6); /* command-palette, dropdown-menu edge */
   --shadow-dialog: 0 0 0 1px var(--white-a6); /* composer-full edge */
   --shadow-control: 0 0 0 0 transparent; /* derived: dark buttons rely on their border */
+  --shadow-pane-edge: 0 0 0 0 transparent; /* derived: no dark reader-split capture; the 1px split line carries it */
 }

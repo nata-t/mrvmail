@@ -108,6 +108,7 @@ export const effectRoleTokens = [
   "--shadow-popover",
   "--shadow-dialog",
   "--shadow-control",
+  "--shadow-pane-edge",
 ] as const;
 
 export const typographyTokens = [

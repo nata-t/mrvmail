@@ -159,7 +159,7 @@ resizable panes whose sizes survive restarts.
   host slot. `app/app.tsx` renders `<AppShell/>`; the Phase 1 status card moves
   to the About settings page in 3.7.5. **Check:** component test renders both
   slots. **Design refs:** `app-frame`.
-- [ ] **3.2.2 Create `features/three-pane/`.**
+- [x] **3.2.2 Create `features/three-pane/`.**
   - `three-pane.tsx` uses the shadcn `ResizablePanelGroup` with three panels (sidebar, list, reader) and slots for each.
   - `three-pane.logic.ts`: `panelsFor(layout: PaneLayout)`. `PaneLayout = { mode: "split-vertical" | "split-horizontal" | "full", sidebarVisible, readerVisible }`.
     - `split-vertical` is Notion's split view and Thunderbird's vertical layout.

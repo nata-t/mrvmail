@@ -121,6 +121,7 @@
   --shadow-popover: var(--shadow-popover);
   --shadow-dialog: var(--shadow-dialog);
   --shadow-control: var(--shadow-control);
+  --shadow-pane-edge: var(--shadow-pane-edge);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);

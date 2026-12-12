@@ -50,5 +50,7 @@
   --shadow-popover: 0 8px 32px var(--black-a12); /* composer-toolbar slash menu */
   --shadow-control: 0 1px 3px var(--black-a8); /* list-header "Auto label" button, ≈ 6px fade below */
   --shadow-dialog: 0 16px 48px var(--black-a20); /* composer-full window */
+  /* reader-split__selected__light__01: the reader shades the list ≈ 8px left of the split line, 248 → 255 */
+  --shadow-pane-edge: inset -6px 0 8px -6px var(--black-a8);
   /* ANCHOR_END: semantic_light */
 }
