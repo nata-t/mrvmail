@@ -34,5 +34,6 @@ export {
 export { createQueryClient } from "./query/query-client";
 export { defineQueryKeys, type QueryKeys } from "./query/query-keys";
 export { settingsKeys } from "./settings/settings.queries";
+export { useSetting, type SettingStatus } from "./settings/use-setting";
 export type { JsonValue, SettingScope, Transport, Unsubscribe } from "./transport";
 export { TransportProvider, useTransport } from "./transport-context";

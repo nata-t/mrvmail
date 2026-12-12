@@ -141,7 +141,7 @@ feature follows.
   - First rule: `SettingChanged` invalidates `settingsKeys.value(scope, key)`.
 
   **Check:** a test emits `SettingChanged` through `MockTransport` and sees the query refetch.
-- [ ] **3.1.7 Add `useSetting`.** `shared/core-client/settings/use-setting.ts`:
+- [x] **3.1.7 Add `useSetting`.** `shared/core-client/settings/use-setting.ts`:
   `useSetting(key, schema, fallback)` returns `[value, setValue]`. It parses
   with zod, and a stored value that fails parsing gives the fallback plus a
   warning, never a crash (`test_bad_session_file_simple`). `setValue` updates
