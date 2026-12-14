@@ -363,7 +363,7 @@ list for each open view and serves windows of rows.
 **Outcome:** Imports run as durable jobs with progress, cancel and restart
 recovery. The import dialog drives them.
 
-- [ ] **4.7.1 Build the queue.** Create `crates/mrv-jobs` with `src/queue/`:
+- [x] **4.7.1 Build the queue.** Create `crates/mrv-jobs` with `src/queue/`:
   - `enqueue.rs`;
   - `claim.rs`: `claim_next(now)` is one `UPDATE … RETURNING` on the row picked by `jobs_claim`;
   - `finish.rs`: `complete`; `fail` requeues with `run_after = now + 2^attempts` seconds, up to 5 attempts, then sets `failed`;
