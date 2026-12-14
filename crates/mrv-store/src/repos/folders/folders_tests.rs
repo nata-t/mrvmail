@@ -117,3 +117,26 @@ fn an_account_cannot_hold_two_top_level_folders_with_one_name() {
     };
     assert!(insert_folder(&conn, &again).is_err());
 }
+
+#[test]
+fn recount_counts_locations_and_unread_messages() {
+    let (_dir, conn) = test_db();
+    let account = local_account(&conn);
+    let inbox = folder(&conn, account, None, "Inbox");
+    for flags in [0, 1, 0] {
+        conn.execute(
+            "INSERT INTO messages (account_id, date, received_at, flags) VALUES (?1, 0, 0, ?2)",
+            [account.0, flags],
+        )
+        .unwrap();
+        let id = conn.last_insert_rowid();
+        conn.execute(
+            "INSERT INTO message_locations (message_id, folder_id) VALUES (?1, ?2)",
+            [id, inbox.0],
+        )
+        .unwrap();
+    }
+    recount_folder(&conn, inbox).unwrap();
+    let tree = folder_tree(&conn, account).unwrap();
+    assert_eq!((tree[0].total_count, tree[0].unread_count), (3, 2));
+}

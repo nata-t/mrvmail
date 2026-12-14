@@ -4,7 +4,19 @@ use serde::{Deserialize, Serialize};
 /// serializes as a plain number, so the UI sees `42`, not `{ "0": 42 }`.
 macro_rules! id_type {
     ($name:ident) => {
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, specta::Type)]
+        #[derive(
+            Debug,
+            Clone,
+            Copy,
+            PartialEq,
+            Eq,
+            Hash,
+            PartialOrd,
+            Ord,
+            Serialize,
+            Deserialize,
+            specta::Type,
+        )]
         pub struct $name(pub i64);
     };
 }
@@ -14,6 +26,7 @@ id_type!(FolderId);
 id_type!(MessageId);
 id_type!(ThreadId);
 id_type!(JobId);
+id_type!(TagId);
 
 #[cfg(test)]
 mod tests {

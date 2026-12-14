@@ -2,6 +2,7 @@ pub mod accounts;
 pub mod folders;
 pub mod messages;
 pub mod settings;
+pub mod tags;
 pub mod threads;
 
 /// A migrated database in a temporary directory, for repository tests.

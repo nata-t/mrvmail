@@ -14,12 +14,17 @@ pub use db::open_database;
 pub use error::StoreError;
 pub use read_pool::{READERS, ReadPool, compare_locale, register_locale_collation};
 pub use repos::accounts::{AccountKind, NewAccount, find_local_account, insert_account};
-pub use repos::folders::{NewFolder, folder_tree, insert_folder, set_folder_counts};
+pub use repos::folders::{
+    NewFolder, folder_tree, insert_folder, recount_folder, set_folder_counts,
+};
 pub use repos::messages::{
     BodyState, Location, NewMessage, insert_location, insert_message, insert_references,
     message_ids_in_folder_with_blob,
 };
 pub use repos::settings::{SettingScope, delete_setting, get_setting, set_setting};
-pub use repos::threads::{NewThread, delete_thread, insert_thread, update_thread_stats};
+pub use repos::tags::{default_tag_label, ensure_tag, tag_message};
+pub use repos::threads::{
+    NewThread, delete_thread, insert_thread, set_thread_root, update_thread_stats,
+};
 pub use store::{BLOBS_DIR, Store};
 pub use writer::{WriterHandle, spawn_writer};

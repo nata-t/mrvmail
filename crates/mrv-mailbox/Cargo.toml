@@ -1,0 +1,23 @@
+[package]
+name = "mrv-mailbox"
+description = "Mail in the local store for mrv-core: ingest, folders, threading and live views"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mrv-mime.workspace = true
+mrv-store.workspace = true
+mrv-types.workspace = true
+rayon.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+mrv-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

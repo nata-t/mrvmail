@@ -2,7 +2,7 @@ bitflags::bitflags! {
     // ANCHOR: message_flags
     /// Per-message flags, stored in `messages.flags`. Values from
     /// `TB/mailnews/base/public/nsMsgMessageFlags.idl`.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
     pub struct MessageFlags: u32 {
         const READ = 0x0000_0001;
         const REPLIED = 0x0000_0002;

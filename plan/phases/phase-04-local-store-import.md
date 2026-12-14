@@ -230,7 +230,7 @@ account and emits `CoreEvent::MessagesIngested`.
   `kDefaultFolders` get their folder flags. Returns `Vec<ImportFolder { path,
   name, parent, flags }>`. **Check:** a fixture tree with `Inbox`, `Inbox.sbd/Work`
   and `Trash.msf` gives two folders with the right flags.
-- [ ] **4.4.4 Ingest in `mrv-mailbox`.** Create `crates/mrv-mailbox`.
+- [x] **4.4.4 Ingest in `mrv-mailbox`.** Create `crates/mrv-mailbox`.
   - `src/ingest/prepare.rs`: `prepare_message(raw) -> PreparedMessage` (headers, blob hash, compressed bytes). It runs on a `rayon` pool.
   - `ingest/ingest_batch.rs`: `IngestBatch::commit(&WriterHandle) -> Vec<MessageId>` writes up to 1,000 messages per transaction:
     - `messages`, `message_locations`, `message_references`;

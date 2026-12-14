@@ -3,7 +3,7 @@ bitflags::bitflags! {
     /// Per-folder flags, stored in `folders.flags`. Values from
     /// `TB/mailnews/base/public/nsMsgFolderFlags.idl`; its unused bits are left
     /// out.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
     pub struct FolderFlags: u32 {
         const NEWSGROUP = 0x0000_0001;
         const MAIL = 0x0000_0004;

@@ -53,3 +53,23 @@ pub fn set_folder_counts(
     )?;
     Ok(())
 }
+
+// ANCHOR: recount_folder
+/// Recomputes a folder's message and unread counts from its rows.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the update fails.
+pub fn recount_folder(conn: &Connection, folder_id: FolderId) -> Result<(), StoreError> {
+    conn.prepare_cached(
+        "UPDATE folders SET
+           total_count = (SELECT count(*) FROM message_locations WHERE folder_id = ?1),
+           unread_count = (SELECT count(*) FROM message_locations l
+                           JOIN messages m ON m.id = l.message_id
+                           WHERE l.folder_id = ?1 AND m.flags & 1 = 0)
+         WHERE id = ?1",
+    )?
+    .execute([folder_id.0])?;
+    Ok(())
+}
+// ANCHOR_END: recount_folder

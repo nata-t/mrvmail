@@ -1,4 +1,5 @@
-use mrv_types::{FolderId, ViewHandle};
+use mrv_mailbox::MailboxEvents;
+use mrv_types::{FolderId, MessageId, ViewHandle};
 use serde::Serialize;
 use tokio::sync::broadcast;
 
@@ -18,8 +19,12 @@ pub enum CoreEvent {
     MessagesChanged {
         view_ids: Vec<ViewHandle>,
     },
-    /// Total or unread counts changed for these folders. Emitted from
-    /// Phase 4.6, like `MessagesChanged`.
+    /// New messages were committed, from any ingest path (import now; sync,
+    /// POP3 and Exchange later). The indexing pipeline starts here.
+    MessagesIngested {
+        ids: Vec<MessageId>,
+    },
+    /// Total or unread counts changed for these folders.
     FolderCountsChanged {
         folder_ids: Vec<FolderId>,
     },
@@ -51,6 +56,22 @@ impl EventBus {
     }
 }
 
+// ANCHOR: mailbox_events_for_bus
+/// The mailbox crate sits below the core, so it reports through this trait
+/// and the bus turns each call into a [`CoreEvent`].
+impl MailboxEvents for EventBus {
+    fn messages_ingested(&self, ids: &[MessageId]) {
+        self.emit(CoreEvent::MessagesIngested { ids: ids.to_vec() });
+    }
+
+    fn folder_counts_changed(&self, folder_ids: &[FolderId]) {
+        self.emit(CoreEvent::FolderCountsChanged {
+            folder_ids: folder_ids.to_vec(),
+        });
+    }
+}
+// ANCHOR_END: mailbox_events_for_bus
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -68,6 +89,22 @@ mod tests {
     #[test]
     fn emitting_without_subscribers_is_harmless() {
         EventBus::new(8).emit(CoreEvent::Started);
+    }
+
+    #[test]
+    fn mailbox_reports_become_core_events() {
+        let bus = EventBus::new(8);
+        let mut events = bus.subscribe();
+        bus.messages_ingested(&[MessageId(4), MessageId(5)]);
+        bus.folder_counts_changed(&[FolderId(2)]);
+        let ingested = CoreEvent::MessagesIngested {
+            ids: vec![MessageId(4), MessageId(5)],
+        };
+        let counts = CoreEvent::FolderCountsChanged {
+            folder_ids: vec![FolderId(2)],
+        };
+        assert_eq!(events.try_recv().unwrap(), ingested);
+        assert_eq!(events.try_recv().unwrap(), counts);
     }
 
     #[test]

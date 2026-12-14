@@ -17,16 +17,22 @@ pub enum CoreEventPayload {
     FolderCountsChanged { folder_ids: Vec<FolderId> },
 }
 
-impl From<CoreEvent> for CoreEventPayload {
-    fn from(event: CoreEvent) -> Self {
-        match event {
+impl CoreEventPayload {
+    /// The webview's copy of `event`, or `None` for events that stay inside
+    /// the core. `MessagesIngested` can name 100,000 messages after an
+    /// import, and the UI never receives big lists; it hears the
+    /// `FolderCountsChanged` that follows instead.
+    #[must_use]
+    pub fn from_core(event: CoreEvent) -> Option<Self> {
+        Some(match event {
             CoreEvent::Started => Self::Started,
             CoreEvent::SettingChanged { scope, key } => Self::SettingChanged { scope, key },
             CoreEvent::MessagesChanged { view_ids } => Self::MessagesChanged { view_ids },
             CoreEvent::FolderCountsChanged { folder_ids } => {
                 Self::FolderCountsChanged { folder_ids }
             }
-        }
+            CoreEvent::MessagesIngested { .. } => return None,
+        })
     }
 }
 // ANCHOR_END: core_event_payload
@@ -51,7 +57,10 @@ pub fn forward_core_events(app: AppHandle, mut events: Receiver<CoreEvent>) {
 // ANCHOR_END: forward_core_events
 
 fn emit(app: &AppHandle, event: CoreEvent) {
-    if let Err(error) = CoreEventPayload::from(event).emit(app) {
+    let Some(payload) = CoreEventPayload::from_core(event) else {
+        return;
+    };
+    if let Err(error) = payload.emit(app) {
         tracing::warn!(%error, "could not send a core event to the webview");
     }
 }
@@ -66,20 +75,29 @@ mod tests {
             scope: "app".into(),
             key: "ui.tabs".into(),
         };
-        let json = serde_json::to_value(CoreEventPayload::from(event)).unwrap();
+        let json = serde_json::to_value(CoreEventPayload::from_core(event).unwrap()).unwrap();
         assert_eq!(
             json,
             serde_json::json!({ "kind": "SettingChanged", "scope": "app", "key": "ui.tabs" })
         );
-        let started = serde_json::to_value(CoreEventPayload::from(CoreEvent::Started)).unwrap();
+        let started =
+            serde_json::to_value(CoreEventPayload::from_core(CoreEvent::Started).unwrap()).unwrap();
         assert_eq!(started, serde_json::json!({ "kind": "Started" }));
         let changed = CoreEvent::MessagesChanged {
             view_ids: vec![ViewHandle(2)],
         };
-        let json = serde_json::to_value(CoreEventPayload::from(changed)).unwrap();
+        let json = serde_json::to_value(CoreEventPayload::from_core(changed).unwrap()).unwrap();
         assert_eq!(
             json,
             serde_json::json!({ "kind": "MessagesChanged", "view_ids": [2] })
         );
+    }
+
+    #[test]
+    fn ingested_ids_stay_in_the_core() {
+        let ingested = CoreEvent::MessagesIngested {
+            ids: vec![mrv_types::MessageId(1)],
+        };
+        assert_eq!(CoreEventPayload::from_core(ingested), None);
     }
 }
