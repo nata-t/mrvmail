@@ -303,7 +303,7 @@ lookup order. Ingest in any order gives the same threads.
   `mrv threads rebuild --account <id>`, which reruns batch JWZ after a
   preference change. **Check:** `crates/mrv-mailbox/tests/ingest_threads.rs`
   imports the threads fixture and gets the thread count in its manifest.
-- [ ] **4.5.7 Commit.** `feat(mailbox): jwz threading with thunderbird lookup order`.
+- [x] **4.5.7 Commit.** `feat(mailbox): jwz threading with thunderbird lookup order`.
 
 ### 4.6 Live view queries
 
