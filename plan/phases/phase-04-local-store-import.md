@@ -24,8 +24,8 @@ first numbers for B1–B5 and B7.
 
 ## Pre-phase checklist
 
-- [ ] Phase 3 is marked done in `plan/README.md`.
-- [ ] At least 20 GB of free disk for the 500k corpus, its import and the benchmarks (`.devdata/` is gitignored).
+- [x] Phase 3 is marked done in `plan/README.md`.
+- [x] At least 20 GB of free disk for the 500k corpus, its import and the benchmarks (`.devdata/` is gitignored). **Checked 2026-12-14:** 82 GB free.
 - [ ] **User action (optional):** point the agent at a real mbox file or a copy of a Thunderbird `Mail/Local Folders` directory to try. Real mail is never committed and never copied into fixtures.
 - [x] **User decision:** confirm that `subject_key` strips only reply prefixes (`Re:`, `Re[2]:`, localized forms) as Thunderbird does, not `Fwd:`. 06-data-model's comment says "Re:/Fwd:"; this phase follows Thunderbird and logs the change. **Answered 2026-12-14:** reply prefixes only.
 - [ ] Read every file in "Thunderbird reference files" below.
@@ -112,7 +112,7 @@ Settings keys read (scope `app`): `threading.strict`, `threading.correct`,
 **Outcome:** All writes go through one writer actor; reads use a pool of four
 connections; repositories exist per domain.
 
-- [ ] **4.1.1 Add migrations 0401 and 0402.** Register both in `src/db/migrate.rs`.
+- [x] **4.1.1 Add migrations 0401 and 0402.** Register both in `src/db/migrate.rs`.
   **Check:** `crates/mrv-store/tests/schema.rs` snapshots `sqlite_master` with insta.
 - [ ] **4.1.2 Build the writer actor.** This resolves `TODO(phase-4.1.2)`.
   - `crates/mrv-store/src/writer/actor.rs`: a dedicated thread owns the only write connection. It receives `WriteJob` boxes from a bounded `tokio::sync::mpsc` channel (256) and runs each one in a `BEGIN IMMEDIATE` transaction.
