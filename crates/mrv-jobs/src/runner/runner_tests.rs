@@ -68,6 +68,7 @@ fn config(clock: &Arc<TestClock>) -> RunnerConfig {
         workers: 2,
         idle_poll: Duration::from_millis(10),
         clock: Arc::clone(clock) as Arc<dyn Clock>,
+        ..RunnerConfig::default()
     }
 }
 
@@ -189,4 +190,46 @@ async fn a_job_cut_off_last_time_runs_when_the_runner_starts() {
 #[test]
 fn there_is_always_at_least_one_worker() {
     assert!(default_workers() >= 1);
+}
+
+/// Records every ending the runner announces.
+#[derive(Default)]
+struct Endings(std::sync::Mutex<Vec<(JobId, bool, Option<String>)>>);
+
+impl crate::JobEvents for Endings {
+    fn job_progress(&self, _: crate::JobRef<'_>, _: u64, _: u64) {}
+    fn job_finished(&self, job: crate::JobRef<'_>, error: Option<&str>) {
+        let ending = (job.id, error.is_none(), error.map(str::to_owned));
+        self.0.lock().unwrap().push(ending);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn every_run_announces_how_it_ended() {
+    let (_dir, store) = store();
+    let clock = Arc::new(TestClock::default());
+    let endings = Arc::new(Endings::default());
+    let flaky = Arc::new(Flaky {
+        failures: 1,
+        runs: AtomicU32::new(0),
+    });
+    let config = RunnerConfig {
+        events: endings.clone(),
+        ..config(&clock)
+    };
+    let runner = JobRunner::start(
+        store.writer().clone(),
+        vec![flaky as Arc<dyn JobHandler>],
+        config,
+    )
+    .await
+    .unwrap();
+    let id = runner.enqueue("flaky", "{}".into(), 100).await.unwrap();
+    wait_for(&store, &clock, id, JobState::Done).await;
+    runner.shutdown().await;
+    let seen = endings.0.lock().unwrap().clone();
+    assert_eq!(
+        seen,
+        [(id, false, Some("failure 1".to_owned())), (id, true, None)]
+    );
 }

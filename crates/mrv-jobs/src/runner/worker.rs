@@ -7,7 +7,7 @@ use mrv_types::{CancelToken, JobId};
 use tokio::sync::Notify;
 
 use super::{Clock, JobContext, JobHandler, RunningJobs};
-use crate::{JobRow, claim_next, complete, fail, mark_cancelled};
+use crate::{JobEvents, JobRow, ProgressReporter, claim_next, complete, fail, mark_cancelled};
 
 /// What every worker shares.
 pub struct Shared {
@@ -18,6 +18,7 @@ pub struct Shared {
     pub stop: CancelToken,
     pub idle_poll: Duration,
     pub clock: Arc<dyn Clock>,
+    pub events: Arc<dyn JobEvents>,
 }
 
 // ANCHOR: worker_loop
@@ -68,11 +69,19 @@ enum Outcome {
 async fn run_one(shared: &Shared, job: JobRow) {
     let id = job.id;
     let cancel = shared.running.start(id);
+    let kind = job.kind.clone();
+    let reporter = ProgressReporter::new(
+        id,
+        kind.clone(),
+        shared.writer.clone(),
+        Arc::clone(&shared.events),
+    );
     let ctx = JobContext {
         job_id: id,
-        kind: job.kind.clone(),
+        kind: kind.clone(),
         cancel: cancel.clone(),
         writer: shared.writer.clone(),
+        reporter: Arc::new(reporter),
     };
     let result = match shared.handlers.get(job.kind.as_str()) {
         Some(handler) => handler.run(job, ctx).await,
@@ -84,11 +93,18 @@ async fn run_one(shared: &Shared, job: JobRow) {
         Ok(()) => Outcome::Done,
         Err(error) => Outcome::Failed(error),
     };
-    record(shared, id, outcome).await;
+    record(shared, id, &outcome).await;
+    let error = match &outcome {
+        Outcome::Done => None,
+        Outcome::Cancelled => Some(crate::CANCELLED),
+        Outcome::Failed(error) => Some(error.as_str()),
+    };
+    let job = crate::JobRef { id, kind: &kind };
+    shared.events.job_finished(job, error);
 }
 // ANCHOR_END: run_one
 
-async fn record(shared: &Shared, id: JobId, outcome: Outcome) {
+async fn record(shared: &Shared, id: JobId, outcome: &Outcome) {
     let now = shared.clock.now();
     let written = match outcome {
         Outcome::Done => shared.writer.write(move |tx| complete(tx, id, now)).await,
@@ -100,6 +116,7 @@ async fn record(shared: &Shared, id: JobId, outcome: Outcome) {
         }
         Outcome::Failed(error) => {
             tracing::warn!(job = id.0, %error, "job failed");
+            let error = error.clone();
             shared
                 .writer
                 .write(move |tx| fail(tx, id, &error, now).map(drop))

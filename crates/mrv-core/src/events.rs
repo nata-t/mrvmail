@@ -1,5 +1,6 @@
+use mrv_jobs::{JobEvents, JobRef};
 use mrv_mailbox::MailboxEvents;
-use mrv_types::{FolderId, MessageId, ViewHandle};
+use mrv_types::{FolderId, JobId, MessageId, ViewHandle};
 use serde::Serialize;
 use tokio::sync::broadcast;
 
@@ -23,6 +24,21 @@ pub enum CoreEvent {
     /// POP3 and Exchange later). The indexing pipeline starts here.
     MessagesIngested {
         ids: Vec<MessageId>,
+    },
+    /// A running job's progress, at most ten times a second. `done` and
+    /// `total` are in the job's own units (bytes for an import).
+    JobProgress {
+        job_id: JobId,
+        kind: String,
+        done: u64,
+        total: u64,
+    },
+    /// A job ended: done (`ok`), failed or cancelled (`error` says which).
+    JobFinished {
+        job_id: JobId,
+        kind: String,
+        ok: bool,
+        error: Option<String>,
     },
     /// Total or unread counts changed for these folders.
     FolderCountsChanged {
@@ -78,6 +94,27 @@ impl MailboxEvents for EventBus {
 }
 // ANCHOR_END: mailbox_events_for_bus
 
+/// Jobs report through this trait, like the mailbox.
+impl JobEvents for EventBus {
+    fn job_progress(&self, job: JobRef<'_>, done: u64, total: u64) {
+        self.emit(CoreEvent::JobProgress {
+            job_id: job.id,
+            kind: job.kind.to_owned(),
+            done,
+            total,
+        });
+    }
+
+    fn job_finished(&self, job: JobRef<'_>, error: Option<&str>) {
+        self.emit(CoreEvent::JobFinished {
+            job_id: job.id,
+            kind: job.kind.to_owned(),
+            ok: error.is_none(),
+            error: error.map(str::to_owned),
+        });
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -111,6 +148,32 @@ mod tests {
         };
         assert_eq!(events.try_recv().unwrap(), ingested);
         assert_eq!(events.try_recv().unwrap(), counts);
+    }
+
+    #[test]
+    fn job_reports_become_core_events() {
+        let bus = EventBus::new(8);
+        let mut events = bus.subscribe();
+        let job = JobRef {
+            id: JobId(3),
+            kind: "import_mailbox",
+        };
+        bus.job_progress(job, 5, 10);
+        bus.job_finished(job, Some("cancelled"));
+        let progress = CoreEvent::JobProgress {
+            job_id: JobId(3),
+            kind: "import_mailbox".into(),
+            done: 5,
+            total: 10,
+        };
+        let finished = CoreEvent::JobFinished {
+            job_id: JobId(3),
+            kind: "import_mailbox".into(),
+            ok: false,
+            error: Some("cancelled".into()),
+        };
+        assert_eq!(events.try_recv().unwrap(), progress);
+        assert_eq!(events.try_recv().unwrap(), finished);
     }
 
     #[test]

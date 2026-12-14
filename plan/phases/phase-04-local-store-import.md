@@ -374,7 +374,7 @@ recovery. The import dialog drives them.
   (`kind()`, `async run(&JobRow, JobContext)`). `runner/runner.rs`: N workers,
   N = max(1, CPU count − 1). `runner/cancel.rs`: a `CancelToken` (from `mrv-types`, added in 4.4.5) per running job.
   **Check:** test with a fake handler that fails twice, then succeeds.
-- [ ] **4.7.3 Report progress.** `src/progress/reporter.rs`:
+- [x] **4.7.3 Report progress.** `src/progress/reporter.rs`:
   `JobContext::progress(done, total)` writes the progress columns at most twice a
   second, and emits `CoreEvent::JobProgress { job_id, kind, done, total }` at most
   10 times a second. It also emits `JobFinished { job_id, kind, ok, error }`.

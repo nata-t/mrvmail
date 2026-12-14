@@ -1,5 +1,5 @@
 use mrv_core::CoreEvent;
-use mrv_types::{FolderId, ViewHandle};
+use mrv_types::{FolderId, JobId, ViewHandle};
 use serde::Serialize;
 use tauri::AppHandle;
 use tauri_specta::Event;
@@ -12,9 +12,29 @@ use tokio::sync::broadcast::{Receiver, error::RecvError};
 #[serde(tag = "kind")]
 pub enum CoreEventPayload {
     Started,
-    SettingChanged { scope: String, key: String },
-    MessagesChanged { view_ids: Vec<ViewHandle> },
-    FolderCountsChanged { folder_ids: Vec<FolderId> },
+    SettingChanged {
+        scope: String,
+        key: String,
+    },
+    MessagesChanged {
+        view_ids: Vec<ViewHandle>,
+    },
+    FolderCountsChanged {
+        folder_ids: Vec<FolderId>,
+    },
+    /// `job_kind` is the core's `kind`: here `kind` already names the event.
+    JobProgress {
+        job_id: JobId,
+        job_kind: String,
+        done: u64,
+        total: u64,
+    },
+    JobFinished {
+        job_id: JobId,
+        job_kind: String,
+        ok: bool,
+        error: Option<String>,
+    },
 }
 
 impl CoreEventPayload {
@@ -31,6 +51,28 @@ impl CoreEventPayload {
             CoreEvent::FolderCountsChanged { folder_ids } => {
                 Self::FolderCountsChanged { folder_ids }
             }
+            CoreEvent::JobProgress {
+                job_id,
+                kind,
+                done,
+                total,
+            } => Self::JobProgress {
+                job_id,
+                job_kind: kind,
+                done,
+                total,
+            },
+            CoreEvent::JobFinished {
+                job_id,
+                kind,
+                ok,
+                error,
+            } => Self::JobFinished {
+                job_id,
+                job_kind: kind,
+                ok,
+                error,
+            },
             CoreEvent::MessagesIngested { .. } => return None,
         })
     }
@@ -90,6 +132,21 @@ mod tests {
         assert_eq!(
             json,
             serde_json::json!({ "kind": "MessagesChanged", "view_ids": [2] })
+        );
+    }
+
+    #[test]
+    fn job_events_reach_the_webview_with_job_kind() {
+        let progress = CoreEvent::JobProgress {
+            job_id: mrv_types::JobId(4),
+            kind: "import_mailbox".into(),
+            done: 10,
+            total: 20,
+        };
+        let json = serde_json::to_value(CoreEventPayload::from_core(progress).unwrap()).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({ "kind": "JobProgress", "job_id": 4, "job_kind": "import_mailbox", "done": 10, "total": 20 })
         );
     }
 

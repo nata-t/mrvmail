@@ -9,7 +9,7 @@ use tokio::task::JoinHandle;
 
 use super::worker::{Shared, worker_loop};
 use super::{Clock, JobHandler, RunningJobs, SystemClock};
-use crate::{NewJob, enqueue, mark_cancelled, recover_running};
+use crate::{JobEvents, NewJob, NoJobEvents, enqueue, mark_cancelled, recover_running};
 
 /// How the runner behaves.
 #[derive(Clone)]
@@ -19,6 +19,8 @@ pub struct RunnerConfig {
     /// `run_after` has passed. A new job wakes workers at once.
     pub idle_poll: Duration,
     pub clock: Arc<dyn Clock>,
+    /// Where progress and endings are announced.
+    pub events: Arc<dyn JobEvents>,
 }
 
 impl Default for RunnerConfig {
@@ -27,6 +29,7 @@ impl Default for RunnerConfig {
             workers: default_workers(),
             idle_poll: Duration::from_secs(1),
             clock: Arc::new(SystemClock),
+            events: Arc::new(NoJobEvents),
         }
     }
 }
@@ -69,6 +72,7 @@ impl JobRunner {
             stop: CancelToken::new(),
             idle_poll: config.idle_poll,
             clock: config.clock,
+            events: config.events,
         });
         let workers = (0..config.workers.max(1))
             .map(|_| tokio::spawn(worker_loop(Arc::clone(&shared))))

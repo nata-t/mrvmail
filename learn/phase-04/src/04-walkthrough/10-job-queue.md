@@ -84,6 +84,30 @@ units of work and stops, and the job is kept as failed with the error
 "cancelled", so it never retries. A queued job is marked cancelled straight
 away.
 
+## Reporting progress
+
+A handler calls `ctx.progress(done, total)` as often as it likes, say once per
+message. Writing the row or waking the UI that often would cost more than the
+import, so the reporter thins the calls out: the database row changes at most
+twice a second and the UI hears at most ten times a second. The last call
+(`done` reaching `total`) always goes through, so a finished bar never sticks
+at 98%:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-jobs/src/progress/reporter.rs:progress_reporter}}
+```
+
+`mrv-jobs` sits below the core, so it can't name `CoreEvent`. It reports
+through a small trait instead, as the mailbox does, and the core's event bus
+implements it. Every run also announces how it ended:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-jobs/src/progress/events.rs:job_events}}
+```
+
+The webview receives these as `JobProgress` and `JobFinished`. Their `kind`
+field already names the event, so the job's kind travels as `job_kind`.
+
 ## How it's tested
 
 `crates/mrv-jobs/src/queue/queue_tests.rs`:
@@ -105,3 +129,15 @@ back-offs don't make it wait:
 - A job kind nobody handles ends failed with a clear error.
 - Cancelling a running job stops it, with no retry.
 - A job left running by a "crash" runs when the runner starts.
+- Every run announces its ending: a failure with its error, then success.
+
+`crates/mrv-jobs/src/progress/reporter_tests.rs` runs on paused time. It reports
+every 10 ms for one second and checks the row only changes every 500 ms and
+the events every 100 ms, with the final value always landing:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-jobs/src/progress/reporter_tests.rs:throttle_test}}
+```
+
+`crates/mrv-core/src/events.rs` checks that job reports reach the event bus as
+`CoreEvent`s, and the desktop app checks they reach the webview with `job_kind`.

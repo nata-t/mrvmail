@@ -3,10 +3,12 @@
 //! progress (02-architecture, "Every long task is a job").
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod progress;
 mod queue;
 
 mod runner;
 
+pub use progress::{DB_EVERY, EVENT_EVERY, JobEvents, JobRef, NoJobEvents, ProgressReporter};
 pub use queue::{
     CANCELLED, JobRow, JobState, MAX_ATTEMPTS, NewJob, claim_next, complete, enqueue, fail,
     find_job, mark_cancelled, recover_running, retry_delay,

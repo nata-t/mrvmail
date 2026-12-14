@@ -2253,6 +2253,7 @@ dependencies = [
 name = "mrv-core"
 version = "0.1.0"
 dependencies = [
+ "mrv-jobs",
  "mrv-mailbox",
  "mrv-store",
  "mrv-testkit",

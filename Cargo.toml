@@ -25,6 +25,7 @@ jiff = "1"
 mail-parser = "1.0"
 mrv-core = { path = "crates/mrv-core" }
 mrv-import = { path = "crates/mrv-import" }
+mrv-jobs = { path = "crates/mrv-jobs" }
 mrv-mailbox = { path = "crates/mrv-mailbox" }
 mrv-mime = { path = "crates/mrv-mime" }
 mrv-store = { path = "crates/mrv-store" }
