@@ -2078,6 +2078,7 @@ name = "mrv-store"
 version = "0.1.0"
 dependencies = [
  "insta",
+ "mrv-testkit",
  "mrv-types",
  "rusqlite",
  "rusqlite_migration",

@@ -1,6 +1,6 @@
 # Data model
 
-Two migrations. `PRAGMA user_version` is now 4.
+Three migrations. `PRAGMA user_version` is now 5.
 
 ## 0401: the mail core
 
@@ -39,6 +39,23 @@ block of the plan's data model, copied byte for byte:
 `subject_key` is the subject with reply prefixes (`Re:`, `Re[2]:`, localized
 forms) removed, the same as Thunderbird. `Fwd:` is kept, so a forward starts
 its own thread unless its references say otherwise.
+
+## 0403: indexes for import
+
+`crates/mrv-store/migrations/0403_import_indexes.sql` was added while writing
+the repositories:
+
+```sql
+{{#include ../../../crates/mrv-store/migrations/0403_import_indexes.sql}}
+```
+
+- Importing the same mbox twice must add nothing, so each message checks
+  whether its blob is already in the folder. Without an index on `blob_hash`
+  every check reads the whole folder, and a 100,000-message import does ten
+  billion row reads.
+- `UNIQUE(account_id, parent_id, name)` doesn't stop two top-level folders
+  with one name: their `parent_id` is NULL, and SQLite treats NULLs as
+  different from each other. The partial unique index covers that case.
 
 `crates/mrv-store/tests/schema.rs` snapshots `sqlite_master` after every
 migration, so an edit to a committed migration fails the build.

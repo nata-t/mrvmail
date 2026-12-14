@@ -102,3 +102,18 @@ fn counts_are_stored() {
     let tree = folder_tree(&conn, account).unwrap();
     assert_eq!((tree[0].total_count, tree[0].unread_count), (120, 7));
 }
+
+#[test]
+fn an_account_cannot_hold_two_top_level_folders_with_one_name() {
+    let (_dir, conn) = test_db();
+    let account = local_account(&conn);
+    folder(&conn, account, None, "Inbox");
+    let again = NewFolder {
+        account_id: account,
+        parent_id: None,
+        name: "Inbox",
+        flags: FolderFlags::INBOX,
+        sort_order: None,
+    };
+    assert!(insert_folder(&conn, &again).is_err());
+}

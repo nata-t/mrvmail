@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-14 | Migration `0403_import_indexes` (4.1.5): an index on `messages(blob_hash)` and a unique index on top-level folder names per account; listed in the Phase 4 data model section and 06-data-model | Import's per-folder duplicate check would scan the folder for every message (quadratic on 100k), and `UNIQUE(account_id, parent_id, name)` lets two top-level folders share a name because NULLs are distinct |
 | 2026-12-14 | 4.1.2 builds the writer actor on its own; the store's `TODO(phase-4.1.2)` becomes `TODO(phase-4.1.6)`, the step that replaces the mutex | The actor and the rewiring are separate steps |
 | 2026-12-14 | Phase 4: the Thunderbird tests list and 4.2.2 no longer cite `TestMsgMboxWrite.cpp` `BadMessages` as a rollback test; 4.3.5 spells out `mailnews.localizedRe` (comma-separated, case-sensitive, empty by default) | Found while studying the Thunderbird sources at the start of Phase 4 |
 | 2026-12-14 | Decisions recorded: 0010 (opaque-origin sandboxed frame, one hashed height script; record written early), `subject_key` strips reply prefixes only, "Show once" is session-only, executable attachments ask first; step 5.2.1 now extends the existing 0010 record; matching pre-phase items ticked in phases 4 and 5 | The user answered the Phase 4–5 questions |

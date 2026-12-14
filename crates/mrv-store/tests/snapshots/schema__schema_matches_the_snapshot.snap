@@ -2,6 +2,9 @@
 source: crates/mrv-store/tests/schema.rs
 expression: "schema_rows(&path).join(\"\\n\\n\")"
 ---
+index folders_top_level_name ON folders
+CREATE UNIQUE INDEX folders_top_level_name ON folders(account_id, name) WHERE parent_id IS NULL
+
 index jobs_claim ON jobs
 CREATE INDEX jobs_claim ON jobs(state, priority, run_after)
 
@@ -13,6 +16,9 @@ CREATE UNIQUE INDEX message_locations_uid ON message_locations(folder_id, remote
 
 index message_references_ref ON message_references
 CREATE INDEX message_references_ref ON message_references(ref_rfc_id)
+
+index messages_blob_hash ON messages
+CREATE INDEX messages_blob_hash ON messages(blob_hash) WHERE blob_hash IS NOT NULL
 
 index messages_date ON messages
 CREATE INDEX messages_date ON messages(date)

@@ -16,6 +16,7 @@ tokio = { workspace = true, features = ["sync", "rt"] }
 unicode-normalization.workspace = true
 
 [dev-dependencies]
+mrv-testkit.workspace = true
 insta.workspace = true
 tokio = { workspace = true, features = ["sync", "rt-multi-thread", "macros", "time"] }
 tempfile.workspace = true

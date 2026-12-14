@@ -102,6 +102,13 @@ CREATE INDEX message_references_ref ON message_references(ref_rfc_id);
 CREATE INDEX messages_subject_key ON messages(account_id, subject_key);
 ```
 
+`crates/mrv-store/migrations/0403_import_indexes.sql` (added in 4.1.5):
+
+```sql
+CREATE INDEX messages_blob_hash ON messages(blob_hash) WHERE blob_hash IS NOT NULL;
+CREATE UNIQUE INDEX folders_top_level_name ON folders(account_id, name) WHERE parent_id IS NULL;
+```
+
 Settings keys read (scope `app`): `threading.strict`, `threading.correct`,
 `threading.without_re`, `threading.localized_re`.
 
@@ -131,7 +138,7 @@ connections; repositories exist per domain.
   - `repos/folders/`: `insert_folder`, `folder_tree(account_id)`, `set_folder_counts`.
 
   **Check:** `cargo nextest run -p mrv-store repos::folders`.
-- [ ] **4.1.5 Add the message and thread repositories.**
+- [x] **4.1.5 Add the message and thread repositories.**
   - `repos/messages/`: `insert_message`, `insert_location`, `insert_references`, `message_ids_in_folder_with_blob`.
   - `repos/threads/`: `insert_thread`, `update_thread_stats`, `delete_thread`.
 
