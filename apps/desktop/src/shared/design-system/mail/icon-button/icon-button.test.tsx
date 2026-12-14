@@ -23,6 +23,16 @@ describe("IconButton", () => {
     expect(hint).toHaveTextContent("E");
   });
 
+  it("shows the key bound to its command, and announces it", async () => {
+    render(<IconButton icon="side-peek" label="Hide reader" commandId="layout.toggleReader" />);
+    const button = screen.getByRole("button", { name: "Hide reader" });
+    expect(button).toHaveAttribute("aria-keyshortcuts", "F8");
+    fireEvent.focus(button);
+    await screen.findByRole("tooltip");
+    const hint = document.querySelector('[data-slot="tooltip-content"] [data-slot="kbd-hint"]');
+    expect(hint).toHaveTextContent("F8");
+  });
+
   it("runs its action and shows a focus ring", () => {
     const onClick = vi.fn();
     render(<IconButton icon="trash" label="Delete" onClick={onClick} />);

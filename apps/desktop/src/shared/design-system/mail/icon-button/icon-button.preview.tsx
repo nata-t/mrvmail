@@ -28,6 +28,7 @@ export function IconButtonPreview() {
         <IconButton icon="snooze" label="Snooze" shortcut="h" />
         <StarToggle />
         <IconButton icon="more" label="More actions" />
+        <IconButton icon="side-peek" label="Hide reader" commandId="layout.toggleReader" />
       </div>
       <div className="flex items-center gap-1">
         <IconButton icon="reply" label="Reply" shortcut="r" size="xs" />

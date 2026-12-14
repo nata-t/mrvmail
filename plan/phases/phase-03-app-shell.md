@@ -375,7 +375,7 @@ sheet read the same registry.
   group, each with its keys. `?` opens it, and so does the palette.
   `shortcut-list/` is exported for the settings page. **Check:** component test.
   **Design refs:** `keyboard-shortcuts-sheet`.
-- [ ] **3.6.7 Show shortcut hints in tooltips.** `icon-button` takes an optional
+- [x] **3.6.7 Show shortcut hints in tooltips.** `icon-button` takes an optional
   `commandId` and shows the bound combo in its tooltip. **Check:** design
   preview entry plus a test. **Design refs:** `tooltip`.
 - [ ] **3.6.8 Commit.** `feat(keyboard): shortcut registry, command palette and shortcut sheet`.
