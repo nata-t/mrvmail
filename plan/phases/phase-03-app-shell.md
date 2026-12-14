@@ -378,7 +378,7 @@ sheet read the same registry.
 - [x] **3.6.7 Show shortcut hints in tooltips.** `icon-button` takes an optional
   `commandId` and shows the bound combo in its tooltip. **Check:** design
   preview entry plus a test. **Design refs:** `tooltip`.
-- [ ] **3.6.8 Commit.** `feat(keyboard): shortcut registry, command palette and shortcut sheet`.
+- [x] **3.6.8 Commit.** `feat(keyboard): shortcut registry, command palette and shortcut sheet`.
 
 ### 3.7 Settings shell
 
