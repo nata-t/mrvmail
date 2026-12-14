@@ -3,9 +3,9 @@ use std::fmt::Write;
 use mrv_core::{Core, CoreConfig, CoreInfo};
 
 /// `mrv info`: opens the core, prints what the Core status card shows.
-pub fn run(config: CoreConfig, json: bool) -> anyhow::Result<()> {
+pub async fn run(config: CoreConfig, json: bool) -> anyhow::Result<()> {
     let core = Core::open(config)?;
-    let info = core.info()?;
+    let info = core.info().await?;
     core.shutdown()?;
     if json {
         println!("{}", serde_json::to_string_pretty(&info)?);

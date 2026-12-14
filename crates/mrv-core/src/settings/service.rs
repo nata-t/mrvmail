@@ -27,10 +27,17 @@ impl SettingsService {
     /// # Errors
     ///
     /// [`CoreError::Store`] if the database can't be read.
-    pub fn get(&self, scope: &SettingScope, key: &SettingKey) -> Result<Option<Value>, CoreError> {
+    pub async fn get(
+        &self,
+        scope: &SettingScope,
+        key: &SettingKey,
+    ) -> Result<Option<Value>, CoreError> {
+        let (owned_scope, owned_key) = (*scope, key.clone());
         let raw = self
             .store
-            .with_conn(|c| get_setting(c, scope, key.as_str()))?;
+            .readers()
+            .read(move |c| get_setting(c, &owned_scope, owned_key.as_str()))
+            .await?;
         Ok(raw.and_then(|text| parse_stored(&text, scope, key)))
     }
 
@@ -41,7 +48,7 @@ impl SettingsService {
     ///
     /// [`CoreError::SettingTooLarge`] over [`MAX_SETTING_BYTES`], or
     /// [`CoreError::Store`] if the write fails.
-    pub fn set(
+    pub async fn set(
         &self,
         scope: &SettingScope,
         key: &SettingKey,
@@ -54,8 +61,11 @@ impl SettingsService {
                 bytes: json.len(),
             });
         }
+        let (owned_scope, owned_key) = (*scope, key.clone());
         self.store
-            .with_conn(|c| set_setting(c, scope, key.as_str(), &json))?;
+            .writer()
+            .write(move |tx| set_setting(tx, &owned_scope, owned_key.as_str(), &json))
+            .await?;
         self.events.emit(CoreEvent::SettingChanged {
             scope: scope.as_db_key(),
             key: key.as_str().to_owned(),
@@ -78,15 +88,17 @@ fn parse_stored(text: &str, scope: &SettingScope, key: &SettingKey) -> Option<Va
 mod tests {
     use super::*;
 
-    #[test]
-    fn a_stored_value_that_is_not_json_reads_as_none() {
+    #[tokio::test]
+    async fn a_stored_value_that_is_not_json_reads_as_none() {
         let dir = tempfile::tempdir().unwrap();
         let store = Arc::new(Store::open(&dir.path().join("db.sqlite"), "0.1.0").unwrap());
         store
-            .with_conn(|c| set_setting(c, &SettingScope::App, "ui.tabs", "{not json"))
+            .writer()
+            .write(|tx| set_setting(tx, &SettingScope::App, "ui.tabs", "{not json"))
+            .await
             .unwrap();
         let service = SettingsService::new(store, EventBus::new(4));
         let key = SettingKey::parse("ui.tabs").unwrap();
-        assert_eq!(service.get(&SettingScope::App, &key).unwrap(), None);
+        assert_eq!(service.get(&SettingScope::App, &key).await.unwrap(), None);
     }
 }

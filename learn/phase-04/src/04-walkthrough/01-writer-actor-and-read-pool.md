@@ -72,6 +72,27 @@ comparison. Language-aware ordering comes in Phase 31:
 {{#include ../../../../crates/mrv-store/src/read_pool/collation.rs:locale_collation}}
 ```
 
+### Putting them together
+
+`Store` now owns both halves. Opening migrates on the caller's thread first,
+so the readers never see an old schema, then starts the readers and hands the
+migrated connection to the writer:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/store.rs:store_open}}
+```
+
+Because reads and writes now go through async calls, the code above the store
+became async too: `SettingsService::get` and `set`, `Core::info`, the Tauri
+commands that call them, and `mrv info`, which now runs on a tokio runtime.
+
+Closing drops the handles and waits for the writer thread, which finishes the
+jobs already queued and runs `PRAGMA optimize` before it ends:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/store.rs:store_close}}
+```
+
 ## How it's tested
 
 `crates/mrv-store/src/writer/writer_tests.rs`:

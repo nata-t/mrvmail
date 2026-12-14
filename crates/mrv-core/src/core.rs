@@ -52,11 +52,11 @@ impl Core {
     /// # Errors
     ///
     /// [`CoreError::Store`] if the database can't be read.
-    pub fn info(&self) -> Result<CoreInfo, CoreError> {
+    pub async fn info(&self) -> Result<CoreInfo, CoreError> {
         Ok(CoreInfo {
             version: CORE_VERSION.to_owned(),
             data_dir: self.config.data_dir.display().to_string(),
-            schema_version: self.store.schema_version()?,
+            schema_version: self.store.schema_version().await?,
             db_size_bytes: self.store.file_size_bytes()?,
         })
     }
@@ -79,15 +79,16 @@ impl Core {
     /// # Errors
     ///
     /// [`CoreError::Store`] if the pragma fails.
-    pub fn optimize(&self) -> Result<(), CoreError> {
-        Ok(self.store.optimize()?)
+    pub async fn optimize(&self) -> Result<(), CoreError> {
+        Ok(self.store.optimize().await?)
     }
 
-    /// Optimizes and closes the database.
+    /// Closes the database once queued writes have landed. The writer runs
+    /// `PRAGMA optimize` as it stops.
     ///
     /// # Errors
     ///
-    /// [`CoreError::Store`] if closing fails.
+    /// [`CoreError::Store`] if the writer thread had failed.
     pub fn shutdown(self) -> Result<(), CoreError> {
         tracing::info!("core shutting down");
         let Self {
@@ -97,8 +98,8 @@ impl Core {
         match Arc::try_unwrap(store) {
             Ok(store) => Ok(store.close()?),
             // Only the services share the store, and they are gone. If that
-            // ever changes, optimize now; the last owner closes the file.
-            Err(shared) => Ok(shared.optimize()?),
+            // ever changes, the last owner's drop stops the writer.
+            Err(_shared) => Ok(()),
         }
     }
 }

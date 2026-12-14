@@ -4,12 +4,12 @@
 use mrv_core::Core;
 use mrv_testkit::TempDataDir;
 
-#[test]
-fn opens_a_fresh_data_dir() {
+#[tokio::test]
+async fn opens_a_fresh_data_dir() {
     let dir = TempDataDir::new();
     let core = Core::open(dir.config()).unwrap();
 
-    let info = core.info().unwrap();
+    let info = core.info().await.unwrap();
     assert_eq!(info.version, env!("CARGO_PKG_VERSION"));
     assert_eq!(info.data_dir, dir.path().display().to_string());
     assert_eq!(info.schema_version, 5);
@@ -19,8 +19,8 @@ fn opens_a_fresh_data_dir() {
 }
 
 #[cfg(unix)]
-#[test]
-fn creates_the_data_dir_private_to_the_user() {
+#[tokio::test]
+async fn creates_the_data_dir_private_to_the_user() {
     use std::os::unix::fs::PermissionsExt;
 
     let dir = TempDataDir::new();
@@ -34,17 +34,17 @@ fn creates_the_data_dir_private_to_the_user() {
     assert_eq!(mode & 0o777, 0o700);
 }
 
-#[test]
-fn reopening_keeps_the_schema() {
+#[tokio::test]
+async fn reopening_keeps_the_schema() {
     let dir = TempDataDir::new();
     Core::open(dir.config()).unwrap().shutdown().unwrap();
     let core = Core::open(dir.config()).unwrap();
-    assert_eq!(core.info().unwrap().schema_version, 5);
+    assert_eq!(core.info().await.unwrap().schema_version, 5);
 }
 
 #[cfg(unix)]
-#[test]
-fn tightens_an_existing_data_dir_others_can_read() {
+#[tokio::test]
+async fn tightens_an_existing_data_dir_others_can_read() {
     use std::os::unix::fs::PermissionsExt;
 
     // The webview engine creates Tauri's app data folder (mode 0775) before we see it.

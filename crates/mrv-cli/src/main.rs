@@ -33,11 +33,12 @@ enum Command {
     },
 }
 
-fn main() -> anyhow::Result<()> {
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     let config = resolve_config(cli.data_dir)?;
     match cli.command {
-        Command::Info { json } => commands::info::run(config, json),
+        Command::Info { json } => commands::info::run(config, json).await,
     }
 }
 

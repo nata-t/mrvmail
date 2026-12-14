@@ -10,35 +10,41 @@ fn key(raw: &str) -> SettingKey {
     SettingKey::parse(raw).unwrap()
 }
 
-#[test]
-fn set_then_get_returns_the_value() {
+#[tokio::test]
+async fn set_then_get_returns_the_value() {
     let dir = TempDataDir::new();
     let core = Core::open(dir.config()).unwrap();
     let value = json!({ "theme": "dark", "density": "compact", "fontScale": 1.0 });
     core.settings()
         .set(&SettingScope::App, &key("ui.theme"), &value)
+        .await
         .unwrap();
     let read = core
         .settings()
         .get(&SettingScope::App, &key("ui.theme"))
+        .await
         .unwrap();
     assert_eq!(read, Some(value));
 }
 
-#[test]
-fn a_missing_setting_is_none() {
+#[tokio::test]
+async fn a_missing_setting_is_none() {
     let dir = TempDataDir::new();
     let core = Core::open(dir.config()).unwrap();
     let scope = SettingScope::Account(AccountId(1));
-    assert_eq!(core.settings().get(&scope, &key("ui.tabs")).unwrap(), None);
+    assert_eq!(
+        core.settings().get(&scope, &key("ui.tabs")).await.unwrap(),
+        None
+    );
 }
 
-#[test]
-fn settings_survive_a_restart() {
+#[tokio::test]
+async fn settings_survive_a_restart() {
     let dir = TempDataDir::new();
     let core = Core::open(dir.config()).unwrap();
     core.settings()
         .set(&SettingScope::App, &key("ui.panes"), &json!([30, 70]))
+        .await
         .unwrap();
     core.shutdown().unwrap();
 
@@ -46,6 +52,7 @@ fn settings_survive_a_restart() {
     let read = again
         .settings()
         .get(&SettingScope::App, &key("ui.panes"))
+        .await
         .unwrap();
     assert_eq!(read, Some(json!([30, 70])));
 }
@@ -56,32 +63,35 @@ fn an_invalid_key_is_rejected() {
     assert!(matches!(error, CoreError::InvalidSettingKey(raw) if raw == "UI/tabs"));
 }
 
-#[test]
-fn an_oversize_value_is_rejected_and_not_stored() {
+#[tokio::test]
+async fn an_oversize_value_is_rejected_and_not_stored() {
     let dir = TempDataDir::new();
     let core = Core::open(dir.config()).unwrap();
     let big = json!("x".repeat(MAX_SETTING_BYTES));
     let error = core
         .settings()
         .set(&SettingScope::App, &key("ui.tabs"), &big)
+        .await
         .unwrap_err();
     assert!(matches!(error, CoreError::SettingTooLarge { bytes, .. } if bytes > MAX_SETTING_BYTES));
     assert_eq!(
         core.settings()
             .get(&SettingScope::App, &key("ui.tabs"))
+            .await
             .unwrap(),
         None
     );
 }
 
-#[test]
-fn set_emits_setting_changed() {
+#[tokio::test]
+async fn set_emits_setting_changed() {
     let dir = TempDataDir::new();
     let core = Core::open(dir.config()).unwrap();
     let mut events = core.events().subscribe();
     let scope = SettingScope::Account(AccountId(9));
     core.settings()
         .set(&scope, &key("ui.sidebar"), &json!({}))
+        .await
         .unwrap();
     let expected = CoreEvent::SettingChanged {
         scope: "account:9".into(),

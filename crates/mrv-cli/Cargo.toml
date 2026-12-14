@@ -17,6 +17,7 @@ clap.workspace = true
 dirs.workspace = true
 mrv-core.workspace = true
 serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [lints]
 workspace = true

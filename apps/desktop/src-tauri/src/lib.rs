@@ -47,7 +47,7 @@ fn optimize_on_exit(handle: &tauri::AppHandle) {
     let Some(core) = handle.try_state::<CoreState>() else {
         return;
     };
-    if let Err(error) = core.0.optimize() {
+    if let Err(error) = tauri::async_runtime::block_on(core.0.optimize()) {
         tracing::warn!(%error, "PRAGMA optimize failed on exit");
     }
 }

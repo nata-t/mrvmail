@@ -9,7 +9,7 @@ use crate::error::CommandError;
 #[tauri::command]
 #[specta::specta]
 #[allow(clippy::needless_pass_by_value)] // Tauri hands commands their `State` by value
-pub fn core_info(core: State<'_, CoreState>) -> Result<CoreInfo, CommandError> {
-    Ok(core.0.info()?)
+pub async fn core_info(core: State<'_, CoreState>) -> Result<CoreInfo, CommandError> {
+    Ok(core.0.info().await?)
 }
 // ANCHOR_END: core_info_command

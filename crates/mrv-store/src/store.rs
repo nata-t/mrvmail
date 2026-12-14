@@ -1,34 +1,47 @@
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::thread::JoinHandle;
 
-use rusqlite::Connection;
+use crate::read_pool::{READERS, ReadPool, register_locale_collation};
+use crate::writer::{WriterHandle, spawn_writer};
+use crate::{StoreError, db};
 
-use crate::StoreError;
-use crate::db;
-
-/// The open database. For now one connection behind a mutex.
-// TODO(phase-4.1.6): replace the mutex with the writer actor and read pool
+// ANCHOR: store
+/// The open database: one writer thread for every write and a pool of
+/// read-only connections for queries (decision 0015).
 pub struct Store {
     path: PathBuf,
-    conn: Mutex<Connection>,
+    writer: WriterHandle,
+    writer_thread: JoinHandle<()>,
+    readers: ReadPool,
 }
+// ANCHOR_END: store
 
 impl Store {
-    /// Opens the database at `path`, migrates it to the latest schema and
-    /// records the creation metadata on first open.
+    // ANCHOR: store_open
+    /// Opens the database at `path`, migrates it to the latest schema, records
+    /// the creation metadata on first open, then starts the writer thread and
+    /// the read pool. Migrating happens first, on the caller's thread, so the
+    /// readers never see an old schema.
     ///
     /// # Errors
     ///
-    /// Any [`StoreError`] from opening, migrating or writing the metadata.
+    /// Any [`StoreError`] from opening, migrating, writing the metadata or
+    /// starting the writer.
     pub fn open(path: &Path, core_version: &str) -> Result<Self, StoreError> {
         let mut conn = db::open_database(path)?;
         db::migrate(&mut conn)?;
         db::ensure_created_meta(&conn, core_version)?;
+        register_locale_collation(&conn)?;
+        let readers = ReadPool::open(path, READERS)?;
+        let (writer, writer_thread) = spawn_writer(conn)?;
         Ok(Self {
             path: path.to_path_buf(),
-            conn: Mutex::new(conn),
+            writer,
+            writer_thread,
+            readers,
         })
     }
+    // ANCHOR_END: store_open
 
     /// The path of the database file.
     #[must_use]
@@ -36,13 +49,25 @@ impl Store {
         &self.path
     }
 
+    /// Sends write jobs to the writer thread. Clone it to keep it.
+    #[must_use]
+    pub fn writer(&self) -> &WriterHandle {
+        &self.writer
+    }
+
+    /// Runs queries on the read-only connections. Clone it to keep it.
+    #[must_use]
+    pub fn readers(&self) -> &ReadPool {
+        &self.readers
+    }
+
     /// The schema version (`PRAGMA user_version`).
     ///
     /// # Errors
     ///
     /// [`StoreError::Sqlite`] if the pragma can't be read.
-    pub fn schema_version(&self) -> Result<u32, StoreError> {
-        db::schema_version(&self.conn())
+    pub async fn schema_version(&self) -> Result<u32, StoreError> {
+        self.readers.read(db::schema_version).await
     }
 
     /// Reads one `app_meta` value, for example `created_at`.
@@ -50,22 +75,11 @@ impl Store {
     /// # Errors
     ///
     /// [`StoreError::Sqlite`] if the query fails.
-    pub fn meta(&self, key: &str) -> Result<Option<String>, StoreError> {
-        db::read_meta(&self.conn(), key)
-    }
-
-    /// Runs `f` with the connection. Repositories take a `&Connection`, so
-    /// callers reach them through this until the writer actor replaces the
-    /// mutex (Phase 4.1.6).
-    ///
-    /// # Errors
-    ///
-    /// Whatever `f` returns.
-    pub fn with_conn<T>(
-        &self,
-        f: impl FnOnce(&Connection) -> Result<T, StoreError>,
-    ) -> Result<T, StoreError> {
-        f(&self.conn())
+    pub async fn meta(&self, key: &str) -> Result<Option<String>, StoreError> {
+        let key = key.to_owned();
+        self.readers
+            .read(move |conn| db::read_meta(conn, &key))
+            .await
     }
 
     /// Size of the main database file in bytes. Recent writes can still sit in
@@ -78,35 +92,38 @@ impl Store {
         Ok(std::fs::metadata(&self.path)?.len())
     }
 
-    /// Runs `PRAGMA optimize`, which SQLite recommends before closing a
-    /// connection (Panorama does the same on shutdown).
+    /// Runs `PRAGMA optimize` on the writer, which SQLite recommends before
+    /// closing (Panorama does the same on shutdown).
     ///
     /// # Errors
     ///
     /// [`StoreError::Sqlite`] if the pragma fails.
-    pub fn optimize(&self) -> Result<(), StoreError> {
-        Ok(self.conn().execute_batch("PRAGMA optimize;")?)
+    pub async fn optimize(&self) -> Result<(), StoreError> {
+        self.writer
+            .write(|tx| Ok(tx.execute_batch("PRAGMA optimize;")?))
+            .await
     }
 
-    /// Optimizes, then closes the connection.
+    // ANCHOR: store_close
+    /// Lets the writer finish the jobs already queued, then waits for its
+    /// thread to end (it runs `PRAGMA optimize` on the way out). Clones of the
+    /// writer handle keep the thread alive, so drop them first.
     ///
     /// # Errors
     ///
-    /// [`StoreError::Sqlite`] if optimizing or closing fails.
+    /// [`StoreError::WriterGone`] if the writer thread had panicked.
     pub fn close(self) -> Result<(), StoreError> {
-        let conn = self
-            .conn
-            .into_inner()
-            .unwrap_or_else(PoisonError::into_inner);
-        conn.execute_batch("PRAGMA optimize;")?;
-        conn.close().map_err(|(_, error)| StoreError::Sqlite(error))
+        let Self {
+            writer,
+            writer_thread,
+            readers,
+            ..
+        } = self;
+        drop(readers);
+        drop(writer);
+        writer_thread.join().map_err(|_| StoreError::WriterGone)
     }
-
-    /// A panic while the lock was held leaves SQLite itself consistent (an
-    /// open transaction rolls back), so a poisoned lock is still usable.
-    fn conn(&self) -> MutexGuard<'_, Connection> {
-        self.conn.lock().unwrap_or_else(PoisonError::into_inner)
-    }
+    // ANCHOR_END: store_close
 }
 
 #[cfg(test)]

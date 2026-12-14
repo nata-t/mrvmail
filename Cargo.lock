@@ -2053,6 +2053,7 @@ dependencies = [
  "dirs",
  "mrv-core",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]

@@ -27,12 +27,12 @@ fn schema_rows(path: &std::path::Path) -> Vec<String> {
     .unwrap()
 }
 
-#[test]
-fn schema_matches_the_snapshot() {
+#[tokio::test]
+async fn schema_matches_the_snapshot() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mrvmail.sqlite");
     let store = Store::open(&path, "test").unwrap();
-    assert_eq!(store.schema_version().unwrap(), 5);
+    assert_eq!(store.schema_version().await.unwrap(), 5);
     insta::assert_snapshot!(schema_rows(&path).join("\n\n"));
 }
 

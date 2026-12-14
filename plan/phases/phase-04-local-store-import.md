@@ -143,8 +143,11 @@ connections; repositories exist per domain.
   - `repos/threads/`: `insert_thread`, `update_thread_stats`, `delete_thread`.
 
   **Check:** repository tests with a temp store from `mrv-testkit::TempDataDir`.
-- [ ] **4.1.6 Rewire the store.** `Store { writer, readers, blobs }` replaces the
-  mutex. The settings repository from 3.1.1 uses the writer and the pool.
+- [x] **4.1.6 Rewire the store.** `Store { writer, readers }` replaces the
+  mutex; 4.2.3 adds `blobs`. The settings repository from 3.1.1 uses the writer
+  and the pool, so `SettingsService::get`/`set`, `Core::info` and
+  `Core::optimize` become async, as do the Tauri commands that call them and
+  `mrv info` (on a tokio runtime).
   **Check:** `cargo nextest run --workspace`.
 - [ ] **4.1.7 Commit.** `feat(store): writer actor, read pool and mail schema`.
 
@@ -165,7 +168,7 @@ and a failed write leaves nothing behind.
   **Check:** a test drops a half-written writer and finds no file (our own test; Thunderbird has none for rollback).
 - [ ] **4.2.3 Read and sweep.** `blobs/blob_store.rs`: `put(&[u8]) -> BlobHash`,
   `open(hash) -> impl Read`, `get(hash) -> Vec<u8>`, `exists(hash)`. On open, the
-  store empties `blobs/tmp/`. **Check:** round-trip test and a same-bytes
+  store empties `blobs/tmp/`. `Store` gains its `blobs` field here. **Check:** round-trip test and a same-bytes
   dedupe test.
 - [ ] **4.2.4 Commit.** `feat(store): content-addressed blob store`.
 
