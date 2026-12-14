@@ -26,7 +26,7 @@ first numbers for B1–B5 and B7.
 
 - [x] Phase 3 is marked done in `plan/README.md`.
 - [x] At least 20 GB of free disk for the 500k corpus, its import and the benchmarks (`.devdata/` is gitignored). **Checked 2026-12-14:** 82 GB free.
-- [ ] **User action (optional):** point the agent at a real mbox file or a copy of a Thunderbird `Mail/Local Folders` directory to try. Real mail is never committed and never copied into fixtures.
+- [x] **User action (optional):** point the agent at a real mbox file or a copy of a Thunderbird `Mail/Local Folders` directory to try. Real mail is never committed and never copied into fixtures. **Done 2026-12-14:** copies of a Local Folders directory (empty) and an IMAP offline store (387 MB: `INBOX`, `INBOX.sbd/Drafts`, `INBOX.sbd/Sent`) are in `.devdata/tb-local/`.
 - [x] **User decision:** confirm that `subject_key` strips only reply prefixes (`Re:`, `Re[2]:`, localized forms) as Thunderbird does, not `Fwd:`. 06-data-model's comment says "Re:/Fwd:"; this phase follows Thunderbird and logs the change. **Answered 2026-12-14:** reply prefixes only.
 - [x] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
