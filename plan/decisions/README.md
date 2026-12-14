@@ -45,7 +45,7 @@ the user has to choose before that step can be done.
 | 0007 | `tauri-specta` for generated IPC types | plan | Accepted |
 | 0008 | Linux first; macOS and Windows later | plan | Accepted |
 | 0009 | IMAP library (`imap-codec`/`imap-next` vs `async-imap`) | 8.1 | Spike |
-| 0010 | HTML sanitizer (ammonia) and opaque-origin sandboxed frame with a hashed height script | 5.2 | User |
+| 0010 | HTML sanitizer (ammonia) and opaque-origin sandboxed frame with a hashed height script | 5.2 | Accepted |
 | 0011 | Project license: MPL-2.0 | 1 | Accepted |
 | 0012 | UI font = Inter, mono = JetBrains Mono | 2.2 | Accepted |
 | 0013 | Icon set = Notion Icons (U1); illustrations = Notion/Office/Ecommerce Club; license and shipping rights | 2.2 | Accepted |

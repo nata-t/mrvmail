@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-14 | Decisions recorded: 0010 (opaque-origin sandboxed frame, one hashed height script; record written early), `subject_key` strips reply prefixes only, "Show once" is session-only, executable attachments ask first; step 5.2.1 now extends the existing 0010 record; matching pre-phase items ticked in phases 4 and 5 | The user answered the Phase 4–5 questions |
 | 2026-12-14 | 3.7.3: `theme-provider.tsx` doesn't read `ui.theme` itself; it reports changes through `onChange` and `app/persisted-theme.tsx` saves them, while `app/boot.ts` loads the saved value | The design system can't depend on the core client, and the preview must keep working with no core |
 | 2026-12-14 | 3.6.2: `theme.toggle` gets Ctrl+Shift+D | Manual check 7 expects the theme toggle to show a key; the user asked for Ctrl+L or Ctrl+Shift+L, which Thunderbird uses for Forward and Reply to List (Phase 14) |
 | 2026-12-14 | 3.5.5: the mail tab state gains `folderName` (the tab title); the message tab keeps the row it was opened from (`{ message }`); tests open the preview at `preview.html` (dev only) instead of `?view=design-preview`; Phase 2's run-it page includes the anchor from `preview-main.tsx` | Titles must come from the tab's state alone; the 19 design-system baselines must not change with the app shell |

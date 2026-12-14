@@ -25,7 +25,7 @@
 ## Pre-phase checklist
 
 - [ ] Phase 4 is marked done in `plan/README.md`.
-- [ ] **User decision (decision 0010, made in 5.2.1):** the message frame is an opaque-origin sandbox (`allow-scripts` without `allow-same-origin`). Message scripts are stripped and blocked by CSP. Only one script, our CSP-hashed height reporter, may run, and it can only `postMessage` the height. This changes the line "with no scripts" in [02-architecture.md](../foundations/02-architecture.md#security-boundaries). The alternative (same-origin `srcdoc`, no scripts) is described in the decision. Get the user's OK before 5.3.
+- [x] **User decision (decision 0010, made in 5.2.1):** the message frame is an opaque-origin sandbox (`allow-scripts` without `allow-same-origin`). Message scripts are stripped and blocked by CSP. Only one script, our CSP-hashed height reporter, may run, and it can only `postMessage` the height. This changes the line "with no scripts" in [02-architecture.md](../foundations/02-architecture.md#security-boundaries). The alternative (same-origin `srcdoc`, no scripts) is described in the decision. Get the user's OK before 5.3. **Approved 2026-12-14;** the record is written.
 - [ ] Copy `TB/mailnews/test/data/` files `01-plaintext.eml` … `30-plaintext+(HTML+embedded-image)+attachment.eml` into `crates/mrv-testkit/fixtures/tb-data/` with a `README.md` noting MPL-2.0 and the source path.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
@@ -159,7 +159,7 @@ rewritten and every remote resource counted.
   - **Sanitizer:** `ammonia`, compared with a custom `html5ever` walker and with DOMPurify in the webview.
   - **Rendering:** an opaque-origin sandboxed iframe from `mrv://` with a per-response CSP and one hashed height reporter. The alternative is same-origin `srcdoc` with no scripts, which inherits the app CSP and puts message content in the app's origin.
 
-  Get the user's OK, then log the 02-architecture change in `PLAN-CHANGES.md`. **Check:** the record exists with status Accepted.
+  The user approved the rendering on 2026-12-14 and the record exists; this step adds the sanitizer comparison to it, then logs the 02-architecture change in `PLAN-CHANGES.md`. **Check:** the record exists with status Accepted.
 - [ ] **5.2.2 Set the tag and attribute policy.** `crates/mrv-mime/src/sanitize/policy.rs`:
   `email_policy() -> ammonia::Builder`.
   - Tags: email-safe tags including `table`, `font`, `center` and `style`. Keep the content of `<style>` (`rm_clean_content_tags(["style"])`).

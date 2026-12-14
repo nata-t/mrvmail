@@ -17,10 +17,10 @@ record and ticks it here.
 - [x] **Ctrl+K** goes to the command palette, and the quick filter moves to *Ctrl+Shift+K*. Thunderbird uses Ctrl+K for the quick filter. **Answered 2026-12-03:** yes, as proposed.
 
 ## Phase 4–5
-- [ ] **`subject_key` stripping.** Strip reply prefixes only, as Thunderbird does (*yes*), or also `Fwd:`?
-- [ ] **Message frame design** (0010). An opaque-origin sandbox that allows one hashed height-reporting script. *Approve.*
-- [ ] **"Allow remote content once"** applies to the current session only, *not saved*.
-- [ ] **Confirm before opening executable attachments** (`.desktop`, `.sh`, `.AppImage`, `.exe`). *Keep it.* Thunderbird doesn't ask.
+- [x] **`subject_key` stripping.** Strip reply prefixes only, as Thunderbird does (*yes*), or also `Fwd:`? **Answered 2026-12-14:** reply prefixes only, not `Fwd:`.
+- [x] **Message frame design** (0010). An opaque-origin sandbox that allows one hashed height-reporting script. *Approve.* **Answered 2026-12-14:** approved (decision 0010).
+- [x] **"Allow remote content once"** applies to the current session only, *not saved*. **Answered 2026-12-14:** session only, not saved.
+- [x] **Confirm before opening executable attachments** (`.desktop`, `.sh`, `.AppImage`, `.exe`). *Keep it.* Thunderbird doesn't ask. **Answered 2026-12-14:** keep the confirm.
 
 ## Phase 6–9 (accounts and sync)
 - [ ] **Docker or Podman installed?** The local Dovecot, Stalwart and GreenMail test servers need one.
