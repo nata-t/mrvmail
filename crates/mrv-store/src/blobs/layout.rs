@@ -18,6 +18,12 @@ pub fn path_for(root: &Path, hash: &BlobHash) -> PathBuf {
 }
 // ANCHOR_END: path_for
 
+/// Where unfinished writes live until they are renamed into place.
+#[must_use]
+pub fn tmp_dir(root: &Path) -> PathBuf {
+    root.join("tmp")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

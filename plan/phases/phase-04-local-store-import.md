@@ -159,7 +159,7 @@ and a failed write leaves nothing behind.
 - [x] **4.2.1 Lay out blobs.** `crates/mrv-store/src/blobs/blob_hash.rs`:
   `BlobHash([u8; 32])` with hex `Display` and `FromStr`. `blobs/layout.rs`:
   `path_for(root, hash)` → `blobs/ab/cd/<hex>.eml.zst`. **Check:** unit tests.
-- [ ] **4.2.2 Write blobs safely.** `blobs/blob_writer.rs`: `BlobWriter`
+- [x] **4.2.2 Write blobs safely.** `blobs/blob_writer.rs`: `BlobWriter`
   streams bytes into a blake3 hasher and a zstd level-3 encoder writing
   `blobs/tmp/<random>`.
   - `finish()` flushes and fsyncs, then renames the file to its hash path. If that path already exists, it deletes the temp file instead (dedupe).

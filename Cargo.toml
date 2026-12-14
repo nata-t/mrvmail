@@ -14,6 +14,7 @@ publish = false
 [workspace.dependencies]
 anyhow = "1"
 bitflags = "2"
+blake3 = "1"
 clap = { version = "4.6", features = ["derive"] }
 dirs = "7"
 insta = { version = "1", features = ["json"] }
@@ -34,6 +35,7 @@ tracing = "0.1"
 tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 unicode-normalization = "0.1"
+zstd = "0.13"
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }

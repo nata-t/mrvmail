@@ -1,3 +1,63 @@
 # The blob store
 
-> Written as the code for this topic lands in Phase 4.
+**In one sentence:** each raw message is compressed into its own file, named by
+the blake3 hash of its bytes, and a write either lands completely or leaves
+nothing behind.
+
+**Where it lives:** `crates/mrv-store/src/blobs/` · decision 0003
+
+## The idea
+
+Thunderbird keeps a folder's messages in one mbox file and its index in a
+separate `.msf` file. mrvmail splits the job the other way: SQLite holds every
+header field (decision 0003), and each message body goes in its own file under
+`blobs/`.
+
+Naming a file by the hash of its contents gives three things for free:
+
+- **Duplicates cost nothing.** The same message under three Gmail labels, or
+  imported twice, hashes to one file.
+- **Corruption is detectable.** Hash the bytes again and compare.
+- **No naming conflicts.** Two writers never pick the same name for
+  different content.
+
+Files nest two levels deep by the first two bytes of the hash, so no folder
+holds more than a few thousand files even with millions of messages:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/blobs/layout.rs:path_for}}
+```
+
+## Writing safely
+
+A message may arrive in pieces (from an mbox reader, or later from IMAP). The
+writer hashes and compresses each piece as it comes, into a temporary file:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/blobs/blob_writer.rs:blob_writer}}
+```
+
+Only `finish` makes the blob visible. It syncs the file to disk, then renames
+it to its hash path; a rename within one file system is atomic, so readers see
+either nothing or the complete file. If the hash path already exists, the same
+bytes are already stored and the temporary file is deleted:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/blobs/blob_writer.rs:finish}}
+```
+
+Thunderbird's `MboxMsgOutputStream` follows the same rule for mbox files: it
+remembers where the message started, and if the stream is closed without
+`Finish()` it truncates the file back to that point. Ours gets rollback from
+the temporary file: dropping a `BlobWriter` without finishing deletes it.
+
+## How it's tested
+
+`crates/mrv-store/src/blobs/blob_writer_tests.rs`:
+
+- A finished blob decompresses to exactly the input, its name is the blake3
+  hash of that input, and `tmp/` is empty afterwards.
+- A writer dropped halfway leaves no file in `tmp/` and no hash folder.
+  Thunderbird has no test for its rollback, so this one is ours.
+- Writing the same bytes twice keeps one file.
+- Writing one byte at a time gives the same hash as one big write.
