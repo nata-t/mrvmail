@@ -410,7 +410,7 @@ The Appearance page saves theme, density and font scale.
   Customization is Phase 28.5. **Check:** component test.
 - [x] **3.7.5 About page.** Move `<AppStatus/>` here. **Check:** the Phase 1
   e2e test now opens settings → About.
-- [ ] **3.7.6 Add e2e and visual tests.**
+- [x] **3.7.6 Add e2e and visual tests.**
   - `apps/desktop/e2e/app-shell.spec.ts`: open three tabs, reorder, middle-click close, Ctrl+Shift+T, reload, and the session is restored. Also Ctrl+K runs a command and F8 hides the reader.
   - `e2e/visual/app-shell.spec.ts`: baselines of the shell in light and dark.
 
