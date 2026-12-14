@@ -1,0 +1,158 @@
+{
+ "mboxValidCases": [
+  {
+   "mbox": "From \r\nMessage-ID: simple-1\r\nTo: alice@invalid\r\n\r\nThis is message one.\r\n\r\nFrom \r\nMessage-ID: simple-2\r\nTo: bob@invalid\r\n\r\nThis is message two.\r\n\r\n",
+   "messages": [
+    "Message-ID: simple-1\r\nTo: alice@invalid\r\n\r\nThis is message one.\r\n",
+    "Message-ID: simple-2\r\nTo: bob@invalid\r\n\r\nThis is message two.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nMessage-ID: body-has-trailing-eols\r\nTo: alice@invalid\r\n\r\nbody here.\r\n\r\n\r\n\r\n\r\n\r\n",
+   "messages": [
+    "Message-ID: body-has-trailing-eols\r\nTo: alice@invalid\r\n\r\nbody here.\r\n\r\n\r\n\r\n\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nMessage-ID: body-has-multiple-blank-lines\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nthis body\r\ncontains...\r\n\r\n\r\n\r\n...three blank lines.\r\n\r\n",
+   "messages": [
+    "Message-ID: body-has-multiple-blank-lines\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nthis body\r\ncontains...\r\n\r\n\r\n\r\n...three blank lines.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nMessage-ID: trailing-eols-1\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nBody has two internal blank lines:\r\n\r\n\r\nand three trailing blank lines:\r\n\r\n\r\n\r\n\r\nFrom \r\nMessage-ID: trailing-eols-2\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nBody has two trailing blank lines.\r\n\r\n\r\n\r\n",
+   "messages": [
+    "Message-ID: trailing-eols-1\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nBody has two internal blank lines:\r\n\r\n\r\nand three trailing blank lines:\r\n\r\n\r\n\r\n",
+    "Message-ID: trailing-eols-2\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nBody has two trailing blank lines.\r\n\r\n\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nMessage-ID: body-needs-quoting\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\ndoes this one quote\r\n>From lines properly?\r\n>Also, they can be quoted:\r\n>>From here.\r\n>>>From here.\r\n\r\n",
+   "messages": [
+    "Message-ID: body-needs-quoting\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\ndoes this one quote\r\nFrom lines properly?\r\n>Also, they can be quoted:\r\n>From here.\r\n>>From here.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nMessage-ID: msg-one-simple\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nSimple message.\r\n\r\nFrom \r\nReceived: by blah:blah:blah with SMTP id blahblahblah;\r\n   Wed, 11 Oct 2023 01:33:59 -0700 (PDT)\r\nMessage-ID: msg-two-header-split-over-multiple-lines\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nmessage body\r\n\r\n",
+   "messages": [
+    "Message-ID: msg-one-simple\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nSimple message.\r\n",
+    "Received: by blah:blah:blah with SMTP id blahblahblah;\r\n   Wed, 11 Oct 2023 01:33:59 -0700 (PDT)\r\nMessage-ID: msg-two-header-split-over-multiple-lines\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nmessage body\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nMessage-ID: test-body-looks-like-mbox\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nThere's more...\r\n\r\n>From \r\nTo: nobody@invalid.local\r\n\r\nNot really a new message!\r\n\r\n\r\n",
+   "messages": [
+    "Message-ID: test-body-looks-like-mbox\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nThere's more...\r\n\r\nFrom \r\nTo: nobody@invalid.local\r\n\r\nNot really a new message!\r\n\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nMessage-ID: lots-of-false-alarms\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nF\r\nFr\r\nFro\r\nFrom,From,From,From,From\r\nblah >>>>From blah\r\nFrom\r\n From\r\n>From\r\n>>From\r\n> From\r\n\r\n",
+   "messages": [
+    "Message-ID: lots-of-false-alarms\r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nF\r\nFr\r\nFro\r\nFrom,From,From,From,From\r\nblah >>>>From blah\r\nFrom\r\n From\r\n>From\r\n>>From\r\n> From\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nFrom: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 1\r\n\r\nThis is the body.\r\n>From (should be escaped).\r\nThere are 3 lines.\r\n\r\nFrom \r\nFrom: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 2\r\n\r\nThis is the second body.\r\n\r\n",
+   "messages": [
+    "From: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 1\r\n\r\nThis is the body.\r\nFrom (should be escaped).\r\nThere are 3 lines.\r\n",
+    "From: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 2\r\n\r\nThis is the second body.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nFrom: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 1\r\nDate: Fri, 24 Aug 2018 11:55:47 +0000\r\n\r\nLater versions of Thunderbird quote things by prefixing\r\na space,like this:\r\n From \r\n From - Fri Aug 24 11:55:47 2018\r\nThis could cause problems, if a reader decides to split the message\r\nhere.\r\n\r\nFrom \r\nFrom: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 2\r\nDate: Thu, 23 Aug 2018 09:10:23 +0000\r\n\r\nThis is the second body.\r\n\r\n",
+   "messages": [
+    "From: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 1\r\nDate: Fri, 24 Aug 2018 11:55:47 +0000\r\n\r\nLater versions of Thunderbird quote things by prefixing\r\na space,like this:\r\n From \r\n From - Fri Aug 24 11:55:47 2018\r\nThis could cause problems, if a reader decides to split the message\r\nhere.\r\n",
+    "From: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 2\r\nDate: Thu, 23 Aug 2018 09:10:23 +0000\r\n\r\nThis is the second body.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nX-Blah: multi-line\r\n        headers\r\n\tcan use tabs\r\n   or spaces\r\nMessage-ID: multi-line-header\r\nTo: alice@invalid\r\n\r\nbody here.\r\n\r\n",
+   "messages": [
+    "X-Blah: multi-line\r\n        headers\r\n\tcan use tabs\r\n   or spaces\r\nMessage-ID: multi-line-header\r\nTo: alice@invalid\r\n\r\nbody here.\r\n"
+   ]
+  }
+ ],
+ "mboxOddCases": [
+  {
+   "mbox": "",
+   "messages": []
+  },
+  {
+   "mbox": "From ",
+   "messages": [
+    ""
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@inv...",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@inv..."
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\n",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nHere's a message body with no EOL",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nHere's a message body with no EOL"
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nLine one\r\n>>>>>>>>>>>>>>>>",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nLine one\r\n>>>>>>>>>>>>>>>>"
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nLine one\r\n>>>>From ",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nLine one\r\n>>>From "
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\n\r\nHi bob!\r\n\r\nFrom \r\nX-Blah: multi-line\r\n        headers\r\n\tcan use tabs\r\n   or spaces\r\n",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\n\r\nHi bob!\r\n",
+    "X-Blah: multi-line\r\n        headers\r\n\tcan use tabs\r\n   or spaces\r\n"
+   ]
+  }
+ ],
+ "mboxAmbiguities": [
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nNew message starting...\r\nFrom \r\nTo: alice@invalid\r\nFrom: bob@invalid\r\nSubject: Yes, Hi!\r\n\r\nThis was a new message.\r\n\r\n",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nNew message starting...\r\n",
+    "To: alice@invalid\r\nFrom: bob@invalid\r\nSubject: Yes, Hi!\r\n\r\nThis was a new message.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nBody\r\nFrom \r\nHere\r\nTo\r\nHere.\r\n\r\n",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nBody\r\nFrom \r\nHere\r\nTo\r\nHere.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nTo: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nLooks like a new message\r\nFrom here\r\nBut: it's not really.\r\nThe last line of the message.\r\n\r\n",
+   "messages": [
+    "To: bob@invalid\r\nFrom: alice@invalid\r\nSubject: Hi\r\n\r\nLooks like a new message\r\nFrom here\r\nBut: it's not really.\r\nThe last line of the message.\r\n"
+   ]
+  },
+  {
+   "mbox": "From \r\nFrom: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 1\r\nDate: Wed, 22 Aug 2005 17:20:08 +0000\r\n\r\nEarlier versions of Thunderbird don't seem to quote things like this:\r\nFrom \r\nThis could cause problems, if a reader decides to split the message\r\nhere.\r\n\r\nFrom \r\nFrom: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 2\r\nDate: Thu, 23 Aug 2005 11:17:43 +0000\r\n\r\nThis is the second body.\r\n\r\n",
+   "messages": [
+    "From: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 1\r\nDate: Wed, 22 Aug 2005 17:20:08 +0000\r\n\r\nEarlier versions of Thunderbird don't seem to quote things like this:\r\nFrom \r\nThis could cause problems, if a reader decides to split the message\r\nhere.\r\n",
+    "From: Author <author@example.com>\r\nTo: Recipient <recipient@example.com>\r\nSubject: Sample message 2\r\nDate: Thu, 23 Aug 2005 11:17:43 +0000\r\n\r\nThis is the second body.\r\n"
+   ]
+  }
+ ]
+}

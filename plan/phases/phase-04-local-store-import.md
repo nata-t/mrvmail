@@ -214,7 +214,7 @@ stores, decoded and normalized the way Thunderbird does.
 **Outcome:** `mrv import` reads all four source kinds into a "Local Folders"
 account and emits `CoreEvent::MessagesIngested`.
 
-- [ ] **4.4.1 Read mbox.** `crates/mrv-import/src/mbox/` with:
+- [x] **4.4.1 Read mbox.** `crates/mrv-import/src/mbox/` with:
   - `from_line.rs`: `is_from_line`, plus `is_really_from_line`, which needs the `From ` line followed by two header-like lines;
   - `unescape.rs`: removes one `>` from lines matching `^>+From `;
   - `reader.rs`: `MboxReader<R: BufRead>` yields `MboxMessage { envelope_sender, envelope_date, offset, raw }`. A file that doesn't start with `From ` is `ImportError::MboxMalformed`. The blank line before a separator is dropped.
