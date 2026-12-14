@@ -281,7 +281,7 @@ lookup order. Ingest in any order gives the same threads.
   - Subject grouping runs only when `!strict`, and only for `HAS_RE` subjects unless `without_re`.
 
   **Check:** unit tests for a missing parent with two replies (siblings under one placeholder), loops, duplicate IDs, and out-of-order input.
-- [ ] **4.5.3 Thread incrementally during ingest.** `threading/incremental/`
+- [x] **4.5.3 Thread incrementally during ingest.** `threading/incremental/`
   runs inside the ingest transaction, one step at a time, in `ThreadNewHdr`'s
   order:
   1. `lookup.rs`: the nearest reference that resolves to a message gives the parent and the thread.
