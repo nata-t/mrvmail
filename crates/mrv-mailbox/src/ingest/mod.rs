@@ -8,4 +8,4 @@ mod sender_name;
 
 pub use ingest_batch::{IngestBatch, IngestReport};
 pub use prepare::{prepare_all, prepare_message};
-pub use prepared::{LocationInput, PrepareContext, PreparedMessage, RawMessage};
+pub use prepared::{HeaderOnlyMessage, LocationInput, PrepareContext, PreparedMessage, RawMessage};

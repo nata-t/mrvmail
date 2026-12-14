@@ -241,9 +241,9 @@ account and emits `CoreEvent::MessagesIngested`.
   - After commit, emit `CoreEvent::MessagesIngested { ids }` (the AI hook from 09-ai-readiness) and `FolderCountsChanged`.
 
   **Check:** `crates/mrv-mailbox/tests/ingest.rs` (counts, idempotent re-import, event emitted).
-- [ ] **4.4.4a Accept header-only input and server locations.** Later backends
+- [x] **4.4.4a Accept header-only input and server locations.** Later backends
   (Phases 9, 19, 21, 33) get headers before bodies. In `src/ingest/prepare.rs` add
-  `PreparedMessage::from_headers(HeaderOnlyMessage) -> PreparedMessage`, where
+  `PreparedMessage::from_headers(HeaderOnlyMessage, &PrepareContext) -> PreparedMessage` (the context gives the localized reply prefixes and the receive time), where
   `HeaderOnlyMessage { headers: ParsedHeaders, flags: MessageFlags, keywords: Vec<String>, size: u64 }`;
   the result has no blob, so commit writes `body_state = 1` and `blob_hash = NULL`.
   `IngestBatch::push(PreparedMessage, LocationInput { folder, remote_uid: Option<u32>, modseq: Option<u64> })`

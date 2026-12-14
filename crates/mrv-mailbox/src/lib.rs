@@ -9,6 +9,6 @@ mod ingest;
 pub use error::MailboxError;
 pub use events::{MailboxEvents, NoEvents};
 pub use ingest::{
-    IngestBatch, IngestReport, LocationInput, PrepareContext, PreparedMessage, RawMessage,
-    prepare_all, prepare_message,
+    HeaderOnlyMessage, IngestBatch, IngestReport, LocationInput, PrepareContext, PreparedMessage,
+    RawMessage, prepare_all, prepare_message,
 };

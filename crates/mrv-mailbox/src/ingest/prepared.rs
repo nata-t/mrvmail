@@ -1,3 +1,4 @@
+use mrv_mime::ParsedHeaders;
 use mrv_store::BodyState;
 use mrv_types::{FolderId, MessageFlags};
 
@@ -49,6 +50,16 @@ pub struct PreparedMessage {
     pub blob_hash: Option<String>,
 }
 // ANCHOR_END: prepared_message
+
+/// A message a server described before sending its body: parsed headers,
+/// the server's flags and keywords, and the full message size.
+#[derive(Debug, Clone, Default)]
+pub struct HeaderOnlyMessage {
+    pub headers: ParsedHeaders,
+    pub flags: MessageFlags,
+    pub keywords: Vec<String>,
+    pub size: u64,
+}
 
 /// Where an ingested message goes. Local import has no UID or modseq.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -36,6 +36,22 @@ The blob is written here, before any row exists. If the app dies between the
 two, the blob is an orphan that nothing points at; the garbage collector in
 Phase 18 removes orphans older than a day, the same grace period git uses.
 
+### Headers first
+
+Servers describe messages before they send them: IMAP sync fetches headers
+for thousands of messages and bodies only on demand. `from_headers` builds the
+same `PreparedMessage` from parsed headers, server flags and keywords, with no
+blob. It commits with `body_state = 1` and a NULL `blob_hash`, and its location
+carries the server's UID and modseq:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/ingest/prepare.rs:from_headers}}
+```
+
+Both entry points share one builder, so a message gets the same subject key,
+flags and date rules however it arrived. Runtime-only flags such as New are
+dropped on the way in.
+
 ## Committing
 
 `IngestBatch` collects prepared messages and where each goes, then commits them
@@ -99,3 +115,7 @@ hundred thousand IDs, and the UI never receives big lists. The webview hears
 - The same message twice in one batch is stored once.
 - A commit announces exactly the new IDs and the changed folder.
 - 2,500 messages, more than two chunks, all land.
+
+`crates/mrv-mailbox/tests/ingest_headers_only.rs`: a header-only message with
+UID 4242 and modseq 9000001 lands with no blob, `body_state` 1, its server
+flags without the runtime-only New bit, `HasRe` from its subject, and its tag.
