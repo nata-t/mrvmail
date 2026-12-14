@@ -331,7 +331,7 @@ list for each open view and serves windows of rows.
   - otherwise `Year(y)`.
 
   **Check:** fixed-clock tests, including a DST change day.
-- [ ] **4.6.4 Build the view.** `live_view/view.rs`:
+- [x] **4.6.4 Build the view.** `live_view/view.rs`:
   `LiveView { spec, options, keys: Vec<RowKey>, expanded: HashSet<ThreadId> }`,
   where `RowKey` is `Message`, `Thread` or `Group`. `rebuild(&ReadPool)` runs
   the key query.

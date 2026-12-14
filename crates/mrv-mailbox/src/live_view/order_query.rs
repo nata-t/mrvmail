@@ -23,9 +23,11 @@ fn sort_expression(column: SortColumn) -> &'static str {
 /// The query that lists a view's rows in order, as two columns: the row key
 /// and the value it sorts or groups by.
 ///
-/// - Unthreaded and grouped by sort: message IDs, ordered by the sort column,
-///   then `id`. Grouping adds headers in Rust (dates go into "Today",
-///   "Yesterday", … buckets), so the query only orders.
+/// - Unthreaded: message IDs, ordered by the sort column, then `id`.
+/// - Grouped by sort: the same, but within a subject, sender or recipients
+///   group the newest message comes first, as `SelectMessagesInGroup` orders
+///   it. Grouping adds headers in Rust (dates go into "Today", "Yesterday",
+///   … buckets), so the query only orders.
 /// - Threaded: thread IDs. As in Panorama, `GROUP BY thread_id` with
 ///   `max(m.date)` makes SQLite take the other columns from each thread's
 ///   newest message, so a thread sorts by its newest message.
@@ -34,10 +36,18 @@ pub fn key_query(filter: &ViewFilter, options: &ViewOptions) -> (String, Vec<Val
     let (clause, params) = filter.sql_clause();
     let direction = if options.descending { "DESC" } else { "ASC" };
     let sort = sort_expression(options.sort);
+    let tie = match (options.grouping, options.sort) {
+        (Grouping::GroupedBySort, column) if column != SortColumn::Date => {
+            "m.date DESC, m.id DESC".to_owned()
+        }
+        _ => format!("m.id {direction}"),
+    };
     let sql = match options.grouping {
-        Grouping::Unthreaded | Grouping::GroupedBySort => format!(
-            "SELECT m.id, {sort} FROM messages m WHERE {clause} ORDER BY {sort} {direction}, m.id {direction}"
-        ),
+        Grouping::Unthreaded | Grouping::GroupedBySort => {
+            format!(
+                "SELECT m.id, {sort} FROM messages m WHERE {clause} ORDER BY {sort} {direction}, {tie}"
+            )
+        }
         Grouping::Threaded => format!(
             "SELECT m.thread_id, {sort}, max(m.date) FROM messages m WHERE {clause} \
              GROUP BY m.thread_id ORDER BY {sort} {direction}, m.thread_id {direction}"

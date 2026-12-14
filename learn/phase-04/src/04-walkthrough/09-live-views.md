@@ -69,6 +69,39 @@ spring forward, the day has 23 hours, so "24 hours before midnight" lands on the
 wrong day. Thunderbird works around that by doing its arithmetic at noon; a
 time-zone-aware library makes it unnecessary.
 
+## The view
+
+A `LiveView` holds a filter, the options (sort and grouping), which threads are
+open, and the ordered row keys:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/view.rs:live_view}}
+```
+
+A key is a message, a thread or a group heading. Rebuilding runs on a read
+connection, so the writer never waits for a list to refresh:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/keys.rs:compute_keys}}
+```
+
+**Threaded views.** An open thread's messages follow its row, oldest first, as
+Panorama's `SelectMessagesInGroup` lists them, and only the messages that
+match the view (a thread can span folders). One extra query fetches the
+messages of every open thread at once. Which threads are open is stored as
+"all or none, plus exceptions", so expanding every thread (`*` in Thunderbird)
+doesn't need a list of half a million thread IDs.
+
+**Grouped views.** A heading goes before each run of messages with the same
+group value, carrying the run's length:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/keys.rs:with_group_headers}}
+```
+
+Within a subject, sender or recipients group, the newest message comes first,
+as in Panorama.
+
 ## How it's tested
 
 - `crates/mrv-mailbox/tests/live_view_sql.rs` ports every clause from
@@ -78,6 +111,11 @@ time-zone-aware library makes it unnecessary.
 - `crates/mrv-mailbox/src/live_view/order_query_tests.rs` snapshots the key
   query for all six sorts in all three groupings, and checks each one is valid
   SQL against the real schema.
+- `crates/mrv-mailbox/src/live_view/view_tests.rs` seeds six messages in three
+  threads across two folders. It checks unthreaded order, threads sorted by
+  their newest message, an open thread oldest first, and expand-all with one
+  exception (a message in another folder stays out). It also checks date and
+  subject headings with their counts, and options changing on rebuild.
 - `crates/mrv-mailbox/src/live_view/date_group_tests.rs` checks every band on
   both sides of its boundary, the day clocks went forward in March 2026, and
   that the year is the local one (04:30 UTC on 1 January is still December in

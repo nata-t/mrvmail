@@ -42,16 +42,16 @@ GroupedBySort / Date
 SELECT m.id, m.date FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.date DESC, m.id DESC
 
 GroupedBySort / Subject
-SELECT m.id, m.subject_key COLLATE locale FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.subject_key COLLATE locale ASC, m.id ASC
+SELECT m.id, m.subject_key COLLATE locale FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.subject_key COLLATE locale ASC, m.date DESC, m.id DESC
 
 GroupedBySort / Sender
-SELECT m.id, coalesce(m.sender_name, m.sender) COLLATE locale FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY coalesce(m.sender_name, m.sender) COLLATE locale ASC, m.id ASC
+SELECT m.id, coalesce(m.sender_name, m.sender) COLLATE locale FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY coalesce(m.sender_name, m.sender) COLLATE locale ASC, m.date DESC, m.id DESC
 
 GroupedBySort / Recipients
-SELECT m.id, m.recipients COLLATE locale FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.recipients COLLATE locale ASC, m.id ASC
+SELECT m.id, m.recipients COLLATE locale FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.recipients COLLATE locale ASC, m.date DESC, m.id DESC
 
 GroupedBySort / ReadFlag
-SELECT m.id, m.flags & 1 FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.flags & 1 ASC, m.id ASC
+SELECT m.id, m.flags & 1 FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.flags & 1 ASC, m.date DESC, m.id DESC
 
 GroupedBySort / MarkedFlag
-SELECT m.id, ~m.flags & 4 FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY ~m.flags & 4 ASC, m.id ASC
+SELECT m.id, ~m.flags & 4 FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY ~m.flags & 4 ASC, m.date DESC, m.id DESC

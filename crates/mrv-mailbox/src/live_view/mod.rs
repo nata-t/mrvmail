@@ -3,8 +3,12 @@
 
 mod date_group;
 mod filter;
+mod keys;
 mod order_query;
+mod view;
 
 pub use date_group::{DateGroup, date_group};
 pub use filter::{MessageMeta, ViewFilter};
+pub use keys::{Expansion, RowKey};
 pub use order_query::key_query;
+pub use view::LiveView;
