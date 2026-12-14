@@ -28,7 +28,7 @@ first numbers for B1–B5 and B7.
 - [x] At least 20 GB of free disk for the 500k corpus, its import and the benchmarks (`.devdata/` is gitignored). **Checked 2026-12-14:** 82 GB free.
 - [ ] **User action (optional):** point the agent at a real mbox file or a copy of a Thunderbird `Mail/Local Folders` directory to try. Real mail is never committed and never copied into fixtures.
 - [x] **User decision:** confirm that `subject_key` strips only reply prefixes (`Re:`, `Re[2]:`, localized forms) as Thunderbird does, not `Fwd:`. 06-data-model's comment says "Re:/Fwd:"; this phase follows Thunderbird and logs the change. **Answered 2026-12-14:** reply prefixes only.
-- [ ] Read every file in "Thunderbird reference files" below.
+- [x] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 4` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
@@ -62,7 +62,7 @@ first numbers for B1–B5 and B7.
 - `TB/mailnews/db/panorama/test/xpcshell/test_messageIngestion.js` (`testSender`, `testRecipients`, `testSubject`).
 - `TB/mailnews/db/msgdb/test/unit/test_references_parsing.js` and `test_subject.js`.
 - `TB/mailnews/base/test/gtest/TestStripSubjectReplyPrefixes.cpp`.
-- `TB/mailnews/base/test/gtest/TestMsgMboxRead.cpp` (all six tests, with the buffer sizes 1, 3 and 4096) using cases from `MboxTestData.cpp`; `TestMsgMboxWrite.cpp` `BadMessages` for blob rollback.
+- `TB/mailnews/base/test/gtest/TestMsgMboxRead.cpp` (all six tests, with the buffer sizes 1, 3 and 4096) using cases from `MboxTestData.cpp`. Thunderbird has no test for `MboxMsgOutputStream::Close()` rolling back (`TestMsgMboxWrite.cpp` `BadMessages` only round-trips headerless messages), so 4.2.2 writes its own.
 
 ## Notion Mail design reference
 
@@ -155,7 +155,7 @@ and a failed write leaves nothing behind.
   - `finish()` flushes and fsyncs, then renames the file to its hash path. If that path already exists, it deletes the temp file instead (dedupe).
   - Dropping the writer without `finish()` deletes the temp file, the same as `MboxMsgOutputStream::Close()` rolling back.
 
-  **Check:** a test drops a half-written writer and finds no file (ported `BadMessages`).
+  **Check:** a test drops a half-written writer and finds no file (our own test; Thunderbird has none for rollback).
 - [ ] **4.2.3 Read and sweep.** `blobs/blob_store.rs`: `put(&[u8]) -> BlobHash`,
   `open(hash) -> impl Read`, `get(hash) -> Vec<u8>`, `exists(hash)`. On open, the
   store empties `blobs/tmp/`. **Check:** round-trip test and a same-bytes
@@ -194,7 +194,7 @@ stores, decoded and normalized the way Thunderbird does.
   `strip_reply_prefixes(subject, localized: &[String]) -> (String, bool)` ports
   `StripSubjectReplyPrefixes` and `ReplyPrefixLength`. A `true` result sets
   `MessageFlags::HAS_RE`. `subject_key` is the stripped subject.
-  `threading.localized_re` holds the localized prefixes (`mailnews.localizedRe`).
+  `threading.localized_re` holds the localized prefixes (`mailnews.localizedRe`): comma-separated, matched case-sensitively, empty by default as in en-US. The built-in `Re` matches in any case.
   **Check:** the tables from `TestStripSubjectReplyPrefixes.cpp` and
   `test_subject.js`.
 - [ ] **4.3.6 Commit.** `feat(mime): header parsing and decoding`.
