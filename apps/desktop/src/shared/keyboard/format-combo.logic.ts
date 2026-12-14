@@ -32,6 +32,11 @@ export function formatCombo(combo: KeyCombo): string {
   return [...parts(combo, ["Super", "Ctrl", "Shift", "Alt"]), keyLabel(combo.key)].join(" ");
 }
 
+/** The text `KbdHint` takes: "ctrl+shift+t" (it formats it per platform). */
+export function hintShortcut(combo: KeyCombo): string {
+  return [...parts(combo, ["meta", "ctrl", "shift", "alt"]), combo.key].join("+");
+}
+
 /** The `aria-keyshortcuts` value: "Control+Shift+T". */
 export function ariaKeyshortcuts(combo: KeyCombo): string {
   const key =

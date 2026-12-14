@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ariaKeyshortcuts, formatCombo } from "./format-combo.logic";
+import { ariaKeyshortcuts, formatCombo, hintShortcut } from "./format-combo.logic";
 import { parseCombo } from "./parse-combo.logic";
 
 describe("parseCombo", () => {
@@ -38,5 +38,7 @@ describe("formatCombo and ariaKeyshortcuts", () => {
     expect(formatCombo(parseCombo("?"))).toBe("?");
     expect(ariaKeyshortcuts(parseCombo("Ctrl+Shift+T"))).toBe("Control+Shift+T");
     expect(ariaKeyshortcuts(parseCombo("F8"))).toBe("F8");
+    expect(hintShortcut(parseCombo("Ctrl+Shift+T"))).toBe("ctrl+shift+t");
+    expect(hintShortcut(parseCombo("F8"))).toBe("F8");
   });
 });

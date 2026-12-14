@@ -21,17 +21,27 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 }
 
 // ANCHOR: command_dialog
-/** The palette: a dialog near the top of the window, without a close button. */
+/**
+ * The palette: a dialog near the top of the window, without a close button.
+ * Opened by a key rather than a trigger, it says where focus goes on close
+ * through `onCloseAutoFocus`.
+ */
 function CommandDialog({
   title = "Command palette",
   description = "Search for a command to run",
+  onCloseAutoFocus,
   children,
   ...props
-}: React.ComponentProps<typeof Dialog> & { title?: string; description?: string }) {
+}: React.ComponentProps<typeof Dialog> & {
+  title?: string;
+  description?: string;
+  onCloseAutoFocus?: React.ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
+}) {
   return (
     <Dialog {...props}>
       <DialogContent
         showClose={false}
+        onCloseAutoFocus={onCloseAutoFocus}
         className="top-14 max-w-(--command-palette-width) translate-y-0 gap-0 overflow-hidden p-0"
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>

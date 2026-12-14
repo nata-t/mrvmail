@@ -1,6 +1,7 @@
 // design-ref: app-frame | no UI: wires each feature's commands, and the theme toggle inside the theme provider
 import { useCallback } from "react";
 
+import { registerPaletteCommands } from "@/features/command-palette";
 import { registerComposeCommands } from "@/features/composer";
 import { designPreviewTabType } from "@/features/design-preview";
 import { registerListCommands } from "@/features/message-list";
@@ -14,11 +15,12 @@ import { commandRegistry, createHandlerSlot, type CommandRegistry } from "@/shar
 const themeToggle = createHandlerSlot<() => void>();
 
 // ANCHOR: register_commands
-/** Every command the app has. Settings, the palette and the sheet join in 3.6.5–3.7.1. */
+/** Every command the app has. The shortcut sheet and settings join in 3.6.6 and 3.7.1. */
 export function registerAppCommands(
   commands: CommandRegistry = commandRegistry,
   dev = import.meta.env.DEV,
 ): void {
+  registerPaletteCommands(commands);
   registerTabCommands(commands);
   registerLayoutCommands(commands);
   registerListCommands(commands);
@@ -28,6 +30,7 @@ export function registerAppCommands(
     id: "theme.toggle",
     title: "Toggle theme",
     group: "View",
+    keywords: ["dark", "light", "appearance"],
     run: () => themeToggle.get()?.(),
     isEnabled: () => themeToggle.get() !== null,
   });

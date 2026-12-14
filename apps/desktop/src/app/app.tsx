@@ -1,6 +1,7 @@
 // design-ref: app-frame, loading-state | app-shell.tsx with the tab strip in the title-bar strip and the tabs below; list-skeleton while the session loads
 import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
+import { CommandPalette } from "@/features/command-palette";
 import { TabBar, TabHost, useSessionPersistence } from "@/features/tabs";
 import { ListSkeleton } from "@/shared/design-system";
 import { shortcutRegistry } from "@/shared/keyboard";
@@ -18,6 +19,7 @@ function Tabs() {
   return (
     <AppShell tabBar={ready ? <TabBar /> : null}>
       {ready ? <TabHost /> : <ListSkeleton label="Restoring your tabs" className="p-3" />}
+      {ready && <CommandPalette />}
     </AppShell>
   );
 }

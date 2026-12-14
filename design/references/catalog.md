@@ -466,6 +466,7 @@ Accepted differences:
 - Items `text-sm` 14 against ≈ 14.9 measured (the type scale has no 15).
 
 Missing states: light theme (`missing-reference`)
+- In the app (3.6.5, `features/command-palette/`): groups are the command groups (Tabs, Layout, Messages, Compose, Search, View, Developer), then "Go to folder" and "Open tabs"; each item has its group's Notion icon (commands have none of their own: derived), its title and its first key as `KbdHint` on the right; footer "↑↓ Select", "↵ Run". Checked in Chrome in both themes against the capture.
 
 ## keyboard-shortcuts-sheet
 

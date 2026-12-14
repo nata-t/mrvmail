@@ -14,8 +14,12 @@ export interface Command {
   /** Heading it is listed under in the palette and the shortcut sheet. */
   group: string;
   run: (context: CommandContext) => void;
-  /** Disabled commands are greyed in the palette and ignored by keys. */
+  /** Disabled commands are left out of the palette and ignored by keys. */
   isEnabled?: (context: CommandContext) => boolean;
+  /** More words the palette finds it by ("dark" for the theme toggle). */
+  keywords?: readonly string[];
+  /** False for key-only commands, such as "Go to tab 3". */
+  inPalette?: boolean;
 }
 // ANCHOR_END: command
 

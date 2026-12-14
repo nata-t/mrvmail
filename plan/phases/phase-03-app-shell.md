@@ -365,7 +365,7 @@ sheet read the same registry.
   `app/register-commands.ts` calls them all, plus `theme.toggle` and
   `dev.openDesignPreview`. **Check:** each command has a test that runs it
   against MockTransport.
-- [ ] **3.6.5 Build `features/command-palette/`.** It uses shadcn
+- [x] **3.6.5 Build `features/command-palette/`.** It uses shadcn
   `CommandDialog` (cmdk) with these groups: enabled commands, "Go to folder"
   (from `folderKeys.all`), open tabs, and settings pages. Every item shows its
   combo with `kbd-hint`. Escape closes the palette and returns focus. **Check:**

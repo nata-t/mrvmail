@@ -39,12 +39,19 @@ function movingCommands(store: Store): Command[] {
     title: `Go to tab ${String(i + 1)}`,
     group,
     run: go((state) => tabAt(state, i)),
+    inPalette: false,
   }));
   return [
     { id: "tabs.next", title: "Next tab", group, run: go((state) => stepTab(state, 1)) },
     { id: "tabs.previous", title: "Previous tab", group, run: go((state) => stepTab(state, -1)) },
     ...byPosition,
-    { id: "tabs.selectLast", title: "Go to last tab", group, run: go((state) => tabAt(state, -1)) },
+    {
+      id: "tabs.selectLast",
+      title: "Go to last tab",
+      group,
+      run: go((state) => tabAt(state, -1)),
+      inPalette: false,
+    },
   ];
 }
 

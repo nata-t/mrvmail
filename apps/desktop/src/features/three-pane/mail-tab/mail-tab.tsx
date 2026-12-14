@@ -72,7 +72,7 @@ export function MailTab({ state, updateState, active }: TabRenderProps<MailTabSt
           active={active}
         />
       }
-      reader={<ReaderPane message={message} />}
+      reader={<ReaderPane message={message?.id === state.messageId ? message : null} />}
     />
   );
 }

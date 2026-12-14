@@ -1,4 +1,4 @@
-export { ariaKeyshortcuts, formatCombo } from "./format-combo.logic";
+export { ariaKeyshortcuts, formatCombo, hintShortcut } from "./format-combo.logic";
 export { comboMatches, matchShortcut } from "./match-shortcut.logic";
 export { normalizeKey, parseCombo } from "./parse-combo.logic";
 export {
