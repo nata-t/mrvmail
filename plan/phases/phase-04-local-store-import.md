@@ -200,7 +200,7 @@ stores, decoded and normalized the way Thunderbird does.
 - [x] **4.3.4 Parse message IDs.** `headers/message_ids.rs`:
   `parse_identification_fields(&str) -> Vec<String>`. **Check:** every case
   from `test_references_parsing.js` as a table test.
-- [ ] **4.3.5 Strip reply prefixes.** `src/subject/strip_re.rs`:
+- [x] **4.3.5 Strip reply prefixes.** `src/subject/strip_re.rs`:
   `strip_reply_prefixes(subject, localized: &[String]) -> (String, bool)` ports
   `StripSubjectReplyPrefixes` and `ReplyPrefixLength`. A `true` result sets
   `MessageFlags::HAS_RE`. `subject_key` is the stripped subject.

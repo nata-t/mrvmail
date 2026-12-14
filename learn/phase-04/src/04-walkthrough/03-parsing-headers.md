@@ -93,6 +93,30 @@ charset is left as written rather than turned into replacement characters:
 same but compare differently, so search and sorting would treat them as two
 names. Every stored string is normalized to the composed form (NFC).
 
+## Subjects and reply prefixes
+
+Threading and subject sorting both need the subject without its `Re:`. Thunderbird
+strips prefixes with `StripSubjectReplyPrefixes`; the result becomes the
+`subject_key` column, and whether anything was stripped sets the `HasRe` flag:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mime/src/subject/strip_re.rs:strip_reply_prefixes}}
+```
+
+The rules are narrower than they look:
+
+- `Re` matches in any case, but a localized prefix (`AW`, `SV`) must match
+  exactly, so `aw:` stays.
+- `Re[2]:`, `Re(3):`, even `Re[]:` and a mismatched `Re[2):` all count; `Re[2`
+  without the colon doesn't.
+- A no-break space after the colon is kept, because Thunderbird only skips
+  ASCII whitespace and `\v`.
+- `Fwd:` is never stripped (decided with the user: forwards start their own
+  thread unless their references say otherwise).
+
+The subject wins over the stored flag: a message whose `X-Mozilla-Status`
+says `HasRe` but whose subject has no prefix ends up without it.
+
 ## How it's tested
 
 - `crates/mrv-mime/src/headers/parse_tests.rs`: one test per rule in the table
@@ -104,3 +128,8 @@ names. Every stored string is normalized to the composed form (NFC).
   inside an encoded word.
 - `rfc2047_tests.rs` covers Q and B words, the space rule, and broken words
   left alone.
+- `crates/mrv-mime/src/headers/message_ids_tests.rs` runs every case from
+  Thunderbird's `test_references_parsing.js`, bare and malicious IDs included.
+- `crates/mrv-mime/src/subject/strip_re_tests.rs` runs the tables from
+  `TestStripSubjectReplyPrefixes.cpp` and `test_subject.js`, including the
+  rows where the subject overrides the stored `HasRe` bit.

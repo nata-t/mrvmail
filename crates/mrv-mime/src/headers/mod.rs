@@ -1,5 +1,5 @@
 mod date;
-mod decode;
+pub(crate) mod decode;
 mod message_ids;
 mod mozilla_status;
 mod parse;
