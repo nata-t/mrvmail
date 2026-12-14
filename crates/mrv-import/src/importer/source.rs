@@ -13,3 +13,16 @@ pub enum ImportSource {
     /// folder tree is copied as it is.
     TbLocalFolders(PathBuf),
 }
+
+impl ImportSource {
+    /// The file or directory the source reads.
+    #[must_use]
+    pub fn path(&self) -> &std::path::Path {
+        match self {
+            Self::Mbox(path)
+            | Self::Eml(path)
+            | Self::Maildir(path)
+            | Self::TbLocalFolders(path) => path,
+        }
+    }
+}

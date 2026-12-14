@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use mrv_mailbox::MailboxService;
 use mrv_store::Store;
 use mrv_types::CORE_VERSION;
 
@@ -17,6 +18,7 @@ pub struct Core {
     store: Arc<Store>,
     events: EventBus,
     settings: SettingsService,
+    mailbox: MailboxService,
 }
 
 impl Core {
@@ -36,6 +38,7 @@ impl Core {
         )?);
         let events = EventBus::new(EVENT_CAPACITY);
         let settings = SettingsService::new(Arc::clone(&store), events.clone());
+        let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
         tracing::info!(data_dir = %config.data_dir.display(), "core started");
         events.emit(CoreEvent::Started);
         Ok(Self {
@@ -43,6 +46,7 @@ impl Core {
             store,
             events,
             settings,
+            mailbox,
         })
     }
     // ANCHOR_END: core_open
@@ -73,6 +77,12 @@ impl Core {
         &self.settings
     }
 
+    /// Mail in the local store: import, and from 4.6 live views.
+    #[must_use]
+    pub fn mailbox(&self) -> &MailboxService {
+        &self.mailbox
+    }
+
     /// Lets SQLite refresh its query planner statistics. Call it when the app
     /// is about to exit, as Panorama does on shutdown.
     ///
@@ -92,9 +102,12 @@ impl Core {
     pub fn shutdown(self) -> Result<(), CoreError> {
         tracing::info!("core shutting down");
         let Self {
-            store, settings, ..
+            store,
+            settings,
+            mailbox,
+            ..
         } = self;
-        drop(settings);
+        drop((settings, mailbox));
         match Arc::try_unwrap(store) {
             Ok(store) => Ok(store.close()?),
             // Only the services share the store, and they are gone. If that

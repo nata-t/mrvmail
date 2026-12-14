@@ -15,9 +15,15 @@ path = "src/main.rs"
 anyhow.workspace = true
 clap.workspace = true
 dirs.workspace = true
+indicatif.workspace = true
 mrv-core.workspace = true
+mrv-import.workspace = true
+mrv-types.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal"] }
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

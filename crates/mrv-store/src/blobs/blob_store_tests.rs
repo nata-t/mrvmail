@@ -45,18 +45,42 @@ fn a_missing_blob_is_reported_by_hash() {
     assert!(matches!(error, StoreError::BlobMissing(ref hex) if *hex == hash.to_string()));
 }
 
+/// Backdates a file or folder by two hours.
+fn make_old(path: &Path) {
+    let two_hours_ago = SystemTime::now() - Duration::from_hours(2);
+    File::open(path)
+        .unwrap()
+        .set_modified(two_hours_ago)
+        .unwrap();
+}
+
 #[test]
-fn opening_sweeps_unfinished_writes() {
+fn opening_sweeps_old_unfinished_writes() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().join("blobs");
     let store = BlobStore::open_dir(&root).unwrap();
     let kept = store.put(MESSAGE).unwrap();
-    fs::write(tmp_dir(&root).join("blob-crashed"), b"half").unwrap();
+    let crashed = tmp_dir(&root).join("blob-crashed");
+    fs::write(&crashed, b"half").unwrap();
+    make_old(&crashed);
     fs::create_dir(tmp_dir(&root).join("odd-folder")).unwrap();
+    make_old(&tmp_dir(&root).join("odd-folder"));
 
     let reopened = BlobStore::open_dir(&root).unwrap();
     assert_eq!(fs::read_dir(tmp_dir(&root)).unwrap().count(), 0);
     assert_eq!(reopened.get(&kept).unwrap(), MESSAGE);
+}
+
+/// Another process may be writing this one right now.
+#[test]
+fn opening_keeps_recent_unfinished_writes() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("blobs");
+    BlobStore::open_dir(&root).unwrap();
+    let in_progress = tmp_dir(&root).join("blob-in-progress");
+    fs::write(&in_progress, b"half").unwrap();
+    BlobStore::open_dir(&root).unwrap();
+    assert!(in_progress.exists());
 }
 
 #[test]

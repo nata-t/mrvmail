@@ -31,6 +31,14 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Import a mailbox into Local Folders
+    Import {
+        /// The mbox file, .eml file or folder, maildir, or Local Folders directory
+        path: PathBuf,
+        /// What kind of mailbox the path is
+        #[arg(long, value_enum)]
+        kind: commands::import::Kind,
+    },
 }
 
 #[tokio::main]
@@ -39,6 +47,7 @@ async fn main() -> anyhow::Result<()> {
     let config = resolve_config(cli.data_dir)?;
     match cli.command {
         Command::Info { json } => commands::info::run(config, json).await,
+        Command::Import { path, kind } => commands::import::run(config, path, kind).await,
     }
 }
 

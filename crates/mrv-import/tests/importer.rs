@@ -176,3 +176,17 @@ async fn a_file_that_is_not_an_mbox_is_an_error() {
     let result = run(&f, ImportSource::Mbox(path)).await;
     assert!(matches!(result, Err(ImportError::MboxMalformed)));
 }
+
+#[tokio::test]
+async fn a_missing_source_is_an_error_for_every_kind() {
+    let f = fixture();
+    let nowhere = f.dir.path().join("nowhere");
+    for source in [
+        ImportSource::Mbox(nowhere.clone()),
+        ImportSource::Eml(nowhere.clone()),
+        ImportSource::Maildir(nowhere.clone()),
+        ImportSource::TbLocalFolders(nowhere.clone()),
+    ] {
+        assert!(matches!(run(&f, source).await, Err(ImportError::Io(_))));
+    }
+}

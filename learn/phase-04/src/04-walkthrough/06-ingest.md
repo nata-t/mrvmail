@@ -129,6 +129,22 @@ no `X-Mozilla-Status` header, because Thunderbird keeps an IMAP folder's flags
 in its `.msf` summary. Reading `.msf` files is part of the full profile import
 in Phase 29.
 
+## From the terminal
+
+`mrv import <path> --kind mbox|eml|maildir|tb-local` runs the same driver, with
+a byte-based progress bar on stderr and a one-line summary on stdout. Ctrl+C
+cancels after the current chunk:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-cli/src/commands/import.rs:import_command}}
+```
+
+The command may run while the desktop app has the same data folder open. Two
+things make that safe: every connection sets `busy_timeout`, so a second
+process waits for the other's write instead of failing, and opening the blob
+store only clears `tmp/` files older than an hour, so it never deletes a blob
+the other process is writing at that moment.
+
 ## How it's tested
 
 `crates/mrv-mailbox/tests/ingest.rs`, against a real store:
@@ -146,6 +162,11 @@ in Phase 29.
 flags give two read, two unread), and a Local Folders tree with a subfolder and
 an empty Trash. It also covers re-import, a cancelled import, progress ending
 at the total size, and a file that isn't an mbox.
+
+`crates/mrv-cli/tests/import.rs` runs the real `mrv` binary on a generated
+1,000-message mbox: the first run prints `imported 1000, skipped 0 (1 folder)`,
+the second `imported 0, skipped 1000 (1 folder)`, and a missing path fails
+with a message instead of importing nothing.
 
 `crates/mrv-mailbox/tests/ingest_headers_only.rs`: a header-only message with
 UID 4242 and modseq 9000001 lands with no blob, `body_state` 1, its server

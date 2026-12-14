@@ -28,8 +28,10 @@ pub struct PlannedFolder {
 ///
 /// # Errors
 ///
-/// [`ImportError::Io`] if the source can't be listed.
+/// [`ImportError::Io`] if the source path doesn't exist or can't be listed.
+/// A missing maildir would otherwise look like an empty one.
 pub fn plan(source: &ImportSource) -> Result<(Vec<PlannedFolder>, u64), ImportError> {
+    fs::metadata(source.path())?;
     let folders = match source {
         ImportSource::Mbox(path) => vec![top_level(path, Content::Mbox(path.clone()))],
         ImportSource::Eml(path) => vec![top_level(path, Content::Eml(eml_files(path)?))],

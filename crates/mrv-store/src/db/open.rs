@@ -5,8 +5,12 @@ use rusqlite::Connection;
 use crate::StoreError;
 
 // Per-connection settings from 06-data-model. `cache_size` (about 200 MB) is
-// Panorama's value (TB/mailnews/db/panorama/src/DatabaseCore.cpp).
+// Panorama's value (TB/mailnews/db/panorama/src/DatabaseCore.cpp). Within one
+// process the writer actor means writes never collide; `busy_timeout` covers
+// a second process, such as `mrv import` while the app is open, by waiting up
+// to five seconds for the other writer instead of failing at once.
 const CONNECTION_PRAGMAS: &str = "
+    PRAGMA busy_timeout = 5000;
     PRAGMA synchronous = NORMAL;
     PRAGMA foreign_keys = ON;
     PRAGMA cache_size = -200000;
@@ -71,6 +75,7 @@ mod tests {
         assert_eq!(pragma(&conn, "foreign_keys"), "1");
         assert_eq!(pragma(&conn, "cache_size"), "-200000");
         assert_eq!(pragma(&conn, "temp_store"), "2"); // MEMORY
+        assert_eq!(pragma(&conn, "busy_timeout"), "5000");
     }
 
     #[test]

@@ -1,6 +1,7 @@
 use std::fs::{self, File};
 use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 use zstd::stream::read::Decoder;
 
@@ -15,9 +16,11 @@ pub struct BlobStore {
 
 impl BlobStore {
     // ANCHOR: open_dir
-    /// Opens (creating if needed) the blob folder at `root`. Anything left in
-    /// `tmp/` is a write that never finished, for example when the app was
-    /// killed, so it is deleted.
+    /// Opens (creating if needed) the blob folder at `root`. A file left in
+    /// `tmp/` for over an hour is a write that never finished (the app was
+    /// killed), so it is deleted. Newer files may belong to another process
+    /// writing right now, such as `mrv import` while the app is open, so they
+    /// stay.
     ///
     /// # Errors
     ///
@@ -26,7 +29,10 @@ impl BlobStore {
         let tmp = tmp_dir(root);
         fs::create_dir_all(&tmp)?;
         for entry in fs::read_dir(&tmp)? {
-            remove_unfinished(&entry?.path())?;
+            let entry = entry?;
+            if is_stale(&entry.metadata()?) {
+                remove_unfinished(&entry.path())?;
+            }
         }
         Ok(Self {
             root: root.to_path_buf(),
@@ -96,6 +102,17 @@ fn missing(error: io::Error, hash: &BlobHash) -> StoreError {
     } else {
         StoreError::Io(error)
     }
+}
+
+/// How old an unfinished write must be before opening deletes it.
+const STALE_AFTER: Duration = Duration::from_hours(1);
+
+fn is_stale(metadata: &fs::Metadata) -> bool {
+    metadata
+        .modified()
+        .ok()
+        .and_then(|modified| SystemTime::now().duration_since(modified).ok())
+        .is_some_and(|age| age > STALE_AFTER)
 }
 
 /// Deletes one leftover from `tmp/`. Another process removing it first is fine.
