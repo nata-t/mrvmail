@@ -481,7 +481,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- Sheet (3.6.6, `features/shortcuts-sheet/`): the dialog at the palette's width (`--command-palette-width` 740), the list scrolling within `--command-list-max-height`; two columns of groups with the palette's muted 12px headings, rows at `--menu-item-height` with the title in 14px and every key as `KbdHint`, joined by a faint "or". Derived from the palette and the Guides help lists (U14); `missing-reference`.
 
 Missing states: all (`missing-reference`)
 

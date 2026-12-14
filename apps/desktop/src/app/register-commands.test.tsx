@@ -9,7 +9,7 @@ import { registerAppCommands, ThemeCommands } from "./register-commands";
 import { registerAppTabTypes } from "./tab-types";
 
 /** Bound in the keymap, registered by the steps that build them. */
-const LATER = new Set(["shortcuts.show", "settings.open"]);
+const LATER = new Set(["settings.open"]);
 
 registerAppTabTypes(undefined, true);
 

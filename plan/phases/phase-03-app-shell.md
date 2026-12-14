@@ -371,7 +371,7 @@ sheet read the same registry.
   combo with `kbd-hint`. Escape closes the palette and returns focus. **Check:**
   `command-palette.test.tsx` types "arch", presses Enter, and the Archives
   folder is selected. **Design refs:** `command-palette`.
-- [ ] **3.6.6 Build `features/shortcuts-sheet/`.** It lists the commands by
+- [x] **3.6.6 Build `features/shortcuts-sheet/`.** It lists the commands by
   group, each with its keys. `?` opens it, and so does the palette.
   `shortcut-list/` is exported for the settings page. **Check:** component test.
   **Design refs:** `keyboard-shortcuts-sheet`.
