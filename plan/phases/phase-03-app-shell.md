@@ -415,7 +415,7 @@ The Appearance page saves theme, density and font scale.
   - `e2e/visual/app-shell.spec.ts`: baselines of the shell in light and dark.
 
   **Check:** `just e2e`.
-- [ ] **3.7.7 Commit.** `feat(settings): settings shell and persisted appearance`.
+- [x] **3.7.7 Commit.** `feat(settings): settings shell and persisted appearance`.
 
 ## Learning site pages
 
