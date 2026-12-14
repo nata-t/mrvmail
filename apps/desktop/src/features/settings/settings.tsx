@@ -41,7 +41,7 @@ export function SettingsView({ pageId, onPageChange, pages = {} }: SettingsViewP
           </button>
         ))}
       </nav>
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <div className="min-w-0 flex-1 overflow-y-auto">
         <article
           aria-labelledby="settings-page-title"
           className="mx-auto flex w-full max-w-(--document-width) flex-col gap-6 px-6 pt-20 pb-10"
@@ -57,7 +57,7 @@ export function SettingsView({ pageId, onPageChange, pages = {} }: SettingsViewP
             />
           )}
         </article>
-      </main>
+      </div>
     </div>
   );
 }
