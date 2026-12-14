@@ -345,7 +345,11 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (3.3, pixel pass at 1x against `sidebar__default__light__01` and the 3.7.6 baseline `app-shell-mail-light`):
+- Matches: label text starts at x 57 in both, icons at x 24–26, a section header sits 32 above its first row (32.5 in the capture), the fill is `#f6f6f4` against `#f6f6f6` and the selected row `#e9e9e8` against `#e9e9e9` (the warm tint is the token's, from Notion Mail).
+- Width 244, not the Figma page's 256: Notion Mail's sidebar is the closer reference (2.2.5).
+- Row pitch 32 against the page's 36 (see `sidebar-item`).
+- No search, home or footer rows: the sidebar holds accounts and folders until Search (Phase 17) and Settings move in.
 
 Missing states: none known
 
@@ -384,7 +388,9 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (3.3.1, `features/sidebar/`, pixel pass at 1x against `sidebar-section__default__light__01`):
+- Matches: the label starts at x 24–25, `text-xs` at 568 in `--text-muted`, the 16px chevron 4 after it, and the first row 32 below (32.5 in the capture).
+- One section per account, named after the account, in place of Notion's Favourites, Team and Personal. A collapsed section turns its chevron to point right, as the capture's "Team" does.
 
 Missing states: dark theme (`missing-reference`)
 
@@ -550,6 +556,7 @@ Accepted differences:
 - No separator in the capture; ours is 1px `--border-subtle` (the palette's line color), 4 above and below.
 
 Missing states: light theme (`missing-reference`)
+- Sort menu (3.4.3, `features/message-list/list-header/`): the 2.4 menu unchanged, with radio dots where the capture has icons. Pixel pass in dark (Chrome): item pitch 36 against 50.5 ÷ 1.36 ≈ 37, panel fill `#252525` in both, group label `text-xs` muted like "Build your own".
 
 ## tooltip
 
@@ -570,6 +577,7 @@ Accepted differences:
 - Whole look derived (no capture); the overlay check does not apply. Recheck when a tooltip is captured.
 
 Missing states: all (`missing-reference`)
+- In the app (3.6.7): an icon button given a `commandId` shows the command's first key after its label; no Phase 3 button has a bound command yet, so only labels show. Measured in Chrome on "Sort and view": 26 tall, 7 below its trigger. Still derived.
 
 ## dialog
 
@@ -668,7 +676,11 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (3.4, pixel pass against `inbox-list__default__light__01`, scale ≈ 1.25):
+- Row pitch 40 against 49 ÷ 1.25 ≈ 39.
+- The list sits in a column of the three-pane split, so its gutters are 16 rather than the full-width list's ≈ 56, and the subject column narrows; Notion Mail's full-width list has room for a label column we leave out until labels exist (Phase 9).
+- No date-group headers ("Last 7 days", "March"): grouping is a view option that arrives with live views (Phase 4, `date-group-header`).
+- The header shows the folder name and its count where Notion Mail shows the view's icon and name.
 
 Missing states: none known
 
@@ -1336,6 +1348,10 @@ Measurements (at 1x):
 Tokens used: filled in 2.2.
 
 Accepted differences (2.4.2, form controls): checkbox matches the Figma Page 1 checkbox exactly (18 × 18, radius 4, 1px ink border, checked `#2eaadc`) except the check glyph, which is the hand-drawn Notion Icons `check` instead of Figma's vector tick. Inputs match the Figma comment input (radius 4, 1px border at 10% black, 14px text) at the buttons' 32px height, as in the sign-in form; the placeholder uses `--text-placeholder` (`#a9a8a6`) where Figma's 30% black gives ≈ `#b3b3b3`. Radio, switch and the select menu are derived (`missing-reference`): radio from the checkbox, switch on the accent, the select menu from the dropdown and slash-menu references.
+
+Accepted differences (3.7.2–3.7.3, `features/settings/settings-page/settings-row.tsx`, `appearance/`):
+- No capture shows a settings screen (`missing-reference`). Rows follow the Contact Sales form (U10): a 14px `--text-primary` label over a 12px `--text-muted` description, the control on the right, a `--divider` line between rows, in the 640 document column (U5).
+- Appearance choices are the segmented control (`ToggleGroup`, `sm`), the list header's and tab bar's style, rather than radio buttons or a select: three or four short choices fit on one line.
 
 Missing states: dark theme (`missing-reference`)
 

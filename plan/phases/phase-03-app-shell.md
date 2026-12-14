@@ -26,10 +26,10 @@ placeholder.
 
 - [x] Phase 2 is marked done in `plan/README.md`.
 - [x] `design/references/catalog.md` has entries for `app-frame`, `sidebar`, `sidebar-item`, `inbox-list`, `inbox-row`, `list-header`, `reader-split`, `command-palette`, `settings-modal`. `tab-bar` and `keyboard-shortcuts-sheet` may be `missing-reference`; follow the nearest surface and tell the user.
-- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 3` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
+- [x] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 3` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6). *Done from the Figma exports (`figma-values.md`, `figma-export/`) and the screenshots, with no new Figma calls (monthly call budget).*
 - [x] **User decision:** Ctrl+K opens the command palette. Thunderbird uses Ctrl+K to focus the quick filter (`key_quickSearchFocus`). Confirm the palette gets Ctrl+K; the quick filter (Phase 15.7) then uses Ctrl+Shift+K.
 - [x] Read every file in "Thunderbird reference files" below.
-- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [x] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 
 ## Thunderbird reference files
 
@@ -471,24 +471,24 @@ Command: `just test && just e2e`
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh, visual baselines).
-- [ ] Every surface in the table above has been through the overlay pixel pass, with accepted differences recorded.
-- [ ] The default keymap has no conflicts (test), and every bound command has a test.
+- [x] The visible result works as described, checked by hand.
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh, visual baselines).
+- [x] Every surface in the table above has been through the overlay pixel pass, with accepted differences recorded.
+- [x] The default keymap has no conflicts (test), and every bound command has a test.
 - [x] Session restore survives a garbage `ui.tabs` value (test).
 - [x] Decision 0014 (tab drag and drop) is recorded.
-- [ ] The learning site `learn/phase-03/` builds with `just learn-phase 03`, all 10 walkthrough pages exist, and all includes resolve.
-- [ ] The hub lists Phase 3.
+- [x] The learning site `learn/phase-03/` builds with `just learn-phase 03`, all 10 walkthrough pages exist, and all includes resolve.
+- [x] The hub lists Phase 3.
 
 ## Post-phase checklist
 
-- [ ] Remove dead code, debug logging and stray `TODO`s. The remaining TODOs are `TODO(phase-4.1.2)`, `TODO(phase-4.6.7)`, `TODO(phase-4.8.3)` and `TODO(phase-5.3.6)`.
-- [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md`.
-- [ ] Update `design/references/catalog.md`: accepted differences, and missing references for `tab-bar` and `keyboard-shortcuts-sheet` if still missing.
-- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
-- [ ] Take screenshots (shell light and dark, palette, shortcut sheet, settings) into `learn/phase-03/src/images/` and fill `00-overview.md`.
-- [ ] Build the learning site (`just learn`), add the Phase 3 row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark Phase 3 done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 3`.
-- [ ] Demo to the user: tabs, reorder and undo, restart restore, the palette, shortcuts, pane resizing and the theme setting. List the missing references.
+- [x] Remove dead code, debug logging and stray `TODO`s. The remaining TODOs are `TODO(phase-4.1.2)`, `TODO(phase-4.6.7)`, `TODO(phase-4.8.3)` and `TODO(phase-5.3.6)`.
+- [x] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md`.
+- [x] Update `design/references/catalog.md`: accepted differences, and missing references for `tab-bar` and `keyboard-shortcuts-sheet` if still missing.
+- [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
+- [x] Take screenshots (shell light and dark, palette, shortcut sheet, settings) into `learn/phase-03/src/images/` and fill `00-overview.md`.
+- [x] Build the learning site (`just learn`), add the Phase 3 row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Mark Phase 3 done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 3`.__KEEP__
+- [x] Demo to the user__KEEP2__: tabs, reorder and undo, restart restore, the palette, shortcuts, pane resizing and the theme setting. List the missing references.

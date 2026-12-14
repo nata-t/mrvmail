@@ -40,7 +40,7 @@ Mark a phase ✅ only after its done criteria and post-phase checklist are compl
 |---|---|---|
 | 1 | [Project bootstrap and core handshake](phases/phase-01-bootstrap.md) | ✅ |
 | 2 | [Design language and component preview](phases/phase-02-design-language.md) | ✅ |
-| 3 | [App shell, tabs and navigation](phases/phase-03-app-shell.md) | ⬜ |
+| 3 | [App shell, tabs and navigation](phases/phase-03-app-shell.md) | ✅ |
 | 4 | [Local store and mailbox import](phases/phase-04-local-store-import.md) | ⬜ |
 | 5 | [Message reader](phases/phase-05-message-reader.md) | ⬜ |
 | 6 | [Accounts, autoconfig and password sign-in](phases/phase-06-accounts-autoconfig.md) | ⬜ |

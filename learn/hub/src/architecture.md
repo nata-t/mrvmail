@@ -34,5 +34,10 @@ mrv-core (crates/): Core facade ─► mailbox, accounts, sync, search, …
 7. **Built from the reference library.** Every screen is assembled from the
    design system, whose tokens and components are measured from the user's
    Notion references. Nothing is styled from scratch in a feature.
+8. **Events, not polling.** The core announces every change as a `CoreEvent`;
+   each feature says which of its queries an event makes stale, and nothing
+   refetches on a timer.
+9. **Everything the keyboard does is a command.** Keys, the command palette
+   and the shortcut sheet all run the same commands, and the keymap is data.
 
 Each phase site's **Architecture** page shows how that phase's pieces fit in.

@@ -7,7 +7,7 @@ once its site exists.
 |---|---|---|
 | 1 | [Project bootstrap and core handshake](phase-01/index.html) | Done |
 | 2 | [Design language and component preview](phase-02/index.html) | Done |
-| 3 | App shell, tabs and navigation | Not started |
+| 3 | [App shell, tabs and navigation](phase-03/index.html) | Done |
 | 4 | Local store and mailbox import | Not started |
 | 5 | Message reader | Not started |
 | 6 | Accounts, autoconfig and password sign-in | Not started |
