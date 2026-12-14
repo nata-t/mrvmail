@@ -1,5 +1,5 @@
 use mrv_types::{AccountId, FolderFlags, FolderId};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::StoreError;
 
@@ -34,6 +34,28 @@ pub fn insert_folder(conn: &Connection, folder: &NewFolder<'_>) -> Result<Folder
         ],
     )?;
     Ok(FolderId(conn.last_insert_rowid()))
+}
+
+/// The folder with this name under `parent_id` (`None` for the top level).
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the query fails.
+pub fn find_folder(
+    conn: &Connection,
+    account_id: AccountId,
+    parent_id: Option<FolderId>,
+    name: &str,
+) -> Result<Option<FolderId>, StoreError> {
+    let id = conn
+        .prepare_cached(
+            "SELECT id FROM folders WHERE account_id = ?1 AND parent_id IS ?2 AND name = ?3",
+        )?
+        .query_row(params![account_id.0, parent_id.map(|p| p.0), name], |r| {
+            r.get(0)
+        })
+        .optional()?;
+    Ok(id.map(FolderId))
 }
 
 /// Stores a folder's message and unread counts, as the sidebar shows them.

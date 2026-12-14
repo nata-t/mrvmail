@@ -8,10 +8,15 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+mrv-mailbox.workspace = true
+mrv-store.workspace = true
 mrv-types.workspace = true
+tokio = { workspace = true, features = ["sync", "rt"] }
 thiserror.workspace = true
 
 [dev-dependencies]
+mrv-testkit.workspace = true
+tokio = { workspace = true, features = ["sync", "rt-multi-thread", "macros"] }
 tempfile.workspace = true
 serde.workspace = true
 serde_json.workspace = true

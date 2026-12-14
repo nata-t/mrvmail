@@ -249,8 +249,8 @@ account and emits `CoreEvent::MessagesIngested`.
   `IngestBatch::push(PreparedMessage, LocationInput { folder, remote_uid: Option<u32>, modseq: Option<u64> })`
   adds one message; local import passes `None` for both. These are the only ingest
   entry points; there is no separate `ingest_batch` function. **Check:** `cargo nextest run -p mrv-mailbox ingest_headers_only`.
-- [ ] **4.4.5 Add the import driver.** `mrv-import/src/importer.rs`:
-  `import(source: ImportSource, sink: &dyn ProgressSink, cancel: &CancelToken)
+- [x] **4.4.5 Add the import driver.** `mrv-import/src/importer/`:
+  `import(mailbox: &MailboxService, source: &ImportSource, sink: &dyn ProgressSink, cancel: &CancelToken)
   -> Result<ImportReport, ImportError>`. `ImportSource` is `Mbox`, `Eml`,
   `Maildir` or `TbLocalFolders`. It creates folders under
   `MailboxService::ensure_local_account()`. **Check:** an integration test
@@ -372,7 +372,7 @@ recovery. The import dialog drives them.
   **Check:** unit tests, including crash recovery.
 - [ ] **4.7.2 Build the runner.** `src/runner/handler.rs`: the `JobHandler` trait
   (`kind()`, `async run(&JobRow, JobContext)`). `runner/runner.rs`: N workers,
-  N = max(1, CPU count − 1). `runner/cancel.rs`: a `CancelToken` per running job.
+  N = max(1, CPU count − 1). `runner/cancel.rs`: a `CancelToken` (from `mrv-types`, added in 4.4.5) per running job.
   **Check:** test with a fake handler that fails twice, then succeeds.
 - [ ] **4.7.3 Report progress.** `src/progress/reporter.rs`:
   `JobContext::progress(done, total)` writes the progress columns at most twice a

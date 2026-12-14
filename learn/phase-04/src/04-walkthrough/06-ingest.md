@@ -104,6 +104,31 @@ and the core's event bus implements it:
 hundred thousand IDs, and the UI never receives big lists. The webview hears
 `FolderCountsChanged` and refetches what it shows.
 
+## The import driver
+
+`import` ties the readers to ingest. It plans the folders a source becomes
+(one for an mbox, `.eml` folder or maildir; the whole tree for Local Folders),
+creates them under Local Folders (reusing any that exist), then runs two halves
+at once: a blocking thread reads and prepares messages a chunk at a time, and
+the async side commits each chunk as it arrives. A channel that holds two
+chunks keeps reading just ahead of writing without filling memory:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-import/src/importer/driver.rs:import}}
+```
+
+Progress is measured in bytes of source files, which is known before reading
+starts, unlike the number of messages in an mbox. Cancelling stops between
+chunks; whatever was committed stays, and running the import again skips it.
+
+On a real 400 MB Thunderbird IMAP cache (three folders, 362 messages), the
+import took a little over a second, and running it again added nothing. One
+message turned out to be a byte-for-byte duplicate inside the same mbox and
+was stored once. Messages in Sent and Drafts came in unread: those files carry
+no `X-Mozilla-Status` header, because Thunderbird keeps an IMAP folder's flags
+in its `.msf` summary. Reading `.msf` files is part of the full profile import
+in Phase 29.
+
 ## How it's tested
 
 `crates/mrv-mailbox/tests/ingest.rs`, against a real store:
@@ -115,6 +140,12 @@ hundred thousand IDs, and the UI never receives big lists. The webview hears
 - The same message twice in one batch is stored once.
 - A commit announces exactly the new IDs and the changed folder.
 - 2,500 messages, more than two chunks, all land.
+
+`crates/mrv-import/tests/importer.rs` imports each source kind: an mbox named
+`Inbox` (which gets the Inbox flag), the `.eml` and maildir fixtures (maildir
+flags give two read, two unread), and a Local Folders tree with a subfolder and
+an empty Trash. It also covers re-import, a cancelled import, progress ending
+at the total size, and a file that isn't an mbox.
 
 `crates/mrv-mailbox/tests/ingest_headers_only.rs`: a header-only message with
 UID 4242 and modseq 9000001 lands with no blob, `body_state` 1, its server

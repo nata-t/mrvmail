@@ -4,6 +4,7 @@
 
 mod eml;
 mod error;
+mod importer;
 mod listing;
 mod maildir;
 mod mbox;
@@ -11,6 +12,7 @@ mod tb_local_folders;
 
 pub use eml::{EmlMessage, eml_files, read_eml};
 pub use error::ImportError;
+pub use importer::{ImportProgress, ImportReport, ImportSource, NoProgress, ProgressSink, import};
 pub use maildir::{MaildirMessage, flags_from_file_name, maildir_files, read_maildir_message};
 pub use mbox::{MboxMessage, MboxReader, is_from_line, is_really_from_line};
 pub use tb_local_folders::{ImportFolder, default_folder, should_ignore_file, walk_local_folders};

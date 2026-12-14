@@ -15,7 +15,7 @@ pub use error::StoreError;
 pub use read_pool::{READERS, ReadPool, compare_locale, register_locale_collation};
 pub use repos::accounts::{AccountKind, NewAccount, find_local_account, insert_account};
 pub use repos::folders::{
-    NewFolder, folder_tree, insert_folder, recount_folder, set_folder_counts,
+    NewFolder, find_folder, folder_tree, insert_folder, recount_folder, set_folder_counts,
 };
 pub use repos::messages::{
     BodyState, Location, NewMessage, insert_location, insert_message, insert_references,

@@ -51,6 +51,17 @@ pub struct PreparedMessage {
 }
 // ANCHOR_END: prepared_message
 
+impl From<Vec<u8>> for RawMessage {
+    /// A message with nothing known beyond its bytes.
+    fn from(raw: Vec<u8>) -> Self {
+        Self {
+            raw,
+            fallback_date: None,
+            flags: MessageFlags::empty(),
+        }
+    }
+}
+
 /// A message a server described before sending its body: parsed headers,
 /// the server's flags and keywords, and the full message size.
 #[derive(Debug, Clone, Default)]

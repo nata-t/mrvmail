@@ -1,11 +1,13 @@
 //! Types shared by every mrv-core crate.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod cancel;
 mod flags;
 mod ids;
 mod version;
 mod views;
 
+pub use cancel::CancelToken;
 pub use flags::{FolderFlags, MessageFlags};
 pub use ids::{AccountId, FolderId, JobId, MessageId, TagId, ThreadId};
 pub use version::CORE_VERSION;

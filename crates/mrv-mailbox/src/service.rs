@@ -1,0 +1,115 @@
+use std::sync::Arc;
+
+use mrv_store::{
+    AccountKind, BlobStore, NewAccount, NewFolder, Store, WriterHandle, find_folder,
+    find_local_account, insert_account, insert_folder,
+};
+use mrv_types::{AccountId, FolderFlags, FolderId};
+
+use crate::{MailboxError, MailboxEvents};
+
+/// The account every import goes into, as Thunderbird names it.
+pub const LOCAL_FOLDERS: &str = "Local Folders";
+
+/// One folder to make sure of: created if missing, reused if present.
+#[derive(Debug, Clone)]
+pub struct FolderSpec {
+    pub parent: Option<FolderId>,
+    pub name: String,
+    pub flags: FolderFlags,
+    pub sort_order: Option<i64>,
+}
+
+/// Mail in the local store: the entry point the core, the importer and
+/// later the sync engine share.
+#[derive(Clone)]
+pub struct MailboxService {
+    store: Arc<Store>,
+    events: Arc<dyn MailboxEvents>,
+}
+
+impl MailboxService {
+    #[must_use]
+    pub fn new(store: Arc<Store>, events: Arc<dyn MailboxEvents>) -> Self {
+        Self { store, events }
+    }
+
+    #[must_use]
+    pub fn writer(&self) -> &WriterHandle {
+        self.store.writer()
+    }
+
+    #[must_use]
+    pub fn blobs(&self) -> &BlobStore {
+        self.store.blobs()
+    }
+
+    #[must_use]
+    pub fn events(&self) -> &dyn MailboxEvents {
+        self.events.as_ref()
+    }
+
+    // ANCHOR: ensure_local_account
+    /// The "Local Folders" account, created on first use.
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::Store`] if the database can't be written.
+    pub async fn ensure_local_account(&self) -> Result<AccountId, MailboxError> {
+        let id = self
+            .writer()
+            .write(|tx| {
+                if let Some(id) = find_local_account(tx)? {
+                    return Ok(id);
+                }
+                let account = NewAccount {
+                    kind: AccountKind::Local,
+                    display_name: LOCAL_FOLDERS,
+                    email: None,
+                    created_at: unix_now(),
+                };
+                insert_account(tx, &account)
+            })
+            .await?;
+        Ok(id)
+    }
+    // ANCHOR_END: ensure_local_account
+
+    /// The folder `spec` names, created if it doesn't exist yet. An existing
+    /// folder keeps its flags.
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::Store`] if the database can't be written.
+    pub async fn ensure_folder(
+        &self,
+        account: AccountId,
+        spec: FolderSpec,
+    ) -> Result<FolderId, MailboxError> {
+        let id = self
+            .writer()
+            .write(move |tx| {
+                if let Some(id) = find_folder(tx, account, spec.parent, &spec.name)? {
+                    return Ok(id);
+                }
+                let new = NewFolder {
+                    account_id: account,
+                    parent_id: spec.parent,
+                    name: &spec.name,
+                    flags: spec.flags,
+                    sort_order: spec.sort_order,
+                };
+                insert_folder(tx, &new)
+            })
+            .await?;
+        Ok(id)
+    }
+}
+
+/// Seconds since the Unix epoch; a clock before 1970 reads as 0.
+#[must_use]
+pub fn unix_now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+}

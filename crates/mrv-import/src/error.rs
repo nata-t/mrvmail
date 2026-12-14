@@ -8,4 +8,11 @@ pub enum ImportError {
 
     #[error("could not read the mailbox: {0}")]
     Io(#[from] std::io::Error),
+
+    #[error(transparent)]
+    Mailbox(#[from] mrv_mailbox::MailboxError),
+
+    /// The background reader stopped unexpectedly (it panicked).
+    #[error("the import's reader stopped unexpectedly")]
+    ReaderStopped,
 }

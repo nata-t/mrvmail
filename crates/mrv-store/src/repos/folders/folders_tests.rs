@@ -140,3 +140,20 @@ fn recount_counts_locations_and_unread_messages() {
     let tree = folder_tree(&conn, account).unwrap();
     assert_eq!((tree[0].total_count, tree[0].unread_count), (3, 2));
 }
+
+#[test]
+fn find_folder_matches_name_and_parent() {
+    let (_dir, conn) = test_db();
+    let account = local_account(&conn);
+    let inbox = folder(&conn, account, None, "Inbox");
+    let work = folder(&conn, account, Some(inbox), "Work");
+    assert_eq!(
+        find_folder(&conn, account, None, "Inbox").unwrap(),
+        Some(inbox)
+    );
+    assert_eq!(
+        find_folder(&conn, account, Some(inbox), "Work").unwrap(),
+        Some(work)
+    );
+    assert_eq!(find_folder(&conn, account, None, "Work").unwrap(), None);
+}

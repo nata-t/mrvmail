@@ -2208,11 +2208,15 @@ dependencies = [
 name = "mrv-import"
 version = "0.1.0"
 dependencies = [
+ "mrv-mailbox",
+ "mrv-store",
+ "mrv-testkit",
  "mrv-types",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
+ "tokio",
 ]
 
 [[package]]
