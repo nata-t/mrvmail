@@ -44,6 +44,7 @@ export function MessageRows({ rows, selectedId, onSelect, onOpen, now }: Message
       ref={listRef}
       role="listbox"
       aria-label="Messages"
+      data-shortcut-context="list"
       tabIndex={-1}
       onKeyDown={onKeyDown}
       className="flex h-full flex-col overflow-y-auto px-3 py-2"

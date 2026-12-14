@@ -355,7 +355,7 @@ sheet read the same registry.
   - `shared/keyboard/shortcut-registry.ts`: binds combos to command ids per context, and runs `assertNoConflicts()` at startup.
 
   **Check:** a test asserts the default keymap has no conflicts.
-- [ ] **3.6.3 Add the global key listener.** `shared/keyboard/use-global-shortcuts.ts`
+- [x] **3.6.3 Add the global key listener.** `shared/keyboard/use-global-shortcuts.ts`
   adds one `keydown` listener. It ignores keys typed into inputs, textareas and
   `contenteditable` unless the combo has Ctrl, Alt or Meta. The context comes
   from the active tab type and the focused region. Mount it in `app-shell.tsx`.

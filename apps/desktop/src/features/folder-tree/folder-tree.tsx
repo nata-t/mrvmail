@@ -34,6 +34,7 @@ export function FolderTree({ account, selectedId, onSelect }: FolderTreeProps) {
     <div
       ref={treeRef}
       role="tree"
+      data-shortcut-context="tree"
       aria-label={`${account.name} folders`}
       className="flex flex-col gap-0.5"
     >
