@@ -207,7 +207,7 @@ stores, decoded and normalized the way Thunderbird does.
   `threading.localized_re` holds the localized prefixes (`mailnews.localizedRe`): comma-separated, matched case-sensitively, empty by default as in en-US. The built-in `Re` matches in any case.
   **Check:** the tables from `TestStripSubjectReplyPrefixes.cpp` and
   `test_subject.js`.
-- [ ] **4.3.6 Commit.** `feat(mime): header parsing and decoding`.
+- [x] **4.3.6 Commit.** `feat(mime): header parsing and decoding`.
 
 ### 4.4 Importers (mbox, eml, maildir)
 
