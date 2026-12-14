@@ -170,7 +170,7 @@ and a failed write leaves nothing behind.
   `open(hash) -> impl Read`, `get(hash) -> Vec<u8>`, `exists(hash)`. On open, the
   store empties `blobs/tmp/`. `Store` gains its `blobs` field here. **Check:** round-trip test and a same-bytes
   dedupe test.
-- [ ] **4.2.4 Commit.** `feat(store): content-addressed blob store`.
+- [x] **4.2.4 Commit.** `feat(store): content-addressed blob store`.
 
 ### 4.3 MIME header parsing
 
