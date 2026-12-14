@@ -1,20 +1,27 @@
-// design-ref: app-frame | app-shell.tsx with the tab strip in the title-bar strip and the tabs below
+// design-ref: app-frame, loading-state | app-shell.tsx with the tab strip in the title-bar strip and the tabs below; list-skeleton while the session loads
 import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
-import { TabBar, TabHost } from "@/features/tabs";
+import { TabBar, TabHost, useSessionPersistence } from "@/features/tabs";
+import { ListSkeleton } from "@/shared/design-system";
 
-import { openFirstMailTab, registerAppTabTypes } from "./tab-types";
+import { firstTab, registerAppTabTypes } from "./tab-types";
 
 registerAppTabTypes();
-// TODO(phase-3.5.6): restore the saved session instead.
-openFirstMailTab();
+
+/** The window's tabs, restored from the last session before they show. */
+function Tabs() {
+  const ready = useSessionPersistence({ first: firstTab });
+  return (
+    <AppShell tabBar={ready ? <TabBar /> : null}>
+      {ready ? <TabHost /> : <ListSkeleton label="Restoring your tabs" className="p-3" />}
+    </AppShell>
+  );
+}
 
 export function App() {
   return (
     <Providers>
-      <AppShell tabBar={<TabBar />}>
-        <TabHost />
-      </AppShell>
+      <Tabs />
     </Providers>
   );
 }

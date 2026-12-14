@@ -2,7 +2,7 @@ import { composeTabType } from "@/features/composer";
 import { designPreviewTabType } from "@/features/design-preview";
 import { messageTabType } from "@/features/reader";
 import { searchTabType } from "@/features/search";
-import { tabRegistry, useTabsStore, type TabRegistry } from "@/features/tabs";
+import { tabRegistry, type FirstTab, type TabRegistry } from "@/features/tabs";
 import { firstMailTab, mailTabType } from "@/features/three-pane";
 
 // ANCHOR: register_tab_types
@@ -22,8 +22,5 @@ export function registerAppTabTypes(
 }
 // ANCHOR_END: register_tab_types
 
-/** A window always has a first mail tab, which can't close. */
-export function openFirstMailTab(store: typeof useTabsStore = useTabsStore): void {
-  if (store.getState().tabs.some((tab) => tab.type === mailTabType.type)) return;
-  store.getState().open({ type: mailTabType.type, state: firstMailTab });
-}
+/** Every window starts with this mail tab, which can't close. */
+export const firstTab: FirstTab = { type: mailTabType.type, state: firstMailTab };

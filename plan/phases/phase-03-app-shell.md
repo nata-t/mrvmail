@@ -305,7 +305,7 @@ The design preview is a dev-only tab.
   - `design-preview`: `maxTabs: 1`, registered only when `import.meta.env.DEV`. Delete the `?view=design-preview` route and the Phase 2 dev button. The visual and overlay tests open `preview.html`, a dev-only page with the preview alone (Vite builds only `index.html`).
 
   **Check:** `app/tab-types.test.ts`; `just dev-web` opens the preview from the palette in 3.6.5.
-- [ ] **3.5.6 Save and restore the session.**
+- [x] **3.5.6 Save and restore the session.**
   - `tabs/session/session.logic.ts`:
     - `persistTabs(tabs, activeId)` returns `{ rev: 1, selectedIndex, tabs: [{ type, state }] }`, the shape of `persistTabs`.
     - `restoreTabs(raw, registry)` skips unknown types and states that fail `restore`, always starts with a mail tab (`openFirstTab`), and falls back to the default session on invalid input.
@@ -473,7 +473,7 @@ Command: `just test && just e2e`
 - [ ] `just ci` passes (lint, sizes, tests, bindings fresh, visual baselines).
 - [ ] Every surface in the table above has been through the overlay pixel pass, with accepted differences recorded.
 - [ ] The default keymap has no conflicts (test), and every bound command has a test.
-- [ ] Session restore survives a garbage `ui.tabs` value (test).
+- [x] Session restore survives a garbage `ui.tabs` value (test).
 - [x] Decision 0014 (tab drag and drop) is recorded.
 - [ ] The learning site `learn/phase-03/` builds with `just learn-phase 03`, all 10 walkthrough pages exist, and all includes resolve.
 - [ ] The hub lists Phase 3.

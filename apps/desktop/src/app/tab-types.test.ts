@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { createTabRegistry, createTabsStore } from "@/features/tabs";
+import { createTabRegistry, restoreTabs } from "@/features/tabs";
 
-import { openFirstMailTab, registerAppTabTypes } from "./tab-types";
+import { firstTab, registerAppTabTypes } from "./tab-types";
 
 describe("app tab types", () => {
   it("registers mail, message, compose and search, with mail as the default", () => {
@@ -18,14 +18,12 @@ describe("app tab types", () => {
     expect(registry.get("design-preview")?.maxTabs).toBe(1);
   });
 
-  it("opens one first mail tab that can't close", () => {
+  it("starts a window with one first mail tab that can't close", () => {
     const registry = createTabRegistry();
     registerAppTabTypes(registry, false);
-    const store = createTabsStore(registry);
-    openFirstMailTab(store);
-    openFirstMailTab(store);
-    const [first] = store.getState().tabs;
-    expect(store.getState().tabs).toHaveLength(1);
+    const { tabs } = restoreTabs(null, registry, firstTab);
+    const [first] = tabs;
+    expect(tabs).toHaveLength(1);
     expect(first && registry.get(first.type)?.canClose(first.state)).toBe(false);
     expect(first && registry.get(first.type)?.title(first.state)).toBe("Mail");
   });
