@@ -1,7 +1,11 @@
 // design-ref: inbox-list, empty-state, loading-state, error-state | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); list-skeleton, empty-state (inbox-zero, U2), error-state
+import { useState } from "react";
+
 import { toCoreError, type ViewOptions, type ViewRow, type ViewSpec } from "@/shared/core-client";
 import { EmptyState, ErrorState, ListSkeleton } from "@/shared/design-system";
 
+import { MessageRow } from "./row/message-row";
+import { rowContent } from "./row/row-props.logic";
 import { useMessageView } from "./use-message-view";
 import { useMessageWindow } from "./use-message-window";
 
@@ -16,6 +20,7 @@ export interface MessageListProps {
 export function MessageList({ spec, options }: MessageListProps) {
   const handle = useMessageView(spec, options);
   const page = useMessageWindow(handle);
+  const [now] = useState(Date.now);
   if (spec === null) {
     return null;
   }
@@ -45,9 +50,20 @@ export function MessageList({ spec, options }: MessageListProps) {
       aria-label="Messages"
       className="flex h-full flex-col overflow-y-auto px-3 py-2"
     >
-      {page.data.rows.map((row) => (
-        <PlainRow key={rowKey(row)} row={row} />
-      ))}
+      {page.data.rows.map((row, index) => {
+        const content = rowContent(row);
+        return (
+          content && (
+            <MessageRow
+              key={rowKey(row)}
+              {...content}
+              selected={false}
+              focusable={index === 0}
+              now={now}
+            />
+          )
+        );
+      })}
     </div>
   );
 }
@@ -58,18 +74,4 @@ export function rowKey(row: ViewRow): string {
   if (row.kind === "Message") return `m${String(row.id)}`;
   if (row.kind === "Thread") return `t${String(row.thread_id)}`;
   return `g${row.key}`;
-}
-
-/** Sender and subject on one line; the full row arrives in 3.4.2. */
-function PlainRow({ row }: { row: ViewRow }) {
-  const message = row.kind === "Thread" ? row.newest : row.kind === "Message" ? row : null;
-  return (
-    <div
-      role="option"
-      aria-selected={false}
-      className="flex h-(--row-height) items-center gap-3 px-4 text-sm"
-    >
-      {message ? `${message.sender_name ?? message.sender ?? ""} ${message.subject ?? ""}` : null}
-    </div>
-  );
 }

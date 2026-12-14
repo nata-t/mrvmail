@@ -235,9 +235,10 @@ Phase 4 changes no component.
 
   **Check:** a test emits `MessagesChanged` for the open handle and the rows refetch.
   **Design refs:** `inbox-list`.
-- [ ] **3.4.2 Add `row/message-row.tsx`.** It shows `sender-avatar`, the
+- [x] **3.4.2 Add `row/message-row.tsx`.** One line, as in Notion Mail: the
   sender, subject, snippet and time, plus `unread-dot`, an attachment icon and
-  the thread count for `ThreadRow`. Unread rows are bold. Time format lives in
+  the thread count for `ThreadRow`. The sender turns bold when unread. No
+  `sender-avatar` (Notion Mail's list has none; it serves the message header). Time format lives in
   `row/relative-time.logic.ts` (today: time; this year: day and month; older:
   full date). **Check:** row tests per state; `relative-time.logic.test.ts`
   with a fixed clock. **Design refs:** `inbox-row`.

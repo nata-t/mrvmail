@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-14 | 3.4.2: the message row has no `sender-avatar`, and only the sender turns bold when unread; new token `--list-sender-width` | Notion Mail's list shows neither avatars nor bold subjects (`inbox-list__default__light__01`); the references win |
 | 2026-12-14 | 3.4.1: no `messageListKeys.view` key; `use-message-view.ts` opens and closes the view in an effect; `renderWithCore` passes its providers as a `wrapper` so `rerender` keeps them | Opening a view allocates a handle in the core, which a cached query can't close reliably |
 | 2026-12-14 | 3.3.4: the mail tab state lives in `app/mail-workspace.tsx` until the tab store (3.5.2) and the `mail` tab type (3.5.5) exist; its check uses the list pane instead of the list header (3.4.3); `app/` tests may import `src/test` helpers (eslint boundaries) | 3.3.4 came before both the tab store and the list header it named |
 | 2026-12-12 | 3.2.3: `ui.panes` is `{ sidebarWidth, listWidth, listHeight }` in pixels, saved only after a user resize; no `ResizeObserver` conversion; new token `--pane-min-height` (100px, Thunderbird's message splitter `collapse-height`); 3.2.2 keeps sidebar and list widths on window resize (`preserve-pixel-size`) | Thunderbird stores splitter sizes in pixels and resizes only the message pane with the window; react-resizable-panels 4 accepts pixel sizes, so percentages lost the widths the user chose whenever the window size changed |

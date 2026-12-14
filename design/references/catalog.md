@@ -693,6 +693,10 @@ Accepted differences:
 - Sender avatars (2.5.1, `mail/sender-avatar/`): no capture shows one (Notion Mail rows have none). Built from the account avatar circle and the tag palette (`tags.css`): initials in `--tag-<hue>-text` on `--tag-<hue>`, the hue hashed from the address (FNV-1a), sizes 16 / 20 / 24. Recheck if a capture with avatars is added.
 
 Missing states: none known
+- Row (3.4.2, `features/message-list/row/`): one line as in the capture: unread dot, sender column `--list-sender-width` 256 (subject 268 after the sender at 1.25), capped at 2/5 of the list so it narrows in split view; subject in primary text with the snippet in `--text-muted`; attachment icon; date right in `--text-muted`. Only the sender turns bold when unread, as in the capture. No sender avatar: no capture shows one in the list.
+- Lead-in 44 (padding 16, 16px dot slot, gap 12) against the capture's ≈ 58: Notion keeps room for a hover checkbox, which arrives with multi-select (Phase 11). It also matches `list-skeleton`, so rows don't jump when they load.
+- Selected and hover fills (`--surface-selected`, `--surface-hover`) with radius 4 against ≈ 5 measured; rows sit 12 in from the pane edge.
+- A collapsed thread shows its message count after the sender in `--text-muted` (derived: no capture shows threads).
 
 ## row-hover-actions
 
