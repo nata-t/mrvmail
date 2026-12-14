@@ -111,7 +111,7 @@ The rules are narrower than they look:
   without the colon doesn't.
 - A no-break space after the colon is kept, because Thunderbird only skips
   ASCII whitespace and `\v`.
-- `Fwd:` is never stripped (decided with the user: forwards start their own
+- `Fwd:` is never stripped (an early project decision: forwards start their own
   thread unless their references say otherwise).
 
 The subject wins over the stored flag: a message whose `X-Mozilla-Status`
