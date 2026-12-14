@@ -35,8 +35,14 @@ pub fn insert_thread(conn: &Connection, thread: &NewThread) -> Result<ThreadId, 
 }
 
 // ANCHOR: update_thread_stats
-/// Recounts a thread from its messages: how many, how many unread (no Read
-/// bit), and the newest date. A thread with no messages keeps its old date.
+/// Recomputes a thread's row from its messages:
+///
+/// - how many messages, how many unread (no Read bit), and the newest date;
+/// - the root: the one message with no parent, or NULL when several have
+///   none (they hang under a placeholder for a message we don't have);
+/// - the subject key: the root's, else the oldest message's.
+///
+/// A thread with no messages keeps its old date and subject.
 ///
 /// # Errors
 ///
@@ -46,7 +52,14 @@ pub fn update_thread_stats(conn: &Connection, thread_id: ThreadId) -> Result<(),
         "UPDATE threads SET
            message_count = (SELECT count(*) FROM messages WHERE thread_id = ?1),
            unread_count = (SELECT count(*) FROM messages WHERE thread_id = ?1 AND flags & 1 = 0),
-           last_date = coalesce((SELECT max(date) FROM messages WHERE thread_id = ?1), last_date)
+           last_date = coalesce((SELECT max(date) FROM messages WHERE thread_id = ?1), last_date),
+           root_message_id = (SELECT CASE WHEN count(*) = 1 THEN min(id) END FROM messages
+                              WHERE thread_id = ?1 AND thread_parent_id IS NULL),
+           subject_key = coalesce(
+             (SELECT min(subject_key) FROM messages WHERE thread_id = ?1 AND thread_parent_id IS NULL
+              HAVING count(*) = 1),
+             (SELECT subject_key FROM messages WHERE thread_id = ?1 ORDER BY date, id LIMIT 1),
+             subject_key)
          WHERE id = ?1",
     )?;
     stmt.execute([thread_id.0])?;

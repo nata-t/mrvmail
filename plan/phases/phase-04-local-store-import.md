@@ -291,7 +291,7 @@ lookup order. Ingest in any order gives the same threads.
   5. Otherwise, a new thread.
 
   `merge.rs`: `merge_threads(tx, keep, absorb)` moves rows and deletes the absorbed thread. **Check:** unit tests for each step.
-- [ ] **4.5.4 Keep thread rows current.** Collect the touched thread IDs per
+- [x] **4.5.4 Keep thread rows current.** Collect the touched thread IDs per
   batch and recompute `message_count`, `unread_count`, `last_date`,
   `root_message_id` and `subject_key` once per batch. **Check:** counts match a
   full recount in a test.

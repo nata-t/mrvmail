@@ -66,6 +66,26 @@ thread with the same subject key. That's the one rule that still depends on
 order, in Thunderbird too. If a reply arrives before its original, the
 original has no `Re:` and starts its own thread.
 
+## Keeping thread rows current
+
+The `threads` table caches what the message list shows for a collapsed
+thread: how many messages, how many unread, the newest date, the root and its
+subject. Recomputing those after every message would repeat work a thousand
+times per chunk, so ingest collects the threads a chunk touched and refreshes
+each once:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/threading/stats.rs:refresh_threads}}
+```
+
+The root follows the batch rule: if exactly one message in the thread has no
+parent, that's the root; if several have none, they hang under a message we
+don't have, and the root is NULL:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/repos/threads/threads_repo.rs:update_thread_stats}}
+```
+
 ## How it's tested
 
 `crates/mrv-mailbox/src/threading/incremental/incremental_tests.rs` has one
@@ -82,3 +102,7 @@ test per step:
 - **New threads:** an unrelated message starts a thread.
 - **Merging:** a message linking two threads merges them.
 - **Duplicate IDs:** a second copy of a Message-ID neither connects nor adopts.
+
+`crates/mrv-mailbox/src/threading/stats_tests.rs` threads a batch with late
+parents, a merge and a missing root, refreshes the touched threads, and checks
+every thread row against a recount worked out from scratch.
