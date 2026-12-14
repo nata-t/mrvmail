@@ -224,7 +224,7 @@ account and emits `CoreEvent::MessagesIngested`.
   directory (sorted by name). `maildir/reader.rs` reads `cur/` and `new/`, and
   maps the `:2,` info letters `S`→Read, `R`→Replied, `F`→Marked, `P`→Forwarded.
   **Check:** fixture tests in `crates/mrv-testkit/fixtures/maildir/`.
-- [ ] **4.4.3 Walk Thunderbird Local Folders.** `tb_local_folders/walk.rs`:
+- [x] **4.4.3 Walk Thunderbird Local Folders.** `tb_local_folders/walk.rs`:
   every file is an mbox folder, and children live in `<name>.sbd/`. Skip names
   that `nsShouldIgnoreFile` skips, and every `.msf`. Names from
   `kDefaultFolders` get their folder flags. Returns `Vec<ImportFolder { path,
