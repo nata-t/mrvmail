@@ -356,7 +356,7 @@ list for each open view and serves windows of rows.
   `view_window`, `view_count`, `close_view`. `tauri-transport.ts` calls them,
   which resolves `TODO(phase-4.6.7)`. The demo source stays for MockTransport.
   **Check:** `just bindings`; `just dev` shows an empty Local Folders account.
-- [ ] **4.6.8 Commit.** `feat(mailbox): live views with windows, threads and date groups`.
+- [x] **4.6.8 Commit.** `feat(mailbox): live views with windows, threads and date groups`.
 
 ### 4.7 Background job queue
 
