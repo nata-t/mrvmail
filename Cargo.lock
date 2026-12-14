@@ -2356,6 +2356,7 @@ name = "mrvmail-desktop"
 version = "0.1.0"
 dependencies = [
  "mrv-core",
+ "mrv-mailbox",
  "mrv-types",
  "serde",
  "serde_json",

@@ -6,7 +6,7 @@ use mrv_store::{
     AccountKind, BlobStore, NewAccount, NewFolder, Store, WriterHandle, find_folder,
     find_local_account, insert_account, insert_folder,
 };
-use mrv_types::{AccountId, FolderFlags, FolderId};
+use mrv_types::{AccountId, FolderFlags, FolderId, FolderNode};
 
 use crate::{
     LiveViews, MailboxError, MailboxEvents, RebuildReport, ThreadingPrefs, ViewAwareEvents,
@@ -50,6 +50,21 @@ impl MailboxService {
             events,
             views,
         }
+    }
+
+    /// The sidebar's folder tree, one root per account. Local Folders always
+    /// exists, as in Thunderbird, so a new profile shows it empty.
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::Store`] if the database can't be read or written.
+    pub async fn list_folders(&self) -> Result<Vec<FolderNode>, MailboxError> {
+        self.ensure_local_account().await?;
+        Ok(self
+            .store
+            .readers()
+            .read(crate::folders::account_trees)
+            .await?)
     }
 
     /// Open message lists: open, page through, update and close them.

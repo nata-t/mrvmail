@@ -350,7 +350,7 @@ list for each open view and serves windows of rows.
   - on `MessagesIngested`, rebuild each view whose filter matches a new message, and emit `MessagesChanged { view_ids }`, coalesced over 100 ms.
 
   **Check:** `crates/mrv-mailbox/tests/live_view.rs` ports `test_liveView.js` (`testInitWith*`, `testSort`, `testEmojiCharacters`) and a change-event test.
-- [ ] **4.6.7 Expose the commands and swap the transport.**
+- [x] **4.6.7 Expose the commands and swap the transport.**
   `src-tauri/src/features/mailbox/commands.rs`: `list_folders`, `open_view`,
   `update_view`, `set_thread_expanded`, `set_all_threads_expanded`,
   `view_window`, `view_count`, `close_view`. `tauri-transport.ts` calls them,

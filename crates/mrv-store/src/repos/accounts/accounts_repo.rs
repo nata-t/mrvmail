@@ -52,6 +52,18 @@ pub fn find_local_account(conn: &Connection) -> Result<Option<AccountId>, StoreE
     Ok(id.map(AccountId))
 }
 
+/// Every account as `(id, display name)`, in sidebar order.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the query fails.
+pub fn list_accounts(conn: &Connection) -> Result<Vec<(AccountId, String)>, StoreError> {
+    let mut stmt =
+        conn.prepare_cached("SELECT id, display_name FROM accounts ORDER BY sort_order, id")?;
+    let rows = stmt.query_map([], |r| Ok((AccountId(r.get(0)?), r.get(1)?)))?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,5 +90,11 @@ mod tests {
         insert_account(&conn, &account(AccountKind::Imap, "Work")).unwrap();
         let local = insert_account(&conn, &account(AccountKind::Local, "Local Folders")).unwrap();
         assert_eq!(find_local_account(&conn).unwrap(), Some(local));
+        let names: Vec<String> = list_accounts(&conn)
+            .unwrap()
+            .into_iter()
+            .map(|(_, n)| n)
+            .collect();
+        assert_eq!(names, ["Work", "Local Folders"]);
     }
 }

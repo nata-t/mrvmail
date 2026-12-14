@@ -12,10 +12,18 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::app_info::commands::core_info,
             crate::features::settings::commands::settings_get,
             crate::features::settings::commands::settings_set,
+            crate::features::mailbox::commands::list_folders,
+            crate::features::mailbox::commands::open_view,
+            crate::features::mailbox::commands::update_view,
+            crate::features::mailbox::commands::set_thread_expanded,
+            crate::features::mailbox::commands::set_all_threads_expanded,
+            crate::features::mailbox::commands::view_window,
+            crate::features::mailbox::commands::view_count,
+            crate::features::mailbox::commands::close_view,
         ])
         .events(collect_events![crate::events::CoreEventPayload])
-        // The view contract (3.1.4): no command uses it until Phase 4.6, but
-        // the demo fixtures are typed with it now.
+        // The view contract (3.1.4). The mailbox commands use these types; they
+        // stay listed so the demo fixtures keep their names if a command changes.
         .typ::<mrv_types::ViewSpec>()
         .typ::<mrv_types::ViewOptions>()
         .typ::<mrv_types::ViewHandle>()

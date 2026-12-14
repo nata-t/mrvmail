@@ -17,6 +17,22 @@ export const commands = {
 	settingsGet: (scope: string, key: string, options?: InvokeOptions) => typedError<Value | null, CommandError>(__TAURI_INVOKE("settings_get", { scope, key }, options)),
 	/**  Stores one setting. The core then emits `SettingChanged`. */
 	settingsSet: (scope: string, key: string, value: Value, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("settings_set", { scope, key, value }, options)),
+	/**  The sidebar's folders: one root per account, with its folders below. */
+	listFolders: (options?: InvokeOptions) => typedError<FolderNode[], CommandError>(__TAURI_INVOKE("list_folders", undefined, options)),
+	/**  Opens a message list and returns its handle. */
+	openView: (spec: ViewSpec, options: ViewOptions, _options?: InvokeOptions) => typedError<ViewHandle, CommandError>(__TAURI_INVOKE("open_view", { spec, options }, _options)),
+	/**  Changes a list's sort or grouping; returns its new row count. */
+	updateView: (handle: ViewHandle, options: ViewOptions, _options?: InvokeOptions) => typedError<number, CommandError>(__TAURI_INVOKE("update_view", { handle, options }, _options)),
+	/**  Opens or closes one thread; returns the list's new row count. */
+	setThreadExpanded: (handle: ViewHandle, thread: ThreadId, expanded: boolean, options?: InvokeOptions) => typedError<number, CommandError>(__TAURI_INVOKE("set_thread_expanded", { handle, thread, expanded }, options)),
+	/**  Opens or closes every thread; returns the list's new row count. */
+	setAllThreadsExpanded: (handle: ViewHandle, expanded: boolean, options?: InvokeOptions) => typedError<number, CommandError>(__TAURI_INVOKE("set_all_threads_expanded", { handle, expanded }, options)),
+	/**  Up to `limit` rows of a list, starting at `offset`. */
+	viewWindow: (handle: ViewHandle, offset: number, limit: number, options?: InvokeOptions) => typedError<ViewWindow, CommandError>(__TAURI_INVOKE("view_window", { handle, offset, limit }, options)),
+	/**  How many rows a list has. */
+	viewCount: (handle: ViewHandle, options?: InvokeOptions) => typedError<number, CommandError>(__TAURI_INVOKE("view_count", { handle }, options)),
+	/**  Closes a list. Closing one that isn't open is fine. */
+	closeView: (handle: ViewHandle, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("close_view", { handle }, options)),
 };
 
 /** Events */

@@ -8,6 +8,9 @@ pub enum CoreError {
     #[error(transparent)]
     Store(#[from] StoreError),
 
+    #[error(transparent)]
+    Mailbox(#[from] mrv_mailbox::MailboxError),
+
     #[error("could not create the data folder {path}: {source}")]
     DataDir {
         path: PathBuf,

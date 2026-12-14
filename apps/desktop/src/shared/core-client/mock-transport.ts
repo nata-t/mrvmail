@@ -22,6 +22,37 @@ function later<T>(fn: () => T): Promise<T> {
   return Promise.resolve().then(fn);
 }
 
+type MailCalls = Pick<
+  Transport,
+  | "listFolders"
+  | "openView"
+  | "updateView"
+  | "setThreadExpanded"
+  | "setAllThreadsExpanded"
+  | "viewWindow"
+  | "viewCount"
+  | "closeView"
+>;
+
+/** The folder and view calls, answered by the demo mailbox. */
+function mailCalls(mail: DemoMailSource): MailCalls {
+  return {
+    listFolders: () => later(() => mail.listFolders()),
+    openView: (spec, viewOptions) => later(() => mail.openView(spec, viewOptions)),
+    updateView: (handle, viewOptions) => later(() => mail.updateView(handle, viewOptions)),
+    setThreadExpanded: (handle, thread, expanded) =>
+      later(() => mail.setThreadExpanded(handle, thread, expanded)),
+    setAllThreadsExpanded: (handle, expanded) =>
+      later(() => mail.setAllThreadsExpanded(handle, expanded)),
+    viewWindow: (handle, offset, limit) => later(() => mail.viewWindow(handle, offset, limit)),
+    viewCount: (handle) => later(() => mail.viewCount(handle)),
+    closeView: (handle) =>
+      later(() => {
+        mail.closeView(handle);
+      }),
+  };
+}
+
 // ANCHOR: mock_transport
 /** Answers from fixtures: browser mode, Vitest, Playwright and the design preview. */
 export function createMockTransport(options: MockTransportOptions = {}): MockTransport {
@@ -53,14 +84,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    listFolders: () => later(() => mail.listFolders()),
-    openView: (spec, viewOptions) => later(() => mail.openView(spec, viewOptions)),
-    viewWindow: (handle, offset, limit) => later(() => mail.viewWindow(handle, offset, limit)),
-    viewCount: (handle) => later(() => mail.viewCount(handle)),
-    closeView: (handle) =>
-      later(() => {
-        mail.closeView(handle);
-      }),
+    ...mailCalls(mail),
     emit,
   };
 }

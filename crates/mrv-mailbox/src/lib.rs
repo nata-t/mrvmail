@@ -4,6 +4,7 @@
 
 mod error;
 mod events;
+mod folders;
 mod ingest;
 mod live_view;
 mod service;

@@ -2,6 +2,7 @@ import type {
   CoreEventPayload,
   CoreInfo,
   FolderNode,
+  ThreadId,
   Value,
   ViewHandle,
   ViewOptions,
@@ -35,6 +36,12 @@ export interface Transport {
   /** One root node per account, named after it, with its folders as children. */
   listFolders(): Promise<FolderNode[]>;
   openView(spec: ViewSpec, options: ViewOptions): Promise<ViewHandle>;
+  /** New sort or grouping; resolves to the view's new row count. */
+  updateView(handle: ViewHandle, options: ViewOptions): Promise<number>;
+  /** Opens or closes one thread; resolves to the new row count. */
+  setThreadExpanded(handle: ViewHandle, thread: ThreadId, expanded: boolean): Promise<number>;
+  /** Opens or closes every thread; resolves to the new row count. */
+  setAllThreadsExpanded(handle: ViewHandle, expanded: boolean): Promise<number>;
   /** Up to `limit` rows starting at `offset`. */
   viewWindow(handle: ViewHandle, offset: number, limit: number): Promise<ViewWindow>;
   viewCount(handle: ViewHandle): Promise<number>;

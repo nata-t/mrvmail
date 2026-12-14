@@ -1,21 +1,16 @@
-import type {
-  FolderNode,
-  ViewHandle,
-  ViewOptions,
-  ViewRow,
-  ViewSpec,
-  ViewWindow,
-} from "../bindings";
-import { CoreRequestError } from "../core-error";
+import type { FolderNode, ViewHandle, ViewOptions, ViewSpec, ViewWindow } from "../bindings";
 import { hasFlag, MessageFlag } from "../mail-flags";
 import { DEMO_ACCOUNTS, DEMO_FOLDERS, type DemoAccount } from "./demo-folders";
 import { generateDemoMessages, type DemoMessage } from "./demo-mail.fixtures";
-import { buildViewRows } from "./demo-view.logic";
+import { DemoViews } from "./demo-views";
 
 /** Folders and views from the demo mailbox, behind the same calls Phase 4 serves. */
 export interface DemoMailSource {
   listFolders(): FolderNode[];
   openView(spec: ViewSpec, options: ViewOptions): ViewHandle;
+  updateView(handle: ViewHandle, options: ViewOptions): number;
+  setThreadExpanded(handle: ViewHandle, thread: number, expanded: boolean): number;
+  setAllThreadsExpanded(handle: ViewHandle, expanded: boolean): number;
   viewWindow(handle: ViewHandle, offset: number, limit: number): ViewWindow;
   viewCount(handle: ViewHandle): number;
   closeView(handle: ViewHandle): void;
@@ -80,37 +75,19 @@ function folderTree(messages: DemoMessage[]): FolderNode[] {
   }));
 }
 
-function unknownView(handle: ViewHandle): CoreRequestError {
-  return new CoreRequestError({
-    kind: "InvalidInput",
-    message: `view ${String(handle)} is not open`,
-  });
-}
-
 export function createDemoMailSource(messages: DemoMessage[] = demoMessages()): DemoMailSource {
-  const views = new Map<ViewHandle, ViewRow[]>();
-  let lastHandle = 0;
-  const rowsOf = (handle: ViewHandle): ViewRow[] => {
-    const rows = views.get(handle);
-    if (!rows) {
-      throw unknownView(handle);
-    }
-    return rows;
-  };
+  const views = new DemoViews(messages);
   return {
     listFolders: () => folderTree(messages),
-    openView: (spec, options) => {
-      lastHandle += 1;
-      views.set(lastHandle, buildViewRows(messages, spec, options));
-      return lastHandle;
-    },
-    viewWindow: (handle, offset, limit) => {
-      const rows = rowsOf(handle);
-      return { offset, rows: rows.slice(offset, offset + limit), total: rows.length };
-    },
-    viewCount: (handle) => rowsOf(handle).length,
+    openView: (spec, options) => views.open(spec, options),
+    updateView: (handle, options) => views.update(handle, options),
+    setThreadExpanded: (handle, thread, expanded) =>
+      views.setThreadExpanded(handle, thread, expanded),
+    setAllThreadsExpanded: (handle, expanded) => views.setAllThreadsExpanded(handle, expanded),
+    viewWindow: (handle, offset, limit) => views.window(handle, offset, limit),
+    viewCount: (handle) => views.count(handle),
     closeView: (handle) => {
-      views.delete(handle);
+      views.close(handle);
     },
   };
 }

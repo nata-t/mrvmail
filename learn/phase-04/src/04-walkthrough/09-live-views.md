@@ -143,6 +143,32 @@ This is where the `matches` half of each filter earns its keep: deciding
 whether a new message touches a view costs a lookup of its folders, tags and
 flags, not a query per view.
 
+## Connecting the app
+
+Eight Tauri commands expose the mailbox to the webview: `list_folders`,
+`open_view`, `update_view`, `set_thread_expanded`, `set_all_threads_expanded`,
+`view_window`, `view_count` and `close_view`. Each is a thin wrapper around the
+mailbox service, and `bindings.ts` is generated from them. The desktop
+transport now calls them instead of the demo mailbox:
+
+```typescript
+{{#include ../../../../apps/desktop/src/shared/core-client/tauri-transport.ts:tauri_transport}}
+```
+
+The demo mailbox stays for browser mode, tests and the design preview, and it
+learned the same new calls (sort changes and opening threads), so one contract
+test suite holds both to the same behavior.
+
+The sidebar shows one root node per account. A root isn't a folder, so its ID
+is the account's ID negated, which no folder row can have:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/folders.rs:account_roots}}
+```
+
+Listing folders first makes sure "Local Folders" exists, as Thunderbird always
+has it, so a new profile opens with an empty Local Folders account.
+
 ## How it's tested
 
 - `crates/mrv-mailbox/tests/live_view_sql.rs` ports every clause from
@@ -167,6 +193,12 @@ flags, not a query per view.
   accented and hyphenated titles, read and starred both ways) and
   `testEmojiCharacters`. It adds a test that new mail rebuilds only the views
   it matches, in one round for two reports, and one for the 64-view cap.
+- `crates/mrv-mailbox/tests/folders.rs`: a new profile lists one empty Local
+  Folders account (and listing twice doesn't add a second); folders hang below
+  their account's root.
+- `apps/desktop/src/shared/core-client/transport.contract.test.ts` covers
+  updating sort and grouping, opening one thread oldest first, and opening all
+  of them.
 - `crates/mrv-mailbox/src/live_view/date_group_tests.rs` checks every band on
   both sides of its boundary, the day clocks went forward in March 2026, and
   that the year is the local one (04:30 UTC on 1 January is still December in

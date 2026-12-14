@@ -99,6 +99,41 @@ function transportContract(name: string, make: () => MockTransport) {
       expect(counted).toBe(flat);
     });
 
+    it("updates sort and grouping in place", async () => {
+      const transport = make();
+      const spec = { kind: "Folder", value: (await inboxOf(transport, "Work")).id } as const;
+      const handle = await transport.openView(spec, newestFirst);
+      const flat = await transport.viewCount(handle);
+      const oldestFirst = { ...newestFirst, descending: false };
+      expect(await transport.updateView(handle, oldestFirst)).toBe(flat);
+      const dates = (await transport.viewWindow(handle, 0, 20)).rows.map(dateOf);
+      expect(dates).toEqual([...dates].sort((a, b) => a - b));
+      const threads = await transport.updateView(handle, { ...newestFirst, grouping: "Threaded" });
+      expect(threads).toBeLessThan(flat);
+    });
+
+    it("opens one thread oldest first, then all of them", async () => {
+      const transport = make();
+      const spec = { kind: "Folder", value: (await inboxOf(transport, "Work")).id } as const;
+      const handle = await transport.openView(spec, { ...newestFirst, grouping: "Threaded" });
+      const closed = await transport.viewCount(handle);
+      const { rows } = await transport.viewWindow(handle, 0, closed);
+      const big = rows.find((r) => r.kind === "Thread" && r.message_count > 1);
+      if (big?.kind !== "Thread") throw new Error("no multi-message thread in the demo inbox");
+      const opened = await transport.setThreadExpanded(handle, big.thread_id, true);
+      expect(opened).toBe(closed + big.message_count);
+      const at = rows.indexOf(big);
+      const window = await transport.viewWindow(handle, at, big.message_count + 1);
+      expect(window.rows[0]).toMatchObject({ kind: "Thread", expanded: true });
+      const dates = window.rows.slice(1).map(dateOf);
+      expect(dates).toEqual([...dates].sort((a, b) => a - b));
+      const everything = await transport.setAllThreadsExpanded(handle, true);
+      expect(everything).toBe(
+        closed + (await transport.viewCount(await transport.openView(spec, newestFirst))),
+      );
+      expect(await transport.setAllThreadsExpanded(handle, false)).toBe(closed);
+    });
+
     it("rejects a closed view as InvalidInput", async () => {
       const transport = make();
       const handle = await transport.openView({ kind: "Unread" }, newestFirst);

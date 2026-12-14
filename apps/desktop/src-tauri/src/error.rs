@@ -1,4 +1,5 @@
 use mrv_core::CoreError;
+use mrv_mailbox::MailboxError;
 use serde::Serialize;
 
 /// What kind of failure a command hit, so the UI can react without parsing
@@ -24,7 +25,11 @@ impl From<CoreError> for CommandError {
         let kind = match error {
             CoreError::InvalidSettingScope(_)
             | CoreError::InvalidSettingKey(_)
-            | CoreError::SettingTooLarge { .. } => CommandErrorKind::InvalidInput,
+            | CoreError::SettingTooLarge { .. }
+            | CoreError::Mailbox(MailboxError::InvalidView(_) | MailboxError::UnknownView(_)) => {
+                CommandErrorKind::InvalidInput
+            }
+            CoreError::Mailbox(MailboxError::Store(_)) => CommandErrorKind::Internal,
             CoreError::Store(_) | CoreError::DataDir { .. } | CoreError::Logging(_) => {
                 CommandErrorKind::Internal
             }
@@ -46,6 +51,13 @@ mod tests {
         let error = CommandError::from(CoreError::InvalidSettingKey("UI".into()));
         assert_eq!(error.kind, CommandErrorKind::InvalidInput);
         assert_eq!(error.message, "`UI` is not a valid setting key");
+    }
+
+    #[test]
+    fn a_closed_view_is_invalid_input() {
+        let error = CommandError::from(CoreError::from(MailboxError::UnknownView(7)));
+        assert_eq!(error.kind, CommandErrorKind::InvalidInput);
+        assert_eq!(error.message, "no open view 7");
     }
 
     #[test]

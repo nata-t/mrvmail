@@ -2,7 +2,6 @@ import type { UnlistenFn } from "@tauri-apps/api/event";
 
 import { commands, events, type CoreEventPayload } from "./bindings";
 import { CoreRequestError, type CoreError } from "./core-error";
-import { createDemoMailSource } from "./demo/demo-mail-source";
 import type { Transport, Unsubscribe } from "./transport";
 
 type CommandResult<T> = { status: "ok"; data: T } | { status: "error"; error: CoreError };
@@ -33,11 +32,9 @@ function listenToCoreEvents(listener: (event: CoreEventPayload) => void): Unsubs
   };
 }
 
-/** Calls the generated Tauri commands. */
+// ANCHOR: tauri_transport
+/** Calls the generated Tauri commands: every folder and view call goes to mrv-core. */
 export function createTauriTransport(): Transport {
-  // TODO(phase-4.6.7): send folder and view calls to the core's mailbox commands.
-  const mail = createDemoMailSource();
-  const later = <T>(fn: () => T): Promise<T> => Promise.resolve().then(fn);
   return {
     coreInfo: async () => unwrap(await commands.coreInfo()),
     settingsGet: async (scope, key) => unwrap(await commands.settingsGet(scope, key)),
@@ -45,13 +42,19 @@ export function createTauriTransport(): Transport {
       unwrap(await commands.settingsSet(scope, key, value));
     },
     onEvent: listenToCoreEvents,
-    listFolders: () => later(() => mail.listFolders()),
-    openView: (spec, options) => later(() => mail.openView(spec, options)),
-    viewWindow: (handle, offset, limit) => later(() => mail.viewWindow(handle, offset, limit)),
-    viewCount: (handle) => later(() => mail.viewCount(handle)),
-    closeView: (handle) =>
-      later(() => {
-        mail.closeView(handle);
-      }),
+    listFolders: async () => unwrap(await commands.listFolders()),
+    openView: async (spec, options) => unwrap(await commands.openView(spec, options)),
+    updateView: async (handle, options) => unwrap(await commands.updateView(handle, options)),
+    setThreadExpanded: async (handle, thread, expanded) =>
+      unwrap(await commands.setThreadExpanded(handle, thread, expanded)),
+    setAllThreadsExpanded: async (handle, expanded) =>
+      unwrap(await commands.setAllThreadsExpanded(handle, expanded)),
+    viewWindow: async (handle, offset, limit) =>
+      unwrap(await commands.viewWindow(handle, offset, limit)),
+    viewCount: async (handle) => unwrap(await commands.viewCount(handle)),
+    closeView: async (handle) => {
+      unwrap(await commands.closeView(handle));
+    },
   };
 }
+// ANCHOR_END: tauri_transport
