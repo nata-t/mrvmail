@@ -16,3 +16,4 @@ pub use ingest::{
 };
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
 pub use threading::ThreadingPrefs;
+pub use threading::{JwzMessage, JwzThread, Threading, thread_batch};

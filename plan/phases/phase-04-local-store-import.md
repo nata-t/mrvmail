@@ -270,7 +270,7 @@ lookup order. Ingest in any order gives the same threads.
   `ThreadingPrefs { strict: true, correct: true, without_re: false }` read from
   settings with `mailnews.js` defaults. Write
   `plan/decisions/0017-threading.md`. **Check:** unit test for defaults.
-- [ ] **4.5.2 Write batch JWZ with placeholder containers.**
+- [x] **4.5.2 Write batch JWZ with placeholder containers.**
   `threading/jwz/container.rs`, `build.rs`, `prune.rs`, `subject_group.rs`.
   - Build: one container per Message-ID, filling a placeholder if one exists. A duplicate Message-ID gets a synthetic ID.
   - Link each References chain in order, never creating a loop. The last reference becomes the parent. Drop a reference to the message's own ID (the "reply to itself" guard).
