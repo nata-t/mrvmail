@@ -1,8 +1,6 @@
 // Pure helpers for the Design Preview (Phase 2.6.1). No React.
 import type { IconName } from "@/shared/design-system";
 
-export const PREVIEW_VIEW = "design-preview";
-
 export interface PreviewSection {
   id: string;
   label: string;
@@ -25,11 +23,6 @@ export const previewSections: readonly PreviewSection[] = [
   { id: "library", label: "Library", icon: "folder", step: "2.6.4a" },
 ];
 // ANCHOR_END: sections
-
-/** True when the URL asks for the preview: ?view=design-preview. */
-export function wantsDesignPreview(search: string): boolean {
-  return new URLSearchParams(search).get("view") === PREVIEW_VIEW;
-}
 
 /** The section named in the URL hash (#icons), or the first one. */
 export function sectionFromHash(hash: string): PreviewSection {

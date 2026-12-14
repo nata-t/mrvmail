@@ -296,13 +296,13 @@ The design preview is a dev-only tab.
   Focus returns to the last focused element of a tab when you switch back
   (`rememberLastActiveElement`). **Check:** scroll position in a mail tab
   survives a tab switch.
-- [ ] **3.5.5 Register the tab types.** `app/tab-types.ts` registers each
+- [x] **3.5.5 Register the tab types.** `app/tab-types.ts` registers each
   feature's exported definition:
-  - `mail` (from `three-pane`): state `{ folderId, messageId, sidebarVisible, readerVisible, first }`, as `mail3PaneTab` persists (`messageId` is kept in the tab but not persisted). The default type; the first one can't close.
-  - `message` (from `reader`): state `{ messageId }`.
+  - `mail` (from `three-pane`): state `{ folderId, folderName, messageId, sidebarVisible, readerVisible, first }`, as `mail3PaneTab` persists (`folderName` titles the tab; `messageId` is kept in the tab but not persisted). The default type; the first one can't close.
+  - `message` (from `reader`): state `{ message }`, the row it was opened from, so the tab can title and show itself until Phase 5 loads messages by id.
   - `compose` (`features/composer/`) and `search` (`features/search/`): placeholders that show an `empty-state` naming Phase 13 and Phase 15.
   - `settings`: `maxTabs: 1`, defined in 3.7.1.
-  - `design-preview`: `maxTabs: 1`, registered only when `import.meta.env.DEV`. Delete the `?view=design-preview` route and the Phase 2 dev button.
+  - `design-preview`: `maxTabs: 1`, registered only when `import.meta.env.DEV`. Delete the `?view=design-preview` route and the Phase 2 dev button. The visual and overlay tests open `preview.html`, a dev-only page with the preview alone (Vite builds only `index.html`).
 
   **Check:** `app/tab-types.test.ts`; `just dev-web` opens the preview from the palette in 3.6.5.
 - [ ] **3.5.6 Save and restore the session.**

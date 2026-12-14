@@ -1,23 +1,53 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CoreRequestError, createMockTransport } from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
 
-import { MailWorkspace } from "./mail-workspace";
+import { firstMailTab } from "../three-pane.logic";
+import type { MailTabState } from "../three-pane.types";
+import { MailTab } from "./mail-tab";
 
-function renderWorkspace() {
-  return renderWithCore(
-    <MailWorkspace reader={(message) => <p>{message?.subject ?? "No message"}</p>} />,
+/** A mail tab whose state lives here, as the tab store would keep it. */
+function Harness({ onState }: { onState?: ((state: MailTabState) => void) | undefined }) {
+  const [state, setState] = useState(firstMailTab);
+  return (
+    <MailTab
+      tabId="tab-1"
+      active
+      state={state}
+      updateState={(patch) => {
+        setState((current) => {
+          const next = { ...current, ...patch };
+          onState?.(next);
+          return next;
+        });
+      }}
+    />
   );
 }
 
-describe("MailWorkspace", () => {
+function renderWorkspace(
+  transport = createMockTransport(),
+  onState?: (state: MailTabState) => void,
+) {
+  return renderWithCore(<Harness onState={onState} />, transport);
+}
+
+describe("MailTab", () => {
   it("opens on the first account's Inbox", async () => {
     renderWorkspace();
     expect(await screen.findByRole("heading", { name: "Inbox" })).toBeInTheDocument();
     const work = await screen.findByRole("tree", { name: "Work folders" });
     expect(work.querySelector('[aria-selected="true"]')).toHaveTextContent(/^Inbox/);
+  });
+
+  it("keeps the picked folder in the tab state, for the tab title", async () => {
+    const states: MailTabState[] = [];
+    renderWorkspace(createMockTransport(), (state) => states.push(state));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Archives/ }));
+    expect(states.at(-1)).toMatchObject({ folderId: 106, folderName: "Archives", messageId: null });
   });
 
   it("shows the folder picked in the sidebar", async () => {
@@ -31,7 +61,7 @@ describe("MailWorkspace", () => {
   });
 });
 
-describe("MailWorkspace selection", () => {
+describe("MailTab selection", () => {
   it("shows the picked message in the reader, and clears it with another folder", async () => {
     renderWorkspace();
     const list = await screen.findByRole("listbox", { name: "Messages" });
@@ -39,14 +69,14 @@ describe("MailWorkspace selection", () => {
     if (!first) throw new Error("no rows");
     fireEvent.click(first);
     expect(first).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByText("No message")).not.toBeInTheDocument();
+    expect(screen.queryByText("No message selected")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("treeitem", { name: /^Archives/ }));
-    expect(await screen.findByText("No message")).toBeInTheDocument();
+    expect(await screen.findByText("No message selected")).toBeInTheDocument();
   });
 });
 
-describe("MailWorkspace while folders load", () => {
+describe("MailTab while folders load", () => {
   it("shows the error, then the tree after Try again", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const transport = createMockTransport();
@@ -56,7 +86,7 @@ describe("MailWorkspace while folders load", () => {
         new CoreRequestError({ kind: "Internal", message: "database is locked" }),
       )
       .mockImplementation(list);
-    renderWithCore(<MailWorkspace reader={() => null} />, transport);
+    renderWorkspace(transport);
     expect(await screen.findByRole("alert")).toHaveTextContent("database is locked");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("tree", { name: "Work folders" })).toBeInTheDocument();
@@ -75,7 +105,7 @@ describe("MailWorkspace while folders load", () => {
           };
         }),
     );
-    renderWithCore(<MailWorkspace reader={() => null} />, transport);
+    renderWorkspace(transport);
     expect(await screen.findByRole("status", { name: "Loading folders" })).toBeInTheDocument();
     act(() => {
       arrive();

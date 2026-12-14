@@ -24,7 +24,7 @@ const leftOut = ["library"];
 const schemes = ["light", "dark"] as const;
 
 test("covers every section in the preview's nav", async ({ page }) => {
-  await page.goto("/?view=design-preview");
+  await page.goto("/preview.html");
   const ids = await page
     .locator('nav a[href^="#"]')
     .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href")?.slice(1) ?? ""));
@@ -52,7 +52,7 @@ for (const scheme of schemes) {
 
     for (const section of sections) {
       test(section.label, async ({ page }) => {
-        await page.goto(`/?view=design-preview#${section.id}`);
+        await page.goto(`/preview.html#${section.id}`);
         const pane = page.getByRole("main", { name: section.label });
         await expect(pane).toBeVisible();
         await settle(page);

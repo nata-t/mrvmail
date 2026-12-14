@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ThemeProvider } from "@/shared/design-system";
 
 import { DesignPreview } from "./design-preview";
-import { previewSections, sectionFromHash, wantsDesignPreview } from "./design-preview.logic";
+import { previewSections, sectionFromHash } from "./design-preview.logic";
 
 const renderPreview = () =>
   render(
@@ -53,12 +53,6 @@ describe("DesignPreview", () => {
 });
 
 describe("design preview logic", () => {
-  it("is asked for with ?view=design-preview", () => {
-    expect(wantsDesignPreview("?view=design-preview")).toBe(true);
-    expect(wantsDesignPreview("?view=other")).toBe(false);
-    expect(wantsDesignPreview("")).toBe(false);
-  });
-
   it("reads the section from the hash, falling back to the first", () => {
     expect(sectionFromHash("#motion").id).toBe("motion");
     expect(sectionFromHash("#nope")).toBe(previewSections[0]);

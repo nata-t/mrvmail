@@ -33,6 +33,8 @@ export interface PanePlan {
  */
 export interface MailTabState {
   folderId: number | null;
+  /** The folder's name, for the tab title. */
+  folderName: string | null;
   /** The selected message; selecting another folder clears it. */
   messageId: number | null;
   sidebarVisible: boolean;

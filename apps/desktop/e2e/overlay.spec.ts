@@ -9,7 +9,7 @@ import { PNG } from "pngjs";
 // ≈ 2,500px inside a scrolling pane) is stitched by Playwright and does not
 // match itself, although the screen itself shows black.
 test("difference mode turns a matching reference black", async ({ page }, testInfo) => {
-  await page.goto("/?view=design-preview#radius-shadow");
+  await page.goto("/preview.html#radius-shadow");
   await page.getByRole("button", { name: "Overlay" }).click();
   const stage = page.locator("[data-overlay-stage]");
 
@@ -31,7 +31,7 @@ test("difference mode turns a matching reference black", async ({ page }, testIn
 });
 
 test("a one-pixel nudge shows up in difference mode", async ({ page }, testInfo) => {
-  await page.goto("/?view=design-preview#radius-shadow");
+  await page.goto("/preview.html#radius-shadow");
   await page.getByRole("button", { name: "Overlay" }).click();
   const stage = page.locator("[data-overlay-stage]");
   const reference = testInfo.outputPath("stage.png");

@@ -12,7 +12,7 @@ Then open <http://localhost:1420/?view=design-preview>, or click
 The app decides which screen to show once, at start-up:
 
 ```tsx
-{{#include ../../../apps/desktop/src/app/app.tsx:preview_route}}
+{{#include ../../../apps/desktop/src/preview-main.tsx:preview_route}}
 ```
 
 In the preview:

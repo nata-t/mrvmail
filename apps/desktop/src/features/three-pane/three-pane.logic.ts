@@ -25,6 +25,7 @@ export const defaultPaneLayout: PaneLayout = {
 
 export const firstMailTab: MailTabState = {
   folderId: null,
+  folderName: null,
   messageId: null,
   sidebarVisible: true,
   readerVisible: true,
