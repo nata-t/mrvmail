@@ -220,7 +220,7 @@ order, with counts, selection and keyboard navigation.
   `error-state` (retry calls `refetch`). **Check:** a MockTransport that fails
   once shows the error, then the tree after retry. **Design refs:**
   `loading-state`, `error-state`.
-- [ ] **3.3.6 Commit.** `feat(sidebar): folder tree on demo data`.
+- [x] **3.3.6 Commit.** `feat(sidebar): folder tree on demo data`.
 
 ### 3.4 Message list and reader placeholders
 
