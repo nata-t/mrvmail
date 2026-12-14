@@ -120,7 +120,7 @@ connections; repositories exist per domain.
   - Write `plan/decisions/0015-store-writer-and-read-pool.md` (Panorama's one-connection reasoning; avoids `SQLITE_BUSY`).
 
   **Check:** a test runs 1,000 concurrent writes and asserts they all land in order.
-- [ ] **4.1.3 Build the read pool.**
+- [x] **4.1.3 Build the read pool.**
   - `crates/mrv-store/src/read_pool/pool.rs`: four connections with `PRAGMA query_only=ON`. A `tokio::sync::Semaphore` gates them, and `ReadPool::read(f)` runs `f` in `spawn_blocking`.
   - `read_pool/collation.rs` registers the `locale` collation on every connection: NFC, then case-folded comparison. Panorama uses ICU (`COLLATE locale`); revisit in 31.4.
 

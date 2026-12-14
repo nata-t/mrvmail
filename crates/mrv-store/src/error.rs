@@ -19,4 +19,9 @@ pub enum StoreError {
     /// panic inside it). Nothing more can be written through this store.
     #[error("the database writer has stopped")]
     WriterGone,
+
+    /// A read closure panicked, or no read connection was free when one
+    /// should have been.
+    #[error("a database read failed unexpectedly")]
+    ReaderGone,
 }
