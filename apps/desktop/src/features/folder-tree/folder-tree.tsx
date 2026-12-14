@@ -1,10 +1,11 @@
 // design-ref: sidebar-item, sidebar | sidebar__default__light__01 (rows 4 apart under a section header); U4 fig:Ml8zBe:1:132 Left sidebar; folder-row.tsx
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { FolderNode } from "@/shared/core-client";
 
 import { FolderRow } from "./folder-row/folder-row";
 import { flattenVisible, parentIds } from "./folder-tree.logic";
+import { useTreeKeyboard } from "./use-tree-keyboard";
 
 export interface FolderTreeProps {
   /** An account's root node; its children are the folders shown. */
@@ -20,15 +21,22 @@ export function FolderTree({ account, selectedId, onSelect }: FolderTreeProps) {
   );
   const rows = flattenVisible(account.children, expanded);
   const focusId = rows.some((row) => row.node.id === selectedId) ? selectedId : rows[0]?.node.id;
-  const toggle = (id: number) => {
-    setExpanded((open) => {
-      const next = new Set(open);
-      if (!next.delete(id)) next.add(id);
+  const setOpen = useCallback((id: number, open: boolean) => {
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (open) next.add(id);
+      else next.delete(id);
       return next;
     });
-  };
+  }, []);
+  const { treeRef, onKeyDown } = useTreeKeyboard({ rows, select: onSelect, setOpen });
   return (
-    <div role="tree" aria-label={`${account.name} folders`} className="flex flex-col gap-0.5">
+    <div
+      ref={treeRef}
+      role="tree"
+      aria-label={`${account.name} folders`}
+      className="flex flex-col gap-0.5"
+    >
       {rows.map((row) => (
         <FolderRow
           key={row.node.id}
@@ -39,7 +47,10 @@ export function FolderTree({ account, selectedId, onSelect }: FolderTreeProps) {
             onSelect(row.node);
           }}
           onToggle={() => {
-            toggle(row.node.id);
+            setOpen(row.node.id, !row.expanded);
+          }}
+          onKeyDown={(event) => {
+            onKeyDown(row.node.id, event);
           }}
         />
       ))}

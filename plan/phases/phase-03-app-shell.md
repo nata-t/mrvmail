@@ -204,7 +204,7 @@ order, with counts, selection and keyboard navigation.
 
   **Check:** `folder-tree.logic.test.ts` ports `testSpecialFolders`.
   **Design refs:** `sidebar-item`.
-- [ ] **3.3.3 Add tree keyboard navigation.** `folder-tree/tree-keyboard.logic.ts`
+- [x] **3.3.3 Add tree keyboard navigation.** `folder-tree/tree-keyboard.logic.ts`
   (Up/Down move, Right expands or enters, Left collapses or goes to the parent,
   Home/End) and `use-tree-keyboard.ts` with a roving `tabindex` and
   `role="tree"`/`treeitem`. **Check:** logic tests plus a jsx-a11y-clean
