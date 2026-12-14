@@ -24,3 +24,4 @@ export {
 } from "./shortcut-registry";
 export { contextsFor, isEditable, isShortcutContext } from "./shortcut-context.logic";
 export { useGlobalShortcuts, type GlobalShortcutOptions } from "./use-global-shortcuts";
+export { createHandlerSlot, type HandlerSlot } from "./handler-slot";

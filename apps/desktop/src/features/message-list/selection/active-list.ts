@@ -1,0 +1,14 @@
+import { createHandlerSlot } from "@/shared/keyboard";
+
+/** What the visible message list can do for the list commands. */
+export interface ListActions {
+  next: () => void;
+  previous: () => void;
+  nextUnread: () => void;
+  previousUnread: () => void;
+  /** Opens the selected message in a tab. */
+  openSelected: (background: boolean) => void;
+}
+
+/** Filled by the message list of the active tab (message-rows.tsx). */
+export const activeList = createHandlerSlot<ListActions>();

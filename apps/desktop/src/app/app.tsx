@@ -3,10 +3,14 @@ import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { TabBar, TabHost, useSessionPersistence } from "@/features/tabs";
 import { ListSkeleton } from "@/shared/design-system";
+import { shortcutRegistry } from "@/shared/keyboard";
 
+import { registerAppCommands, ThemeCommands } from "./register-commands";
 import { firstTab, registerAppTabTypes } from "./tab-types";
 
 registerAppTabTypes();
+registerAppCommands();
+shortcutRegistry.assertNoConflicts();
 
 /** The window's tabs, restored from the last session before they show. */
 function Tabs() {
@@ -21,6 +25,7 @@ function Tabs() {
 export function App() {
   return (
     <Providers>
+      <ThemeCommands />
       <Tabs />
     </Providers>
   );

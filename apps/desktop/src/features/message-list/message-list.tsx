@@ -20,11 +20,19 @@ export interface MessageListProps {
   selectedId: number | null;
   onSelect: (message: MessageRow) => void;
   onOpen?: MessageOpener | undefined;
+  active?: boolean | undefined;
 }
 
 // ANCHOR: message_list
 /** The messages of a view, newest first by default, through the view contract. */
-export function MessageList({ spec, options, selectedId, onSelect, onOpen }: MessageListProps) {
+export function MessageList({
+  spec,
+  options,
+  selectedId,
+  onSelect,
+  onOpen,
+  active,
+}: MessageListProps) {
   const handle = useMessageView(spec, options);
   const page = useMessageWindow(handle);
   const [now] = useState(Date.now);
@@ -57,6 +65,7 @@ export function MessageList({ spec, options, selectedId, onSelect, onOpen }: Mes
       selectedId={selectedId}
       onSelect={onSelect}
       onOpen={onOpen}
+      active={active}
       now={now}
     />
   );

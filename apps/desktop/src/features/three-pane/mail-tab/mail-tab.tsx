@@ -22,7 +22,7 @@ import type { MailTabState } from "../three-pane.types";
 
 // ANCHOR: mail_tab
 /** A mail tab: sidebar, the folder's messages and the reader, kept in the tab's state. */
-export function MailTab({ state, updateState }: TabRenderProps<MailTabState>) {
+export function MailTab({ state, updateState, active }: TabRenderProps<MailTabState>) {
   const folders = useFolderTree();
   const roots = folders.data ?? [];
   const [message, setMessage] = useState<MessageRow | null>(null);
@@ -69,6 +69,7 @@ export function MailTab({ state, updateState }: TabRenderProps<MailTabState>) {
           selectedId={state.messageId}
           onSelect={selectMessage}
           onOpen={openMessage}
+          active={active}
         />
       }
       reader={<ReaderPane message={message} />}

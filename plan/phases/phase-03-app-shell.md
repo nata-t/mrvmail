@@ -360,7 +360,7 @@ sheet read the same registry.
   `contenteditable` unless the combo has Ctrl, Alt or Meta. The context comes
   from the active tab type and the focused region. Mount it in `app-shell.tsx`.
   **Check:** test that "n" in a text input doesn't move the selection.
-- [ ] **3.6.4 Register the commands.** Each feature has `<feature>.commands.ts`
+- [x] **3.6.4 Register the commands.** Each feature has `<feature>.commands.ts`
   (`tabs.commands.ts`, `three-pane.commands.ts`, `message-list.commands.ts`, …).
   `app/register-commands.ts` calls them all, plus `theme.toggle` and
   `dev.openDesignPreview`. **Check:** each command has a test that runs it

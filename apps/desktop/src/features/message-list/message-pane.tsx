@@ -13,13 +13,15 @@ export interface MessagePaneProps {
   selectedId: number | null;
   onSelect: (message: MessageRow) => void;
   onOpen?: MessageOpener | undefined;
+  /** Whether the pane's tab is the visible one. */
+  active?: boolean | undefined;
 }
 
 /**
  * The list pane for a folder: its header and its messages. The sort and
  * threading choice stays when you change folders.
  */
-export function MessagePane({ folder, selectedId, onSelect, onOpen }: MessagePaneProps) {
+export function MessagePane({ folder, selectedId, onSelect, onOpen, active }: MessagePaneProps) {
   const [options, setOptions] = useState<ViewOptions>(defaultViewOptions);
   if (!folder) {
     return null;
@@ -39,6 +41,7 @@ export function MessagePane({ folder, selectedId, onSelect, onOpen }: MessagePan
           selectedId={selectedId}
           onSelect={onSelect}
           onOpen={onOpen}
+          active={active}
         />
       </div>
     </div>

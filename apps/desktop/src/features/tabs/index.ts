@@ -32,3 +32,4 @@ export {
   useSessionPersistence,
   type SessionOptions,
 } from "./session/use-session-persistence";
+export { registerTabCommands } from "./tabs.commands";
