@@ -27,6 +27,7 @@ export function MessageRow(props: MessageRowProps) {
     <div
       role="option"
       aria-selected={selected}
+      data-message-id={message.id}
       data-unread={unread || undefined}
       tabIndex={focusable ? 0 : -1}
       onClick={onSelect}

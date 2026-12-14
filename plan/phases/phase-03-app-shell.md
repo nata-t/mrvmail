@@ -248,7 +248,7 @@ Phase 4 changes no component.
   `sortController` in `about3Pane.js`. Grouping by sort comes in 4.6. **Check:**
   choosing "Subject" reopens the view and the first row changes. **Design
   refs:** `list-header`, `dropdown-menu`.
-- [ ] **3.4.4 Add selection logic.**
+- [x] **3.4.4 Add selection logic.**
   - `selection/selection.logic.ts`: `selectNext`, `selectPrevious`, `selectNextUnread` and `selectPreviousUnread`. Next and previous stop at the ends. `selectNextUnread` wraps to the top and returns nothing when the only unread message is the current one; `selectPreviousUnread` stops at the top. This is `nextUnreadMessage` and `previousUnreadMessage` in `nsMsgDBView::NavigateFromPos`.
   - `selection/use-selection.ts` keeps the selected `MessageId` in the mail tab state.
   - Multi-select is Phase 11.
@@ -298,7 +298,7 @@ The design preview is a dev-only tab.
   survives a tab switch.
 - [ ] **3.5.5 Register the tab types.** `app/tab-types.ts` registers each
   feature's exported definition:
-  - `mail` (from `three-pane`): state `{ folderId, sidebarVisible, readerVisible, first }`, as `mail3PaneTab` persists. The default type; the first one can't close.
+  - `mail` (from `three-pane`): state `{ folderId, messageId, sidebarVisible, readerVisible, first }`, as `mail3PaneTab` persists (`messageId` is kept in the tab but not persisted). The default type; the first one can't close.
   - `message` (from `reader`): state `{ messageId }`.
   - `compose` (`features/composer/`) and `search` (`features/search/`): placeholders that show an `empty-state` naming Phase 13 and Phase 15.
   - `settings`: `maxTabs: 1`, defined in 3.7.1.

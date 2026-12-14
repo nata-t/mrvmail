@@ -8,6 +8,7 @@ import { MessageList } from "./message-list";
 import { defaultViewOptions, WINDOW_SIZE } from "./message-list.queries";
 
 const workInbox = { kind: "Folder", value: 105 } as const;
+const noSelection = { selectedId: null, onSelect: () => undefined };
 const outbox = { kind: "Folder", value: 205 } as const;
 
 function spyOnViews() {
@@ -29,7 +30,7 @@ function spyOnViews() {
 
 describe("MessageList", () => {
   it("shows the first window of the folder's messages", async () => {
-    renderWithCore(<MessageList spec={workInbox} options={defaultViewOptions} />);
+    renderWithCore(<MessageList spec={workInbox} options={defaultViewOptions} {...noSelection} />);
     const list = await screen.findByRole("listbox", { name: "Messages" });
     const shown = list.querySelectorAll('[role="option"]').length;
     expect(shown).toBeGreaterThan(0);
@@ -38,7 +39,10 @@ describe("MessageList", () => {
 
   it("refetches its rows when the core says its view changed", async () => {
     const { transport, opened, windows } = spyOnViews();
-    renderWithCore(<MessageList spec={workInbox} options={defaultViewOptions} />, transport);
+    renderWithCore(
+      <MessageList spec={workInbox} options={defaultViewOptions} {...noSelection} />,
+      transport,
+    );
     await screen.findByRole("listbox");
     expect(windows).toHaveBeenCalledOnce();
 
@@ -52,14 +56,18 @@ describe("MessageList", () => {
   it("closes its view on unmount and reopens when the options change", async () => {
     const { transport, opened, closed } = spyOnViews();
     const view = renderWithCore(
-      <MessageList spec={workInbox} options={defaultViewOptions} />,
+      <MessageList spec={workInbox} options={defaultViewOptions} {...noSelection} />,
       transport,
     );
     await screen.findByRole("listbox");
     const first = opened.at(-1);
 
     view.rerender(
-      <MessageList spec={workInbox} options={{ ...defaultViewOptions, sort: "Subject" }} />,
+      <MessageList
+        spec={workInbox}
+        options={{ ...defaultViewOptions, sort: "Subject" }}
+        {...noSelection}
+      />,
     );
     await waitFor(() => {
       expect(closed).toHaveBeenCalledWith(first);
@@ -73,7 +81,7 @@ describe("MessageList", () => {
   });
 
   it("says so when the folder is empty", async () => {
-    renderWithCore(<MessageList spec={outbox} options={defaultViewOptions} />);
+    renderWithCore(<MessageList spec={outbox} options={defaultViewOptions} {...noSelection} />);
     expect(await screen.findByText("Nothing here")).toBeInTheDocument();
   });
 });

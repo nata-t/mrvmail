@@ -1,4 +1,4 @@
-// design-ref: app-frame, sidebar, reader-split | composes three-pane.tsx, sidebar.tsx and folder-tree.tsx; reader-split__selected__light__01 arrangement
+// design-ref: app-frame, sidebar, reader-split | composes three-pane.tsx, sidebar.tsx, folder-tree.tsx and message-pane.tsx; reader-split__selected__light__01 arrangement
 import { useCallback, useState, type ReactNode } from "react";
 
 import {
@@ -9,6 +9,7 @@ import {
   FolderTree,
   useFolderTree,
 } from "@/features/folder-tree";
+import { MessagePane } from "@/features/message-list";
 import { Sidebar, type SidebarSectionData } from "@/features/sidebar";
 import {
   defaultPaneLayout,
@@ -17,12 +18,11 @@ import {
   ThreePane,
   type MailTabState,
 } from "@/features/three-pane";
-import { toCoreError, type FolderNode } from "@/shared/core-client";
+import { toCoreError, type FolderNode, type MessageRow } from "@/shared/core-client";
 
 export interface MailWorkspaceProps {
-  /** The list pane for the folder the tab shows. */
-  list: (folder: FolderNode | null) => ReactNode;
-  reader: ReactNode;
+  /** The reader for the selected message (3.4.5). */
+  reader: (message: MessageRow | null) => ReactNode;
 }
 
 /**
@@ -30,31 +30,42 @@ export interface MailWorkspaceProps {
  * 3.5.5: the state below moves into the tab store, and `updateTabState`
  * becomes the store's.
  */
-export function MailWorkspace({ list, reader }: MailWorkspaceProps) {
+export function MailWorkspace({ reader }: MailWorkspaceProps) {
   const folders = useFolderTree();
   const roots = folders.data ?? [];
   const [tab, setTab] = useState<MailTabState>(firstMailTab);
+  const [message, setMessage] = useState<MessageRow | null>(null);
   const updateTabState = useCallback((patch: Partial<MailTabState>) => {
     setTab((current) => ({ ...current, ...patch }));
   }, []);
   const folder = findFolder(roots, tab.folderId) ?? firstInbox(roots);
-  const select = useCallback(
+  const selectFolder = useCallback(
     (picked: FolderNode) => {
-      updateTabState({ folderId: picked.id });
+      updateTabState({ folderId: picked.id, messageId: null });
+      setMessage(null);
+    },
+    [updateTabState],
+  );
+  const selectMessage = useCallback(
+    (picked: MessageRow) => {
+      updateTabState({ messageId: picked.id });
+      setMessage(picked);
     },
     [updateTabState],
   );
   const sections: SidebarSectionData[] = roots.map((account) => ({
     id: `account:${String(account.account_id)}`,
     title: account.name,
-    content: <FolderTree account={account} selectedId={folder?.id ?? null} onSelect={select} />,
+    content: (
+      <FolderTree account={account} selectedId={folder?.id ?? null} onSelect={selectFolder} />
+    ),
   }));
   return (
     <ThreePane
       layout={paneLayoutOf(tab, defaultPaneLayout.mode)}
       sidebar={sidebarFor(folders, sections)}
-      list={list(folder)}
-      reader={reader}
+      list={<MessagePane folder={folder} selectedId={tab.messageId} onSelect={selectMessage} />}
+      reader={reader(message)}
     />
   );
 }

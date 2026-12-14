@@ -1,17 +1,23 @@
 // design-ref: inbox-list, list-header | inbox-list__default__light__01 (the top bar over the rows, on --background); list-header.tsx, message-list.tsx
 import { useState } from "react";
 
-import type { FolderNode, ViewOptions } from "@/shared/core-client";
+import type { FolderNode, MessageRow, ViewOptions } from "@/shared/core-client";
 
 import { ListHeader } from "./list-header/list-header";
 import { MessageList } from "./message-list";
 import { defaultViewOptions } from "./message-list.queries";
 
+export interface MessagePaneProps {
+  folder: FolderNode | null;
+  selectedId: number | null;
+  onSelect: (message: MessageRow) => void;
+}
+
 /**
  * The list pane for a folder: its header and its messages. The sort and
  * threading choice stays when you change folders.
  */
-export function MessagePane({ folder }: { folder: FolderNode | null }) {
+export function MessagePane({ folder, selectedId, onSelect }: MessagePaneProps) {
   const [options, setOptions] = useState<ViewOptions>(defaultViewOptions);
   if (!folder) {
     return null;
@@ -25,7 +31,12 @@ export function MessagePane({ folder }: { folder: FolderNode | null }) {
         onOptionsChange={setOptions}
       />
       <div className="min-h-0 flex-1">
-        <MessageList spec={{ kind: "Folder", value: folder.id }} options={options} />
+        <MessageList
+          spec={{ kind: "Folder", value: folder.id }}
+          options={options}
+          selectedId={selectedId}
+          onSelect={onSelect}
+        />
       </div>
     </div>
   );

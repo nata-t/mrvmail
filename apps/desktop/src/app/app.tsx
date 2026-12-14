@@ -3,7 +3,6 @@ import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { AppStatus } from "@/features/app-status";
 import { DesignPreview, wantsDesignPreview } from "@/features/design-preview";
-import { MessagePane } from "@/features/message-list";
 import { Button, Icon } from "@/shared/design-system";
 
 import { MailWorkspace } from "./mail-workspace";
@@ -35,12 +34,11 @@ export function App() {
           {/* The reader fills in 3.4.5; the status card moves to Settings →
               About in 3.7.5. */}
           <MailWorkspace
-            list={(folder) => <MessagePane folder={folder} />}
-            reader={
+            reader={() => (
               <div className="mx-auto max-w-3xl px-6 pt-16">
                 <AppStatus />
               </div>
-            }
+            )}
           />
           {import.meta.env.DEV && <DevPreviewButton />}
         </AppShell>

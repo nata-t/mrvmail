@@ -1,11 +1,15 @@
 // design-ref: inbox-list, empty-state, loading-state, error-state | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); list-skeleton, empty-state (inbox-zero, U2), error-state
 import { useState } from "react";
 
-import { toCoreError, type ViewOptions, type ViewRow, type ViewSpec } from "@/shared/core-client";
+import {
+  toCoreError,
+  type MessageRow,
+  type ViewOptions,
+  type ViewSpec,
+} from "@/shared/core-client";
 import { EmptyState, ErrorState, ListSkeleton } from "@/shared/design-system";
 
-import { MessageRow } from "./row/message-row";
-import { rowContent } from "./row/row-props.logic";
+import { MessageRows } from "./message-rows";
 import { useMessageView } from "./use-message-view";
 import { useMessageWindow } from "./use-message-window";
 
@@ -13,11 +17,13 @@ export interface MessageListProps {
   /** Which messages to show; `null` while nothing is chosen. */
   spec: ViewSpec | null;
   options: ViewOptions;
+  selectedId: number | null;
+  onSelect: (message: MessageRow) => void;
 }
 
 // ANCHOR: message_list
 /** The messages of a view, newest first by default, through the view contract. */
-export function MessageList({ spec, options }: MessageListProps) {
+export function MessageList({ spec, options, selectedId, onSelect }: MessageListProps) {
   const handle = useMessageView(spec, options);
   const page = useMessageWindow(handle);
   const [now] = useState(Date.now);
@@ -45,33 +51,7 @@ export function MessageList({ spec, options }: MessageListProps) {
     );
   }
   return (
-    <div
-      role="listbox"
-      aria-label="Messages"
-      className="flex h-full flex-col overflow-y-auto px-3 py-2"
-    >
-      {page.data.rows.map((row, index) => {
-        const content = rowContent(row);
-        return (
-          content && (
-            <MessageRow
-              key={rowKey(row)}
-              {...content}
-              selected={false}
-              focusable={index === 0}
-              now={now}
-            />
-          )
-        );
-      })}
-    </div>
+    <MessageRows rows={page.data.rows} selectedId={selectedId} onSelect={onSelect} now={now} />
   );
 }
 // ANCHOR_END: message_list
-
-/** A stable React key for any row. */
-export function rowKey(row: ViewRow): string {
-  if (row.kind === "Message") return `m${String(row.id)}`;
-  if (row.kind === "Thread") return `t${String(row.thread_id)}`;
-  return `g${row.key}`;
-}
