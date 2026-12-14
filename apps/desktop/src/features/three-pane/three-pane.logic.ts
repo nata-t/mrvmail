@@ -1,4 +1,4 @@
-import type { ContentPane, PaneLayout, PanePlan } from "./three-pane.types";
+import type { ContentPane, MailTabState, PaneLayout, PanePlan } from "./three-pane.types";
 
 // ANCHOR: panels_for
 /**
@@ -22,3 +22,15 @@ export const defaultPaneLayout: PaneLayout = {
   sidebarVisible: true,
   readerVisible: true,
 };
+
+export const firstMailTab: MailTabState = {
+  folderId: null,
+  sidebarVisible: true,
+  readerVisible: true,
+  first: true,
+};
+
+/** A mail tab's panes, in the window's layout mode. */
+export function paneLayoutOf(tab: MailTabState, mode: PaneLayout["mode"]): PaneLayout {
+  return { mode, sidebarVisible: tab.sidebarVisible, readerVisible: tab.readerVisible };
+}

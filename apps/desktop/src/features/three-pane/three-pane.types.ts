@@ -25,3 +25,15 @@ export interface PanePlan {
   /** Full view showing the reader: offer a way back to the list. */
   backToList: boolean;
 }
+
+/**
+ * What a mail tab keeps, as Thunderbird's `mail3PaneTab` persists `folderURI`,
+ * `folderPaneVisible` and `messagePaneVisible`. The first mail tab can't close.
+ * Registered as the `mail` tab type in 3.5.5.
+ */
+export interface MailTabState {
+  folderId: number | null;
+  sidebarVisible: boolean;
+  readerVisible: boolean;
+  first: boolean;
+}

@@ -209,9 +209,13 @@ order, with counts, selection and keyboard navigation.
   Home/End) and `use-tree-keyboard.ts` with a roving `tabindex` and
   `role="tree"`/`treeitem`. **Check:** logic tests plus a jsx-a11y-clean
   component test. **Design refs:** `sidebar-item`.
-- [ ] **3.3.4 Selecting a folder updates the mail tab.** The mail tab state
-  holds `folderId`; selecting a row calls `updateTabState`. **Check:** a test
-  selects "Archives" and the list header shows "Archives".
+- [x] **3.3.4 Selecting a folder updates the mail tab.** The mail tab state
+  (`MailTabState` in `three-pane`: `{ folderId, sidebarVisible, readerVisible,
+  first }`) holds `folderId`; selecting a row calls `updateTabState`. Until the
+  tab store exists (3.5.2), `app/mail-workspace.tsx` keeps that state with an
+  `updateTabState` of the same shape. A new tab starts on the first account's
+  Inbox. **Check:** `app/mail-workspace.test.tsx` selects "Archives" and the
+  list pane is given "Archives" (its header shows it from 3.4.3).
 - [ ] **3.3.5 Add loading and error states** with `list-skeleton` and
   `error-state` (retry calls `refetch`). **Check:** a MockTransport that fails
   once shows the error, then the tree after retry. **Design refs:**

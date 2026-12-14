@@ -30,7 +30,10 @@ const boundaryRules = {
     {
       default: "disallow",
       policies: [
-        { from: { element: { type: "app" } }, allow: [publicApi("feature"), publicApi("shared")] },
+        {
+          from: { element: { type: "app" } },
+          allow: [publicApi("feature"), publicApi("shared"), testSupport],
+        },
         {
           from: { element: { type: "feature" } },
           allow: [publicApi("feature"), publicApi("shared"), testSupport],

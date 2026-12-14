@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { FolderFlag, type FolderNode } from "@/shared/core-client";
 
-import { flattenVisible, parentIds, sortAccountFolders, sortFolders } from "./folder-tree.logic";
+import {
+  findFolder,
+  firstInbox,
+  flattenVisible,
+  parentIds,
+  sortAccountFolders,
+  sortFolders,
+} from "./folder-tree.logic";
 
 function folder(id: number, name: string, flags = 0, children: FolderNode[] = []): FolderNode {
   return {
@@ -104,5 +111,26 @@ describe("sortAccountFolders", () => {
     const sorted = sortAccountFolders(roots);
     expect(names(sorted)).toEqual(["Work", "Personal"]);
     expect(names(sorted[0]?.children ?? [])).toEqual(["Inbox", "Sent"]);
+  });
+});
+
+describe("findFolder and firstInbox", () => {
+  const roots = [
+    folder(100, "Work", 0, [
+      folder(2, "Sent", FolderFlag.SentMail),
+      folder(1, "Inbox", FolderFlag.Inbox, [folder(5, "Deep")]),
+    ]),
+    folder(200, "Personal", 0, [folder(3, "Inbox", FolderFlag.Inbox)]),
+  ];
+
+  it("finds a folder at any depth", () => {
+    expect(findFolder(roots, 5)?.name).toBe("Deep");
+    expect(findFolder(roots, 99)).toBeNull();
+    expect(findFolder(roots, null)).toBeNull();
+  });
+
+  it("starts on the first account's Inbox", () => {
+    expect(firstInbox(roots)?.id).toBe(1);
+    expect(firstInbox([])).toBeNull();
   });
 });

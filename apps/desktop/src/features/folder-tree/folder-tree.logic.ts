@@ -68,3 +68,19 @@ export function parentIds(nodes: readonly FolderNode[]): number[] {
     node.children.length > 0 ? [node.id, ...parentIds(node.children)] : [],
   );
 }
+
+/** The folder with this id, anywhere under these roots. */
+export function findFolder(nodes: readonly FolderNode[], id: number | null): FolderNode | null {
+  for (const node of nodes) {
+    if (node.id === id) return node;
+    const found = findFolder(node.children, id);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Where a new mail tab starts: the first account's Inbox, as in Thunderbird. */
+export function firstInbox(roots: readonly FolderNode[]): FolderNode | null {
+  const children = roots[0]?.children ?? [];
+  return children.find((node) => hasFlag(node.flags, FolderFlag.Inbox)) ?? children[0] ?? null;
+}
