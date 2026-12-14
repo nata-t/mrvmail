@@ -52,7 +52,7 @@ write. `Err` drops the transaction, and dropping rolls it back:
 
 ## How it's tested
 
-`crates/mrv-store/src/writer/tests.rs`:
+`crates/mrv-store/src/writer/writer_tests.rs`:
 
 - 1,000 tasks on eight runtime threads each read the last sequence number and
   insert the next. If two jobs ever overlapped, two would read the same number

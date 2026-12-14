@@ -14,4 +14,5 @@ pub(crate) type WriteJob = Box<dyn FnOnce(&mut rusqlite::Connection) + Send>;
 pub(crate) const QUEUE_CAPACITY: usize = 256;
 
 #[cfg(test)]
+#[path = "writer_tests.rs"]
 mod tests;
