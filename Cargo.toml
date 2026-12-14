@@ -31,7 +31,7 @@ mrv-store = { path = "crates/mrv-store" }
 mrv-testkit = { path = "crates/mrv-testkit" }
 mrv-types = { path = "crates/mrv-types" }
 proptest = "1"
-rusqlite = { version = "0.43", features = ["bundled", "collation"] }
+rusqlite = { version = "0.43", features = ["array", "bundled", "collation"] }
 rusqlite_migration = "2.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

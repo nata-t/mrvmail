@@ -12,8 +12,12 @@ use super::{ViewFilter, date_group, key_query};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RowKey {
     Message(MessageId),
-    /// A thread row; its messages follow it when expanded.
-    Thread(ThreadId),
+    /// A thread row, drawn from its newest message in the view; its
+    /// messages follow it when expanded.
+    Thread {
+        thread: ThreadId,
+        newest: MessageId,
+    },
     /// A heading above the next `count` messages.
     Group {
         key: String,
@@ -56,8 +60,17 @@ pub struct KeyInputs {
 pub fn compute_keys(conn: &Connection, inputs: &KeyInputs) -> Result<Vec<RowKey>, StoreError> {
     let (sql, params) = key_query(&inputs.filter, &inputs.options);
     let mut stmt = conn.prepare(&sql)?;
+    let threaded = inputs.options.grouping == Grouping::Threaded;
+    // Threaded rows carry the newest message's ID in a fourth column.
     let rows: Vec<(i64, Value)> = stmt
-        .query_map(params_from_iter(params), |r| Ok((r.get(0)?, r.get(1)?)))?
+        .query_map(params_from_iter(params), |r| {
+            let second = if threaded {
+                Value::Integer(r.get(3)?)
+            } else {
+                r.get(1)?
+            };
+            Ok((r.get(0)?, second))
+        })?
         .collect::<Result<_, _>>()?;
     Ok(match inputs.options.grouping {
         Grouping::Unthreaded => rows
@@ -75,10 +88,13 @@ fn with_expanded_threads(
     inputs: &KeyInputs,
     rows: &[(i64, Value)],
 ) -> Result<Vec<RowKey>, StoreError> {
-    let threads: Vec<ThreadId> = rows.iter().map(|(id, _)| ThreadId(*id)).collect();
+    let threads: Vec<(ThreadId, MessageId)> = rows
+        .iter()
+        .map(|(id, newest)| (ThreadId(*id), MessageId(integer(newest))))
+        .collect();
     let open: HashSet<ThreadId> = threads
         .iter()
-        .copied()
+        .map(|(thread, _)| *thread)
         .filter(|t| inputs.expansion.is_expanded(*t))
         .collect();
     let mut members = if open.is_empty() {
@@ -87,17 +103,16 @@ fn with_expanded_threads(
         messages_by_thread(conn, &inputs.filter, &open)?
     };
     let mut keys = Vec::with_capacity(threads.len());
-    for thread in threads {
-        keys.push(RowKey::Thread(thread));
-        keys.extend(
-            members
-                .remove(&thread)
-                .unwrap_or_default()
-                .into_iter()
-                .map(RowKey::Message),
-        );
+    for (thread, newest) in threads {
+        keys.push(RowKey::Thread { thread, newest });
+        let opened = members.remove(&thread).unwrap_or_default();
+        keys.extend(opened.into_iter().map(RowKey::Message));
     }
     Ok(keys)
+}
+
+fn integer(value: &Value) -> i64 {
+    if let Value::Integer(n) = value { *n } else { 0 }
 }
 
 /// The view's messages in open threads, oldest first, in one query.

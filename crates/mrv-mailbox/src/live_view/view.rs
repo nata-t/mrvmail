@@ -2,10 +2,11 @@ use std::collections::HashSet;
 
 use jiff::tz::TimeZone;
 use mrv_store::ReadPool;
-use mrv_types::{ThreadId, ViewOptions, ViewSpec};
+use mrv_types::{ThreadId, ViewOptions, ViewSpec, ViewWindow};
 
 use super::ViewFilter;
 use super::keys::{Expansion, KeyInputs, RowKey, compute_keys};
+use super::window::fetch_window;
 use crate::MailboxError;
 
 // ANCHOR: live_view
@@ -108,6 +109,39 @@ impl LiveView {
         Ok(())
     }
     // ANCHOR_END: rebuild
+
+    /// The rows at `offset..offset + limit`, clamped to the view.
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::Store`] if the rows can't be read.
+    pub async fn window(
+        &self,
+        readers: &ReadPool,
+        offset: u32,
+        limit: u32,
+    ) -> Result<ViewWindow, MailboxError> {
+        let total = self.keys.len();
+        let start = (offset as usize).min(total);
+        let end = start.saturating_add(limit as usize).min(total);
+        let keys = self.keys[start..end].to_vec();
+        let expansion = self.inputs.expansion.clone();
+        let rows = readers
+            .read(move |conn| fetch_window(conn, &keys, &expansion))
+            .await?;
+        let total = u32::try_from(total).unwrap_or(u32::MAX);
+        Ok(ViewWindow {
+            offset: u32::try_from(start).unwrap_or(u32::MAX),
+            rows,
+            total,
+        })
+    }
+
+    /// How many rows the view has (messages, threads and headings).
+    #[must_use]
+    pub fn count(&self) -> u32 {
+        u32::try_from(self.keys.len()).unwrap_or(u32::MAX)
+    }
 }
 
 #[cfg(test)]

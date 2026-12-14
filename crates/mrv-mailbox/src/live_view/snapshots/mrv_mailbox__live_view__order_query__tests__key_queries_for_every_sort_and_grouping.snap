@@ -21,22 +21,22 @@ Unthreaded / MarkedFlag
 SELECT m.id, ~m.flags & 4 FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY ~m.flags & 4 ASC, m.id ASC
 
 Threaded / Date
-SELECT m.thread_id, m.date, max(m.date) FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.date DESC, m.thread_id DESC
+SELECT m.thread_id, m.date, max(m.date), m.id FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.date DESC, m.thread_id DESC
 
 Threaded / Subject
-SELECT m.thread_id, m.subject_key COLLATE locale, max(m.date) FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.subject_key COLLATE locale ASC, m.thread_id ASC
+SELECT m.thread_id, m.subject_key COLLATE locale, max(m.date), m.id FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.subject_key COLLATE locale ASC, m.thread_id ASC
 
 Threaded / Sender
-SELECT m.thread_id, coalesce(m.sender_name, m.sender) COLLATE locale, max(m.date) FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY coalesce(m.sender_name, m.sender) COLLATE locale ASC, m.thread_id ASC
+SELECT m.thread_id, coalesce(m.sender_name, m.sender) COLLATE locale, max(m.date), m.id FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY coalesce(m.sender_name, m.sender) COLLATE locale ASC, m.thread_id ASC
 
 Threaded / Recipients
-SELECT m.thread_id, m.recipients COLLATE locale, max(m.date) FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.recipients COLLATE locale ASC, m.thread_id ASC
+SELECT m.thread_id, m.recipients COLLATE locale, max(m.date), m.id FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.recipients COLLATE locale ASC, m.thread_id ASC
 
 Threaded / ReadFlag
-SELECT m.thread_id, m.flags & 1, max(m.date) FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.flags & 1 ASC, m.thread_id ASC
+SELECT m.thread_id, m.flags & 1, max(m.date), m.id FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY m.flags & 1 ASC, m.thread_id ASC
 
 Threaded / MarkedFlag
-SELECT m.thread_id, ~m.flags & 4, max(m.date) FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY ~m.flags & 4 ASC, m.thread_id ASC
+SELECT m.thread_id, ~m.flags & 4, max(m.date), m.id FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) GROUP BY m.thread_id ORDER BY ~m.flags & 4 ASC, m.thread_id ASC
 
 GroupedBySort / Date
 SELECT m.id, m.date FROM messages m WHERE m.id IN (SELECT message_id FROM message_locations WHERE folder_id IN (?1)) ORDER BY m.date DESC, m.id DESC

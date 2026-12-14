@@ -30,7 +30,8 @@ fn sort_expression(column: SortColumn) -> &'static str {
 ///   … buckets), so the query only orders.
 /// - Threaded: thread IDs. As in Panorama, `GROUP BY thread_id` with
 ///   `max(m.date)` makes SQLite take the other columns from each thread's
-///   newest message, so a thread sorts by its newest message.
+///   newest message, so a thread sorts by its newest message, and a fourth
+///   column gives that message's ID for the thread row.
 #[must_use]
 pub fn key_query(filter: &ViewFilter, options: &ViewOptions) -> (String, Vec<Value>) {
     let (clause, params) = filter.sql_clause();
@@ -49,7 +50,7 @@ pub fn key_query(filter: &ViewFilter, options: &ViewOptions) -> (String, Vec<Val
             )
         }
         Grouping::Threaded => format!(
-            "SELECT m.thread_id, {sort}, max(m.date) FROM messages m WHERE {clause} \
+            "SELECT m.thread_id, {sort}, max(m.date), m.id FROM messages m WHERE {clause} \
              GROUP BY m.thread_id ORDER BY {sort} {direction}, m.thread_id {direction}"
         ),
     };

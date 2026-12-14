@@ -26,7 +26,8 @@ struct Inner {
 impl ReadPool {
     // ANCHOR: open
     /// Opens `size` connections to an already migrated database, each with
-    /// `PRAGMA query_only=ON` and the `locale` collation.
+    /// `PRAGMA query_only=ON`, the `locale` collation and the `rarray` table
+    /// function.
     ///
     /// # Errors
     ///
@@ -37,6 +38,8 @@ impl ReadPool {
             let conn = open_database(path)?;
             conn.execute_batch("PRAGMA query_only = ON;")?;
             register_locale_collation(&conn)?;
+            // `rarray(?)` lets a live view fetch a window's rows in one query.
+            rusqlite::vtab::array::load_module(&conn)?;
             idle.push(conn);
         }
         let inner = Inner {

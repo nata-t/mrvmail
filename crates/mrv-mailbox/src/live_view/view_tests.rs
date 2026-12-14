@@ -68,8 +68,17 @@ fn m(id: i64) -> RowKey {
     RowKey::Message(MessageId(id))
 }
 
+/// A thread row and its newest message in the Inbox view.
 fn t(id: i64) -> RowKey {
-    RowKey::Thread(ThreadId(id))
+    let newest = match id {
+        1 => 1,
+        2 => 3,
+        _ => 5,
+    };
+    RowKey::Thread {
+        thread: ThreadId(id),
+        newest: MessageId(newest),
+    }
 }
 
 fn g(key: &str, count: u32) -> RowKey {

@@ -339,7 +339,7 @@ list for each open view and serves windows of rows.
   - Grouped mode inserts a header key before each group.
 
   **Check:** unit tests on an in-memory store.
-- [ ] **4.6.5 Serve windows.** `live_view/window.rs`: `fetch_window(&keys[range])`
+- [x] **4.6.5 Serve windows.** `live_view/window.rs`: `fetch_window(&keys[range])`
   makes one `WHERE id IN rarray(?)` query (rusqlite `array` feature), puts the
   rows back in key order, and builds `ThreadRow`s from `threads`. **Check:** a
   window in the middle of a 10k fixture matches a full select.

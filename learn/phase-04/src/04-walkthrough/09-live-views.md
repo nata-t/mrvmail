@@ -102,6 +102,23 @@ group value, carrying the run's length:
 Within a subject, sender or recipients group, the newest message comes first,
 as in Panorama.
 
+## Windows
+
+The UI asks for rows by position: "rows 5,000 to 5,099". The view slices its
+keys and fetches exactly those rows. Every message the slice needs, including
+the newest message each thread row shows, comes back from one query that
+takes the IDs as an array (`rarray`, a SQLite table function), and thread
+counts come from one more:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/window.rs:fetch_window}}
+```
+
+That's why a window deep in a half-million-row folder costs the same as the
+first one: there's no `OFFSET` for SQLite to scan through. Dates go to the UI
+in milliseconds, as JavaScript expects. A thread's counts are for the whole
+conversation, across folders.
+
 ## How it's tested
 
 - `crates/mrv-mailbox/tests/live_view_sql.rs` ports every clause from
@@ -116,6 +133,10 @@ as in Panorama.
   their newest message, an open thread oldest first, and expand-all with one
   exception (a message in another folder stays out). It also checks date and
   subject headings with their counts, and options changing on rebuild.
+- `crates/mrv-mailbox/tests/live_view_window.rs` builds a 10,000-message folder.
+  A window from the middle equals the same slice of a full `SELECT`, the last
+  window is clamped, and thread rows show exactly their newest message with
+  whole-thread counts.
 - `crates/mrv-mailbox/src/live_view/date_group_tests.rs` checks every band on
   both sides of its boundary, the day clocks went forward in March 2026, and
   that the year is the local one (04:30 UTC on 1 January is still December in

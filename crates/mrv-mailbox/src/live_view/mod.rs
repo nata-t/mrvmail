@@ -6,6 +6,7 @@ mod filter;
 mod keys;
 mod order_query;
 mod view;
+mod window;
 
 pub use date_group::{DateGroup, date_group};
 pub use filter::{MessageMeta, ViewFilter};
