@@ -1,4 +1,5 @@
 export { TabBar, type TabBarProps } from "./tab-bar/tab-bar";
+export { TabHost, type TabHostProps } from "./tab-host/tab-host";
 export {
   createTabRegistry,
   registerTabType,

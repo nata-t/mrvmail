@@ -291,7 +291,7 @@ The design preview is a dev-only tab.
 
   **Check:** component tests for middle-click and keyboard reorder (dnd-kit keyboard sensor), ported from `test_tab_reorder_tabbar`.
   **Design refs:** `tab-bar`, `tooltip`.
-- [ ] **3.5.4 Build `tab-host.tsx`.** It renders every open tab. Inactive tabs
+- [x] **3.5.4 Build `tab-host.tsx`.** It renders every open tab. Inactive tabs
   get `hidden` so they keep their state, like Thunderbird's per-tab panels.
   Focus returns to the last focused element of a tab when you switch back
   (`rememberLastActiveElement`). **Check:** scroll position in a mail tab
