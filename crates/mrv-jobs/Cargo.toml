@@ -11,8 +11,11 @@ publish.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true
 rusqlite.workspace = true
+tokio = { workspace = true, features = ["sync", "rt", "time", "macros"] }
+tracing.workspace = true
 
 [dev-dependencies]
+tokio = { workspace = true, features = ["sync", "rt-multi-thread", "macros", "time"] }
 tempfile.workspace = true
 
 [lints]

@@ -5,7 +5,13 @@
 
 mod queue;
 
+mod runner;
+
 pub use queue::{
-    JobRow, JobState, MAX_ATTEMPTS, NewJob, claim_next, complete, enqueue, fail, find_job,
-    recover_running, retry_delay,
+    CANCELLED, JobRow, JobState, MAX_ATTEMPTS, NewJob, claim_next, complete, enqueue, fail,
+    find_job, mark_cancelled, recover_running, retry_delay,
+};
+pub use runner::{
+    Clock, JobContext, JobFuture, JobHandler, JobRunner, RunnerConfig, RunningJobs, SystemClock,
+    default_workers,
 };

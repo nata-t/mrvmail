@@ -54,6 +54,36 @@ Running a job again has to be safe. For imports it is: ingest skips any message
 already in its folder, so a restarted import carries on rather than doubling
 the mail.
 
+## Running jobs
+
+Each kind of job has a handler. A handler must be safe to run again, because
+after a crash or a failure it will be:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-jobs/src/runner/handler.rs:job_handler}}
+```
+
+The runner starts one worker per CPU core but one (at least one), so background
+work never takes every core from the window. Before the first claim it puts
+jobs cut off by the last quit back in the queue:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-jobs/src/runner/job_runner.rs:job_runner}}
+```
+
+Each worker claims a job, runs it, and records how it ended. An idle worker
+sleeps until a new job wakes it, or for a second, so a retry whose back-off has
+passed still gets picked up:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-jobs/src/runner/worker.rs:run_one}}
+```
+
+Cancelling a running job sets its cancel token; the handler notices between
+units of work and stops, and the job is kept as failed with the error
+"cancelled", so it never retries. A queued job is marked cancelled straight
+away.
+
 ## How it's tested
 
 `crates/mrv-jobs/src/queue/queue_tests.rs`:
@@ -66,3 +96,12 @@ the mail.
 - A job cut off by a crash runs again after `recover_running`, and finished
   jobs stay finished.
 - Two connections claiming at once get different jobs.
+- A queued job can be cancelled before it starts.
+
+`crates/mrv-jobs/src/runner/runner_tests.rs` uses a clock the test moves, so
+back-offs don't make it wait:
+
+- A handler that fails twice, then succeeds, ends done after three runs.
+- A job kind nobody handles ends failed with a clear error.
+- Cancelling a running job stops it, with no retry.
+- A job left running by a "crash" runs when the runner starts.

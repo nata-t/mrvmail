@@ -51,3 +51,25 @@ pub fn fail(conn: &Connection, id: JobId, error: &str, now: i64) -> Result<JobSt
     Ok(state)
 }
 // ANCHOR_END: fail
+
+/// The `last_error` a cancelled job keeps.
+pub const CANCELLED: &str = "cancelled";
+
+// ANCHOR: mark_cancelled
+/// Stops a job for good: a running job its worker gave up on, or a queued
+/// one that hasn't started. It is kept as failed with the error "cancelled",
+/// so it never retries. Returns whether the job was queued or running.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the update fails.
+pub fn mark_cancelled(conn: &Connection, id: JobId, now: i64) -> Result<bool, StoreError> {
+    let changed = conn
+        .prepare_cached(
+            "UPDATE jobs SET state = 'failed', last_error = ?2, updated_at = ?3
+             WHERE id = ?1 AND state IN ('queued', 'running')",
+        )?
+        .execute(params![id.0, CANCELLED, now])?;
+    Ok(changed > 0)
+}
+// ANCHOR_END: mark_cancelled

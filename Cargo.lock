@@ -2291,6 +2291,8 @@ dependencies = [
  "mrv-types",
  "rusqlite",
  "tempfile",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

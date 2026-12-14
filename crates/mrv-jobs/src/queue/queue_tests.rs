@@ -141,3 +141,17 @@ fn two_connections_never_claim_the_same_job() {
     let ids: Vec<_> = got.iter().map(|j| j.as_ref().map(|j| j.id)).collect();
     assert_eq!(ids, [Some(a), Some(b), None]);
 }
+
+#[test]
+fn a_queued_job_can_be_cancelled_before_it_starts() {
+    let (_dir, conn) = db();
+    let id = add(&conn, "import_mailbox", 100, NOW);
+    assert!(mark_cancelled(&conn, id, NOW).unwrap());
+    assert_eq!(claim_next(&conn, NOW).unwrap(), None);
+    let job = find_job(&conn, id).unwrap().unwrap();
+    assert_eq!(
+        (job.state, job.last_error.as_deref()),
+        (JobState::Failed, Some(CANCELLED))
+    );
+    assert!(!mark_cancelled(&conn, id, NOW).unwrap(), "already finished");
+}
