@@ -266,7 +266,7 @@ account and emits `CoreEvent::MessagesIngested`.
 **Outcome:** Messages are threaded by a real JWZ algorithm in Thunderbird's
 lookup order. Ingest in any order gives the same threads.
 
-- [ ] **4.5.1 Add threading preferences.** `crates/mrv-mailbox/src/threading/prefs.rs`:
+- [x] **4.5.1 Add threading preferences.** `crates/mrv-mailbox/src/threading/prefs.rs`:
   `ThreadingPrefs { strict: true, correct: true, without_re: false }` read from
   settings with `mailnews.js` defaults. Write
   `plan/decisions/0017-threading.md`. **Check:** unit test for defaults.

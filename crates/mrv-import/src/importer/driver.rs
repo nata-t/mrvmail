@@ -41,7 +41,8 @@ pub async fn import(
         ..ImportProgress::default()
     };
 
-    let (mut rx, reader) = start_reader(mailbox, folders, cancel);
+    let localized_re = mailbox.threading_prefs().await?.localized_re;
+    let (mut rx, reader) = start_reader(mailbox, folders, localized_re, cancel);
     while let Some(chunk) = rx.recv().await {
         let chunk = chunk?;
         progress.bytes_done = (progress.bytes_done + chunk.bytes).min(bytes_total);
@@ -66,12 +67,12 @@ pub async fn import(
 fn start_reader(
     mailbox: &MailboxService,
     folders: Vec<PlannedFolder>,
+    localized_re: Vec<String>,
     cancel: &CancelToken,
 ) -> (mpsc::Receiver<Result<Chunk, ImportError>>, JoinHandle<()>) {
     let (tx, rx) = mpsc::channel(2);
-    // TODO(phase-4.5.1): pass `threading.localized_re` from the settings.
     let ctx = PrepareContext {
-        localized_re: Vec::new(),
+        localized_re,
         received_at: unix_now(),
     };
     let producer = Producer {

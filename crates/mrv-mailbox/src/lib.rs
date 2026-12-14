@@ -6,6 +6,7 @@ mod error;
 mod events;
 mod ingest;
 mod service;
+mod threading;
 
 pub use error::MailboxError;
 pub use events::{MailboxEvents, NoEvents};
@@ -14,3 +15,4 @@ pub use ingest::{
     RawMessage, prepare_all, prepare_message,
 };
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
+pub use threading::ThreadingPrefs;

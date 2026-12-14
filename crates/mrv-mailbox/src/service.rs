@@ -6,7 +6,7 @@ use mrv_store::{
 };
 use mrv_types::{AccountId, FolderFlags, FolderId};
 
-use crate::{MailboxError, MailboxEvents};
+use crate::{MailboxError, MailboxEvents, ThreadingPrefs};
 
 /// The account every import goes into, as Thunderbird names it.
 pub const LOCAL_FOLDERS: &str = "Local Folders";
@@ -47,6 +47,16 @@ impl MailboxService {
     #[must_use]
     pub fn events(&self) -> &dyn MailboxEvents {
         self.events.as_ref()
+    }
+
+    /// The threading settings, read fresh each time so a change applies to
+    /// the next import.
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::Store`] if the settings can't be read.
+    pub async fn threading_prefs(&self) -> Result<ThreadingPrefs, MailboxError> {
+        Ok(self.store.readers().read(ThreadingPrefs::load).await?)
     }
 
     // ANCHOR: ensure_local_account

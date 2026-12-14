@@ -190,3 +190,40 @@ async fn a_missing_source_is_an_error_for_every_kind() {
         assert!(matches!(run(&f, source).await, Err(ImportError::Io(_))));
     }
 }
+
+#[tokio::test]
+async fn import_uses_the_localized_reply_prefixes_from_settings() {
+    let f = fixture();
+    f.store
+        .writer()
+        .write(|tx| {
+            mrv_store::set_setting(
+                tx,
+                &mrv_store::SettingScope::App,
+                "threading.localized_re",
+                "\"AW\"",
+            )
+        })
+        .await
+        .unwrap();
+    let path = f.dir.path().join("Inbox");
+    fs::write(
+        &path,
+        "From - \r\nSubject: AW: Lunch\r\nMessage-ID: <aw@x.invalid>\r\n\r\nBody\r\n",
+    )
+    .unwrap();
+    run(&f, ImportSource::Mbox(path)).await.unwrap();
+    let (key, flags): (String, u32) = f
+        .store
+        .readers()
+        .read(|c| {
+            Ok(
+                c.query_row("SELECT subject_key, flags FROM messages", [], |r| {
+                    Ok((r.get(0)?, r.get(1)?))
+                })?,
+            )
+        })
+        .await
+        .unwrap();
+    assert_eq!((key.as_str(), flags & 0x10), ("Lunch", 0x10));
+}
