@@ -318,7 +318,7 @@ The design preview is a dev-only tab.
   `message` tab in the foreground (`mail.tabs.loadInBackground` is false by
   default). Ctrl+Enter or Ctrl+click opens it in the background. **Check:**
   `apps/desktop/e2e/tabs.spec.ts`.
-- [ ] **3.5.8 Commit.** `feat(tabs): typed tabs with reorder, undo close and session restore`.
+- [x] **3.5.8 Commit.** `feat(tabs): typed tabs with reorder, undo close and session restore`.
 
 ### 3.6 Command palette and shortcuts
 
