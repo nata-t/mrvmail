@@ -394,7 +394,7 @@ recovery. The import dialog drives them.
 
   **Check:** component test with MockTransport events.
   **Design refs:** `dialog`, `toast`, `error-state`.
-- [ ] **4.7.6 Commit.** `feat(jobs): durable job queue and import dialog`.
+- [x] **4.7.6 Commit.** `feat(jobs): durable job queue and import dialog`.
 
 ### 4.8 Virtualized message list on real data
 
