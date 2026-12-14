@@ -67,20 +67,26 @@ async fn readers_cannot_write() {
 async fn a_fifth_reader_waits_for_a_free_connection() {
     let (_dir, path) = temp_db();
     let pool = ReadPool::open(&path, READERS).unwrap();
-    let (release_tx, release_rx) = mpsc::channel::<()>();
-    let release_rx = Arc::new(std::sync::Mutex::new(release_rx));
+    // Each busy reader holds its connection until `release` drops, and says
+    // when it is inside its read, so the fifth starts only once all four are.
+    let release = Arc::new(Barrier::new(READERS + 1));
+    let (entered_tx, entered_rx) = mpsc::channel::<()>();
     let busy: Vec<_> = (0..READERS)
         .map(|_| {
-            let (pool, rx) = (pool.clone(), Arc::clone(&release_rx));
+            let (pool, release, entered) = (pool.clone(), Arc::clone(&release), entered_tx.clone());
             tokio::spawn(async move {
                 pool.read(move |_| {
-                    rx.lock().unwrap().recv().unwrap();
+                    entered.send(()).unwrap();
+                    release.wait();
                     Ok(())
                 })
                 .await
             })
         })
         .collect();
+    tokio::task::spawn_blocking(move || (0..READERS).for_each(|_| entered_rx.recv().unwrap()))
+        .await
+        .unwrap();
 
     let fifth = tokio::spawn({
         let pool = pool.clone();
@@ -89,9 +95,9 @@ async fn a_fifth_reader_waits_for_a_free_connection() {
     tokio::time::sleep(Duration::from_millis(200)).await;
     assert!(!fifth.is_finished());
 
-    for _ in 0..READERS {
-        release_tx.send(()).unwrap();
-    }
+    tokio::task::spawn_blocking(move || release.wait())
+        .await
+        .unwrap();
     for task in busy {
         task.await.unwrap().unwrap();
     }
