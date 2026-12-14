@@ -193,7 +193,7 @@ stores, decoded and normalized the way Thunderbird does.
   charset, else the `chardetng` guess. Every string is NFC-normalized.
   **Check:** `crates/mrv-mime/tests/message_ingestion.rs` ports `testSender`,
   `testRecipients` and `testSubject`, including the decomposed-characters case.
-- [ ] **4.3.3 Read Thunderbird's status headers.** `headers/mozilla_status.rs`:
+- [x] **4.3.3 Read Thunderbird's status headers.** `headers/mozilla_status.rs`:
   `X-Mozilla-Status` (4 hex digits, minus `RUNTIME_ONLY`), `X-Mozilla-Status2`
   (8 hex digits), Berkeley `Status:` (`R`/`O` read, `N`/`U` unread) and
   `X-Mozilla-Keys` → tag keys. **Check:** unit tests.

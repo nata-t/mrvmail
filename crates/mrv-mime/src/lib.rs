@@ -4,4 +4,4 @@
 
 mod headers;
 
-pub use headers::{ParsedHeaders, Priority, parse_headers};
+pub use headers::{ParsedHeaders, Priority, parse_headers, status_flags, tag_keys};

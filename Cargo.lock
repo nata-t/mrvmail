@@ -2185,6 +2185,7 @@ dependencies = [
  "chardetng",
  "encoding_rs",
  "mail-parser",
+ "mrv-types",
  "unicode-normalization",
 ]
 
