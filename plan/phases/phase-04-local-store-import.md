@@ -259,7 +259,7 @@ account and emits `CoreEvent::MessagesIngested`.
   `mrv import <path> --kind mbox|eml|maildir|tb-local [--data-dir]` with an
   `indicatif` progress bar and a summary. **Check:** importing a 1,000-message
   fixture prints `imported 1000, skipped 0` (followed by the folder count).
-- [ ] **4.4.7 Commit.** `feat(import): mbox, eml, maildir and local folders import`.
+- [x] **4.4.7 Commit.** `feat(import): mbox, eml, maildir and local folders import`.
 
 ### 4.5 Threading (JWZ)
 
