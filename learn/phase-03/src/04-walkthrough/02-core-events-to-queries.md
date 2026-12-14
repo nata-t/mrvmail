@@ -74,6 +74,15 @@ typed from the kind, so a `MessagesChanged` rule sees `view_ids`.
 **What it does:** the first rule. A changed setting refetches only the query for
 that exact scope and key.
 
+**File:** `apps/desktop/src/features/message-list/message-list.queries.ts`
+
+```ts
+{{#include ../../../../apps/desktop/src/features/message-list/message-list.queries.ts:messages_changed_rule}}
+```
+
+**What it does:** when the core says rows changed in some open views, only
+those views' windows and counts are refetched. Other lists stay as they are.
+
 **File:** `apps/desktop/src/shared/core-client/query/query-keys.ts`
 
 ```ts

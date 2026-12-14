@@ -259,7 +259,7 @@ Phase 4 changes no component.
   style, and an `empty-state` ("No message selected") otherwise. The body area
   is a skeleton marked `TODO(phase-5.3.6)`. **Check:** component test for both
   states. **Design refs:** `thread-view`, `empty-state`.
-- [ ] **3.4.6 Commit.** `feat(message-list): list and reader placeholders on the view contract`.
+- [x] **3.4.6 Commit.** `feat(message-list): list and reader placeholders on the view contract`.
 
 ### 3.5 Tab system
 
