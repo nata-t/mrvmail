@@ -216,7 +216,7 @@ order, with counts, selection and keyboard navigation.
   `updateTabState` of the same shape. A new tab starts on the first account's
   Inbox. **Check:** `app/mail-workspace.test.tsx` selects "Archives" and the
   list pane is given "Archives" (its header shows it from 3.4.3).
-- [ ] **3.3.5 Add loading and error states** with `list-skeleton` and
+- [x] **3.3.5 Add loading and error states** with `list-skeleton` and
   `error-state` (retry calls `refetch`). **Check:** a MockTransport that fails
   once shows the error, then the tree after retry. **Design refs:**
   `loading-state`, `error-state`.

@@ -23,4 +23,16 @@ describe("ListSkeleton", () => {
       }
     }
   });
+
+  it("draws sidebar-sized folder rows: an icon block and a name", () => {
+    render(<ListSkeleton rows={4} shape="folder" label="Loading folders" />);
+    const rows = screen
+      .getByRole("status", { name: "Loading folders" })
+      .querySelectorAll('[data-slot="list-skeleton-row"]');
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(row).toHaveClass("h-(--sidebar-row-height)");
+      expect(row.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
+    }
+  });
 });

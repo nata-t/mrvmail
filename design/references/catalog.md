@@ -625,6 +625,7 @@ Accepted differences:
 - Skeletons (2.4.5) are still `--surface-hover` blocks with `--radius-sm`: no capture, and pulsing effects are outside the reference look. Progress is a 4px `--surface-hover` track with a `--accent` fill (derived).
 
 Missing states: all (`missing-reference`)
+- Folder rows (3.3.5, `list-skeleton` `shape="folder"`): the sidebar loads with rows at `--sidebar-row-height`, 2 apart, each a 20px icon block 12 from one name bar, inside the sidebar's padding. Derived from `sidebar-item`; no capture shows a loading sidebar.
 
 ## error-state
 
@@ -644,6 +645,7 @@ Accepted differences:
 - Inline errors use `Alert` (2.4.5), built from the sidebar notice card in `inbox-list__snippets__light__01` (raised card, subtle edge, `--radius-md`, padding 12, medium title, muted text, link, round 20px close button). The capture is ≈ 0.37 scale, so the sizes are approximate. The danger variant (error icon and title in `--danger`) is derived.
 
 Missing states: all (`missing-reference`)
+- In the sidebar (3.3.5, `folder-tree-status.tsx`): the inline size (160 drawing, sync-error) with "Folders didn't load", the error's message and "Try again", inside the sidebar's padding. Derived: no capture shows a failing sidebar.
 
 ## inbox-list
 

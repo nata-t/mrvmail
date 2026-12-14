@@ -1,7 +1,14 @@
 // design-ref: app-frame, sidebar, reader-split | composes three-pane.tsx, sidebar.tsx and folder-tree.tsx; reader-split__selected__light__01 arrangement
 import { useCallback, useState, type ReactNode } from "react";
 
-import { findFolder, firstInbox, FolderTree, useFolderTree } from "@/features/folder-tree";
+import {
+  findFolder,
+  firstInbox,
+  FoldersError,
+  FoldersLoading,
+  FolderTree,
+  useFolderTree,
+} from "@/features/folder-tree";
 import { Sidebar, type SidebarSectionData } from "@/features/sidebar";
 import {
   defaultPaneLayout,
@@ -10,7 +17,7 @@ import {
   ThreePane,
   type MailTabState,
 } from "@/features/three-pane";
-import type { FolderNode } from "@/shared/core-client";
+import { toCoreError, type FolderNode } from "@/shared/core-client";
 
 export interface MailWorkspaceProps {
   /** The list pane for the folder the tab shows. */
@@ -45,9 +52,21 @@ export function MailWorkspace({ list, reader }: MailWorkspaceProps) {
   return (
     <ThreePane
       layout={paneLayoutOf(tab, defaultPaneLayout.mode)}
-      sidebar={<Sidebar sections={sections} />}
+      sidebar={sidebarFor(folders, sections)}
       list={list(folder)}
       reader={reader}
     />
   );
+}
+
+/** The sidebar, or what to show while the folders load or after they fail. */
+function sidebarFor(folders: ReturnType<typeof useFolderTree>, sections: SidebarSectionData[]) {
+  if (folders.isPending) return <FoldersLoading />;
+  if (folders.isError) {
+    const retry = () => {
+      void folders.refetch();
+    };
+    return <FoldersError message={toCoreError(folders.error).message} onRetry={retry} />;
+  }
+  return <Sidebar sections={sections} />;
 }
