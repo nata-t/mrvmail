@@ -1,0 +1,32 @@
+// design-ref: inbox-list, list-header | inbox-list__default__light__01 (the top bar over the rows, on --background); list-header.tsx, message-list.tsx
+import { useState } from "react";
+
+import type { FolderNode, ViewOptions } from "@/shared/core-client";
+
+import { ListHeader } from "./list-header/list-header";
+import { MessageList } from "./message-list";
+import { defaultViewOptions } from "./message-list.queries";
+
+/**
+ * The list pane for a folder: its header and its messages. The sort and
+ * threading choice stays when you change folders.
+ */
+export function MessagePane({ folder }: { folder: FolderNode | null }) {
+  const [options, setOptions] = useState<ViewOptions>(defaultViewOptions);
+  if (!folder) {
+    return null;
+  }
+  return (
+    <div className="flex h-full flex-col">
+      <ListHeader
+        title={folder.name}
+        count={folder.total_count}
+        options={options}
+        onOptionsChange={setOptions}
+      />
+      <div className="min-h-0 flex-1">
+        <MessageList spec={{ kind: "Folder", value: folder.id }} options={options} />
+      </div>
+    </div>
+  );
+}

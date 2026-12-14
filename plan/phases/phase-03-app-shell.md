@@ -242,7 +242,7 @@ Phase 4 changes no component.
   `row/relative-time.logic.ts` (today: time; this year: day and month; older:
   full date). **Check:** row tests per state; `relative-time.logic.test.ts`
   with a fixed clock. **Design refs:** `inbox-row`.
-- [ ] **3.4.3 Add `list-header/`.** It shows the folder name, count and a sort
+- [x] **3.4.3 Add `list-header/`.** It shows the folder name, count and a sort
   menu: Date, Subject, Sender, Recipients, Read, Starred; ascending or
   descending; Unthreaded or Threaded. These are the columns of
   `sortController` in `about3Pane.js`. Grouping by sort comes in 4.6. **Check:**

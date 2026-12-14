@@ -758,6 +758,7 @@ Tokens used: filled in 2.2.
 Accepted differences (2.4.1, secondary button vs `list-header__auto-label__light__01.png` in difference mode): height 32 vs 31.2, radius 6 vs 5.8, padding 12 and gap 8 match within 1px. Width 116 vs 98 and right padding 12.8 vs 10.4: the label is 14px Inter (as Figma's 14px "Share") where the Windows capture renders ≈ 12.8px Segoe UI, so glyphs and text width differ. The AI sparkle icon is not in the Notion Icons sample (`missing-reference`); the preview uses `label`.
 
 Missing states: none known
+- Header (3.4.3, `features/message-list/list-header/`): Figma top bar height (padding 16 sides, 12 above and below a 28px icon button → 52); folder name 14px / 542 `--text-primary`, then the count in `--text-muted` (derived: the capture shows no count). The sort menu sits behind one icon button (`list`) on the right, where the capture has its sort and filter icons; its groups (column, direction, threading) are the dropdown-menu radio groups. The capture's "Auto label" button and filter icon come with their features (Phases 16, 15).
 
 ## date-group-header
 

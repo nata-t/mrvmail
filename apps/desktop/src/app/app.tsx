@@ -3,7 +3,7 @@ import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { AppStatus } from "@/features/app-status";
 import { DesignPreview, wantsDesignPreview } from "@/features/design-preview";
-import { defaultViewOptions, MessageList } from "@/features/message-list";
+import { MessagePane } from "@/features/message-list";
 import { Button, Icon } from "@/shared/design-system";
 
 import { MailWorkspace } from "./mail-workspace";
@@ -32,15 +32,10 @@ export function App() {
         <DesignPreview />
       ) : (
         <AppShell>
-          {/* The list (with its header) and the reader fill in 3.4; the status
-              card moves to Settings → About in 3.7.5. */}
+          {/* The reader fills in 3.4.5; the status card moves to Settings →
+              About in 3.7.5. */}
           <MailWorkspace
-            list={(folder) => (
-              <MessageList
-                spec={folder ? { kind: "Folder", value: folder.id } : null}
-                options={defaultViewOptions}
-              />
-            )}
+            list={(folder) => <MessagePane folder={folder} />}
             reader={
               <div className="mx-auto max-w-3xl px-6 pt-16">
                 <AppStatus />
