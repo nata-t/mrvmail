@@ -166,7 +166,7 @@ and a failed write leaves nothing behind.
   - Dropping the writer without `finish()` deletes the temp file, the same as `MboxMsgOutputStream::Close()` rolling back.
 
   **Check:** a test drops a half-written writer and finds no file (our own test; Thunderbird has none for rollback).
-- [ ] **4.2.3 Read and sweep.** `blobs/blob_store.rs`: `put(&[u8]) -> BlobHash`,
+- [x] **4.2.3 Read and sweep.** `blobs/blob_store.rs`: `put(&[u8]) -> BlobHash`,
   `open(hash) -> impl Read`, `get(hash) -> Vec<u8>`, `exists(hash)`. On open, the
   store empties `blobs/tmp/`. `Store` gains its `blobs` field here. **Check:** round-trip test and a same-bytes
   dedupe test.

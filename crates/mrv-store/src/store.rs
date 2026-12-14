@@ -1,26 +1,32 @@
 use std::path::{Path, PathBuf};
 use std::thread::JoinHandle;
 
+use crate::blobs::BlobStore;
 use crate::read_pool::{READERS, ReadPool, register_locale_collation};
 use crate::writer::{WriterHandle, spawn_writer};
 use crate::{StoreError, db};
 
 // ANCHOR: store
-/// The open database: one writer thread for every write and a pool of
-/// read-only connections for queries (decision 0015).
+/// The open database: one writer thread for every write, a pool of read-only
+/// connections for queries (decision 0015), and the blob folder beside the
+/// database file (decision 0003).
 pub struct Store {
     path: PathBuf,
     writer: WriterHandle,
     writer_thread: JoinHandle<()>,
     readers: ReadPool,
+    blobs: BlobStore,
 }
+
+/// The blob folder's name, next to the database file.
+pub const BLOBS_DIR: &str = "blobs";
 // ANCHOR_END: store
 
 impl Store {
     // ANCHOR: store_open
     /// Opens the database at `path`, migrates it to the latest schema, records
     /// the creation metadata on first open, then starts the writer thread and
-    /// the read pool. Migrating happens first, on the caller's thread, so the
+    /// the read pool, and opens `blobs/` beside the file. Migrating happens first, on the caller's thread, so the
     /// readers never see an old schema.
     ///
     /// # Errors
@@ -33,12 +39,15 @@ impl Store {
         db::ensure_created_meta(&conn, core_version)?;
         register_locale_collation(&conn)?;
         let readers = ReadPool::open(path, READERS)?;
+        let folder = path.parent().unwrap_or_else(|| Path::new("."));
+        let blobs = BlobStore::open_dir(&folder.join(BLOBS_DIR))?;
         let (writer, writer_thread) = spawn_writer(conn)?;
         Ok(Self {
             path: path.to_path_buf(),
             writer,
             writer_thread,
             readers,
+            blobs,
         })
     }
     // ANCHOR_END: store_open
@@ -59,6 +68,12 @@ impl Store {
     #[must_use]
     pub fn readers(&self) -> &ReadPool {
         &self.readers
+    }
+
+    /// Raw messages by content hash. Clone it to keep it.
+    #[must_use]
+    pub fn blobs(&self) -> &BlobStore {
+        &self.blobs
     }
 
     /// The schema version (`PRAGMA user_version`).

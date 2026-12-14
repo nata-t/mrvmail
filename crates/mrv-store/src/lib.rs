@@ -9,7 +9,7 @@ mod repos;
 mod store;
 mod writer;
 
-pub use blobs::{BadBlobHash, BlobHash, BlobWriter, path_for};
+pub use blobs::{BadBlobHash, BlobHash, BlobStore, BlobWriter, path_for};
 pub use db::open_database;
 pub use error::StoreError;
 pub use read_pool::{READERS, ReadPool, compare_locale, register_locale_collation};
@@ -21,5 +21,5 @@ pub use repos::messages::{
 };
 pub use repos::settings::{SettingScope, delete_setting, get_setting, set_setting};
 pub use repos::threads::{NewThread, delete_thread, insert_thread, update_thread_stats};
-pub use store::Store;
+pub use store::{BLOBS_DIR, Store};
 pub use writer::{WriterHandle, spawn_writer};

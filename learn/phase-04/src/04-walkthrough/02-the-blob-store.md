@@ -51,6 +51,22 @@ remembers where the message started, and if the stream is closed without
 `Finish()` it truncates the file back to that point. Ours gets rollback from
 the temporary file: dropping a `BlobWriter` without finishing deletes it.
 
+## Opening and reading
+
+`BlobStore` wraps the folder. `Store::open` opens it as `blobs/` beside the
+database file, so the data folder holds `mrvmail.sqlite` and `blobs/` side by
+side. A write that never finished (the app was killed mid-import) leaves a
+file in `tmp/`; it can't be referenced by any row, so opening deletes it:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/blobs/blob_store.rs:open_dir}}
+```
+
+Reading decompresses as it goes, so showing a 30 MB message with attachments
+never needs the compressed and decompressed copies in memory at once. A hash
+with no file is reported as `StoreError::BlobMissing` with the hash, not as a
+bare "file not found".
+
 ## How it's tested
 
 `crates/mrv-store/src/blobs/blob_writer_tests.rs`:
@@ -61,3 +77,11 @@ the temporary file: dropping a `BlobWriter` without finishing deletes it.
   Thunderbird has no test for its rollback, so this one is ours.
 - Writing the same bytes twice keeps one file.
 - Writing one byte at a time gives the same hash as one big write.
+
+`crates/mrv-store/src/blobs/blob_store_tests.rs`:
+
+- `put` then `get` (and streaming `open`) round-trips.
+- The same bytes give one hash; different bytes give another.
+- A leftover file and folder in `tmp/` are gone after reopening, and finished
+  blobs are untouched.
+- A 2 MB message streams through and compresses to under a tenth of its size.

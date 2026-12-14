@@ -24,4 +24,8 @@ pub enum StoreError {
     /// should have been.
     #[error("a database read failed unexpectedly")]
     ReaderGone,
+
+    /// No blob file has this hash (shown as hex).
+    #[error("no stored message has hash {0}")]
+    BlobMissing(String),
 }

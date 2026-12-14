@@ -97,3 +97,12 @@ async fn optimize_runs_and_close_waits_for_queued_writes() {
         .unwrap();
     assert_eq!(value.as_deref(), Some("[]"));
 }
+
+#[test]
+fn blobs_live_beside_the_database_file() {
+    let (dir, store) = temp_store();
+    assert_eq!(store.blobs().root(), dir.path().join("blobs"));
+    let hash = store.blobs().put(b"Subject: hi\r\n\r\n").unwrap();
+    assert!(dir.path().join("blobs/tmp").is_dir());
+    assert!(crate::path_for(&dir.path().join("blobs"), &hash).is_file());
+}
