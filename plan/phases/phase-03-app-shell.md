@@ -272,7 +272,7 @@ The design preview is a dev-only tab.
   - Registering the same type twice is ignored, as in `registerTabType`.
 
   **Check:** `tab-registry.test.ts`.
-- [ ] **3.5.2 Add tab logic and the store.** `features/tabs/tabs.logic.ts` holds pure functions; `tabs.store.ts` (Zustand) only calls them.
+- [x] **3.5.2 Add tab logic and the store.** `features/tabs/tabs.logic.ts` holds pure functions; `tabs.store.ts` (Zustand) only calls them.
   - `openTab(type, state, { background })`. When `maxTabs` is reached, switch to the existing tab instead.
   - `closeTab(id, { noUndo })` respects `canClose` and pushes `{ tab, index }` onto `recentlyClosed` (newest first, max 10). Tabs closed with `noUndo`, and tabs whose `persist` returns null, are not pushed.
     - It selects the opener if the user hasn't switched tabs since opening. Any switch clears the opener.
