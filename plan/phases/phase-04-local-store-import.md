@@ -316,7 +316,7 @@ list for each open view and serves windows of rows.
   `plan/decisions/0018-live-view-windowing.md`. **Check:**
   `crates/mrv-mailbox/tests/live_view_sql.rs` ports every `test_liveViewSQL.js`
   clause, adapted to our columns.
-- [ ] **4.6.2 Build the key queries.** `live_view/order_query.rs`:
+- [x] **4.6.2 Build the key queries.** `live_view/order_query.rs`:
   `key_query(filter, options) -> String`, following `SelectMessages`:
   - Unthreaded orders by the sort column, with `id` as the tie-breaker.
   - Threaded groups by `thread_id` and orders by `MAX(date)`.
