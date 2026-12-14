@@ -1,4 +1,4 @@
-use mrv_types::{FolderId, MessageId};
+use mrv_types::{FolderId, MessageId, ViewHandle};
 
 // ANCHOR: mailbox_events
 /// Where the mailbox announces changes. `mrv-core` implements it on its event
@@ -10,6 +10,8 @@ pub trait MailboxEvents: Send + Sync {
     fn messages_ingested(&self, ids: &[MessageId]);
     /// These folders' total or unread counts changed.
     fn folder_counts_changed(&self, folder_ids: &[FolderId]);
+    /// These open views were rebuilt; the UI should refetch their windows.
+    fn views_changed(&self, _views: &[ViewHandle]) {}
 }
 // ANCHOR_END: mailbox_events
 

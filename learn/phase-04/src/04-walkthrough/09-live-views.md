@@ -119,6 +119,30 @@ first one: there's no `OFFSET` for SQLite to scan through. Dates go to the UI
 in milliseconds, as JavaScript expects. A thread's counts are for the whole
 conversation, across folders.
 
+## Open views and new mail
+
+The core keeps every open view in a registry, by handle. The UI opens a view,
+asks for windows and counts, changes sort, grouping or open threads, and closes
+it when the list goes away. At most 64 stay open; opening one more closes the
+least recently used, so a forgotten tab can't hold memory forever:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/registry.rs:live_views}}
+```
+
+When mail arrives, every open view whose filter matches one of the new messages
+is rebuilt, and the UI is told which views changed. Arrivals within 100 ms are
+handled together, so a large import rebuilds each affected view a few times
+rather than once per chunk:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/changes.rs:view_changes}}
+```
+
+This is where the `matches` half of each filter earns its keep: deciding
+whether a new message touches a view costs a lookup of its folders, tags and
+flags, not a query per view.
+
 ## How it's tested
 
 - `crates/mrv-mailbox/tests/live_view_sql.rs` ports every clause from
@@ -137,6 +161,12 @@ conversation, across folders.
   A window from the middle equals the same slice of a full `SELECT`, the last
   window is clamped, and thread rows show exactly their newest message with
   whole-thread counts.
+- `crates/mrv-mailbox/tests/live_view.rs` ports Thunderbird's
+  `test_liveView.js` on its own ten-message fixture: every `testInitWith*`
+  case (counts, unread counts and order), `testSort` (date, subject with its
+  accented and hyphenated titles, read and starred both ways) and
+  `testEmojiCharacters`. It adds a test that new mail rebuilds only the views
+  it matches, in one round for two reports, and one for the 64-view cap.
 - `crates/mrv-mailbox/src/live_view/date_group_tests.rs` checks every band on
   both sides of its boundary, the day clocks went forward in March 2026, and
   that the year is the local one (04:30 UTC on 1 January is still December in

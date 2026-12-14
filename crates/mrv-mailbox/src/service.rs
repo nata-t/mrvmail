@@ -1,12 +1,17 @@
 use std::sync::Arc;
 
+use jiff::tz::TimeZone;
+
 use mrv_store::{
     AccountKind, BlobStore, NewAccount, NewFolder, Store, WriterHandle, find_folder,
     find_local_account, insert_account, insert_folder,
 };
 use mrv_types::{AccountId, FolderFlags, FolderId};
 
-use crate::{MailboxError, MailboxEvents, RebuildReport, ThreadingPrefs, rebuild_threads};
+use crate::{
+    LiveViews, MailboxError, MailboxEvents, RebuildReport, ThreadingPrefs, ViewAwareEvents,
+    ViewChanges, rebuild_threads,
+};
 
 /// The account every import goes into, as Thunderbird names it.
 pub const LOCAL_FOLDERS: &str = "Local Folders";
@@ -26,12 +31,31 @@ pub struct FolderSpec {
 pub struct MailboxService {
     store: Arc<Store>,
     events: Arc<dyn MailboxEvents>,
+    views: Arc<LiveViews>,
 }
 
 impl MailboxService {
+    /// Wires the store and the event sink. Open views follow new mail: the
+    /// events this service hands out also refresh matching views.
     #[must_use]
     pub fn new(store: Arc<Store>, events: Arc<dyn MailboxEvents>) -> Self {
-        Self { store, events }
+        let views = Arc::new(LiveViews::new(store.readers().clone(), TimeZone::system()));
+        let changes = Arc::new(ViewChanges::new(Arc::clone(&views), Arc::clone(&events)));
+        let events = Arc::new(ViewAwareEvents {
+            inner: events,
+            changes,
+        });
+        Self {
+            store,
+            events,
+            views,
+        }
+    }
+
+    /// Open message lists: open, page through, update and close them.
+    #[must_use]
+    pub fn views(&self) -> &LiveViews {
+        &self.views
     }
 
     #[must_use]

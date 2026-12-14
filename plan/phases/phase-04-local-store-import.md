@@ -343,7 +343,7 @@ list for each open view and serves windows of rows.
   makes one `WHERE id IN rarray(?)` query (rusqlite `array` feature), puts the
   rows back in key order, and builds `ThreadRow`s from `threads`. **Check:** a
   window in the middle of a 10k fixture matches a full select.
-- [ ] **4.6.6 Add the registry and change detection.** `live_view/registry.rs`
+- [x] **4.6.6 Add the registry and change detection.** `live_view/registry.rs`
   `LiveViews` (at most 64 open, least recently used closed first) on
   `MailboxService`:
   - `open_view`, `update_view(handle, options)`, `set_thread_expanded`, `set_all_threads_expanded`, `view_window`, `view_count`, `close_view`;

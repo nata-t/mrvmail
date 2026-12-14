@@ -14,8 +14,8 @@ pub enum CoreEvent {
         scope: String,
         key: String,
     },
-    /// Rows changed in these open views. Live views emit it from Phase 4.6;
-    /// until then only tests and the demo transport send it.
+    /// Rows changed in these open views: new mail matched their filters and
+    /// they were rebuilt. The UI refetches their windows.
     MessagesChanged {
         view_ids: Vec<ViewHandle>,
     },
@@ -67,6 +67,12 @@ impl MailboxEvents for EventBus {
     fn folder_counts_changed(&self, folder_ids: &[FolderId]) {
         self.emit(CoreEvent::FolderCountsChanged {
             folder_ids: folder_ids.to_vec(),
+        });
+    }
+
+    fn views_changed(&self, views: &[ViewHandle]) {
+        self.emit(CoreEvent::MessagesChanged {
+            view_ids: views.to_vec(),
         });
     }
 }
