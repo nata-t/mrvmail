@@ -310,7 +310,7 @@ lookup order. Ingest in any order gives the same threads.
 **Outcome:** The view contract from 3.1.4 is real. The core keeps an ordered key
 list for each open view and serves windows of rows.
 
-- [ ] **4.6.1 Port the filters.** `crates/mrv-mailbox/src/live_view/filter.rs`:
+- [x] **4.6.1 Port the filters.** `crates/mrv-mailbox/src/live_view/filter.rs`:
   `ViewFilter::from_spec(&ViewSpec)` gives `sql_clause() -> (String, Vec<Value>)`
   and `matches(&MessageMeta) -> bool` (`LiveView::Matches`). Write
   `plan/decisions/0018-live-view-windowing.md`. **Check:**

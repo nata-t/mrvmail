@@ -5,6 +5,7 @@
 mod error;
 mod events;
 mod ingest;
+mod live_view;
 mod service;
 mod threading;
 
@@ -14,6 +15,7 @@ pub use ingest::{
     HeaderOnlyMessage, IngestBatch, IngestReport, LocationInput, PrepareContext, PreparedMessage,
     RawMessage, prepare_all, prepare_message,
 };
+pub use live_view::{MessageMeta, ViewFilter};
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
 pub use threading::ThreadingPrefs;
 pub use threading::{
