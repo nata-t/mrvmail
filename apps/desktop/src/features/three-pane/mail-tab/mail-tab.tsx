@@ -1,7 +1,6 @@
 // design-ref: app-frame, sidebar, reader-split | composes three-pane.tsx, sidebar.tsx, folder-tree.tsx, message-pane.tsx and reader.tsx; reader-split__selected__light__01 arrangement
 import { useCallback, useEffect, useState } from "react";
 
-import { AppStatus } from "@/features/app-status";
 import {
   findFolder,
   firstInbox,
@@ -72,7 +71,7 @@ export function MailTab({ state, updateState, active }: TabRenderProps<MailTabSt
           active={active}
         />
       }
-      reader={<ReaderPane message={message?.id === state.messageId ? message : null} />}
+      reader={<Reader message={message?.id === state.messageId ? message : null} />}
     />
   );
 }
@@ -88,17 +87,4 @@ function sidebarFor(folders: ReturnType<typeof useFolderTree>, sections: Sidebar
     return <FoldersError message={toCoreError(folders.error).message} onRetry={retry} />;
   }
   return <Sidebar sections={sections} />;
-}
-
-function ReaderPane({ message }: { message: MessageRow | null }) {
-  if (message) return <Reader message={message} />;
-  // TODO(phase-3.7.5): the status card moves to Settings → About.
-  return (
-    <div className="flex h-full flex-col overflow-y-auto">
-      <Reader message={null} />
-      <div className="mx-auto w-full max-w-3xl px-6 pb-8">
-        <AppStatus />
-      </div>
-    </div>
-  );
 }
