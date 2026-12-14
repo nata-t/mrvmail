@@ -7,6 +7,7 @@ import { TabBar, TabHost, useSessionPersistence } from "@/features/tabs";
 import { ListSkeleton } from "@/shared/design-system";
 import { shortcutRegistry } from "@/shared/keyboard";
 
+import type { Boot } from "./boot";
 import { registerAppCommands, ThemeCommands } from "./register-commands";
 import { firstTab, registerAppTabTypes } from "./tab-types";
 
@@ -26,9 +27,9 @@ function Tabs() {
   );
 }
 
-export function App() {
+export function App({ boot }: { boot?: Boot }) {
   return (
-    <Providers>
+    <Providers transport={boot?.transport} theme={boot?.theme}>
       <ThemeCommands />
       <Tabs />
     </Providers>

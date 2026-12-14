@@ -1,5 +1,5 @@
 // design-ref: app-frame | tokens: semantic.light.css, semantic.dark.css, density.css (no visible UI of its own)
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   defaultThemeSettings,
@@ -43,13 +43,24 @@ function useRootAttributes(resolved: ResolvedTheme, settings: ThemeSettings) {
 
 export interface ThemeProviderProps {
   children: ReactNode;
-  /** Starting settings; tests and the Design Preview pass their own. */
+  /** Starting settings: the saved ones (app/boot.ts), or a test's. */
   initial?: Partial<ThemeSettings>;
+  /** Called with the new settings after each change the user makes, to save them. */
+  onChange?: ((settings: ThemeSettings) => void) | undefined;
 }
 
-export function ThemeProvider({ children, initial }: ThemeProviderProps) {
-  // TODO(phase-3.7.3): load and save these through the core `settings` table.
+export function ThemeProvider({ children, initial, onChange }: ThemeProviderProps) {
   const [settings, setSettings] = useState<ThemeSettings>({ ...defaultThemeSettings, ...initial });
+  const latest = useRef(settings);
+  const update = useCallback(
+    (patch: Partial<ThemeSettings>) => {
+      const next = { ...latest.current, ...patch };
+      latest.current = next;
+      setSettings(next);
+      onChange?.(next);
+    },
+    [onChange],
+  );
   const system = useSystemTheme();
   const resolvedTheme = settings.theme === "system" ? system : settings.theme;
   useRootAttributes(resolvedTheme, settings);
@@ -59,16 +70,16 @@ export function ThemeProvider({ children, initial }: ThemeProviderProps) {
       ...settings,
       resolvedTheme,
       setTheme: (theme) => {
-        setSettings((s) => ({ ...s, theme }));
+        update({ theme });
       },
       setDensity: (density) => {
-        setSettings((s) => ({ ...s, density }));
+        update({ density });
       },
       setFontScale: (fontScale) => {
-        setSettings((s) => ({ ...s, fontScale }));
+        update({ fontScale });
       },
     }),
-    [settings, resolvedTheme],
+    [settings, resolvedTheme, update],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { restoreWith, type TabTypeDefinition } from "@/features/tabs";
 
+import { AppearancePage } from "./appearance/appearance-page";
 import { SETTINGS_PAGE_IDS, type SettingsPageId } from "./settings-pages";
 import { SettingsView } from "./settings";
 
@@ -24,6 +25,7 @@ export const settingsTabType: TabTypeDefinition<SettingsTabState> = {
       onPageChange={(pageId) => {
         updateState({ pageId });
       }}
+      pages={{ appearance: <AppearancePage /> }}
     />
   ),
   persist: (state) => state,

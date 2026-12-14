@@ -7,6 +7,7 @@ export {
   type FontScale,
   type ResolvedTheme,
   type ThemeSetting,
+  type ThemeSettings,
 } from "./theme/theme-context";
 export { useTheme } from "./theme/use-theme";
 export { Icon, type IconProps, type IconSize } from "./icons/icon";

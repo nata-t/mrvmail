@@ -396,10 +396,12 @@ The Appearance page saves theme, density and font scale.
 - [x] **3.7.2 Add `settings-page/settings-row.tsx`:** label, description and
   control slot, used by Appearance now and by every settings page later.
   **Check:** component test. **Design refs:** `settings-row`.
-- [ ] **3.7.3 Save theme, density and font scale.** This resolves
+- [x] **3.7.3 Save theme, density and font scale.** This resolves
   `TODO(phase-3.7.3)` from 2.3.3.
-  - The Appearance page writes `ui.theme` (`{ theme, density, fontScale }`) through `useSetting`.
-  - `theme-provider.tsx` reads `ui.theme`.
+  - The Appearance page changes the theme through `useTheme()`; every change is
+    saved to `ui.theme` (`{ theme, density, fontScale }`) through `useSetting`.
+  - `theme-provider.tsx` stays storage-agnostic and reports changes through
+    `onChange`; `app/persisted-theme.tsx` saves them.
   - `app/boot.ts` loads `ui.theme` before the first render so the theme doesn't flash.
 
   **Check:** switch to dark, restart `just dev`, and the app opens dark.
