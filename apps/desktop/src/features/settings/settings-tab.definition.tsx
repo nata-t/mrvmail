@@ -6,6 +6,7 @@ import { restoreWith, type TabTypeDefinition } from "@/features/tabs";
 import { AppearancePage } from "./appearance/appearance-page";
 import { SETTINGS_PAGE_IDS, type SettingsPageId } from "./settings-pages";
 import { SettingsView } from "./settings";
+import { ShortcutsPage } from "./shortcuts/shortcuts-page";
 
 export interface SettingsTabState {
   pageId: SettingsPageId;
@@ -25,7 +26,7 @@ export const settingsTabType: TabTypeDefinition<SettingsTabState> = {
       onPageChange={(pageId) => {
         updateState({ pageId });
       }}
-      pages={{ appearance: <AppearancePage /> }}
+      pages={{ appearance: <AppearancePage />, shortcuts: <ShortcutsPage /> }}
     />
   ),
   persist: (state) => state,
