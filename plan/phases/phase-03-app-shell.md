@@ -266,7 +266,7 @@ Phase 4 changes no component.
 **Outcome:** Typed tabs open, close, reorder, undo-close and survive restarts.
 The design preview is a dev-only tab.
 
-- [ ] **3.5.1 Add the tab-type registry.** `features/tabs/tab-registry.ts`:
+- [x] **3.5.1 Add the tab-type registry.** `features/tabs/tab-registry.ts`:
   `registerTabType(def: TabTypeDefinition<S>)`.
   - The definition has `type`, `maxTabs?`, `canClose(state)`, `title(state)`, `icon`, `render(props)`, `persist(state): S | null` and `restore(raw: unknown): S | null` (zod).
   - Registering the same type twice is ignored, as in `registerTabType`.
