@@ -156,7 +156,7 @@ connections; repositories exist per domain.
 **Outcome:** Raw messages are stored once, compressed, named by content hash,
 and a failed write leaves nothing behind.
 
-- [ ] **4.2.1 Lay out blobs.** `crates/mrv-store/src/blobs/blob_hash.rs`:
+- [x] **4.2.1 Lay out blobs.** `crates/mrv-store/src/blobs/blob_hash.rs`:
   `BlobHash([u8; 32])` with hex `Display` and `FromStr`. `blobs/layout.rs`:
   `path_for(root, hash)` → `blobs/ab/cd/<hex>.eml.zst`. **Check:** unit tests.
 - [ ] **4.2.2 Write blobs safely.** `blobs/blob_writer.rs`: `BlobWriter`

@@ -1,6 +1,7 @@
 //! The mrvmail database: one SQLite file for all metadata (decision 0003).
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod blobs;
 mod db;
 mod error;
 mod read_pool;
@@ -8,6 +9,7 @@ mod repos;
 mod store;
 mod writer;
 
+pub use blobs::{BadBlobHash, BlobHash, path_for};
 pub use db::open_database;
 pub use error::StoreError;
 pub use read_pool::{READERS, ReadPool, compare_locale, register_locale_collation};

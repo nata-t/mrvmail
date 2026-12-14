@@ -1,0 +1,8 @@
+//! The content-addressed blob store: raw messages, compressed, named by their
+//! blake3 hash (decision 0003, 06-data-model "Blob store").
+
+mod blob_hash;
+mod layout;
+
+pub use blob_hash::{BadBlobHash, BlobHash};
+pub use layout::path_for;
