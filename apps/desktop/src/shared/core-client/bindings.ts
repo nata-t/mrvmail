@@ -33,6 +33,18 @@ export const commands = {
 	viewCount: (handle: ViewHandle, options?: InvokeOptions) => typedError<number, CommandError>(__TAURI_INVOKE("view_count", { handle }, options)),
 	/**  Closes a list. Closing one that isn't open is fine. */
 	closeView: (handle: ViewHandle, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("close_view", { handle }, options)),
+	/**
+	 *  Queues an import into Local Folders and returns its job. The webview hears
+	 *  `JobProgress` (in bytes) and `JobFinished` for it.
+	 */
+	startImport: (source: ImportSource, options?: InvokeOptions) => typedError<JobId, CommandError>(__TAURI_INVOKE("start_import", { source }, options)),
+	/**
+	 *  Cancels a queued or running job; returns whether there was anything to
+	 *  cancel. A cancelled import keeps the messages it already stored.
+	 */
+	cancelJob: (id: JobId, options?: InvokeOptions) => typedError<boolean, CommandError>(__TAURI_INVOKE("cancel_job", { id }, options)),
+	/**  Every job, newest first, or only the queued and running ones. */
+	listJobs: (activeOnly: boolean, options?: InvokeOptions) => typedError<JobSummary[], CommandError>(__TAURI_INVOKE("list_jobs", { activeOnly }, options)),
 };
 
 /** Events */
@@ -108,7 +120,46 @@ export type GroupHeaderRow = {
  */
 export type Grouping = "Unthreaded" | "Threaded" | "GroupedBySort";
 
+/**
+ *  What to import. Each kind becomes folders under Local Folders. It is also
+ *  an import job's payload, stored as JSON.
+ */
+export type ImportSource = 
+/**  One mbox file; it becomes one folder named after the file. */
+{ kind: "Mbox"; path: string } | 
+/**  One `.eml` file, or a folder of them; it becomes one folder. */
+{ kind: "Eml"; path: string } | 
+/**  One maildir (with `cur/` and `new/`); it becomes one folder. */
+{ kind: "Maildir"; path: string } | 
+/**
+ *  A Thunderbird Local Folders directory (or an IMAP offline store); its
+ *  folder tree is copied as it is.
+ */
+{ kind: "TbLocalFolders"; path: string };
+
 export type JobId = number;
+
+/**  Where a job is in its life, stored as text in `jobs.state`. */
+export type JobState = 
+/**  Waiting for a worker, from `run_after` on. */
+"Queued" | 
+/**  A worker has it. */
+"Running" | "Done" | 
+/**  Failed five times, or cancelled; it won't run again on its own. */
+"Failed";
+
+/**  A job as the UI lists it. */
+export type JobSummary = {
+	id: JobId,
+	/**  Which handler runs it, such as `import_mailbox`. */
+	kind: string,
+	state: JobState,
+	/**  Units done and in total, in whatever the job counts (bytes for imports). */
+	progress_done: number | null,
+	progress_total: number | null,
+	/**  Why the last run failed; `cancelled` for a cancelled job. */
+	last_error: string | null,
+};
 
 export type MessageId = number;
 

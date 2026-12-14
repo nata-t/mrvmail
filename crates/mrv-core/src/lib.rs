@@ -7,6 +7,7 @@ mod core;
 mod error;
 mod events;
 mod info;
+mod jobs;
 mod logging;
 mod settings;
 

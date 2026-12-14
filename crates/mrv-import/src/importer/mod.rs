@@ -5,8 +5,7 @@ mod driver;
 mod plan;
 mod producer;
 mod progress;
-mod source;
 
 pub use driver::import;
+pub use mrv_types::ImportSource;
 pub use progress::{ImportProgress, ImportReport, NoProgress, ProgressSink};
-pub use source::ImportSource;

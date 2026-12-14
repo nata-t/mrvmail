@@ -1,8 +1,10 @@
 use std::sync::Arc;
 
+use mrv_jobs::JobRunner;
 use mrv_mailbox::MailboxService;
 use mrv_store::Store;
 use mrv_types::CORE_VERSION;
+use tokio::sync::OnceCell;
 
 use crate::config::create_private_dir;
 use crate::{CoreConfig, CoreError, CoreEvent, CoreInfo, EventBus, SettingsService};
@@ -15,10 +17,12 @@ const EVENT_CAPACITY: usize = 256;
 /// The running core: the one entry point for everything mail.
 pub struct Core {
     config: CoreConfig,
-    store: Arc<Store>,
-    events: EventBus,
+    pub(crate) store: Arc<Store>,
+    pub(crate) events: EventBus,
     settings: SettingsService,
-    mailbox: MailboxService,
+    pub(crate) mailbox: MailboxService,
+    /// Started on first use (see `jobs.rs`).
+    pub(crate) jobs: OnceCell<JobRunner>,
 }
 
 impl Core {
@@ -47,6 +51,7 @@ impl Core {
             events,
             settings,
             mailbox,
+            jobs: OnceCell::new(),
         })
     }
     // ANCHOR_END: core_open
@@ -105,13 +110,15 @@ impl Core {
             store,
             settings,
             mailbox,
+            jobs,
             ..
         } = self;
-        drop((settings, mailbox));
+        // Stops the workers; a job they were running resumes after the next start.
+        drop((jobs, settings, mailbox));
         match Arc::try_unwrap(store) {
             Ok(store) => Ok(store.close()?),
-            // Only the services share the store, and they are gone. If that
-            // ever changes, the last owner's drop stops the writer.
+            // Only the services share the store. A job still finishing holds
+            // the mailbox, and the last owner's drop stops the writer.
             Err(_shared) => Ok(()),
         }
     }

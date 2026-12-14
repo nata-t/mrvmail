@@ -1,36 +1,6 @@
 use mrv_store::StoreError;
-use mrv_types::JobId;
+use mrv_types::{JobId, JobState, JobSummary};
 use rusqlite::{Connection, OptionalExtension, Row};
-
-/// Where a job is in its life, stored as text in `jobs.state`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum JobState {
-    /// Waiting for a worker, from `run_after` on.
-    Queued,
-    /// A worker has it.
-    Running,
-    Done,
-    /// Failed [`super::MAX_ATTEMPTS`] times; it won't run again on its own.
-    Failed,
-}
-
-impl JobState {
-    #[must_use]
-    pub fn as_db_str(self) -> &'static str {
-        match self {
-            Self::Queued => "queued",
-            Self::Running => "running",
-            Self::Done => "done",
-            Self::Failed => "failed",
-        }
-    }
-
-    fn from_db_str(text: &str) -> Option<Self> {
-        [Self::Queued, Self::Running, Self::Done, Self::Failed]
-            .into_iter()
-            .find(|state| state.as_db_str() == text)
-    }
-}
 
 /// One row of `jobs`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,4 +52,35 @@ pub fn find_job(conn: &Connection, id: JobId) -> Result<Option<JobRow>, StoreErr
         .prepare_cached(&sql)?
         .query_row([id.0], job_from_row)
         .optional()?)
+}
+
+/// Every job, newest first; with `active_only`, just the queued and running ones.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the query fails.
+pub fn list_jobs(conn: &Connection, active_only: bool) -> Result<Vec<JobRow>, StoreError> {
+    let sql = format!(
+        "SELECT {JOB_COLUMNS} FROM jobs \
+         WHERE NOT ?1 OR state IN ('queued', 'running') ORDER BY id DESC"
+    );
+    let mut statement = conn.prepare_cached(&sql)?;
+    let rows = statement.query_map([active_only], job_from_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+impl JobRow {
+    /// What the UI shows of this job.
+    #[must_use]
+    pub fn summary(&self) -> JobSummary {
+        let count = |n: Option<i64>| n.and_then(|n| u64::try_from(n).ok());
+        JobSummary {
+            id: self.id,
+            kind: self.kind.clone(),
+            state: self.state,
+            progress_done: count(self.progress_done),
+            progress_total: count(self.progress_total),
+            last_error: self.last_error.clone(),
+        }
+    }
 }

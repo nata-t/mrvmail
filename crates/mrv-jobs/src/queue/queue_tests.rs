@@ -155,3 +155,21 @@ fn a_queued_job_can_be_cancelled_before_it_starts() {
     );
     assert!(!mark_cancelled(&conn, id, NOW).unwrap(), "already finished");
 }
+
+#[test]
+fn listing_active_jobs_leaves_out_finished_ones() {
+    let (_dir, conn) = db();
+    let first = add(&conn, "import_mailbox", 100, NOW);
+    let second = add(&conn, "import_mailbox", 100, NOW);
+    claim_next(&conn, NOW).unwrap();
+    complete(&conn, first, NOW).unwrap();
+    let all: Vec<JobId> = list_jobs(&conn, false)
+        .unwrap()
+        .iter()
+        .map(|j| j.id)
+        .collect();
+    assert_eq!(all, [second, first], "newest first");
+    let active = list_jobs(&conn, true).unwrap();
+    assert_eq!(active.len(), 1);
+    assert_eq!(active[0].summary().state, JobState::Queued);
+}

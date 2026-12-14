@@ -108,6 +108,34 @@ implements it. Every run also announces how it ended:
 The webview receives these as `JobProgress` and `JobFinished`. Their `kind`
 field already names the event, so the job's kind travels as `job_kind`.
 
+## Imports as jobs
+
+An import is the first kind of job. Its payload is the `ImportSource` as JSON,
+for example `{"kind":"Mbox","path":"/home/me/Archive"}`, and its handler runs
+the same import the CLI uses:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-import/src/job.rs:import_job_handler}}
+```
+
+The import reports progress from inside its commit loop, where it can't stop
+to wait. So it drops the latest numbers in a watch channel, which only ever
+holds the newest value, and a small task hands them to the job's reporter.
+Progress counts bytes of the source files: their total is known before the
+first message is read, unlike the number of messages in an mbox.
+
+The core owns the runner and starts it on first use. The app also starts it
+at launch, so an import cut off by quitting carries on by itself:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-core/src/jobs.rs:core_jobs}}
+```
+
+The webview reaches all this through three commands: `start_import`,
+`cancel_job` and `list_jobs`. To let the user pick a file or folder, the app
+gets the dialog plugin with a single permission, `dialog:allow-open`: it can
+show an open dialog and nothing else, no saving and no reading files itself.
+
 ## How it's tested
 
 `crates/mrv-jobs/src/queue/queue_tests.rs`:
@@ -141,3 +169,11 @@ the events every 100 ms, with the final value always landing:
 
 `crates/mrv-core/src/events.rs` checks that job reports reach the event bus as
 `CoreEvent`s, and the desktop app checks they reach the webview with `job_kind`.
+
+`crates/mrv-core/tests/import_job.rs` imports generated mboxes through the
+core:
+
+- A 2,500-message import sends progress that never goes back and ends at the
+  file's full size, finishes `ok`, and leaves no active job.
+- A 20,000-message import cancelled after its first batch ends `cancelled`.
+  Only whole batches of 1,000 are kept, at least one and fewer than all.

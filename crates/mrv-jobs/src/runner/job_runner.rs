@@ -132,11 +132,23 @@ impl JobRunner {
     }
 
     /// Stops the workers once their current jobs finish.
-    pub async fn shutdown(self) {
-        self.shared.stop.cancel();
-        self.shared.wake.notify_waiters();
-        for worker in self.workers {
+    pub async fn shutdown(mut self) {
+        self.stop();
+        for worker in std::mem::take(&mut self.workers) {
             let _ = worker.await;
         }
+    }
+
+    fn stop(&self) {
+        self.shared.stop.cancel();
+        self.shared.wake.notify_waiters();
+    }
+}
+
+/// Dropping the runner stops its workers too, without waiting for them: a
+/// job cut off this way runs again after the next start.
+impl Drop for JobRunner {
+    fn drop(&mut self) {
+        self.stop();
     }
 }

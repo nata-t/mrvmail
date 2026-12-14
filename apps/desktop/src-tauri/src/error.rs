@@ -29,10 +29,11 @@ impl From<CoreError> for CommandError {
             | CoreError::Mailbox(MailboxError::InvalidView(_) | MailboxError::UnknownView(_)) => {
                 CommandErrorKind::InvalidInput
             }
-            CoreError::Mailbox(MailboxError::Store(_)) => CommandErrorKind::Internal,
-            CoreError::Store(_) | CoreError::DataDir { .. } | CoreError::Logging(_) => {
-                CommandErrorKind::Internal
-            }
+            CoreError::Mailbox(MailboxError::Store(_))
+            | CoreError::Store(_)
+            | CoreError::DataDir { .. }
+            | CoreError::Logging(_)
+            | CoreError::Payload(_) => CommandErrorKind::Internal,
         };
         tracing::warn!(%error, ?kind, "command failed");
         Self {

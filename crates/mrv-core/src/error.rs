@@ -17,6 +17,9 @@ pub enum CoreError {
         source: std::io::Error,
     },
 
+    #[error("could not encode a job payload: {0}")]
+    Payload(serde_json::Error),
+
     #[error("could not start logging: {0}")]
     Logging(String),
 

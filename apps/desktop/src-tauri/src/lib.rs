@@ -26,12 +26,14 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         eprintln!("could not refresh bindings.ts: {error}");
     }
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(specta.invoke_handler())
         .setup(move |app| {
             specta.mount_events(app);
             core_state::open_core(app)?;
             let core = app.state::<CoreState>();
             events::forward_core_events(app.handle().clone(), core.0.events().subscribe());
+            core_state::start_jobs(&core.0);
             Ok(())
         })
         .build(tauri::generate_context!())?;

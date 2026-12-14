@@ -379,7 +379,7 @@ recovery. The import dialog drives them.
   second, and emits `CoreEvent::JobProgress { job_id, kind, done, total }` at most
   10 times a second. It also emits `JobFinished { job_id, kind, ok, error }`.
   **Check:** throttle test with `tokio::time::pause`.
-- [ ] **4.7.4 Run imports as jobs.** `mrv-import/src/job.rs`:
+- [x] **4.7.4 Run imports as jobs.** `mrv-import/src/job.rs`:
   `ImportJobHandler` (kind `import_mailbox`, payload `ImportSource`). Commands
   `start_import(source) -> JobId`, `cancel_job(id)` and
   `list_jobs(active_only)`. Add `tauri-plugin-dialog` with only the

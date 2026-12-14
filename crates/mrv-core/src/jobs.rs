@@ -1,0 +1,74 @@
+use std::sync::Arc;
+
+use mrv_import::{IMPORT_JOB, ImportJobHandler};
+use mrv_jobs::{JobHandler, JobRunner, RunnerConfig, list_jobs};
+use mrv_types::{ImportSource, JobId, JobSummary};
+
+use crate::{Core, CoreError};
+
+/// Imports run before routine work that later phases add (indexing, prefetch).
+const IMPORT_PRIORITY: i64 = 100;
+
+// ANCHOR: core_jobs
+impl Core {
+    /// Starts the job runner, which first puts jobs cut off by the last quit
+    /// back in the queue. Other job calls start it too; the app calls this at
+    /// launch so an interrupted import resumes without waiting for one.
+    ///
+    /// # Errors
+    ///
+    /// [`CoreError::Store`] if recovery can't be written.
+    pub async fn start_jobs(&self) -> Result<(), CoreError> {
+        self.jobs().await.map(drop)
+    }
+
+    /// Queues an import and returns its job. Progress arrives as
+    /// `CoreEvent::JobProgress` (in bytes), the end as `CoreEvent::JobFinished`.
+    ///
+    /// # Errors
+    ///
+    /// [`CoreError::Store`] if the job can't be written.
+    pub async fn start_import(&self, source: &ImportSource) -> Result<JobId, CoreError> {
+        let payload = serde_json::to_string(source).map_err(CoreError::Payload)?;
+        let jobs = self.jobs().await?;
+        Ok(jobs.enqueue(IMPORT_JOB, payload, IMPORT_PRIORITY).await?)
+    }
+
+    /// Cancels a queued or running job. Work a running job already committed
+    /// stays. Returns whether there was anything to cancel.
+    ///
+    /// # Errors
+    ///
+    /// [`CoreError::Store`] if the job can't be updated.
+    pub async fn cancel_job(&self, id: JobId) -> Result<bool, CoreError> {
+        Ok(self.jobs().await?.cancel(id).await?)
+    }
+
+    /// Every job, newest first, or only the queued and running ones.
+    ///
+    /// # Errors
+    ///
+    /// [`CoreError::Store`] if the jobs can't be read.
+    pub async fn list_jobs(&self, active_only: bool) -> Result<Vec<JobSummary>, CoreError> {
+        let rows = self
+            .store
+            .readers()
+            .read(move |conn| list_jobs(conn, active_only))
+            .await?;
+        Ok(rows.iter().map(mrv_jobs::JobRow::summary).collect())
+    }
+
+    async fn jobs(&self) -> Result<&JobRunner, CoreError> {
+        let start = || async {
+            let handlers: Vec<Arc<dyn JobHandler>> =
+                vec![Arc::new(ImportJobHandler::new(self.mailbox.clone()))];
+            let config = RunnerConfig {
+                events: Arc::new(self.events.clone()),
+                ..RunnerConfig::default()
+            };
+            JobRunner::start(self.store.writer().clone(), handlers, config).await
+        };
+        Ok(self.jobs.get_or_try_init(start).await?)
+    }
+}
+// ANCHOR_END: core_jobs

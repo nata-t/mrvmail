@@ -27,6 +27,7 @@ specta = { workspace = true, features = ["serde_json"] }
 tokio = { workspace = true, features = ["sync"] }
 specta-typescript = "0.0.15"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+tauri-plugin-dialog = "2"
 
 [lints]
 workspace = true

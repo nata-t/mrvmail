@@ -2,7 +2,7 @@ use mrv_store::StoreError;
 use mrv_types::JobId;
 use rusqlite::{Connection, params};
 
-use super::JobState;
+use mrv_types::JobState;
 
 /// A job to add.
 #[derive(Debug, Clone)]

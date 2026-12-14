@@ -19,3 +19,14 @@ pub fn open_core(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(CoreState(Arc::new(core)));
     Ok(())
 }
+
+/// Starts the job runner in the background, so an import cut off by the last
+/// quit resumes without waiting for the user to start another.
+pub fn start_jobs(core: &Arc<Core>) {
+    let core = Arc::clone(core);
+    tauri::async_runtime::spawn(async move {
+        if let Err(error) = core.start_jobs().await {
+            tracing::error!(%error, "could not start background jobs");
+        }
+    });
+}

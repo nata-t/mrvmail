@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+mrv-import.workspace = true
 mrv-jobs.workspace = true
 mrv-mailbox.workspace = true
 mrv-store.workspace = true
