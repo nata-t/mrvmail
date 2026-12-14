@@ -7,6 +7,7 @@ use rusqlite::types::Value;
 use rusqlite::{Connection, Row};
 
 use super::{Expansion, RowKey};
+use crate::ingest::bare_address;
 
 const MESSAGE_COLUMNS: &str = "id, thread_id, date, sender, sender_name, recipients, subject, \
                                snippet, flags, has_attachments";
@@ -90,14 +91,17 @@ fn load_messages(
         .collect()
 }
 
-/// A message as the list draws it. Dates go to the UI in milliseconds.
+/// A message as the list draws it. Dates go to the UI in milliseconds; a
+/// sender with no display name shows its bare address.
 fn message_row(r: &Row<'_>) -> rusqlite::Result<MessageRow> {
+    let sender: Option<String> = r.get(3)?;
+    let name: Option<String> = r.get(4)?;
     Ok(MessageRow {
         id: MessageId(r.get(0)?),
         thread_id: r.get::<_, Option<i64>>(1)?.map(ThreadId),
         date: r.get::<_, i64>(2)?.saturating_mul(1000),
-        sender: r.get(3)?,
-        sender_name: r.get(4)?,
+        sender_name: name.or_else(|| sender.as_deref().and_then(bare_address)),
+        sender,
         recipients: r.get(5)?,
         subject: r.get(6)?,
         snippet: r.get(7)?,

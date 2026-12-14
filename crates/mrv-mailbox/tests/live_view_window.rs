@@ -132,3 +132,37 @@ async fn thread_rows_show_their_newest_message_and_whole_thread_counts() {
         assert!(!thread.expanded);
     }
 }
+
+#[tokio::test]
+async fn a_sender_without_a_name_shows_its_bare_address() {
+    let (_dir, store) = seeded().await;
+    store
+        .writer()
+        .write(|tx| {
+            tx.execute_batch(
+                "UPDATE messages SET sender = '<ann@example.test>' WHERE id = 10000;
+                 UPDATE messages SET sender = 'Bo <bo@example.test>', sender_name = 'Bo' WHERE id = 9999;",
+            )?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+    let view = view(&store, Grouping::Unthreaded).await;
+    let window = view.window(store.readers(), 0, 2).await.unwrap();
+    let shown: Vec<_> = window
+        .rows
+        .iter()
+        .map(|row| match row {
+            ViewRow::Message(m) => (m.sender.clone(), m.sender_name.clone()),
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    let some = |s: &str| Some(s.to_owned());
+    assert_eq!(
+        shown,
+        [
+            (some("<ann@example.test>"), some("ann@example.test")),
+            (some("Bo <bo@example.test>"), some("Bo")),
+        ]
+    );
+}

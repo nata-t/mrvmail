@@ -169,7 +169,12 @@ export type MessageRow = {
 	thread_id: ThreadId | null,
 	/**  Unix milliseconds. */
 	date: number,
+	/**  The whole `From` value. */
 	sender: string | null,
+	/**
+	 *  What the sender column shows: the display name, or the bare address
+	 *  when the `From` value has none.
+	 */
 	sender_name: string | null,
 	recipients: string | null,
 	subject: string | null,

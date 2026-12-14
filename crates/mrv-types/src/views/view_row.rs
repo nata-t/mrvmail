@@ -28,7 +28,10 @@ pub struct MessageRow {
     pub thread_id: Option<ThreadId>,
     /// Unix milliseconds.
     pub date: i64,
+    /// The whole `From` value.
     pub sender: Option<String>,
+    /// What the sender column shows: the display name, or the bare address
+    /// when the `From` value has none.
     pub sender_name: Option<String>,
     pub recipients: Option<String>,
     pub subject: Option<String>,
