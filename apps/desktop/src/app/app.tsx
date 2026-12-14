@@ -3,6 +3,7 @@ import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { AppStatus } from "@/features/app-status";
 import { DesignPreview, wantsDesignPreview } from "@/features/design-preview";
+import { Reader } from "@/features/reader";
 import { Button, Icon } from "@/shared/design-system";
 
 import { MailWorkspace } from "./mail-workspace";
@@ -31,14 +32,21 @@ export function App() {
         <DesignPreview />
       ) : (
         <AppShell>
-          {/* The reader fills in 3.4.5; the status card moves to Settings →
-              About in 3.7.5. */}
+          {/* The status card sits under the reader's empty state until it
+              moves to Settings → About in 3.7.5. */}
           <MailWorkspace
-            reader={() => (
-              <div className="mx-auto max-w-3xl px-6 pt-16">
-                <AppStatus />
-              </div>
-            )}
+            reader={(message) =>
+              message ? (
+                <Reader message={message} />
+              ) : (
+                <div className="flex h-full flex-col overflow-y-auto">
+                  <Reader message={null} />
+                  <div className="mx-auto w-full max-w-3xl px-6 pb-8">
+                    <AppStatus />
+                  </div>
+                </div>
+              )
+            }
           />
           {import.meta.env.DEV && <DevPreviewButton />}
         </AppShell>

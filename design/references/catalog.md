@@ -606,6 +606,7 @@ Accepted differences:
 - Some Club drawings sit small inside their catalog cell (`research-panel` for no search results); the cells are kept as exported so every drawing has the same box.
 
 Missing states: all (`missing-reference`)
+- No message selected (3.4.5): the pane size with Notion Club "reviewing" (new moment `no-message-selected`), "No message selected" and a one-line hint.
 
 ## loading-state
 
@@ -801,6 +802,7 @@ Tokens used: filled in 2.2.
 Accepted differences: none yet.
 
 Missing states: dark theme (`missing-reference`)
+- Reader header (3.4.5, `features/reader/`): subject `--text-xl` semibold (Figma heading 24; the capture's Segoe UI reads lighter), a `--divider` line, then sender and "To …" in 14px with the date right in `--text-muted`, as in `reader-split__selected__light__01`. Side padding `--space-14` 56 against ≈ 70 measured (no 70 on the scale); the body is a skeleton until Phase 5.
 
 ## message-card
 

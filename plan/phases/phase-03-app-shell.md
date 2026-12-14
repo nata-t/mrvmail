@@ -254,7 +254,7 @@ Phase 4 changes no component.
   - Multi-select is Phase 11.
 
   **Check:** `selection.logic.test.ts`.
-- [ ] **3.4.5 Create `features/reader/` as a placeholder.** `reader.tsx` shows
+- [x] **3.4.5 Create `features/reader/` as a placeholder.** `reader.tsx` shows
   the subject, sender and date of the selected row in the `thread-view` header
   style, and an `empty-state` ("No message selected") otherwise. The body area
   is a skeleton marked `TODO(phase-5.3.6)`. **Check:** component test for both

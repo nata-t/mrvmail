@@ -32,6 +32,11 @@ export const illustrationUses = {
   "no-contacts": { set: "office-club", name: "handshake", why: "people meeting" },
   "empty-calendar": { set: "office-club", name: "taking-note", why: "a blank page to plan on" },
   "ai-thinking": { set: "office-club", name: "thinking", why: "someone thinking it through" },
+  "no-message-selected": {
+    set: "notion-club",
+    name: "reviewing",
+    why: "someone reading, waiting for something to read",
+  },
   "outbox-empty": {
     set: "ecommerce-club",
     name: "air-delivery",

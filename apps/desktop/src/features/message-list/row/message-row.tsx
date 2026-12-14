@@ -4,7 +4,7 @@ import type { KeyboardEvent } from "react";
 import type { MessageRow as MessageRowData } from "@/shared/core-client";
 import { cn, Icon, UnreadDot } from "@/shared/design-system";
 
-import { fullTime, relativeTime } from "./relative-time.logic";
+import { fullTime, relativeTime } from "@/shared/format";
 
 export interface MessageRowProps {
   message: MessageRowData;
