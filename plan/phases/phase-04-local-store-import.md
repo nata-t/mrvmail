@@ -177,7 +177,7 @@ and a failed write leaves nothing behind.
 **Outcome:** `mrv-mime` turns raw header bytes into the fields the database
 stores, decoded and normalized the way Thunderbird does.
 
-- [ ] **4.3.1 Create `crates/mrv-mime` and parse header fields.**
+- [x] **4.3.1 Create `crates/mrv-mime` and parse header fields.**
   - Write `plan/decisions/0016-mime-and-charset-libraries.md`: `mail-parser`, `encoding_rs`, `chardetng` (the detector behind Thunderbird's `MIME_detect_charset`) and `unicode-normalization`.
   - `src/headers/parse.rs`: `parse_headers(raw: &[u8]) -> ParsedHeaders`, following `ParseRawMailHeaders`:
     - From wins over Sender. Multiple To, Cc and Bcc headers are joined with commas.

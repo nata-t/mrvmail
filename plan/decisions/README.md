@@ -51,7 +51,7 @@ the user has to choose before that step can be done.
 | 0013 | Icon set = Notion Icons (U1); illustrations = Notion/Office/Ecommerce Club; license and shipping rights | 2.2 | Accepted |
 | 0014 | Tab drag and drop (`@dnd-kit/sortable`) | 3.5 | Accepted |
 | 0015 | Store writer actor and read pool | 4.1 | Accepted |
-| 0016 | MIME and charset libraries | 4.3 | To write |
+| 0016 | MIME and charset libraries | 4.3 | Accepted |
 | 0017 | Threading: JWZ in Thunderbird's lookup order | 4.5 | To write |
 | 0018 | Live-view windowing with an in-memory key list | 4.6 | To write |
 | 0019 | Remote-content permissions table | 5.5 | To write |
