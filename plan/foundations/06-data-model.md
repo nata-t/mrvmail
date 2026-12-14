@@ -197,7 +197,6 @@ settings keys or `message_properties` / `folder_properties` names.
 | `1501_search` | 15 | `message_text` (plus `segments`, `source_body_state`), `message_fts` (contentless delete), `text_chunks`, cleanup triggers |
 | `1601_filters` | 16 | `filters`, `filter_log` |
 | `1701_junk` | 17 | `junk_tokens`, `junk_training`, `junk_corpus` |
-| `1801_blob_gc` | 18 | index on `messages(blob_hash)` |
 | `1901_gmail_messages` | 19 | `gmail_messages` (dedupe by X-GM-MSGID) |
 | `2001_pop3_uidl` | 20 | `pop3_uidl` (replaces `popstate.dat`) |
 | `2101_remote_item_ids` | 21 | `remote_item_ids` (text IDs for Exchange) |

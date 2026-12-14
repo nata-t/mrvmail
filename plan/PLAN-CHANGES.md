@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-14 | Phase 18 drops migration `1801_blob_gc`: its only content, the `messages_blob_hash` index, already exists from `0403_import_indexes`; 18.5.5 and 06-data-model updated | Creating the same index twice would fail the migration |
 | 2026-12-14 | 4.1.6 rewires `Store` to `{ writer, readers }`; the `blobs` field moves to 4.2.3, which builds the blob store. Settings, `Core::info`/`optimize`, the `settings_get`/`settings_set`/`core_info` commands and `mrv info` become async | The blob store doesn't exist until 4.2, and the writer and pool are async by design (decision 0015) |
 | 2026-12-14 | Migration `0403_import_indexes` (4.1.5): an index on `messages(blob_hash)` and a unique index on top-level folder names per account; listed in the Phase 4 data model section and 06-data-model | Import's per-folder duplicate check would scan the folder for every message (quadratic on 100k), and `UNIQUE(account_id, parent_id, name)` lets two top-level folders share a name because NULLs are distinct |
 | 2026-12-14 | 4.1.2 builds the writer actor on its own; the store's `TODO(phase-4.1.2)` becomes `TODO(phase-4.1.6)`, the step that replaces the mutex | The actor and the rewiring are separate steps |

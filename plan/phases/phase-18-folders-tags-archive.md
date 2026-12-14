@@ -77,13 +77,8 @@ Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
-`crates/mrv-store/migrations/1801_blob_gc.sql`:
-
-```sql
-CREATE INDEX messages_blob_hash ON messages(blob_hash) WHERE blob_hash IS NOT NULL;
-```
-
-No new tables. New `pending_ops` kinds (payload JSON): `create_folder`,
+No migration: the index garbage collection needs, `messages_blob_hash`, was
+added early by `0403_import_indexes` (Phase 4.1.5). No new tables. New `pending_ops` kinds (payload JSON): `create_folder`,
 `rename_folder` (also used for moves), `delete_folder`, `subscribe_folder`.
 New `folder_properties`: `retention.mode` (`inherit`|`all`|`by_age`|`by_count`),
 `retention.days`, `retention.keep`, `retention.apply_to_starred`,
@@ -155,7 +150,7 @@ space by expunging, dropping unused blobs and tidying the database.
 - [ ] **18.5.2 Find expired messages.** `retention/expired.rs`: `find_expired(conn, folder, settings, now) -> Vec<MessageId>` (`FindMessagesOlderThan`, `FindExcessMessages`); starred mail is kept unless `apply_to_starred`; folders with Drafts, Templates or Queue flags are never touched. `find_offline_expired` returns messages whose local body is older than `offline_body_days` (`pendingRemoval`). **Check:** port `test_retention.js` to `crates/mrv-mailbox/tests/test_retention.rs`.
 - [ ] **18.5.3 Apply retention daily.** `crates/mrv-sync/src/retention/job.rs`: `retention.apply { account }` deletes expired messages through `ActionService` (this deletes on the server, as Thunderbird does), clears `blob_hash` and sets `body_state = 1` for offline-expired ones, saves `retention.last_applied_at`, and re-queues itself for the next day. **Check:** `cargo nextest run -p mrv-sync retention::job` with a fake clock.
 - [ ] **18.5.4 Add the retention UI.** `features/folder-tree/dialogs/retention-section.tsx` inside folder properties, as `RetentionSettingsUI.mjs`: use account defaults, keep all, keep N days, keep the newest N, keep starred, keep local copies for N days; a warning that deleted mail is removed from the server. **Design refs:** `dialog`, `settings-row`. **Check:** `retention-section.test.tsx`.
-- [ ] **18.5.5 Write decision 0049 and blob garbage collection.** `plan/decisions/0049-blob-gc-and-compaction.md`: GC instead of mbox rewriting; a 24-hour grace period for blob files newer than that, because ingest writes the blob before its row commits (the same race git's `gc.pruneExpire` guards); VACUUM only on request. `crates/mrv-store/src/blobs/gc.rs`: `collect_garbage(store, grace) -> GcReport { scanned, deleted, bytes_freed }` builds the referenced set from `messages.blob_hash` and `outbox.blob_hash`, walks `blobs/`, and deletes unreferenced files older than the grace period. Add the 1801 migration. **Check:** `cargo nextest run -p mrv-store blobs::gc` (a fresh unreferenced blob survives; an old one goes; a referenced one stays).
+- [ ] **18.5.5 Write decision 0049 and blob garbage collection.** `plan/decisions/0049-blob-gc-and-compaction.md`: GC instead of mbox rewriting; a 24-hour grace period for blob files newer than that, because ingest writes the blob before its row commits (the same race git's `gc.pruneExpire` guards); VACUUM only on request. `crates/mrv-store/src/blobs/gc.rs`: `collect_garbage(store, grace) -> GcReport { scanned, deleted, bytes_freed }` builds the referenced set from `messages.blob_hash` and `outbox.blob_hash`, walks `blobs/`, and deletes unreferenced files older than the grace period. It relies on `messages_blob_hash` from migration 0403. **Check:** `cargo nextest run -p mrv-store blobs::gc` (a fresh unreferenced blob survives; an old one goes; a referenced one stays).
 - [ ] **18.5.6 Build the compaction job.** `crates/mrv-sync/src/compaction/job.rs`: `compact { account: Option<AccountId>, vacuum: bool }` runs stages in `ExpungeAndCompact`'s order with `JobProgress` per stage: (1) retention (18.5.3); (2) queue `ExpungeOp` for folders holding `IMAPDeleted` messages, skipping folders with pending ops and retrying up to 3 times 30 s apart (`CanCompactNow`, `kMaxAttempts`); (3) blob GC; (4) delete `attachments-cache/` files older than 7 days; (5) `INSERT INTO message_fts(message_fts) VALUES('optimize')`; (6) `PRAGMA wal_checkpoint(TRUNCATE)`; (7) `VACUUM` only when `vacuum` is set and free disk space is at least the database size (`SpaceRequiredToCompact`). The result carries bytes recovered (`GUIShowDoneMsg`). **Design refs:** `loading-state`. **Check:** `crates/mrv-sync/tests/compaction.rs` on the fake server.
 - [ ] **18.5.7 Run it from the UI and on a threshold.** Folder menu **Compact**, account menu **Compact all**, and Settings → General → Storage showing reclaimable space with **Compact database** (sets `vacuum`). A weekly check estimates reclaimable bytes (unreferenced blobs plus `freelist_count × page_size`); above `compaction.threshold_mb` it asks with a toast ("Compact now? · Always · Not now") when `compaction.prompt` is on, else runs it (`mail.purge_threshold_mb`, `mail.prompt_purge_threshold`). **Design refs:** `toast`, `settings-row`, `context-menu`. **Check:** `apps/desktop/e2e/compaction.spec.ts`.
 - [ ] **18.5.8 Commit.** `feat(storage): retention and compaction`.
@@ -227,7 +222,7 @@ Command: `just test` (plus `just bench blob_gc`)
 ## Post-phase checklist
 
 - [ ] Remove dead code, debug logging and stray `TODO`s; `TODO(phase-18.4.1)` from Phase 11 is gone; each remaining TODO names a future step.
-- [ ] Record decisions 0047–0049 and plan changes in `plan/PLAN-CHANGES.md`, including the new `pending_ops` kinds, the 1801 index for 06-data-model, and the tag-key change from Phase 11.8.4.
+- [ ] Record decisions 0047–0049 and plan changes in `plan/PLAN-CHANGES.md`, including the new `pending_ops` kinds and the tag-key change from Phase 11.8.4.
 - [ ] Update `design/references/catalog.md` (folder-tree drag states, tag palette, accepted differences).
 - [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take demo screenshots into `learn/phase-18/src/images/` and fill `00-overview.md`.
