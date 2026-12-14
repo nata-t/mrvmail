@@ -3,3 +3,4 @@ export { SETTINGS_PAGES, type SettingsPage, type SettingsPageId } from "./settin
 export { registerSettingsCommands } from "./settings.commands";
 export { settingsTabType, type SettingsTabState } from "./settings-tab.definition";
 export { SettingsView, type SettingsViewProps } from "./settings";
+export { SettingsRow, type SettingsRowProps } from "./settings-page/settings-row";

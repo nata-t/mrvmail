@@ -393,7 +393,7 @@ The Appearance page saves theme, density and font scale.
 
   **Check:** component test for navigation.
   **Design refs:** `settings-modal`, `empty-state`.
-- [ ] **3.7.2 Add `settings-page/settings-row.tsx`:** label, description and
+- [x] **3.7.2 Add `settings-page/settings-row.tsx`:** label, description and
   control slot, used by Appearance now and by every settings page later.
   **Check:** component test. **Design refs:** `settings-row`.
 - [ ] **3.7.3 Save theme, density and font scale.** This resolves
