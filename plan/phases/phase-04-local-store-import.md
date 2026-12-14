@@ -197,7 +197,7 @@ stores, decoded and normalized the way Thunderbird does.
   `X-Mozilla-Status` (4 hex digits, minus `RUNTIME_ONLY`), `X-Mozilla-Status2`
   (8 hex digits), Berkeley `Status:` (`R`/`O` read, `N`/`U` unread) and
   `X-Mozilla-Keys` → tag keys. **Check:** unit tests.
-- [ ] **4.3.4 Parse message IDs.** `headers/message_ids.rs`:
+- [x] **4.3.4 Parse message IDs.** `headers/message_ids.rs`:
   `parse_identification_fields(&str) -> Vec<String>`. **Check:** every case
   from `test_references_parsing.js` as a table test.
 - [ ] **4.3.5 Strip reply prefixes.** `src/subject/strip_re.rs`:

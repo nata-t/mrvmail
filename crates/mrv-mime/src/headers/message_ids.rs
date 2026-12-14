@@ -51,22 +51,5 @@ fn next_reference(text: &str, accept_bare: bool) -> (Option<&str>, &str) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn takes_ids_out_of_angle_brackets() {
-        assert_eq!(parse_identification_fields("<a@b> <c@d>"), ["a@b", "c@d"]);
-    }
-
-    #[test]
-    fn accepts_a_bare_first_id() {
-        assert_eq!(parse_identification_fields("  bare-id  "), ["bare-id  "]);
-    }
-
-    #[test]
-    fn empty_and_blank_values_have_no_ids() {
-        assert_eq!(parse_identification_fields(""), Vec::<String>::new());
-        assert_eq!(parse_identification_fields(" \t\r\n"), Vec::<String>::new());
-    }
-}
+#[path = "message_ids_tests.rs"]
+mod tests;
