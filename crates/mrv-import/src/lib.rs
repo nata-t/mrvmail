@@ -2,8 +2,13 @@
 //! folders and Thunderbird's Local Folders.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod eml;
 mod error;
+mod listing;
+mod maildir;
 mod mbox;
 
+pub use eml::{EmlMessage, eml_files, read_eml};
 pub use error::ImportError;
+pub use maildir::{MaildirMessage, flags_from_file_name, maildir_files, read_maildir_message};
 pub use mbox::{MboxMessage, MboxReader, is_from_line, is_really_from_line};

@@ -220,7 +220,7 @@ account and emits `CoreEvent::MessagesIngested`.
   - `reader.rs`: `MboxReader<R: BufRead>` yields `MboxMessage { envelope_sender, envelope_date, offset, raw }`. A file that doesn't start with `From ` is `ImportError::MboxMalformed`. The blank line before a separator is dropped.
 
   **Check:** `crates/mrv-import/tests/mbox_read.rs` ports `TestMsgMboxRead.cpp`, each case read with `BufReader` capacities 1, 3 and 4096.
-- [ ] **4.4.2 Read eml and maildir.** `eml/reader.rs` takes one `.eml` file or a
+- [x] **4.4.2 Read eml and maildir.** `eml/reader.rs` takes one `.eml` file or a
   directory (sorted by name). `maildir/reader.rs` reads `cur/` and `new/`, and
   maps the `:2,` info letters `S`→Read, `R`→Replied, `F`→Marked, `P`→Forwarded.
   **Check:** fixture tests in `crates/mrv-testkit/fixtures/maildir/`.
