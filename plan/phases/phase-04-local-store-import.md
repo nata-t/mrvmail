@@ -324,8 +324,8 @@ list for each open view and serves windows of rows.
   - Subject sorts on `subject_key COLLATE locale`.
 
   **Check:** insta snapshots of the SQL for each sort and grouping.
-- [ ] **4.6.3 Add date groups.** `live_view/date_group.rs`:
-  `date_group(ts, now, offset) -> DateGroup` ports `GroupedByDateFunction`:
+- [x] **4.6.3 Add date groups.** `live_view/date_group.rs`:
+  `date_group(ts, now, tz: &jiff::tz::TimeZone) -> DateGroup` ports `GroupedByDateFunction`:
   - `Future` is more than 30 minutes ahead;
   - then `Today`, `Yesterday`, `LastSevenDays`, `LastFourteenDays`;
   - otherwise `Year(y)`.

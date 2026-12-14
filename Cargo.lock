@@ -2288,6 +2288,7 @@ name = "mrv-mailbox"
 version = "0.1.0"
 dependencies = [
  "insta",
+ "jiff 1.1.0",
  "mrv-mime",
  "mrv-store",
  "mrv-testkit",

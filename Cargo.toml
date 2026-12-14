@@ -21,6 +21,7 @@ clap = { version = "4.6", features = ["derive"] }
 dirs = "7"
 indicatif = "0.18"
 insta = { version = "1", features = ["json"] }
+jiff = "1"
 mail-parser = "1.0"
 mrv-core = { path = "crates/mrv-core" }
 mrv-import = { path = "crates/mrv-import" }

@@ -54,6 +54,21 @@ Threaded mode uses a SQLite rule Panorama relies on too: in a query with
 that has the maximum. So each thread is represented by its newest message, and
 sorting threads by date puts the most recently active conversation first.
 
+## Date groups
+
+A list grouped by date shows headings: Future, Today, Yesterday, Last 7 days,
+Last 14 days, then years. Panorama computes them with a SQL function; here
+they're computed in Rust, from the same boundaries:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/date_group.rs:date_group}}
+```
+
+Boundaries are local midnights counted on the calendar. On the day clocks
+spring forward, the day has 23 hours, so "24 hours before midnight" lands on the
+wrong day. Thunderbird works around that by doing its arithmetic at noon; a
+time-zone-aware library makes it unnecessary.
+
 ## How it's tested
 
 - `crates/mrv-mailbox/tests/live_view_sql.rs` ports every clause from
@@ -63,3 +78,7 @@ sorting threads by date puts the most recently active conversation first.
 - `crates/mrv-mailbox/src/live_view/order_query_tests.rs` snapshots the key
   query for all six sorts in all three groupings, and checks each one is valid
   SQL against the real schema.
+- `crates/mrv-mailbox/src/live_view/date_group_tests.rs` checks every band on
+  both sides of its boundary, the day clocks went forward in March 2026, and
+  that the year is the local one (04:30 UTC on 1 January is still December in
+  New York).
