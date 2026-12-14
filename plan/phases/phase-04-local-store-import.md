@@ -149,7 +149,7 @@ connections; repositories exist per domain.
   `Core::optimize` become async, as do the Tauri commands that call them and
   `mrv info` (on a tokio runtime).
   **Check:** `cargo nextest run --workspace`.
-- [ ] **4.1.7 Commit.** `feat(store): writer actor, read pool and mail schema`.
+- [x] **4.1.7 Commit.** `feat(store): writer actor, read pool and mail schema`.
 
 ### 4.2 Blob store
 
