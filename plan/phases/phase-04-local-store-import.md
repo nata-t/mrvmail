@@ -188,7 +188,7 @@ stores, decoded and normalized the way Thunderbird does.
     - The charset comes from Content-Type. `multipart/mixed` sets `HAS_ATTACHMENT_HINT`.
 
   **Check:** unit tests per rule.
-- [ ] **4.3.2 Decode and normalize.** `headers/decode.rs`: RFC 2047 words through
+- [x] **4.3.2 Decode and normalize.** `headers/decode.rs`: RFC 2047 words through
   `mail-parser`. Raw 8-bit bytes are UTF-8 when valid, else the Content-Type
   charset, else the `chardetng` guess. Every string is NFC-normalized.
   **Check:** `crates/mrv-mime/tests/message_ingestion.rs` ports `testSender`,

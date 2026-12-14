@@ -5,6 +5,7 @@ mod parse;
 mod parsed;
 mod priority;
 mod raw;
+mod rfc2047;
 
 pub use parse::parse_headers;
 pub use parsed::ParsedHeaders;
