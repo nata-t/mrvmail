@@ -332,7 +332,7 @@ sheet read the same registry.
   - `match-shortcut.logic.ts`: ports `ShortcutsManager.matches`. The key compares case-insensitively, the modifiers must match exactly, and the context filters. Two matches throw `ShortcutConflictError`.
 
   **Check:** `match-shortcut.logic.test.ts`.
-- [ ] **3.6.2 Add the command and shortcut registries.**
+- [x] **3.6.2 Add the command and shortcut registries.**
   - `shared/keyboard/command-registry.ts`: `registerCommand({ id, title, group, run(ctx), isEnabled?(ctx) })`.
   - `shared/keyboard/default-keymap.ts` starts from Thunderbird's keys:
 

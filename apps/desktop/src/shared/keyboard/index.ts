@@ -8,3 +8,17 @@ export {
   type ShortcutBinding,
   type ShortcutContext,
 } from "./shortcut.types";
+export {
+  commandRegistry,
+  createCommandRegistry,
+  registerCommand,
+  type Command,
+  type CommandContext,
+  type CommandRegistry,
+} from "./command-registry";
+export { DEFAULT_KEYMAP, type KeymapEntry } from "./default-keymap";
+export {
+  createShortcutRegistry,
+  shortcutRegistry,
+  type ShortcutRegistry,
+} from "./shortcut-registry";
