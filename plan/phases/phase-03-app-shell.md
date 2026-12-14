@@ -325,7 +325,7 @@ The design preview is a dev-only tab.
 **Outcome:** One registry maps keys to commands. The palette and the shortcut
 sheet read the same registry.
 
-- [ ] **3.6.1 Add the shortcut matcher.**
+- [x] **3.6.1 Add the shortcut matcher.**
   - `shared/keyboard/shortcut.types.ts`: `KeyCombo { key, ctrl, shift, alt, meta }` and `ShortcutContext = "global" | "mail" | "message" | "list" | "tree"`.
   - `parse-combo.logic.ts`: `"Ctrl+Shift+T"` → `KeyCombo`.
   - `format-combo.logic.ts`: display text, and the `aria-keyshortcuts` value.
