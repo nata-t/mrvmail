@@ -351,6 +351,7 @@ sheet read the same registry.
     | `search.open` | Ctrl+Shift+F | `search-messages` |
     | `settings.open` | Ctrl+, | ours |
     | `shortcuts.show` | ? | ours |
+    | `theme.toggle` | Ctrl+Shift+D | ours (Ctrl+L is Forward, Ctrl+Shift+L Reply to List in Thunderbird) |
 
   - `shared/keyboard/shortcut-registry.ts`: binds combos to command ids per context, and runs `assertNoConflicts()` at startup.
 

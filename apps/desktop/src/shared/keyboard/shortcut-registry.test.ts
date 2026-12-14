@@ -19,6 +19,7 @@ describe("default keymap", () => {
     expect(registry.hintsFor("tabs.selectLast")).toEqual(["Alt 9"]);
     expect(registry.hintsFor("compose.new")).toEqual(["Ctrl N", "Ctrl M"]);
     expect(registry.hintsFor("palette.open")).toEqual(["Ctrl K"]);
+    expect(registry.hintsFor("theme.toggle")).toEqual(["Ctrl Shift D"]);
     expect(DEFAULT_KEYMAP.every((entry) => entry.source.length > 0)).toBe(true);
   });
 });

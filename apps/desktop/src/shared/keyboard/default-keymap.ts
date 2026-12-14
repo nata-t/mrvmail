@@ -80,5 +80,11 @@ export const DEFAULT_KEYMAP: readonly KeymapEntry[] = [
   },
   { commandId: "settings.open", keys: ["Ctrl+,"], context: "global", source: "ours" },
   { commandId: "shortcuts.show", keys: ["?"], context: "global", source: "ours" },
+  {
+    commandId: "theme.toggle",
+    keys: ["Ctrl+Shift+D"],
+    context: "global",
+    source: "ours (Ctrl+L is Forward and Ctrl+Shift+L Reply to List in Thunderbird)",
+  },
 ];
 // ANCHOR_END: default_keymap

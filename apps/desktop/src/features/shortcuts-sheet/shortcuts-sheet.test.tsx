@@ -15,7 +15,7 @@ function registry() {
   add("tabs.close", "Close tab", "Tabs");
   add("list.nextUnread", "Next unread message", "Messages");
   add("layout.toggleReader", "Show or hide the reader", "Layout");
-  add("theme.toggle", "Toggle theme", "View");
+  add("layout.toggleSidebar", "Show or hide the sidebar", "Layout");
   return commands;
 }
 
@@ -36,7 +36,7 @@ describe("ShortcutList", () => {
     render(
       <ShortcutList commands={registry()} shortcuts={createShortcutRegistry(DEFAULT_KEYMAP)} />,
     );
-    expect(screen.queryByText("Toggle theme")).not.toBeInTheDocument();
+    expect(screen.queryByText("Show or hide the sidebar")).not.toBeInTheDocument();
   });
 });
 
