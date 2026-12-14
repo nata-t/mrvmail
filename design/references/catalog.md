@@ -417,6 +417,12 @@ Accepted differences:
 
 Missing states: none known
 
+Accepted differences (3.3.2, `features/folder-tree/folder-row/`):
+- Rows take Notion Mail's rhythm (30 tall, 2 apart, `--sidebar-row-height`) rather than the Figma page's (32, 4 apart), because the mail sidebar is the closer reference.
+- Subfolders indent 12 a level (the icon gap); no capture shows a nested folder.
+- A folder with subfolders shows the 16px caret in place of its icon on hover, like Notion's page tree (U4). Derived: no capture shows it.
+- Special-folder icons follow the Notion Mail sidebar (Inbox, Sent, Drafts, Spam, Trash). Templates (`file`), Archives (`archive`), Virtual (`views`) and Outbox (`upload`) are derived.
+
 ## tab-bar
 
 The tab strip (our addition; follow the closest Notion tab and segmented styles). First used in Phase 3.

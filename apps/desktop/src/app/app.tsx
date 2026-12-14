@@ -2,9 +2,10 @@
 import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { AppStatus } from "@/features/app-status";
-import { defaultPaneLayout, ThreePane } from "@/features/three-pane";
 import { DesignPreview, wantsDesignPreview } from "@/features/design-preview";
 import { Button, Icon } from "@/shared/design-system";
+
+import { MailWorkspace } from "./mail-workspace";
 
 // ANCHOR: preview_route
 // The Design Preview is a dev tool: only `vite` dev builds can open it. It
@@ -30,11 +31,9 @@ export function App() {
         <DesignPreview />
       ) : (
         <AppShell>
-          {/* Slots fill in 3.3 (sidebar) and 3.4 (list, reader); the status card
-              moves to Settings → About in 3.7.5. */}
-          <ThreePane
-            layout={defaultPaneLayout}
-            sidebar={null}
+          {/* The list and reader fill in 3.4; the status card moves to
+              Settings → About in 3.7.5. */}
+          <MailWorkspace
             list={null}
             reader={
               <div className="mx-auto max-w-3xl px-6 pt-16">

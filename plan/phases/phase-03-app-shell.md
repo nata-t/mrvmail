@@ -195,7 +195,7 @@ order, with counts, selection and keyboard navigation.
   `sidebar-section/` per account. Collapsed sections are saved in
   `ui.sidebar.collapsed`. **Check:** a test collapses a section and remounts.
   **Design refs:** `sidebar`, `sidebar-section`.
-- [ ] **3.3.2 Create `features/folder-tree/`.**
+- [x] **3.3.2 Create `features/folder-tree/`.**
   - `folder-tree.queries.ts`: `folderKeys.all`, plus an invalidation rule on `FolderCountsChanged`.
   - `folder-tree.logic.ts`:
     - `sortFolders` uses the special-folder order from `FolderComparator.cpp`, with flag bits from `nsMsgFolderFlags.idl`;
