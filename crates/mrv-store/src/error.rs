@@ -14,4 +14,9 @@ pub enum StoreError {
     /// on some network file systems. We rely on WAL for concurrent readers.
     #[error("the database could not switch to WAL mode (it reported `{0}`)")]
     WalUnavailable(String),
+
+    /// The writer thread has stopped, or a job ended without answering (a
+    /// panic inside it). Nothing more can be written through this store.
+    #[error("the database writer has stopped")]
+    WriterGone,
 }

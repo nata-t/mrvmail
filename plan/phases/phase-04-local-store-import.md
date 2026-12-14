@@ -114,7 +114,7 @@ connections; repositories exist per domain.
 
 - [x] **4.1.1 Add migrations 0401 and 0402.** Register both in `src/db/migrate.rs`.
   **Check:** `crates/mrv-store/tests/schema.rs` snapshots `sqlite_master` with insta.
-- [ ] **4.1.2 Build the writer actor.** This resolves `TODO(phase-4.1.2)`.
+- [x] **4.1.2 Build the writer actor.** This moves `TODO(phase-4.1.2)` to `TODO(phase-4.1.6)`, where the store switches over.
   - `crates/mrv-store/src/writer/actor.rs`: a dedicated thread owns the only write connection. It receives `WriteJob` boxes from a bounded `tokio::sync::mpsc` channel (256) and runs each one in a `BEGIN IMMEDIATE` transaction.
   - `writer/handle.rs`: `WriterHandle::write(f) -> Result<T, StoreError>` replies through a `oneshot`.
   - Write `plan/decisions/0015-store-writer-and-read-pool.md` (Panorama's one-connection reasoning; avoids `SQLITE_BUSY`).

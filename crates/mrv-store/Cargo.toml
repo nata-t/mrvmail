@@ -12,9 +12,11 @@ mrv-types.workspace = true
 rusqlite.workspace = true
 rusqlite_migration.workspace = true
 thiserror.workspace = true
+tokio = { workspace = true, features = ["sync"] }
 
 [dev-dependencies]
 insta.workspace = true
+tokio = { workspace = true, features = ["sync", "rt-multi-thread", "macros"] }
 tempfile.workspace = true
 
 [lints]

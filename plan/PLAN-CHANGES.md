@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-14 | 4.1.2 builds the writer actor on its own; the store's `TODO(phase-4.1.2)` becomes `TODO(phase-4.1.6)`, the step that replaces the mutex | The actor and the rewiring are separate steps |
 | 2026-12-14 | Phase 4: the Thunderbird tests list and 4.2.2 no longer cite `TestMsgMboxWrite.cpp` `BadMessages` as a rollback test; 4.3.5 spells out `mailnews.localizedRe` (comma-separated, case-sensitive, empty by default) | Found while studying the Thunderbird sources at the start of Phase 4 |
 | 2026-12-14 | Decisions recorded: 0010 (opaque-origin sandboxed frame, one hashed height script; record written early), `subject_key` strips reply prefixes only, "Show once" is session-only, executable attachments ask first; step 5.2.1 now extends the existing 0010 record; matching pre-phase items ticked in phases 4 and 5 | The user answered the Phase 4–5 questions |
 | 2026-12-14 | 3.7.3: `theme-provider.tsx` doesn't read `ui.theme` itself; it reports changes through `onChange` and `app/persisted-theme.tsx` saves them, while `app/boot.ts` loads the saved value | The design system can't depend on the core client, and the preview must keep working with no core |

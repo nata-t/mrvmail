@@ -7,7 +7,7 @@ use crate::StoreError;
 use crate::db;
 
 /// The open database. For now one connection behind a mutex.
-// TODO(phase-4.1.2): writer actor
+// TODO(phase-4.1.6): replace the mutex with the writer actor and read pool
 pub struct Store {
     path: PathBuf,
     conn: Mutex<Connection>,
@@ -56,7 +56,7 @@ impl Store {
 
     /// Runs `f` with the connection. Repositories take a `&Connection`, so
     /// callers reach them through this until the writer actor replaces the
-    /// mutex (Phase 4.1.2).
+    /// mutex (Phase 4.1.6).
     ///
     /// # Errors
     ///
