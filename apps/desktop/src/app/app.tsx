@@ -3,6 +3,7 @@ import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { AppStatus } from "@/features/app-status";
 import { DesignPreview, wantsDesignPreview } from "@/features/design-preview";
+import { defaultViewOptions, MessageList } from "@/features/message-list";
 import { Button, Icon } from "@/shared/design-system";
 
 import { MailWorkspace } from "./mail-workspace";
@@ -35,7 +36,10 @@ export function App() {
               card moves to Settings → About in 3.7.5. */}
           <MailWorkspace
             list={(folder) => (
-              <h1 className="p-4 text-sm font-label text-text-primary">{folder?.name}</h1>
+              <MessageList
+                spec={folder ? { kind: "Folder", value: folder.id } : null}
+                options={defaultViewOptions}
+              />
             )}
             reader={
               <div className="mx-auto max-w-3xl px-6 pt-16">

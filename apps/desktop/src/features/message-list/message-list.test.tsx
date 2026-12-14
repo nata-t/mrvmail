@@ -1,0 +1,79 @@
+import { screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { createMockTransport, type ViewHandle } from "@/shared/core-client";
+import { renderWithCore } from "@/test/render-with-core";
+
+import { MessageList } from "./message-list";
+import { defaultViewOptions, WINDOW_SIZE } from "./message-list.queries";
+
+const workInbox = { kind: "Folder", value: 105 } as const;
+const outbox = { kind: "Folder", value: 205 } as const;
+
+function spyOnViews() {
+  const transport = createMockTransport();
+  const opened: ViewHandle[] = [];
+  const open = transport.openView.bind(transport);
+  vi.spyOn(transport, "openView").mockImplementation(async (spec, options) => {
+    const handle = await open(spec, options);
+    opened.push(handle);
+    return handle;
+  });
+  return {
+    transport,
+    opened,
+    windows: vi.spyOn(transport, "viewWindow"),
+    closed: vi.spyOn(transport, "closeView"),
+  };
+}
+
+describe("MessageList", () => {
+  it("shows the first window of the folder's messages", async () => {
+    renderWithCore(<MessageList spec={workInbox} options={defaultViewOptions} />);
+    const list = await screen.findByRole("listbox", { name: "Messages" });
+    const shown = list.querySelectorAll('[role="option"]').length;
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThanOrEqual(WINDOW_SIZE);
+  });
+
+  it("refetches its rows when the core says its view changed", async () => {
+    const { transport, opened, windows } = spyOnViews();
+    renderWithCore(<MessageList spec={workInbox} options={defaultViewOptions} />, transport);
+    await screen.findByRole("listbox");
+    expect(windows).toHaveBeenCalledOnce();
+
+    transport.emit({ kind: "MessagesChanged", view_ids: [999] });
+    transport.emit({ kind: "MessagesChanged", view_ids: [opened.at(-1) ?? -1] });
+    await waitFor(() => {
+      expect(windows).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("closes its view on unmount and reopens when the options change", async () => {
+    const { transport, opened, closed } = spyOnViews();
+    const view = renderWithCore(
+      <MessageList spec={workInbox} options={defaultViewOptions} />,
+      transport,
+    );
+    await screen.findByRole("listbox");
+    const first = opened.at(-1);
+
+    view.rerender(
+      <MessageList spec={workInbox} options={{ ...defaultViewOptions, sort: "Subject" }} />,
+    );
+    await waitFor(() => {
+      expect(closed).toHaveBeenCalledWith(first);
+    });
+    await waitFor(() => {
+      expect(opened.at(-1)).not.toBe(first);
+    });
+
+    view.unmount();
+    expect(closed).toHaveBeenLastCalledWith(opened.at(-1));
+  });
+
+  it("says so when the folder is empty", async () => {
+    renderWithCore(<MessageList spec={outbox} options={defaultViewOptions} />);
+    expect(await screen.findByText("Nothing here")).toBeInTheDocument();
+  });
+});

@@ -228,9 +228,9 @@ order, with counts, selection and keyboard navigation.
 sort, threading, selection and a reader placeholder. Swapping the transport in
 Phase 4 changes no component.
 
-- [ ] **3.4.1 Create `features/message-list/`.**
-  - `message-list.queries.ts`: `messageListKeys.view(spec, options)`, `.window(handle, page)`, `.count(handle)`. An invalidation rule on `MessagesChanged { view_ids }` invalidates the windows and counts of those handles.
-  - `use-message-view.ts` calls `openView` on mount and `closeView` on unmount, and reopens when `ViewOptions` change.
+- [x] **3.4.1 Create `features/message-list/`.**
+  - `message-list.queries.ts`: `messageListKeys.window(handle, page)`, `.count(handle)`. An invalidation rule on `MessagesChanged { view_ids }` invalidates the windows and counts of those handles.
+  - `use-message-view.ts` calls `openView` on mount and `closeView` on unmount, and reopens when the spec or `ViewOptions` change. It is an effect, not a query: a view opened after the list let go of it (StrictMode's double mount) is closed at once.
   - `message-list.tsx` renders the first window (200 rows) without virtualization. Mark it `TODO(phase-4.8.3)`.
 
   **Check:** a test emits `MessagesChanged` for the open handle and the rows refetch.
