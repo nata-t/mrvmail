@@ -1,5 +1,6 @@
 import type { CoreEventPayload } from "./bindings";
 import { CoreRequestError } from "./core-error";
+import { jobCalls, type MockJobs } from "./mock-job-calls";
 import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-source";
 import { defaultMockFixtures, type MockFixtures } from "./mock-fixtures";
 import { createMockSettings } from "./mock-settings";
@@ -9,12 +10,16 @@ import type { Transport } from "./transport";
 /** A transport tests can also push core events through. */
 export interface MockTransport extends Transport {
   emit(event: CoreEventPayload): void;
+  /** The imports started and jobs cancelled so far. */
+  jobs: MockJobs;
 }
 
 export interface MockTransportOptions extends Partial<MockFixtures> {
   /** Mirror settings to `localStorage`, so browser mode survives a reload. */
   persistSettings?: boolean;
   mail?: DemoMailSource;
+  /** What the open dialog returns; `null` means the user closed it. */
+  pickedPath?: string | null;
 }
 
 /** Runs `fn` on a later tick, so a throw becomes a rejected promise. */
@@ -85,6 +90,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       return () => listeners.delete(listener);
     },
     ...mailCalls(mail),
+    ...jobCalls(options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath),
     emit,
   };
 }

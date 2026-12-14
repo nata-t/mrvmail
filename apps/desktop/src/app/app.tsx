@@ -2,6 +2,7 @@
 import { Providers } from "@/app/providers";
 import { AppShell } from "@/features/app-shell";
 import { CommandPalette } from "@/features/command-palette";
+import { ImportDialog } from "@/features/import";
 import { ShortcutsSheet } from "@/features/shortcuts-sheet";
 import { TabBar, TabHost, useSessionPersistence } from "@/features/tabs";
 import { ListSkeleton } from "@/shared/design-system";
@@ -23,6 +24,7 @@ function Tabs() {
       {ready ? <TabHost /> : <ListSkeleton label="Restoring your tabs" className="p-3" />}
       {ready && <CommandPalette />}
       {ready && <ShortcutsSheet />}
+      {ready && <ImportDialog />}
     </AppShell>
   );
 }

@@ -1,4 +1,5 @@
 import type { UnlistenFn } from "@tauri-apps/api/event";
+import { open } from "@tauri-apps/plugin-dialog";
 
 import { commands, events, type CoreEventPayload } from "./bindings";
 import { CoreRequestError, type CoreError } from "./core-error";
@@ -33,7 +34,7 @@ function listenToCoreEvents(listener: (event: CoreEventPayload) => void): Unsubs
 }
 
 // ANCHOR: tauri_transport
-/** Calls the generated Tauri commands: every folder and view call goes to mrv-core. */
+/** Calls the generated Tauri commands: every folder, view and job call goes to mrv-core. */
 export function createTauriTransport(): Transport {
   return {
     coreInfo: async () => unwrap(await commands.coreInfo()),
@@ -55,6 +56,10 @@ export function createTauriTransport(): Transport {
     closeView: async (handle) => {
       unwrap(await commands.closeView(handle));
     },
+    startImport: async (source) => unwrap(await commands.startImport(source)),
+    cancelJob: async (id) => unwrap(await commands.cancelJob(id)),
+    listJobs: async (activeOnly) => unwrap(await commands.listJobs(activeOnly)),
+    pickPath: ({ directory, title }) => open({ directory, multiple: false, title }),
   };
 }
 // ANCHOR_END: tauri_transport

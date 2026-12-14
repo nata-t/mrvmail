@@ -78,6 +78,23 @@ search, home, inbox, bell, settings, help, trash, back, forward, star, more,
 chevrons, check, person, calendar, pencil, document, share, send). The app
 draws icons from U1 only.
 
+## Switch from Evernote (`fig:SMhKvO:2:20909`), option card `2:21104`
+
+Read on 2026-12-14 with `get_screenshot` (page), `get_metadata` (page; saved
+as `figma-export/switch-from-evernote.metadata.xml`) and `get_design_context`
+(one card). Used by `import-wizard` (4.7.5).
+
+| Property | Value |
+|---|---|
+| Card | 300 wide, two cards 20 apart (`2:21066`, 620 wide); 1px `#0000001a` edge, radius 6, clipped |
+| Card header | background `#fffefc`, bottom edge 1px `#0000001a`, padding 16 (12 above the icon) |
+| Icon | 36×40 product logo above the title (we use a U1 icon) |
+| Title | Inter Bold 24 / 30, tracking −0.4, `#050505`, 6 below the icon |
+| Description | Inter Regular 16 / 23, `#050505` |
+| Card body | background `#f9f5f1`, padding 16; a big figure (Bold 36 / 40) over a muted line (Regular 12 / 17, `#00000099`) |
+| List row | 24 tall, 3 apart; 14px check icon, text 20 from the left, Regular 16 / 23 |
+| Section heading | "Import from Evernote, instantly": 44 tall heading, a 23-tall muted line 7 below (`2:21042`, `2:21043`) |
+
 ## Palette seen so far (light)
 
 | Hex | Role in the references |

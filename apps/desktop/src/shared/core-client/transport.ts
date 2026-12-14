@@ -2,6 +2,9 @@ import type {
   CoreEventPayload,
   CoreInfo,
   FolderNode,
+  ImportSource,
+  JobId,
+  JobSummary,
   ThreadId,
   Value,
   ViewHandle,
@@ -16,12 +19,19 @@ export type Unsubscribe = () => void;
 /** A stored setting: any JSON value. */
 export type JsonValue = Value;
 
+/** What the open-file dialog asks for. */
+export interface PickPathOptions {
+  /** Pick a folder instead of a file. */
+  directory: boolean;
+  title: string;
+}
+
 /** Where a setting lives: `app`, or one account as `account:<id>`. */
 export type SettingScope = "app" | `account:${number}`;
 
 // ANCHOR: transport_interface
 /**
- * Everything the UI can ask of mrv-core. It grows by one method per command.
+ * Everything the UI can ask of mrv-core, plus the one platform dialog it needs. It grows by one method per command.
  * The desktop app talks to Rust through Tauri; browser mode, tests and the
  * design preview use fixtures. Features never know which one they have.
  */
@@ -46,5 +56,12 @@ export interface Transport {
   viewWindow(handle: ViewHandle, offset: number, limit: number): Promise<ViewWindow>;
   viewCount(handle: ViewHandle): Promise<number>;
   closeView(handle: ViewHandle): Promise<void>;
+  /** Queues an import into Local Folders; `JobProgress` and `JobFinished` follow. */
+  startImport(source: ImportSource): Promise<JobId>;
+  /** Resolves to whether there was anything to cancel. */
+  cancelJob(id: JobId): Promise<boolean>;
+  listJobs(activeOnly: boolean): Promise<JobSummary[]>;
+  /** The system's open dialog (not mrv-core, but platform all the same); `null` if closed. */
+  pickPath(options: PickPathOptions): Promise<string | null>;
 }
 // ANCHOR_END: transport_interface

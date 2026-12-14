@@ -215,7 +215,7 @@ were used on 2026-12-04.
 | F09 | Notion Ai | `fig:SMhKvO:2:29943` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: AI sections for `ai-*` surfaces (Phases 35–39). |
 | F10 | Connection | `fig:SMhKvO:2:23892` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: integration cards for `integrations-list` (Phase 34). |
 | F11 | Make Integration | `fig:SMhKvO:2:27003` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: connection steps for `integrations-list` (Phase 34). |
-| F12 | Switch from Evernote | `fig:SMhKvO:2:20909` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: migration story for `import-wizard` (Phases 4, 29). |
+| F12 | Switch from Evernote | `fig:SMhKvO:2:20909` | **Read** 2026-12-14 (`get_screenshot`, `get_metadata`, `get_design_context` on card `2:21104`): option cards and heading for `import-wizard` (4.7.5). Values in `figma-values.md`; structure in `figma-export/switch-from-evernote.metadata.xml`. |
 | F13 | Careers | `fig:SMhKvO:2:20262` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: grouped lists for `contacts-list`, `date-group-header` (Phases 4, 22). |
 | F14 | Guides | `fig:SMhKvO:2:21723` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: help lists for `keyboard-shortcuts-sheet`, `command-palette` (Phase 3). |
 | F15 | Thumbnail | `fig:92IsJ3:1:711` | Cover. Not read: tone only (U18). |
@@ -1377,17 +1377,22 @@ Missing states: all (`missing-reference`)
 Import flows (mailbox import, Thunderbird profile import). First used in Phase 4.
 
 References:
-- Figma: Switch from Evernote (`fig:SMhKvO:2:20909`, U13)
+- Figma: Switch from Evernote (`fig:SMhKvO:2:20909`, U13): **read** 2026-12-14; values in `figma-values.md`.
 - `missing-reference`: no screenshot shows this surface yet.
 
 Measurements (at 1x):
-- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
+- Option cards from the "Pricing, side-by-side" cards (`2:21104`): 1px 10% edge, radius 6, padding 16, icon above a bold title and a description. Two columns.
+- Heading with a short muted line under it, from "Import from Evernote, instantly" (`2:21042`).
+- The page leads with a Club drawing above the heading; the running import does the same.
 
-Tokens used: filled in 2.2.
+Tokens used (4.7.5, `features/import/`): the `Card` primitive's classes (`rounded-md` 6, `border-border-subtle`, `bg-surface-raised`, padding 16) per source card, `border-check` on the chosen one; the dialog at `--command-palette-width`; `Progress`; drawing `importing` (Office Club "project-development") at `--illustration-md`.
 
-Accepted differences: none yet.
+Accepted differences:
+- The card is one surface (`--surface-raised`), not Evernote's white header over a warm body: the warm `#f9f5f1` belongs to the marketing page, not the app's palette.
+- Title 14 semibold and description 12 muted instead of 24 bold and 16: four cards fit in a dialog, not two on a page.
+- A U1 icon in place of the product logo, and a radio in the corner so the choice reads as one of four.
 
-Missing states: all (`missing-reference`)
+Missing states: a screenshot of any real import flow (`missing-reference`).
 
 ## integrations-list
 

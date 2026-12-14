@@ -136,6 +136,37 @@ The webview reaches all this through three commands: `start_import`,
 gets the dialog plugin with a single permission, `dialog:allow-open`: it can
 show an open dialog and nothing else, no saving and no reading files itself.
 
+## The import dialog
+
+"Import mail" in the command palette opens a dialog with four cards: a
+Thunderbird folder, an mbox file, a maildir, or a folder of `.eml` files. The
+system's open dialog fills in the path, and Start queues the job. The cards
+follow the option cards on Notion's "Switch from Evernote" page: an edge,
+rounded corners, an icon over a title and one line of description.
+
+The dialog is mounted once and only hidden when closed, so a running import
+still ends with a toast after the window is gone. One hook follows the job:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/import/use-import-job.ts:use_import_job}}
+```
+
+Three details matter:
+
+- A tiny import can finish before `startImport` returns its ID. The hook keeps
+  every import's ending, so it can look its own up afterwards.
+- `JobFinished` doesn't say how many messages arrived. The folder tree
+  already has the counts, so the hook sums them before and after.
+- A failed job would retry by itself after a back-off. The dialog shows the
+  error and cancels the job, so the user decides whether to try again.
+
+When any import ends, even a cancelled one, the folder tree is refetched:
+batches committed before the end stay.
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/import/import.queries.ts:import_finished_rule}}
+```
+
 ## How it's tested
 
 `crates/mrv-jobs/src/queue/queue_tests.rs`:
@@ -177,3 +208,10 @@ core:
   file's full size, finishes `ok`, and leaves no active job.
 - A 20,000-message import cancelled after its first batch ends `cancelled`.
   Only whole batches of 1,000 are kept, at least one and fewer than all.
+
+`apps/desktop/src/features/import/import-dialog.test.tsx` drives the dialog
+over the mock transport, pushing the core's events by hand: progress moves the
+bar ("512 B of 2.0 KB" is 25%), an ending toasts the count, Stop cancels and
+keeps what was imported, a failure shows the error and stops the retries, and
+events for other jobs are ignored. It also checks the palette command and that
+an import's end refetches the folder tree.

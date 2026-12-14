@@ -37,6 +37,11 @@ export const illustrationUses = {
     name: "reviewing",
     why: "someone reading, waiting for something to read",
   },
+  importing: {
+    set: "office-club",
+    name: "project-development",
+    why: "hands assembling the pieces: work under way",
+  },
   "outbox-empty": {
     set: "ecommerce-club",
     name: "air-delivery",

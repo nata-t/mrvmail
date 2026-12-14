@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { registerPaletteCommands } from "@/features/command-palette";
 import { registerComposeCommands } from "@/features/composer";
 import { designPreviewTabType } from "@/features/design-preview";
+import { registerImportCommands } from "@/features/import";
 import { registerListCommands } from "@/features/message-list";
 import { registerSearchCommands } from "@/features/search";
 import { registerSettingsCommands } from "@/features/settings";
@@ -30,6 +31,7 @@ export function registerAppCommands(
   registerSearchCommands(commands);
   registerShortcutsSheetCommands(commands);
   registerSettingsCommands(commands);
+  registerImportCommands(commands);
   commands.register({
     id: "theme.toggle",
     title: "Toggle theme",

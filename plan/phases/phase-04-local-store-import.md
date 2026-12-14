@@ -385,7 +385,7 @@ recovery. The import dialog drives them.
   `list_jobs(active_only)`. Add `tauri-plugin-dialog` with only the
   `dialog:allow-open` capability. **Check:** `crates/mrv-core/tests/import_job.rs`
   (progress events, cancel midway keeps the committed batches).
-- [ ] **4.7.5 Build the import dialog.** `features/import/` in the standard feature layout:
+- [x] **4.7.5 Build the import dialog.** `features/import/` in the standard feature layout:
   - `import-dialog.tsx`: pick a source kind, pick a path with the dialog plugin, then Start.
   - While it runs: a `progress` bar fed by `JobProgress`, and Cancel.
   - When done: a toast ("Imported 100,000 messages into Local Folders"). On error: an `error-state` with the message.
