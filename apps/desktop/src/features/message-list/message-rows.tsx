@@ -11,8 +11,12 @@ export interface MessageRowsProps {
   rows: readonly ViewRow[];
   selectedId: number | null;
   onSelect: (message: MessageRowData) => void;
+  onOpen?: MessageOpener | undefined;
   now: number;
 }
+
+/** Opens a message in a tab, in the background or not. */
+export type MessageOpener = (message: MessageRowData, options: { background: boolean }) => void;
 
 /** A stable React key for any row. */
 export function rowKey(row: ViewRow): string {
@@ -23,7 +27,7 @@ export function rowKey(row: ViewRow): string {
 
 // ANCHOR: message_rows
 /** The rows, with single selection; Up and Down move it, and focus follows. */
-export function MessageRows({ rows, selectedId, onSelect, now }: MessageRowsProps) {
+export function MessageRows({ rows, selectedId, onSelect, onOpen, now }: MessageRowsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const selection = useSelection(rows, selectedId, onSelect);
   const anySelected = rows.some((row) => rowContent(row)?.message.id === selectedId);
@@ -57,6 +61,9 @@ export function MessageRows({ rows, selectedId, onSelect, now }: MessageRowsProp
             now={now}
             onSelect={() => {
               onSelect(content.message);
+            }}
+            onOpen={(background) => {
+              onOpen?.(content.message, { background });
             }}
           />
         );

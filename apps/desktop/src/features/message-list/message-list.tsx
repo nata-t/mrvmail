@@ -9,7 +9,7 @@ import {
 } from "@/shared/core-client";
 import { EmptyState, ErrorState, ListSkeleton } from "@/shared/design-system";
 
-import { MessageRows } from "./message-rows";
+import { MessageRows, type MessageOpener } from "./message-rows";
 import { useMessageView } from "./use-message-view";
 import { useMessageWindow } from "./use-message-window";
 
@@ -19,11 +19,12 @@ export interface MessageListProps {
   options: ViewOptions;
   selectedId: number | null;
   onSelect: (message: MessageRow) => void;
+  onOpen?: MessageOpener | undefined;
 }
 
 // ANCHOR: message_list
 /** The messages of a view, newest first by default, through the view contract. */
-export function MessageList({ spec, options, selectedId, onSelect }: MessageListProps) {
+export function MessageList({ spec, options, selectedId, onSelect, onOpen }: MessageListProps) {
   const handle = useMessageView(spec, options);
   const page = useMessageWindow(handle);
   const [now] = useState(Date.now);
@@ -51,7 +52,13 @@ export function MessageList({ spec, options, selectedId, onSelect }: MessageList
     );
   }
   return (
-    <MessageRows rows={page.data.rows} selectedId={selectedId} onSelect={onSelect} now={now} />
+    <MessageRows
+      rows={page.data.rows}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      onOpen={onOpen}
+      now={now}
+    />
   );
 }
 // ANCHOR_END: message_list

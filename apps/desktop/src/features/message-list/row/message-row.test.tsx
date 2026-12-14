@@ -59,14 +59,26 @@ describe("MessageRow", () => {
     expect(screen.getByLabelText("Has attachments")).toBeInTheDocument();
   });
 
-  it("is selected, focusable, and selects on click and Enter", () => {
+  it("is selected and focusable, and selects on click and Space", () => {
     const onSelect = vi.fn();
     const row = renderRow({ selected: true, focusable: true, onSelect });
     expect(row).toHaveAttribute("aria-selected", "true");
     expect(row).toHaveAttribute("tabindex", "0");
     fireEvent.click(row);
-    fireEvent.keyDown(row, { key: "Enter" });
+    fireEvent.keyDown(row, { key: " " });
     expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens in a tab on Enter and double-click, in the background with Ctrl", () => {
+    const onSelect = vi.fn();
+    const onOpen = vi.fn();
+    const row = renderRow({ onSelect, onOpen });
+    fireEvent.keyDown(row, { key: "Enter" });
+    fireEvent.doubleClick(row);
+    fireEvent.keyDown(row, { key: "Enter", ctrlKey: true });
+    fireEvent.click(row, { ctrlKey: true });
+    expect(onOpen.mock.calls).toEqual([[false], [false], [true], [true]]);
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("names a missing sender and subject", () => {

@@ -46,6 +46,7 @@ describe("TabBar", () => {
     expect(order()).toEqual(["Mail", "m0", "m1"]);
     expect(tab("Mail")).toHaveAttribute("aria-selected", "true");
     expect(tab("Mail")).toHaveAttribute("tabindex", "0");
+    expect(tab("Mail")).not.toHaveAttribute("aria-disabled");
   });
 
   it("closes a tab on middle-click and with its × button, never the first mail tab", () => {

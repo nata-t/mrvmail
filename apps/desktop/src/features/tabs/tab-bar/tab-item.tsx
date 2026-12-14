@@ -37,6 +37,8 @@ export function TabItem(props: TabItemProps) {
       {...listeners}
       id={`tab-${id}`}
       role="tab"
+      // dnd-kit marks a tab it may not drag as aria-disabled; it still works as a tab.
+      aria-disabled={undefined}
       aria-selected={active}
       aria-controls={`tab-panel-${id}`}
       tabIndex={active ? 0 : -1}

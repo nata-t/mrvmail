@@ -10,10 +10,10 @@ import {
   FolderTree,
   useFolderTree,
 } from "@/features/folder-tree";
-import { MessagePane } from "@/features/message-list";
-import { Reader } from "@/features/reader";
+import { MessagePane, type MessageOpener } from "@/features/message-list";
+import { messageTabType, Reader } from "@/features/reader";
 import { Sidebar, type SidebarSectionData } from "@/features/sidebar";
-import type { TabRenderProps } from "@/features/tabs";
+import { useTabsStore, type TabRenderProps } from "@/features/tabs";
 import { toCoreError, type FolderNode, type MessageRow } from "@/shared/core-client";
 
 import { defaultPaneLayout, paneLayoutOf } from "../three-pane.logic";
@@ -47,6 +47,11 @@ export function MailTab({ state, updateState }: TabRenderProps<MailTabState>) {
     },
     [updateState],
   );
+  const openMessage = useCallback<MessageOpener>((picked, { background }) => {
+    useTabsStore
+      .getState()
+      .open({ type: messageTabType.type, state: { message: picked } }, { background });
+  }, []);
   const sections: SidebarSectionData[] = roots.map((account) => ({
     id: `account:${String(account.account_id)}`,
     title: account.name,
@@ -58,7 +63,14 @@ export function MailTab({ state, updateState }: TabRenderProps<MailTabState>) {
     <ThreePane
       layout={paneLayoutOf(state, defaultPaneLayout.mode)}
       sidebar={sidebarFor(folders, sections)}
-      list={<MessagePane folder={folder} selectedId={state.messageId} onSelect={selectMessage} />}
+      list={
+        <MessagePane
+          folder={folder}
+          selectedId={state.messageId}
+          onSelect={selectMessage}
+          onOpen={openMessage}
+        />
+      }
       reader={<ReaderPane message={message} />}
     />
   );

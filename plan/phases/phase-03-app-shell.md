@@ -314,7 +314,7 @@ The design preview is a dev-only tab.
     - Save debounced 500 ms after a change, and right away on the Tauri window's `onCloseRequested`.
 
   **Check:** `session.logic.test.ts` covers the round trip, an unknown type and garbage input.
-- [ ] **3.5.7 Open messages in tabs.** Enter or double-click on a row opens a
+- [x] **3.5.7 Open messages in tabs.** Enter or double-click on a row opens a
   `message` tab in the foreground (`mail.tabs.loadInBackground` is false by
   default). Ctrl+Enter or Ctrl+click opens it in the background. **Check:**
   `apps/desktop/e2e/tabs.spec.ts`.
