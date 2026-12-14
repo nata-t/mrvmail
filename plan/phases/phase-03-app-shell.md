@@ -283,7 +283,7 @@ The design preview is a dev-only tab.
   - `switchTo(id)`, `updateTabState(id, patch)`.
 
   **Check:** `tabs.logic.test.ts` ports the three `browser_closing.js` scenarios and `test_tab_undo`.
-- [ ] **3.5.3 Build `tab-bar/`.**
+- [x] **3.5.3 Build `tab-bar/`.**
   - `tab-bar.tsx` and `tab-item.tsx`: icon, title, close button on hover. The tab strip scrolls when it overflows.
   - Middle-click closes a tab (`onAuxClick`, `button === 1`).
   - Drag to reorder with `@dnd-kit/sortable` on the horizontal axis. Tabs that can't close can't be dragged, nothing drops in front of them, and the dropped tab becomes selected (`tabmail-tabs.js`).
@@ -474,7 +474,7 @@ Command: `just test && just e2e`
 - [ ] Every surface in the table above has been through the overlay pixel pass, with accepted differences recorded.
 - [ ] The default keymap has no conflicts (test), and every bound command has a test.
 - [ ] Session restore survives a garbage `ui.tabs` value (test).
-- [ ] Decision 0014 (tab drag and drop) is recorded.
+- [x] Decision 0014 (tab drag and drop) is recorded.
 - [ ] The learning site `learn/phase-03/` builds with `just learn-phase 03`, all 10 walkthrough pages exist, and all includes resolve.
 - [ ] The hub lists Phase 3.
 

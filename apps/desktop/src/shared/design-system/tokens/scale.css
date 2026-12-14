@@ -54,6 +54,8 @@
   --sidebar-width: 244px; /* sidebar (Notion Mail; Figma page 256) */
   --list-min-width: 360px; /* derived: reader-split list is 550 at a 1600 window */
   --reader-min-width: 480px; /* derived: reader-split reader is 805 at a 1600 window */
+  --tab-min-width: 100px; /* tab-bar: Thunderbird mail.tabs.tabMinWidth (missing-reference) */
+  --tab-max-width: 250px; /* tab-bar: Thunderbird mail.tabs.tabMaxWidth */
   --list-sender-width: 256px; /* inbox-list__default__light__01: subject starts 268 after the sender (gap 12) */
   --pane-min-height: 100px; /* stacked list and reader: Thunderbird's messagePaneSplitter collapse-height */
   --menu-item-height: 36px; /* dropdown-menu and command-palette items (≈ 36 in both captures) */

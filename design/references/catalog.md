@@ -440,6 +440,7 @@ Accepted differences:
 - `Tabs` (2.4.6) reuse the segmented control (`toggle.tsx`, U19): muted labels, hover fill, `--surface-selected-nav` on the active tab, `sm` size. The tab strip itself is built and checked in Phase 3.
 
 Missing states: all (`missing-reference`)
+- Tab strip (3.5.3, `features/tabs/tab-bar/`): tabs are the segmented control's `md` size (32 tall, padding 12, `text-sm` medium, muted, `--surface-hover` on hover, `--surface-selected-nav` when active, radius 4) with a 16px icon and an xs close button shown on hover and on the active tab; widths from Thunderbird (`--tab-min-width` 100, `--tab-max-width` 250); 4 apart, padding 8 at the sides and 6 above and below, on the title-bar strip. A dragged tab lifts with `--shadow-control`. All derived (`missing-reference`).
 
 ## command-palette
 
