@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 4524be82a3ec3e679f886bdb7c8b80a28cf9ac2b9662b2a443e73ff6a540b1fc # shrinks to case = Case { parents: [None, Some(0)], missing: [false, false], order: [1, 0] }
+cc 34c2fb8427265cdad0f3f2f50ec82e414f164b627ba27ac63ab53f7f71d37214 # shrinks to case = Case { parents: [None, Some(0), Some(1)], missing: [false, false, false], trimmed: [None, None, Some(1)], order: [0, 2, 1] }

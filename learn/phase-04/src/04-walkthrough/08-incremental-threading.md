@@ -86,6 +86,24 @@ don't have, and the root is NULL:
 {{#include ../../../../crates/mrv-store/src/repos/threads/threads_repo.rs:update_thread_stats}}
 ```
 
+## Proving order independence
+
+Unit tests check each rule with hand-picked cases. The claim that matters,
+"any arrival order gives the same threads as batch JWZ", needs more than
+hand-picked cases, so a property test generates them. Each case is a random
+reply forest (up to 23 messages, about 30% missing, some with trimmed
+`References`), delivered in a random order:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/tests/prop_threading.rs:property}}
+```
+
+It runs 1,000 cases each time. To check that the test can fail, two
+deliberate bugs were tried: skipping the late-parent adoption, and skipping
+thread merging. Both were caught. The second only showed up once trimmed
+chains were added, because with full chains every reply shares its root's ID
+and no message ever links two separate threads.
+
 ## How it's tested
 
 `crates/mrv-mailbox/src/threading/incremental/incremental_tests.rs` has one
@@ -102,6 +120,8 @@ test per step:
 - **New threads:** an unrelated message starts a thread.
 - **Merging:** a message linking two threads merges them.
 - **Duplicate IDs:** a second copy of a Message-ID neither connects nor adopts.
+
+`crates/mrv-mailbox/tests/prop_threading.rs` is the property test above.
 
 `crates/mrv-mailbox/src/threading/stats_tests.rs` threads a batch with late
 parents, a merge and a missing root, refreshes the touched threads, and checks

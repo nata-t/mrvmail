@@ -295,10 +295,10 @@ lookup order. Ingest in any order gives the same threads.
   batch and recompute `message_count`, `unread_count`, `last_date`,
   `root_message_id` and `subject_key` once per batch. **Check:** counts match a
   full recount in a test.
-- [ ] **4.5.5 Prove order independence.** `crates/mrv-mailbox/tests/prop_threading.rs`
+- [x] **4.5.5 Prove order independence.** `crates/mrv-mailbox/tests/prop_threading.rs`
   (proptest) generates reply trees with missing messages, ingests them in random
   orders, and asserts the thread partition and parent map equal batch JWZ on the
-  same set. **Check:** `cargo nextest run -p mrv-mailbox prop_threading`.
+  same set (1,000 cases; some replies with trimmed `References`, where only the grouping is compared). **Check:** `cargo nextest run -p mrv-mailbox prop_threading`.
 - [ ] **4.5.6 Wire threading in.** Replace `TODO(phase-4.5.6)` in ingest. Add
   `mrv threads rebuild --account <id>`, which reruns batch JWZ after a
   preference change. **Check:** `crates/mrv-mailbox/tests/ingest_threads.rs`

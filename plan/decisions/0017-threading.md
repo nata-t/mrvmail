@@ -45,7 +45,10 @@ Option 3.
   transaction in `ThreadNewHdr`'s order, and merges threads when a message
   joins two.
 - `crates/mrv-mailbox/tests/prop_threading.rs` asserts that incremental
-  threading in random orders equals batch JWZ on the same messages.
+  threading in random orders equals batch JWZ on the same messages, over
+  1,000 generated reply forests with missing messages. Incremental threading
+  merges every thread a message connects (Thunderbird stops at the first), so
+  the grouping can't depend on order.
 - `mrv threads rebuild --account <id>` reruns batch JWZ after a preference
   change.
 
@@ -56,3 +59,12 @@ Option 3.
   subject match; turning it on applies to new mail and to a rebuild.
 - Revisit if the property test ever needs to exclude a case: that would mean
   the two implementations disagree on purpose, which must be written down here.
+- Two cases are excluded, both written in the test:
+  - **Subject grouping** (strict threading off) depends on arrival order, as in
+    Thunderbird: a `Re:` reply that arrives before its original finds no
+    thread with its subject, and the original has no `Re:` to look one up.
+  - **Parents under trimmed `References`.** Thread grouping still matches.
+    But batch JWZ learns a missing message's parent from other messages'
+    chains, while a message threaded on arrival only has its own references.
+    So with trimmed chains, a reply may get no parent incrementally where
+    batch would give it a grandparent.
