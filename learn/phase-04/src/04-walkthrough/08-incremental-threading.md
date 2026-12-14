@@ -104,6 +104,30 @@ thread merging. Both were caught. The second only showed up once trimmed
 chains were added, because with full chains every reply shares its root's ID
 and no message ever links two separate threads.
 
+## Wired into ingest
+
+Each chunk loads the threading settings once, then threads every message right
+after writing its row, and refreshes the threads it touched at the end:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/ingest/commit.rs:commit_chunk}}
+```
+
+## Rebuilding
+
+Changing a threading setting (turning strict threading off, say) only affects
+mail threaded afterwards. `mrv threads rebuild --account <id>` re-threads an
+existing account from scratch with batch JWZ, in one transaction, so either
+every thread is replaced or none is:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/threading/rebuild.rs:rebuild_threads}}
+```
+
+On a real Thunderbird IMAP cache of 361 messages, threading during import gave
+67 threads, 31 of them conversations of two or more, the largest 41 messages.
+A full rebuild produced exactly the same grouping.
+
 ## How it's tested
 
 `crates/mrv-mailbox/src/threading/incremental/incremental_tests.rs` has one
@@ -122,6 +146,13 @@ test per step:
 - **Duplicate IDs:** a second copy of a Message-ID neither connects nor adopts.
 
 `crates/mrv-mailbox/tests/prop_threading.rs` is the property test above.
+
+`crates/mrv-mailbox/tests/ingest_threads.rs` imports the threads fixture
+(`mrv-testkit/fixtures/threads/`: fifteen messages in six conversations, replies
+filed before their originals). It covers a missing root, siblings under a
+missing parent, an `In-Reply-To`-only reply, a trimmed chain, two lookalike
+subjects and a three-way merge. It checks the thread count and grouping in the
+manifest, then rebuilds and checks again.
 
 `crates/mrv-mailbox/src/threading/stats_tests.rs` threads a batch with late
 parents, a merge and a missing root, refreshes the touched threads, and checks

@@ -39,6 +39,11 @@ enum Command {
         #[arg(long, value_enum)]
         kind: commands::import::Kind,
     },
+    /// Work with conversation threads
+    Threads {
+        #[command(subcommand)]
+        command: commands::threads::ThreadsCommand,
+    },
 }
 
 #[tokio::main]
@@ -48,6 +53,7 @@ async fn main() -> anyhow::Result<()> {
     match cli.command {
         Command::Info { json } => commands::info::run(config, json).await,
         Command::Import { path, kind } => commands::import::run(config, path, kind).await,
+        Command::Threads { command } => commands::threads::run(config, command).await,
     }
 }
 

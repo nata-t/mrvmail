@@ -63,3 +63,27 @@ fn a_missing_path_fails_with_a_message() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("could not read the mailbox"));
 }
+
+#[test]
+fn threads_rebuild_reports_threads_and_messages() {
+    let dir = tempfile::tempdir().unwrap();
+    let mbox = dir.path().join("Archive");
+    write_mbox(&mbox, 5);
+    let data = dir.path().join("data");
+    mrv_import(&data, &mbox);
+    let output = Command::new(env!("CARGO_BIN_EXE_mrv"))
+        .arg("--data-dir")
+        .arg(&data)
+        .args(["threads", "rebuild", "--account", "1"])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        "rebuilt 5 threads from 5 messages\n"
+    );
+}

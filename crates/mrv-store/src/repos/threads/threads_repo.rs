@@ -67,22 +67,6 @@ pub fn update_thread_stats(conn: &Connection, thread_id: ThreadId) -> Result<(),
 }
 // ANCHOR_END: update_thread_stats
 
-/// Sets a thread's root message, the first message of the conversation we
-/// have (`None` while the root is a placeholder).
-///
-/// # Errors
-///
-/// [`StoreError::Sqlite`] if the update fails.
-pub fn set_thread_root(
-    conn: &Connection,
-    thread_id: ThreadId,
-    root: Option<MessageId>,
-) -> Result<(), StoreError> {
-    conn.prepare_cached("UPDATE threads SET root_message_id = ?2 WHERE id = ?1")?
-        .execute(params![thread_id.0, root.map(|m| m.0)])?;
-    Ok(())
-}
-
 /// Deletes a thread that no message points at any more, for example after
 /// its messages were merged into another thread. Returns whether it existed.
 ///

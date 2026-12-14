@@ -143,7 +143,14 @@ async fn rows_counts_tags_and_references_land() {
         .await,
         3
     );
-    assert_eq!(count(&f, "SELECT count(*) FROM threads t JOIN messages m ON m.id = t.root_message_id WHERE t.message_count = 1").await, 3);
+    // Message 2 references message 1, so they share a thread rooted at 1.
+    assert_eq!(count(&f, "SELECT count(*) FROM threads").await, 2);
+    let pair = "SELECT count(*) FROM threads t JOIN messages m ON m.id = t.root_message_id
+                WHERE t.message_count = 2 AND m.rfc_message_id = 'm1@example.invalid'";
+    assert_eq!(count(&f, pair).await, 1);
+    let parent = "SELECT count(*) FROM messages c JOIN messages p ON p.id = c.thread_parent_id
+                  WHERE c.rfc_message_id = 'm2@example.invalid' AND p.rfc_message_id = 'm1@example.invalid'";
+    assert_eq!(count(&f, parent).await, 1);
 }
 
 #[tokio::test]

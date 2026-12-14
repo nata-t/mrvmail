@@ -23,8 +23,6 @@ pub use repos::messages::{
 };
 pub use repos::settings::{SettingScope, delete_setting, get_setting, set_setting};
 pub use repos::tags::{default_tag_label, ensure_tag, tag_message};
-pub use repos::threads::{
-    NewThread, delete_thread, insert_thread, set_thread_root, update_thread_stats,
-};
+pub use repos::threads::{NewThread, delete_thread, insert_thread, update_thread_stats};
 pub use store::{BLOBS_DIR, Store};
 pub use writer::{WriterHandle, spawn_writer};

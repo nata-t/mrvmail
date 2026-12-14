@@ -6,7 +6,7 @@ use mrv_store::{
 };
 use mrv_types::{AccountId, FolderFlags, FolderId};
 
-use crate::{MailboxError, MailboxEvents, ThreadingPrefs};
+use crate::{MailboxError, MailboxEvents, RebuildReport, ThreadingPrefs, rebuild_threads};
 
 /// The account every import goes into, as Thunderbird names it.
 pub const LOCAL_FOLDERS: &str = "Local Folders";
@@ -57,6 +57,20 @@ impl MailboxService {
     /// [`MailboxError::Store`] if the settings can't be read.
     pub async fn threading_prefs(&self) -> Result<ThreadingPrefs, MailboxError> {
         Ok(self.store.readers().read(ThreadingPrefs::load).await?)
+    }
+
+    /// Re-threads every message of `account` from scratch with the current
+    /// threading settings (`mrv threads rebuild`).
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::Store`] if the database can't be read or written.
+    pub async fn rebuild_threads(&self, account: AccountId) -> Result<RebuildReport, MailboxError> {
+        let report = self
+            .writer()
+            .write(move |tx| rebuild_threads(tx, account, &ThreadingPrefs::load(tx)?))
+            .await?;
+        Ok(report)
     }
 
     // ANCHOR: ensure_local_account

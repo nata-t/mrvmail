@@ -299,7 +299,7 @@ lookup order. Ingest in any order gives the same threads.
   (proptest) generates reply trees with missing messages, ingests them in random
   orders, and asserts the thread partition and parent map equal batch JWZ on the
   same set (1,000 cases; some replies with trimmed `References`, where only the grouping is compared). **Check:** `cargo nextest run -p mrv-mailbox prop_threading`.
-- [ ] **4.5.6 Wire threading in.** Replace `TODO(phase-4.5.6)` in ingest. Add
+- [x] **4.5.6 Wire threading in.** Replace `TODO(phase-4.5.6)` in ingest. Add
   `mrv threads rebuild --account <id>`, which reruns batch JWZ after a
   preference change. **Check:** `crates/mrv-mailbox/tests/ingest_threads.rs`
   imports the threads fixture and gets the thread count in its manifest.
