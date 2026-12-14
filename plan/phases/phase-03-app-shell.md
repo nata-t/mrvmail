@@ -191,7 +191,7 @@ resizable panes whose sizes survive restarts.
 **Outcome:** The sidebar lists demo accounts and folders in Thunderbird's
 order, with counts, selection and keyboard navigation.
 
-- [ ] **3.3.1 Create `features/sidebar/`.** `sidebar.tsx` stacks one
+- [x] **3.3.1 Create `features/sidebar/`.** `sidebar.tsx` stacks one
   `sidebar-section/` per account. Collapsed sections are saved in
   `ui.sidebar.collapsed`. **Check:** a test collapses a section and remounts.
   **Design refs:** `sidebar`, `sidebar-section`.
