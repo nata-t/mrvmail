@@ -125,7 +125,7 @@ connections; repositories exist per domain.
   - `read_pool/collation.rs` registers the `locale` collation on every connection: NFC, then case-folded comparison. Panorama uses ICU (`COLLATE locale`); revisit in 31.4.
 
   **Check:** WAL lets reads proceed during a long write (test).
-- [ ] **4.1.4 Add flag types and the account and folder repositories.**
+- [x] **4.1.4 Add flag types and the account and folder repositories.**
   - `crates/mrv-types/src/flags/message_flags.rs` and `folder_flags.rs`: `bitflags` with the values from the two `.idl` files, plus `MessageFlags::RUNTIME_ONLY`.
   - `crates/mrv-store/src/repos/accounts/`: `insert_account`, `find_local_account`.
   - `repos/folders/`: `insert_folder`, `folder_tree(account_id)`, `set_folder_counts`.

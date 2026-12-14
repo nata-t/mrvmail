@@ -1,0 +1,55 @@
+use mrv_types::{AccountId, FolderFlags, FolderId};
+use rusqlite::{Connection, params};
+
+use crate::StoreError;
+
+/// The fields needed to create a folder.
+#[derive(Debug, Clone)]
+pub struct NewFolder<'a> {
+    pub account_id: AccountId,
+    /// `None` for a folder at the top of the account.
+    pub parent_id: Option<FolderId>,
+    pub name: &'a str,
+    pub flags: FolderFlags,
+    /// Lower sorts first; `None` sorts after every numbered folder, by name.
+    pub sort_order: Option<i64>,
+}
+
+/// Creates a folder and returns its ID.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the insert fails, including when the parent
+/// already has a child with this name.
+pub fn insert_folder(conn: &Connection, folder: &NewFolder<'_>) -> Result<FolderId, StoreError> {
+    conn.execute(
+        "INSERT INTO folders (account_id, parent_id, name, flags, sort_order)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            folder.account_id.0,
+            folder.parent_id.map(|id| id.0),
+            folder.name,
+            folder.flags.bits(),
+            folder.sort_order
+        ],
+    )?;
+    Ok(FolderId(conn.last_insert_rowid()))
+}
+
+/// Stores a folder's message and unread counts, as the sidebar shows them.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the update fails.
+pub fn set_folder_counts(
+    conn: &Connection,
+    folder_id: FolderId,
+    total: u32,
+    unread: u32,
+) -> Result<(), StoreError> {
+    conn.execute(
+        "UPDATE folders SET total_count = ?2, unread_count = ?3 WHERE id = ?1",
+        params![folder_id.0, total, unread],
+    )?;
+    Ok(())
+}
