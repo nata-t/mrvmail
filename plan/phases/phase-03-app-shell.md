@@ -386,7 +386,7 @@ sheet read the same registry.
 **Outcome:** A settings tab with the `settings-modal` layout and empty pages.
 The Appearance page saves theme, density and font scale.
 
-- [ ] **3.7.1 Create `features/settings/`.**
+- [x] **3.7.1 Create `features/settings/`.**
   - `settings-pages.ts` lists the pages: General, Appearance, Reading, Composing, Notifications, Privacy, Accounts, Shortcuts, About.
   - `settings.tsx` has the page list on the left and the page on the right. Each empty page shows an `empty-state` naming the step that fills it (28.3, or 6.7 for Accounts).
   - The `settings` tab type persists `{ pageId }`. `openSettings(pageId?)` opens or focuses it.

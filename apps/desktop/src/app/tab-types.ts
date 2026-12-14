@@ -2,13 +2,13 @@ import { composeTabType } from "@/features/composer";
 import { designPreviewTabType } from "@/features/design-preview";
 import { messageTabType } from "@/features/reader";
 import { searchTabType } from "@/features/search";
+import { settingsTabType } from "@/features/settings";
 import { tabRegistry, type FirstTab, type TabRegistry } from "@/features/tabs";
 import { firstMailTab, mailTabType } from "@/features/three-pane";
 
 // ANCHOR: register_tab_types
 /**
- * Every tab type the app knows. The settings tab joins in 3.7.1; the design
- * preview only in dev builds.
+ * Every tab type the app knows; the design preview only in dev builds.
  */
 export function registerAppTabTypes(
   registry: TabRegistry = tabRegistry,
@@ -18,6 +18,7 @@ export function registerAppTabTypes(
   registry.register(messageTabType);
   registry.register(composeTabType);
   registry.register(searchTabType);
+  registry.register(settingsTabType);
   if (dev) registry.register(designPreviewTabType);
 }
 // ANCHOR_END: register_tab_types

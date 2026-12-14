@@ -1,7 +1,5 @@
 // design-ref: command-palette | command-palette__open__dark__01 (groups with muted headings, icon + label + faint shortcut items, footer hints), command.tsx and palette-demo.tsx (2.4.4); kbd-hint; U1 Notion Icons per group
-import { useFolderTree } from "@/features/folder-tree";
-import { tabRegistry, useTabsStore } from "@/features/tabs";
-import { mailTabType } from "@/features/three-pane";
+import { useTabsStore } from "@/features/tabs";
 import {
   CommandDialog,
   CommandEmpty,
@@ -23,8 +21,8 @@ import {
 } from "@/shared/keyboard";
 
 import { usePaletteStore } from "./command-palette.store";
-import { goToFolder } from "./go-to-folder.logic";
-import { byGroup, folderItems, groupIcon } from "./palette-items.logic";
+import { FolderGroup, SettingsGroup, TabsGroup, type Choose } from "./palette-groups";
+import { byGroup, groupIcon } from "./palette-items.logic";
 
 function activeContext(): CommandContext {
   const { tabs, activeId } = useTabsStore.getState();
@@ -34,14 +32,12 @@ function activeContext(): CommandContext {
 
 // ANCHOR: command_palette
 /**
- * Ctrl+K. Every enabled command with its keys, every folder, every open tab.
- * Choosing closes the palette first, so focus is back where it was when the
- * command runs.
+ * Ctrl+K. Every enabled command with its keys, every folder, every settings
+ * page and every open tab. Choosing closes the palette first, so focus is
+ * back where it was when the command runs.
  */
 export function CommandPalette() {
   const { open, setOpen, returnFocusTo } = usePaletteStore();
-  const { tabs, switchTo } = useTabsStore();
-  const folders = useFolderTree();
   const context = activeContext();
   const commands = commandRegistry
     .all()
@@ -51,7 +47,7 @@ export function CommandPalette() {
         command.inPalette !== false &&
         command.isEnabled?.(context) !== false,
     );
-  const choose = (action: () => void) => {
+  const choose: Choose = (action) => {
     setOpen(false);
     action();
   };
@@ -74,47 +70,17 @@ export function CommandPalette() {
                 key={command.id}
                 command={command}
                 onChoose={() => {
-                  choose(() => commandRegistry.run(command.id, context));
+                  choose(() => {
+                    commandRegistry.run(command.id, context);
+                  });
                 }}
               />
             ))}
           </CommandGroup>
         ))}
-        <CommandGroup heading="Go to folder">
-          {folderItems(folders.data ?? []).map(({ folder, label }) => (
-            <CommandItem
-              key={folder.id}
-              value={`folder ${label}`}
-              onSelect={() => {
-                choose(() => {
-                  goToFolder(useTabsStore.getState(), mailTabType.type, folder);
-                });
-              }}
-            >
-              <Icon name="folder" size="sm" />
-              {label}
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandGroup heading="Open tabs">
-          {tabs.map((tab) => {
-            const def = tabRegistry.get(tab.type);
-            return (
-              <CommandItem
-                key={tab.id}
-                value={`tab ${tab.id} ${def?.title(tab.state) ?? ""}`}
-                onSelect={() => {
-                  choose(() => {
-                    switchTo(tab.id);
-                  });
-                }}
-              >
-                <Icon name={def?.icon ?? "file"} size="sm" />
-                {def?.title(tab.state) ?? tab.type}
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
+        <FolderGroup choose={choose} />
+        <SettingsGroup choose={choose} />
+        <TabsGroup choose={choose} />
       </CommandList>
       <CommandFooter>
         <span>↑↓ Select</span>

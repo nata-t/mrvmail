@@ -6,6 +6,7 @@ import { registerComposeCommands } from "@/features/composer";
 import { designPreviewTabType } from "@/features/design-preview";
 import { registerListCommands } from "@/features/message-list";
 import { registerSearchCommands } from "@/features/search";
+import { registerSettingsCommands } from "@/features/settings";
 import { registerShortcutsSheetCommands } from "@/features/shortcuts-sheet";
 import { registerTabCommands, useTabsStore } from "@/features/tabs";
 import { registerLayoutCommands } from "@/features/three-pane";
@@ -16,7 +17,7 @@ import { commandRegistry, createHandlerSlot, type CommandRegistry } from "@/shar
 const themeToggle = createHandlerSlot<() => void>();
 
 // ANCHOR: register_commands
-/** Every command the app has. Settings join in 3.7.1. */
+/** Every command the app has. */
 export function registerAppCommands(
   commands: CommandRegistry = commandRegistry,
   dev = import.meta.env.DEV,
@@ -28,6 +29,7 @@ export function registerAppCommands(
   registerComposeCommands(commands);
   registerSearchCommands(commands);
   registerShortcutsSheetCommands(commands);
+  registerSettingsCommands(commands);
   commands.register({
     id: "theme.toggle",
     title: "Toggle theme",

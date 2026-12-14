@@ -1320,6 +1320,7 @@ Accepted differences:
 - The 2.4.3 dialog and side panel and the 2.4.6 tabs are its building blocks; the layout itself is checked when settings are built (Phase 3).
 
 Missing states: all (`missing-reference`)
+- Settings tab (3.7.1, `features/settings/`): a tab, not a modal. The page list is the sidebar (`--sidebar-width`, `--sidebar` fill, 1px `--border-subtle` edge, rows as `sidebar-item`: 30 tall, 20px Notion icon 12 from a 14px / 542 label, selected `--surface-selected-nav`); the page is a Notion document (U5): column `--document-width` 640 (Figma Page 2), top padding 80, title `text-2xl` bold, then the page's rows. Pages filled later show the empty state with "first-run" and the phase that fills them. All derived (`missing-reference`).
 
 ## settings-row
 

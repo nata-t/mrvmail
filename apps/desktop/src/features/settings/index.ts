@@ -1,0 +1,5 @@
+export { openSettings } from "./open-settings";
+export { SETTINGS_PAGES, type SettingsPage, type SettingsPageId } from "./settings-pages";
+export { registerSettingsCommands } from "./settings.commands";
+export { settingsTabType, type SettingsTabState } from "./settings-tab.definition";
+export { SettingsView, type SettingsViewProps } from "./settings";
