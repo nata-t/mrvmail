@@ -8,12 +8,22 @@ if (!root) {
   throw new Error("index.html has no #root element");
 }
 
-// The saved theme is read before the first render, so the window never
-// flashes the default theme (3.7.3).
-void boot().then((booted) => {
-  createRoot(root).render(
-    <StrictMode>
-      <App boot={booted} />
-    </StrictMode>,
-  );
-});
+// Dev builds only: `?perf=list` shows B4's measuring page instead of the app
+// (4.8.1). Production builds drop this branch and its import.
+const perfPage = import.meta.env.DEV && new URLSearchParams(location.search).get("perf") === "list";
+
+if (perfPage) {
+  void import("@/features/message-list").then(({ PerfListPage }) => {
+    createRoot(root).render(<PerfListPage />);
+  });
+} else {
+  // The saved theme is read before the first render, so the window never
+  // flashes the default theme (3.7.3).
+  void boot().then((booted) => {
+    createRoot(root).render(
+      <StrictMode>
+        <App boot={booted} />
+      </StrictMode>,
+    );
+  });
+}

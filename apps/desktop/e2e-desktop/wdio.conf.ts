@@ -1,0 +1,69 @@
+// The real Tauri app under WebdriverIO, through tauri-driver and WebKitGTK's
+// WebKitWebDriver (05-testing-strategy). Playwright can't drive a Tauri window.
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const desktop = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(desktop, "../..");
+/** A debug build loads the page from Vite at `devUrl`, so `?perf=list` exists. */
+const application = path.join(root, "target/debug/mrvmail-desktop");
+const DEV_URL = "http://localhost:1420";
+
+let vite: ChildProcess | undefined;
+let tauriDriver: ChildProcess | undefined;
+let dataDir: string | undefined;
+
+async function waitForVite(): Promise<void> {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    try {
+      if ((await fetch(DEV_URL)).ok) return;
+    } catch {
+      // Not listening yet.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`Vite didn't start at ${DEV_URL}`);
+}
+
+export const config: WebdriverIO.Config = {
+  runner: "local",
+  specs: ["./perf/**/*.perf.ts"],
+  maxInstances: 1,
+  hostname: "127.0.0.1",
+  port: 4444,
+  capabilities: [{ "tauri:options": { application } } as WebdriverIO.Capabilities],
+  logLevel: "warn",
+  reporters: ["spec"],
+  framework: "mocha",
+  mochaOpts: { ui: "bdd", timeout: 120_000 },
+
+  // Build the app, start Vite, and give the core a throwaway data folder.
+  onPrepare: async () => {
+    const build = spawnSync("cargo", ["build", "-p", "mrvmail-desktop"], {
+      cwd: root,
+      stdio: "inherit",
+    });
+    if (build.status !== 0) throw new Error("cargo build failed");
+    dataDir = mkdtempSync(path.join(os.tmpdir(), "mrv-e2e-desktop-"));
+    process.env.MRV_DATA_DIR = dataDir;
+    vite = spawn("pnpm", ["exec", "vite", "--port", "1420", "--strictPort"], {
+      cwd: desktop,
+      stdio: "ignore",
+    });
+    await waitForVite();
+  },
+  beforeSession: () => {
+    tauriDriver = spawn(path.join(os.homedir(), ".cargo/bin/tauri-driver"), [], {
+      stdio: [null, process.stdout, process.stderr],
+    });
+  },
+  afterSession: () => {
+    tauriDriver?.kill();
+  },
+  onComplete: () => {
+    vite?.kill();
+    if (dataDir) rmSync(dataDir, { recursive: true, force: true });
+  },
+};

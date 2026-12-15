@@ -129,7 +129,7 @@ export default tseslint.config(
   },
   {
     // Test files may run to 300 lines, and a describe() block is one long function.
-    files: ["**/*.test.ts", "**/*.test.tsx"],
+    files: ["**/*.test.ts", "**/*.test.tsx", "e2e-desktop/**/*.ts"],
     rules: {
       "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
       "max-lines-per-function": "off",

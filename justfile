@@ -44,6 +44,11 @@ e2e:
     pnpm -C apps/desktop e2e --project=chromium
     just e2e-visual
 
+# The real Tauri app under WebdriverIO (tauri-driver + WebKitWebDriver); B4's scroll measurement.
+# Needs `cargo install tauri-driver` and `sudo apt install webkit2gtk-driver`.
+e2e-desktop:
+    pnpm -C apps/desktop e2e-desktop
+
 # ANCHOR: e2e_visual
 # Run the visual baselines in Playwright's image, so every machine renders the same pixels (`just e2e-visual --update-snapshots` rewrites them)
 e2e-visual *args:

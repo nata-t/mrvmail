@@ -1,0 +1,36 @@
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useLayoutEffect, useState, type RefObject } from "react";
+
+/** Rows rendered beyond each edge of the viewport. */
+export const OVERSCAN = 10;
+/** Until the CSS has been read: the comfortable `--row-height`. */
+const FALLBACK_ROW_HEIGHT = 40;
+
+/** `--row-height` as the element sees it (density changes it), in px. */
+export function readRowHeight(element: Element | null): number {
+  if (!element) return FALLBACK_ROW_HEIGHT;
+  const value = parseFloat(getComputedStyle(element).getPropertyValue("--row-height"));
+  return Number.isFinite(value) && value > 0 ? value : FALLBACK_ROW_HEIGHT;
+}
+
+// ANCHOR: use_virtual_rows
+/**
+ * Only the rows near the viewport exist in the DOM. Every row has the same
+ * height (`--row-height`), so positions are arithmetic and nothing is measured.
+ */
+export function useVirtualRows(count: number, scrollRef: RefObject<HTMLElement | null>) {
+  const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
+  useLayoutEffect(() => {
+    setRowHeight(readRowHeight(scrollRef.current));
+  }, [scrollRef]);
+  // The virtualizer is a mutable object that re-renders this hook itself, so
+  // the React Compiler leaving it unmemoized is what it needs.
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual, by design
+  return useVirtualizer({
+    count,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => rowHeight,
+    overscan: OVERSCAN,
+  });
+}
+// ANCHOR_END: use_virtual_rows

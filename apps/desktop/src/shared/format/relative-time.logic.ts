@@ -5,14 +5,33 @@ export interface TimeFormat {
   timeZone?: string | undefined;
 }
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+// ANCHOR: cached_formatter
+/**
+ * One `Intl.DateTimeFormat` per locale and options, made once. Creating one
+ * costs about 0.1 ms, and a scrolling list formats hundreds of dates a second
+ * (B4, 4.8.1).
+ */
+function formatter(locale: string | undefined, options: Intl.DateTimeFormatOptions) {
+  const key = JSON.stringify([locale ?? "", options]);
+  let cached = formatters.get(key);
+  if (!cached) {
+    cached = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, cached);
+  }
+  return cached;
+}
+// ANCHOR_END: cached_formatter
+
 function dayOf(epochMs: number, format: TimeFormat): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const options: Intl.DateTimeFormatOptions = {
     timeZone: format.timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  });
-  return parts.format(epochMs);
+  };
+  return formatter("en-CA", options).format(epochMs);
 }
 
 function yearOf(epochMs: number, format: TimeFormat): string {
@@ -27,24 +46,18 @@ function yearOf(epochMs: number, format: TimeFormat): string {
 export function relativeTime(epochMs: number, nowMs: number, format: TimeFormat = {}): string {
   const { locale, timeZone } = format;
   if (dayOf(epochMs, format) === dayOf(nowMs, format)) {
-    return new Intl.DateTimeFormat(locale, { timeZone, hour: "numeric", minute: "2-digit" }).format(
-      epochMs,
-    );
+    return formatter(locale, { timeZone, hour: "numeric", minute: "2-digit" }).format(epochMs);
   }
   const thisYear = yearOf(epochMs, format) === yearOf(nowMs, format);
   const date: Intl.DateTimeFormatOptions = thisYear
     ? { timeZone, month: "short", day: "numeric" }
     : { timeZone, month: "short", day: "numeric", year: "numeric" };
-  return new Intl.DateTimeFormat(locale, date).format(epochMs);
+  return formatter(locale, date).format(epochMs);
 }
 // ANCHOR_END: relative_time
 
 /** The full date and time, for a tooltip or a screen reader. */
 export function fullTime(epochMs: number, format: TimeFormat = {}): string {
   const { locale, timeZone } = format;
-  return new Intl.DateTimeFormat(locale, {
-    timeZone,
-    dateStyle: "full",
-    timeStyle: "short",
-  }).format(epochMs);
+  return formatter(locale, { timeZone, dateStyle: "full", timeStyle: "short" }).format(epochMs);
 }
