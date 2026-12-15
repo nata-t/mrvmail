@@ -1,16 +1,83 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
 
-import { useTransport, type ViewHandle } from "@/shared/core-client";
+import { useTransport, type ViewHandle, type ViewRow, type ViewWindow } from "@/shared/core-client";
 
-import { messageListKeys, WINDOW_SIZE } from "./message-list.queries";
+import { messageListKeys } from "./message-list.queries";
+import { locate, PAGE_SIZE, pagesFor, type RowRange } from "./virtual/virtual-rows.logic";
 
-/** The first window of rows of an open view. */
-// TODO(phase-4.8.3): virtualize and fetch further windows as the list scrolls.
-export function useMessageWindow(handle: ViewHandle | null) {
+/** A loaded row and its position in the view. */
+export interface IndexedRow {
+  index: number;
+  row: ViewRow;
+}
+
+/** The rows the list can draw now, and what it needs to ask for more. */
+export interface MessagePages {
+  /** Rows in the view (`view_count`); undefined until it arrives. */
+  total: number | undefined;
+  /** Row `index`, or undefined while its page loads. */
+  rowAt: (index: number) => ViewRow | undefined;
+  /** Every loaded row in order, for keyboard selection. */
+  loaded: readonly IndexedRow[];
+  error: Error | null;
+  refetch: () => void;
+  /** The list reports which rows are on screen; their pages are fetched. */
+  setRange: (range: RowRange) => void;
+}
+
+function combinePages(pages: readonly number[]) {
+  return (results: UseQueryResult<ViewWindow>[]) => {
+    const byPage = new Map<number, ViewRow[]>();
+    results.forEach((result, i) => {
+      const page = pages[i];
+      if (page !== undefined && result.data) byPage.set(page, result.data.rows);
+    });
+    const loaded = [...byPage].flatMap(([page, rows]) =>
+      rows.map((row, slot) => ({ index: page * PAGE_SIZE + slot, row })),
+    );
+    return { byPage, loaded, error: results.find((r) => r.error)?.error ?? null };
+  };
+}
+
+// ANCHOR: use_message_window
+/**
+ * The view's size from `view_count`, and its rows in pages of 100: one query
+ * per page the visible rows need, plus the next as a buffer. Pages arrive
+ * independently; a row whose page is still loading draws as a skeleton.
+ */
+export function useMessageWindow(handle: ViewHandle | null): MessagePages {
   const transport = useTransport();
-  return useQuery({
-    queryKey: messageListKeys.window(handle ?? -1, 0),
-    queryFn: () => transport.viewWindow(handle ?? -1, 0, WINDOW_SIZE),
+  const view = handle ?? -1;
+  const [range, setRange] = useState<RowRange>({ start: 0, end: PAGE_SIZE - 1 });
+  const count = useQuery({
+    queryKey: messageListKeys.count(view),
+    queryFn: () => transport.viewCount(view),
     enabled: handle !== null,
   });
+  const total = count.data ?? 0;
+  const pageKey = pagesFor(range, total).join();
+  // `pages` keeps its identity while the same pages are needed, so `combine` does too.
+  const pages = useMemo(() => (pageKey === "" ? [] : pageKey.split(",").map(Number)), [pageKey]);
+  const combine = useMemo(() => combinePages(pages), [pages]);
+  const { byPage, loaded, error } = useQueries({
+    queries: pages.map((page) => ({
+      queryKey: messageListKeys.window(view, page),
+      queryFn: () => transport.viewWindow(view, page * PAGE_SIZE, PAGE_SIZE),
+      enabled: handle !== null,
+    })),
+    combine,
+  });
+  const rowAt = useCallback(
+    (index: number) => {
+      const { page, slot } = locate(index);
+      return byPage.get(page)?.[slot];
+    },
+    [byPage],
+  );
+  const refetch = () => {
+    void count.refetch();
+  };
+  return { total: count.data, rowAt, loaded, error: count.error ?? error, refetch, setRange };
 }
+// ANCHOR_END: use_message_window

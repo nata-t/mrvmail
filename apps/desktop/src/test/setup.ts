@@ -42,3 +42,18 @@ if (typeof globalThis.ResizeObserver !== "function") {
   }
   globalThis.ResizeObserver = NoopResizeObserver;
 }
+
+// jsdom lays nothing out, so every element is 0×0 and a virtual list would
+// show no rows. The virtual list's scroller gets a window-sized box instead
+// (TanStack Virtual reads clientWidth and clientHeight); other elements keep 0.
+const VIRTUAL_BOX = { clientWidth: 1024, clientHeight: 960 } as const;
+for (const [name, size] of Object.entries(VIRTUAL_BOX)) {
+  const jsdom = Object.getOwnPropertyDescriptor(Element.prototype, name);
+  Object.defineProperty(HTMLElement.prototype, name, {
+    configurable: true,
+    get(this: HTMLElement) {
+      if (this.hasAttribute("data-virtual-list")) return size;
+      return (jsdom?.get?.call(this) as number | undefined) ?? 0;
+    },
+  });
+}

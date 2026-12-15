@@ -34,17 +34,27 @@ export function ListSkeleton({
       className={cn("flex flex-col", className)}
     >
       {Array.from({ length: rows }, (_, i) => (
-        <div
-          key={i}
-          data-slot="list-skeleton-row"
-          className="flex h-(--row-height) items-center gap-3 px-4"
-        >
-          <span className="size-4 shrink-0" />
-          <Skeleton className="h-3 w-32 shrink-0" />
-          <Skeleton className={cn("h-3", subjectWidths[i % subjectWidths.length])} />
-          <Skeleton className="ml-auto h-3 w-10 shrink-0" />
-        </div>
+        <MessageSkeletonRow key={i} index={i} />
       ))}
+    </div>
+  );
+}
+
+/**
+ * One placeholder message row. The virtual list draws these for rows whose
+ * page hasn't arrived yet; `index` varies the subject width.
+ */
+export function MessageSkeletonRow({ index }: { index: number }) {
+  return (
+    <div
+      data-slot="list-skeleton-row"
+      aria-hidden
+      className="flex h-(--row-height) items-center gap-3 px-4"
+    >
+      <span className="size-4 shrink-0" />
+      <Skeleton className="h-3 w-32 shrink-0" />
+      <Skeleton className={cn("h-3", subjectWidths[index % subjectWidths.length])} />
+      <Skeleton className="ml-auto h-3 w-10 shrink-0" />
     </div>
   );
 }

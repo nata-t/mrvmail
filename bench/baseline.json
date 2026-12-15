@@ -3,20 +3,24 @@
     "budget": "60 fps, no frame > 32 ms",
     "source": "?perf=list: 200,000 synthetic rows, production React build, WebKitGTK",
     "measured": "2026-12-15",
-    "commit": "f4c4013",
+    "commit": "5daf088",
     "scroll": {
       "ms": 10000,
       "px_per_frame": 120,
       "runs": 3
     },
+    "power": {
+      "on_ac": true,
+      "profile": "performance"
+    },
     "median": {
       "frames": 600,
       "slowFrames": 0,
       "avgFps": 60,
-      "worstMs": 23,
+      "worstMs": 18,
       "frame_gaps": {
-        "<=17ms": 595,
-        "17-25ms": 5,
+        "<=17ms": 598,
+        "17-25ms": 2,
         "25-32ms": 0,
         ">32ms": 0
       },
@@ -29,8 +33,8 @@
         "avgFps": 60,
         "worstMs": 23,
         "frame_gaps": {
-          "<=17ms": 552,
-          "17-25ms": 48,
+          "<=17ms": 596,
+          "17-25ms": 4,
           "25-32ms": 0,
           ">32ms": 0
         },
@@ -40,10 +44,10 @@
         "frames": 600,
         "slowFrames": 0,
         "avgFps": 60,
-        "worstMs": 23,
+        "worstMs": 18,
         "frame_gaps": {
-          "<=17ms": 595,
-          "17-25ms": 5,
+          "<=17ms": 598,
+          "17-25ms": 2,
           "25-32ms": 0,
           ">32ms": 0
         },
@@ -53,10 +57,10 @@
         "frames": 600,
         "slowFrames": 0,
         "avgFps": 60,
-        "worstMs": 19,
+        "worstMs": 24,
         "frame_gaps": {
-          "<=17ms": 597,
-          "17-25ms": 3,
+          "<=17ms": 596,
+          "17-25ms": 4,
           "25-32ms": 0,
           ">32ms": 0
         },
@@ -67,12 +71,8 @@
       "frames": 179,
       "slowFrames": 0,
       "avgFps": 60,
-      "worstMs": 18
+      "worstMs": 17
     },
-    "met": true,
-    "power": {
-      "on_ac": true,
-      "profile": "performance"
-    }
+    "met": true
   }
 }

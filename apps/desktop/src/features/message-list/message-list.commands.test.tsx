@@ -6,7 +6,7 @@ import { MessageFlag, type MessageRow, type ViewRow } from "@/shared/core-client
 import { createCommandRegistry } from "@/shared/keyboard";
 
 import { registerListCommands } from "./message-list.commands";
-import { MessageRows, type MessageOpener } from "./message-rows";
+import { fromRows, MessageRows, type MessageOpener } from "./message-rows";
 
 function message(id: number, unread: boolean): MessageRow {
   const base = { id, thread_id: id, date: 0, sender: null, sender_name: `Sender ${String(id)}` };
@@ -34,7 +34,7 @@ function setup(active: boolean, onOpen: MessageOpener = vi.fn()) {
     const [selected, setSelected] = useState<number | null>(1);
     return (
       <MessageRows
-        rows={rows}
+        {...fromRows(rows)}
         selectedId={selected}
         onSelect={(picked) => {
           setSelected(picked.id);

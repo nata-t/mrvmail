@@ -416,7 +416,7 @@ measured before any other UI work.
   `virtual-rows.logic.ts`: `pagesFor(range, pageSize = 100)`, plus the next page
   as a buffer (the tolerance buffer in `tree-view.mjs`). **Check:** logic tests.
   **Design refs:** `inbox-list`.
-- [ ] **4.8.3 Fetch windows by page.** `use-message-window.ts` runs one query
+- [x] **4.8.3 Fetch windows by page.** `use-message-window.ts` runs one query
   per visible page key, shows skeleton rows for pages still loading, and takes
   the list size from `view_count`. `message-list.tsx` switches to the virtual
   list, which resolves `TODO(phase-4.8.3)`. Rows use `contain: strict` and are

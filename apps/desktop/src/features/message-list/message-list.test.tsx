@@ -5,7 +5,8 @@ import { createMockTransport, type ViewHandle } from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
 
 import { MessageList } from "./message-list";
-import { defaultViewOptions, WINDOW_SIZE } from "./message-list.queries";
+import { defaultViewOptions } from "./message-list.queries";
+import { PAGE_SIZE } from "./virtual/virtual-rows.logic";
 
 const workInbox = { kind: "Folder", value: 105 } as const;
 const noSelection = { selectedId: null, onSelect: () => undefined };
@@ -29,12 +30,12 @@ function spyOnViews() {
 }
 
 describe("MessageList", () => {
-  it("shows the first window of the folder's messages", async () => {
+  it("shows the first page of the folder's messages", async () => {
     renderWithCore(<MessageList spec={workInbox} options={defaultViewOptions} {...noSelection} />);
     const list = await screen.findByRole("listbox", { name: "Messages" });
     const shown = list.querySelectorAll('[role="option"]').length;
     expect(shown).toBeGreaterThan(0);
-    expect(shown).toBeLessThanOrEqual(WINDOW_SIZE);
+    expect(shown).toBeLessThanOrEqual(2 * PAGE_SIZE);
   });
 
   it("refetches its rows when the core says its view changed", async () => {
@@ -43,13 +44,16 @@ describe("MessageList", () => {
       <MessageList spec={workInbox} options={defaultViewOptions} {...noSelection} />,
       transport,
     );
-    await screen.findByRole("listbox");
-    expect(windows).toHaveBeenCalledOnce();
+    await screen.findAllByRole("option");
+    const fetched = windows.mock.calls.length;
+    expect(fetched).toBeGreaterThan(0);
 
     transport.emit({ kind: "MessagesChanged", view_ids: [999] });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(windows).toHaveBeenCalledTimes(fetched);
     transport.emit({ kind: "MessagesChanged", view_ids: [opened.at(-1) ?? -1] });
     await waitFor(() => {
-      expect(windows).toHaveBeenCalledTimes(2);
+      expect(windows.mock.calls.length).toBeGreaterThan(fetched);
     });
   });
 

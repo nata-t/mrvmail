@@ -6,13 +6,10 @@ import {
 } from "@/shared/core-client";
 
 export const messageListKeys = defineQueryKeys("messageList", {
-  /** One page of rows; a page is `WINDOW_SIZE` rows. */
+  /** One page of rows (`PAGE_SIZE` rows, virtual-rows.logic.ts). */
   window: (handle: ViewHandle, page: number) => [handle, page],
   count: (handle: ViewHandle) => [handle],
 });
-
-/** Rows per window. The first window only, until virtualization (4.8.3). */
-export const WINDOW_SIZE = 200;
 
 /** Panorama's defaults (`LiveView.h`): newest first, not threaded. */
 export const defaultViewOptions: ViewOptions = {

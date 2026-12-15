@@ -90,6 +90,33 @@ keeps a similar "tolerance buffer" of rows beyond the edge:
 {{#include ../../../../apps/desktop/src/features/message-list/virtual/virtual-rows.logic.ts:pages_for}}
 ```
 
+## The real list
+
+The message list now works this way on every folder. It asks the core how
+many rows the view has (`view_count`), then fetches only the pages the
+visible rows need. Each page is its own query, so pages arrive independently
+and a change in the view refetches just the pages on screen:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/use-message-window.ts:use_message_window}}
+```
+
+A row whose page hasn't arrived yet draws as a skeleton row, the same one the
+loading list uses. Rows are memoized and receive callbacks that never change,
+so scrolling renders only the rows coming into view:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/row/list-row.tsx:list_row}}
+```
+
+Keyboard selection works on the loaded rows: the visible pages and the buffer
+page. Moving the selection scrolls the list to the new row by its position
+(`scrollToIndex`), since a row far away isn't in the page to scroll to.
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/selection/use-list-actions.ts:use_list_actions}}
+```
+
 ## How it's tested
 
 - `frame-sampler.logic.test.ts`: averages, the worst frame, an empty run, and
@@ -99,3 +126,12 @@ keeps a similar "tolerance buffer" of rows beyond the edge:
 - `use-virtual-rows.test.tsx`: the list is `--row-height` × rows tall, and
   changes when the density does.
 - `e2e-desktop/perf/scroll.perf.ts`: the B4 measurement itself.
+- `virtual-list.test.tsx` renders the 200,000-row view and checks that fewer
+  than 60 rows exist in the page, that scrolling to row 50,000 fetches pages
+  500 and 501 and shows that row's subject, and that a page still loading
+  draws skeleton rows. jsdom lays nothing out, so the test setup gives the
+  list's scroller a window-sized box.
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/virtual-list.test.tsx:scroll_to_50000}}
+```

@@ -7,6 +7,8 @@ export const OVERSCAN = 10;
 const FALLBACK_ROW_HEIGHT = 40;
 /** The `<html>` attributes that change `--row-height` (theme-provider.tsx). */
 const DENSITY_ATTRIBUTES = ["data-density", "data-font-scale"];
+/** A guess at the list's size until it is measured: enough rows to fill a window. */
+const INITIAL_RECT = { width: 1024, height: 960 };
 
 /** `--row-height` as the element sees it (density changes it), in px. */
 export function readRowHeight(element: Element | null): number {
@@ -37,7 +39,7 @@ function useRowHeight(scrollRef: RefObject<HTMLElement | null>): number {
  * Only the rows near the viewport exist in the DOM. Every row has the same
  * height (`--row-height`), so positions are arithmetic and nothing is measured.
  */
-export function useVirtualRows(count: number, scrollRef: RefObject<HTMLElement | null>) {
+export function useVirtualRows(count: number, scrollRef: RefObject<HTMLDivElement | null>) {
   const rowHeight = useRowHeight(scrollRef);
   // The virtualizer is a mutable object that re-renders this hook itself, so
   // the React Compiler leaving it unmemoized is what it needs.
@@ -47,6 +49,8 @@ export function useVirtualRows(count: number, scrollRef: RefObject<HTMLElement |
     getScrollElement: () => scrollRef.current,
     estimateSize: () => rowHeight,
     overscan: OVERSCAN,
+    // Rows show before the first measurement (and in tests, which never lay out).
+    initialRect: INITIAL_RECT,
   });
   useLayoutEffect(() => {
     // A new height moves every row: drop the cached positions.

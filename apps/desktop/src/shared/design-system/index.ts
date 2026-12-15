@@ -165,7 +165,11 @@ export { EmptyState, type EmptyStateProps } from "./mail/empty-state/empty-state
 export { EmptyStatePreview } from "./mail/empty-state/empty-state.preview";
 export { ErrorState, type ErrorStateProps } from "./mail/error-state/error-state";
 export { ErrorStatePreview } from "./mail/error-state/error-state.preview";
-export { ListSkeleton, type ListSkeletonProps } from "./mail/list-skeleton/list-skeleton";
+export {
+  ListSkeleton,
+  MessageSkeletonRow,
+  type ListSkeletonProps,
+} from "./mail/list-skeleton/list-skeleton";
 export { ListSkeletonPreview } from "./mail/list-skeleton/list-skeleton.preview";
 export { IconButton, type IconButtonProps } from "./mail/icon-button/icon-button";
 export { IconButtonPreview } from "./mail/icon-button/icon-button.preview";

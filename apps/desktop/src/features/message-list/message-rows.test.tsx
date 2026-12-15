@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { MessageFlag, type MessageRow, type ViewRow } from "@/shared/core-client";
 
-import { MessageRows } from "./message-rows";
+import { fromRows, MessageRows } from "./message-rows";
 
 function message(id: number, flags = MessageFlag.Read): MessageRow {
   const base = { id, thread_id: id, date: 0, sender: null, sender_name: `Sender ${String(id)}` };
@@ -24,7 +24,7 @@ function Rows() {
   const [selected, setSelected] = useState<number | null>(null);
   return (
     <MessageRows
-      rows={rows}
+      {...fromRows(rows)}
       selectedId={selected}
       onSelect={(picked) => {
         setSelected(picked.id);

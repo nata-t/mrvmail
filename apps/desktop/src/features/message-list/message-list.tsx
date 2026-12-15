@@ -24,7 +24,7 @@ export interface MessageListProps {
 }
 
 // ANCHOR: message_list
-/** The messages of a view, newest first by default, through the view contract. */
+/** The messages of a view, newest first by default, fetched by page as the list scrolls. */
 export function MessageList({
   spec,
   options,
@@ -39,29 +39,29 @@ export function MessageList({
   if (spec === null) {
     return null;
   }
-  if (page.isError) {
-    const retry = () => {
-      void page.refetch();
-    };
+  if (page.error) {
     return (
       <ErrorState
         title="Messages didn't load"
         body={toCoreError(page.error).message}
-        onRetry={retry}
+        onRetry={page.refetch}
       />
     );
   }
-  if (!page.data) {
+  if (page.total === undefined) {
     return <ListSkeleton className="px-3" />;
   }
-  if (page.data.total === 0) {
+  if (page.total === 0) {
     return (
       <EmptyState moment="inbox-zero" title="Nothing here" body="This folder has no messages." />
     );
   }
   return (
     <MessageRows
-      rows={page.data.rows}
+      total={page.total}
+      rowAt={page.rowAt}
+      loaded={page.loaded}
+      onRange={page.setRange}
       selectedId={selectedId}
       onSelect={onSelect}
       onOpen={onOpen}

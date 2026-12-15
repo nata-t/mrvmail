@@ -1,15 +1,26 @@
-// design-ref: inbox-list, row-selected | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); message-row.tsx
-import { useMemo, useRef, type KeyboardEvent } from "react";
+// design-ref: inbox-list, row-selected | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); message-row.tsx in the virtual list
+import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 
 import type { MessageRow as MessageRowData, ViewRow } from "@/shared/core-client";
 
-import { MessageRow } from "./row/message-row";
+import { ListRow } from "./row/list-row";
 import { rowContent } from "./row/row-props.logic";
-import { activeList, type ListActions } from "./selection/active-list";
-import { useSelection } from "./selection/use-selection";
+import { activeList } from "./selection/active-list";
+import { useListActions } from "./selection/use-list-actions";
+import type { IndexedRow } from "./use-message-window";
+import { useVirtualRows } from "./virtual/use-virtual-rows";
+import { VirtualRows } from "./virtual/virtual-rows";
+import type { RowRange } from "./virtual/virtual-rows.logic";
 
 export interface MessageRowsProps {
-  rows: readonly ViewRow[];
+  /** Rows in the view. */
+  total: number;
+  /** Row `index`, or undefined while its page loads (a skeleton row shows). */
+  rowAt: (index: number) => ViewRow | undefined;
+  /** The loaded rows in order, for keyboard selection. */
+  loaded: readonly IndexedRow[];
+  /** Hears which rows are on screen, to fetch their pages. */
+  onRange?: ((range: RowRange) => void) | undefined;
   selectedId: number | null;
   onSelect: (message: MessageRowData) => void;
   onOpen?: MessageOpener | undefined;
@@ -21,92 +32,93 @@ export interface MessageRowsProps {
 /** Opens a message in a tab, in the background or not. */
 export type MessageOpener = (message: MessageRowData, options: { background: boolean }) => void;
 
-/** A stable React key for any row. */
-export function rowKey(row: ViewRow): string {
-  if (row.kind === "Message") return `m${String(row.id)}`;
-  if (row.kind === "Thread") return `t${String(row.thread_id)}`;
-  return `g${row.key}`;
+/** `total`, `rowAt` and `loaded` for rows already in memory (tests, previews). */
+export function fromRows(rows: readonly ViewRow[]) {
+  return {
+    total: rows.length,
+    rowAt: (index: number) => rows[index],
+    loaded: rows.map((row, index) => ({ index, row })),
+  };
+}
+
+/** Callbacks that keep their identity, so memoized rows don't re-render for them. */
+function useStableHandlers(onSelect: MessageRowsProps["onSelect"], onOpen?: MessageOpener) {
+  const latest = useRef({ onSelect, onOpen });
+  useEffect(() => {
+    latest.current = { onSelect, onOpen };
+  });
+  const select = useCallback((m: MessageRowData) => {
+    latest.current.onSelect(m);
+  }, []);
+  const open = useCallback((m: MessageRowData, background: boolean) => {
+    latest.current.onOpen?.(m, { background });
+  }, []);
+  return { select, open };
 }
 
 // ANCHOR: message_rows
-/** The rows, with single selection; Up and Down move it, and focus follows. */
-export function MessageRows({
-  rows,
-  selectedId,
-  onSelect,
-  onOpen,
-  active = false,
-  now,
-}: MessageRowsProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const selection = useSelection(rows, selectedId, onSelect);
-  const actions = useMemo<ListActions>(() => {
-    const reveal = (id: number | null) => {
-      if (id === null) return;
-      listRef.current
-        ?.querySelector(`[data-message-id="${String(id)}"]`)
-        ?.scrollIntoView({ block: "nearest" });
-    };
-    const selected = rows.map(rowContent).find((item) => item?.message.id === selectedId);
-    return {
-      next: () => {
-        reveal(selection.next());
-      },
-      previous: () => {
-        reveal(selection.previous());
-      },
-      nextUnread: () => {
-        reveal(selection.nextUnread());
-      },
-      previousUnread: () => {
-        reveal(selection.previousUnread());
-      },
-      openSelected: (background) => {
-        if (selected) onOpen?.(selected.message, { background });
-      },
-    };
-  }, [rows, selectedId, selection, onOpen]);
-  activeList.useProvide(actions, active);
-  const anySelected = rows.some((row) => rowContent(row)?.message.id === selectedId);
+/** The rows of a view, virtualized, with single selection; Up and Down move it, and focus follows. */
+export function MessageRows(props: MessageRowsProps) {
+  const { total, rowAt, onRange, selectedId, active = false, now } = props;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const virtualizer = useVirtualRows(total, scrollRef);
+  const focusRow = (index: number) => {
+    virtualizer.scrollToIndex(index, { align: "auto" });
+    const find = () =>
+      scrollRef.current?.querySelector<HTMLElement>(
+        `[data-index="${String(index)}"] [role="option"]`,
+      );
+    // Drawn already: focus now. Just scrolled in: once it has rendered.
+    const row = find();
+    if (row) row.focus();
+    else requestAnimationFrame(() => find()?.focus());
+  };
+  const reveal = useCallback(
+    (index: number) => {
+      virtualizer.scrollToIndex(index, { align: "auto" });
+    },
+    [virtualizer],
+  );
+  const list = useListActions(props, reveal);
+  activeList.useProvide(list.actions, active);
+  const handlers = useStableHandlers(props.onSelect, props.onOpen);
+  const items = virtualizer.getVirtualItems();
+  const first = items[0]?.index ?? 0;
+  const last = items.at(-1)?.index ?? 0;
+  useEffect(() => {
+    onRange?.({ start: first, end: last });
+  }, [onRange, first, last]);
   const onKeyDown = (event: KeyboardEvent) => {
-    const move = { ArrowDown: selection.next, ArrowUp: selection.previous }[event.key];
+    const move = { ArrowDown: list.selection.next, ArrowUp: list.selection.previous }[event.key];
     if (!move) return;
     event.preventDefault();
     const id = move();
-    if (id !== null)
-      listRef.current?.querySelector<HTMLElement>(`[data-message-id="${String(id)}"]`)?.focus();
+    const index = list.positions.get(id ?? -1);
+    if (index !== undefined) focusRow(index);
   };
   return (
-    <div
-      ref={listRef}
-      role="listbox"
-      aria-label="Messages"
-      data-shortcut-context="list"
-      tabIndex={-1}
+    <VirtualRows
+      virtualizer={virtualizer}
+      scrollRef={scrollRef}
+      label="Messages"
       onKeyDown={onKeyDown}
-      className="flex h-full flex-col overflow-y-auto px-3 py-2"
-    >
-      {rows.map((row, index) => {
-        const content = rowContent(row);
-        if (!content) return null;
-        const selected = content.message.id === selectedId;
+      renderRow={(index) => {
+        const row = rowAt(index);
+        const id = row ? rowContent(row)?.message.id : undefined;
+        const selected = id !== undefined && id === selectedId;
         return (
-          <MessageRow
-            key={rowKey(row)}
-            {...content}
+          <ListRow
+            index={index}
+            row={row}
             selected={selected}
-            focusable={anySelected ? selected : index === 0}
+            focusable={list.anySelected ? selected : index === 0}
             now={now}
-            onSelect={() => {
-              onSelect(content.message);
-            }}
-            onOpen={(background) => {
-              onOpen?.(content.message, { background });
-            }}
+            onSelect={handlers.select}
+            onOpen={handlers.open}
           />
         );
-      })}
-    </div>
+      }}
+    />
   );
 }
 // ANCHOR_END: message_rows

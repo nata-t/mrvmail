@@ -1,5 +1,5 @@
 // design-ref: inbox-list, inbox-row | dev-only measuring page (?perf=list): the real MessageRow in the virtual list over 200k synthetic rows, no app chrome
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 import { hasFlag, MessageFlag } from "@/shared/core-client";
 import { ThemeProvider } from "@/shared/design-system";
@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/shared/design-system";
 import { MessageRow } from "../row/message-row";
 import { installPerfHarness } from "./perf-harness";
 import { PERF_ROWS, perfMessage } from "./perf-transport";
+import { useVirtualRows } from "./use-virtual-rows";
 import { VirtualRows } from "./virtual-rows";
 
 /** One synthetic row. Memoized, so scrolling draws only the rows that come into view. */
@@ -27,12 +28,15 @@ const PerfRow = memo(function PerfRow({ index, now }: { index: number; now: numb
 /** B4's page: 200k rows, scrolled by `window.mrvPerf` from the perf script. */
 export function PerfListPage() {
   const [now] = useState(Date.now);
-  useEffect(() => installPerfHarness(() => document.querySelector("[data-virtual-list]")), []);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const virtualizer = useVirtualRows(PERF_ROWS, scrollRef);
+  useEffect(() => installPerfHarness(() => scrollRef.current), []);
   return (
     <ThemeProvider>
       <main className="h-screen bg-surface-base">
         <VirtualRows
-          count={PERF_ROWS}
+          virtualizer={virtualizer}
+          scrollRef={scrollRef}
           label="Messages"
           renderRow={(index) => <PerfRow index={index} now={now} />}
         />
