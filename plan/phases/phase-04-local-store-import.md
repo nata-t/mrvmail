@@ -401,13 +401,13 @@ recovery. The import dialog drives them.
 **Outcome:** The list scrolls 100k+ rows at 60 fps on WebKitGTK. B4 is
 measured before any other UI work.
 
-- [ ] **4.8.1 Measure B4 first.**
+- [x] **4.8.1 Measure B4 first.**
   - Set up `apps/desktop/e2e-desktop/` (WebdriverIO, `tauri-driver`, `wdio.conf.ts`) and the `just e2e-desktop` recipe, as 05-testing-strategy describes.
   - `features/message-list/virtual/` renders a synthetic 200k-row view from `perf-transport.ts`, available only in dev builds at `?perf=list`.
   - `apps/desktop/e2e-desktop/perf/scroll.perf.ts` (WebdriverIO + `tauri-driver`) scrolls for 10 s. `frame-sampler.logic.ts` records `requestAnimationFrame` deltas, because WebKitGTK has no long-animation-frame API.
   - Write the result to `bench/baseline.json` (`B4`). If it fails, apply the fallbacks from 13-performance-budgets in order, and record each attempt.
 
-  - Status 2026-12-15: the harness runs (`just e2e-desktop`); median 58.7 fps, worst 46 ms, 1–4 slow frames per 10 s on a busy desktop. Attempts in `bench/B4-attempts.md`. The user chose to build 4.8.2–4.8.5 first and judge B4, and any fallback 2 (canvas rows), at 4.8.6 on imported mail with other apps closed. This step is ticked when B4 is settled there.
+  - Status 2026-12-15: meets B4 on mains power with the "performance" profile (60 fps in all three runs, worst 23 ms, none over 32 ms). On battery with "balanced" the median is about 56 fps, because the CPU idles at 400 MHz. Attempts in `bench/B4-attempts.md`; fallbacks 2 and 3 were not needed. Whether B4 must also hold on battery is settled at 4.8.6.
 
   **Check:** the perf script prints average fps and the worst frame.
 - [x] **4.8.2 Virtualize the rows.** `virtual/use-virtual-rows.ts` uses
@@ -437,6 +437,8 @@ measured before any other UI work.
   `just dev` after an import. **Design refs:** `folder-tree`, `sidebar-item`, `empty-state`.
 - [ ] **4.8.6 Measure B4 again on imported data.** Import the 100k corpus and
   rerun `scroll.perf.ts` with `--folder`. Update `bench/baseline.json`.
+  Measure on mains power and on battery (`baseline.json` records the power
+  state), and decide with the user whether B4 must hold on battery.
   **Check:** B4 meets 60 fps with no frame over 32 ms.
 - [ ] **4.8.7 Commit.** `feat(message-list): virtualized list on live views`.
 

@@ -53,10 +53,13 @@ in Chromium:
   or three were new. Memoized rows draw only the ones coming into view.
 
 In WebKitGTK the list then ran at about 58 frames a second, with one to four
-frames of 34 to 46 ms in each ten seconds. With nothing moving the window
-holds 60, so the target is reachable. Each attempt is recorded in
-`bench/B4-attempts.md`. The final judgement waits for the real list on
-imported mail, measured with other apps closed.
+frames of 34 to 46 ms in each ten seconds, and the numbers jumped around from
+run to run. The cause turned out to be the laptop, not the list: on battery,
+with the "balanced" power profile, the CPU idles at 400 MHz and every frame
+waits for it to wake. On mains power with the "performance" profile, every
+run held 60 frames a second with no frame over 23 ms. Each attempt is in
+`bench/B4-attempts.md`, and the script now records the power state with every
+number. Whether B4 must also hold on battery is decided on imported mail.
 
 ## Only the visible rows
 

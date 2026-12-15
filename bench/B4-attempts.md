@@ -17,10 +17,16 @@ Budget: 60 fps, no frame over 32 ms (13-performance-budgets). Measured with
 | 7 | Three runs, median counts (a single run varied from 49 to 59 fps on a busy desktop) | WebKitGTK | median 58.7 fps, worst 46 ms, 2 slow; runs 58.4–59.3 |
 | 8 | Same code, Chrome and Telegram closed, after a fresh build (load ≈ 7 at the start) | WebKitGTK | median 54.3 fps; runs 50.9–54.6 |
 | 9 | Same, once the load average had settled below 1.5. The laptop was on battery, "balanced" power profile, CPU idling at 400 MHz | WebKitGTK | median 56 fps, worst 32 ms, 0 slow; runs 53.7–58.1 |
+| 10 | Same code, on mains power, "performance" profile, load ≈ 0.3 | WebKitGTK | **meets B4**: 60 fps in all three runs, worst 19–23 ms, 0 slow |
 
 With nothing moving the window holds 60 fps (worst gap 18 ms), so the target
 is reachable. Slow frames fall mid-run, 1–4 per 10 s, while other apps are
 running (load average ≈ 2–3).
 
-Not yet tried: fallback 2 (canvas-drawn rows) and fallback 3 (a decision to
-look at a different renderer).
+**Result:** the code meets B4 on mains power. The misses came from the
+laptop's power state: on battery with the "balanced" profile, frames wait for
+a CPU idling at 400 MHz to wake, and the median drops to about 56 fps. Whether
+B4 must also hold on battery is settled at 4.8.6, on imported mail. Fallbacks
+2 (canvas rows) and 3 (another renderer) were not needed.
+
+From attempt 10 on, `baseline.json` records the power state with each run.

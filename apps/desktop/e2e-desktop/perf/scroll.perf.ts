@@ -7,6 +7,7 @@ import { execSync } from "node:child_process";
 import { meetsB4 } from "../../src/features/message-list/virtual/frame-sampler.logic";
 import { recordBaseline } from "./baseline";
 import { idleBaseline, openPerfPage, scrollOnce, type ScrollRun } from "./page";
+import { powerState } from "./power";
 
 const SCROLL_MS = 10_000;
 /** Three rows a frame: a brisk fling, so every frame lays out new rows. */
@@ -42,6 +43,7 @@ describe("B4: scrolling the message list", () => {
       measured: new Date().toISOString().slice(0, 10),
       commit: execSync("git rev-parse --short HEAD").toString().trim(),
       scroll: { ms: SCROLL_MS, px_per_frame: PX_PER_FRAME, runs: RUNS },
+      power: powerState(),
       median,
       runs,
       idle_baseline: idle,
