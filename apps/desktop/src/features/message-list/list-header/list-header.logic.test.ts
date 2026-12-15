@@ -33,6 +33,7 @@ describe("menu values", () => {
     expect(isSortColumn("Subject")).toBe(true);
     expect(isSortColumn("Size")).toBe(false);
     expect(isGrouping("Threaded")).toBe(true);
-    expect(isGrouping("GroupedBySort")).toBe(false);
+    expect(isGrouping("GroupedBySort")).toBe(true);
+    expect(isGrouping("Grouped")).toBe(false);
   });
 });

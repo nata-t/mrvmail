@@ -65,6 +65,18 @@ export const DEFAULT_KEYMAP: readonly KeymapEntry[] = [
     context: "mail",
     source: "key_previousUnreadMsg",
   },
+  {
+    commandId: "list.expandAllThreads",
+    keys: ["*"],
+    context: "mail",
+    source: "key_expandAllThreads",
+  },
+  {
+    commandId: "list.collapseAllThreads",
+    keys: ["\\"],
+    context: "mail",
+    source: "key_collapseAllThreads",
+  },
   { commandId: "message.openInTab", keys: ["Enter"], context: "list", source: "mailMessageTab" },
   {
     commandId: "compose.new",

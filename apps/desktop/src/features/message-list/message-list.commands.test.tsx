@@ -27,7 +27,11 @@ const rows: ViewRow[] = [1, 2, 3, 4].map((id) => ({
   ...message(id, id % 2 === 0),
 }));
 
-function setup(active: boolean, onOpen: MessageOpener = vi.fn()) {
+function setup(
+  active: boolean,
+  onOpen: MessageOpener = vi.fn(),
+  onSetAllThreads: (expanded: boolean) => void = vi.fn(),
+) {
   const commands = createCommandRegistry();
   registerListCommands(commands);
   function List() {
@@ -40,6 +44,7 @@ function setup(active: boolean, onOpen: MessageOpener = vi.fn()) {
           setSelected(picked.id);
         }}
         onOpen={onOpen}
+        onSetAllThreads={onSetAllThreads}
         active={active}
         now={0}
       />
@@ -82,6 +87,14 @@ describe("list commands", () => {
     const { run } = setup(true, onOpen);
     run("message.openInTab");
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), { background: false });
+  });
+
+  it("list.expandAllThreads and list.collapseAllThreads open and close every thread", () => {
+    const onSetAllThreads = vi.fn();
+    const { run } = setup(true, vi.fn(), onSetAllThreads);
+    run("list.expandAllThreads");
+    run("list.collapseAllThreads");
+    expect(onSetAllThreads.mock.calls).toEqual([[true], [false]]);
   });
 
   it("does nothing for a list whose tab is hidden", () => {

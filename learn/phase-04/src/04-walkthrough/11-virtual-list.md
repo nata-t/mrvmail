@@ -117,6 +117,35 @@ page. Moving the selection scrolls the list to the new row by its position
 {{#include ../../../../apps/desktop/src/features/message-list/selection/use-list-actions.ts:use_list_actions}}
 ```
 
+## Threads and group headings
+
+In a threaded view each conversation is one row with its message count. Its
+chevron asks the core to open the thread; which threads are open belongs to
+the view in the core, so the list then refetches the view and the thread's
+messages appear below it, set in:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/use-thread-expansion.ts:use_thread_expansion}}
+```
+
+`*` and `\` open and close every thread, as Thunderbird's
+`key_expandAllThreads` and `key_collapseAllThreads` do.
+
+"Group by sort" puts a heading before each run of rows with the same value
+of the sort column. The core sends a key; the list turns it into words:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/row/group-label.logic.ts:group_label}}
+```
+
+A heading is one more row of the same height, so the virtual list's
+arithmetic still holds. The same memoized row draws all four kinds: message,
+thread, heading, and a skeleton while its page loads:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/row/list-row.tsx:list_row}}
+```
+
 ## How it's tested
 
 - `frame-sampler.logic.test.ts`: averages, the worst frame, an empty run, and
@@ -135,3 +164,10 @@ page. Moving the selection scrolls the list to the new row by its position
 ```typescript
 {{#include ../../../../apps/desktop/src/features/message-list/virtual/virtual-list.test.tsx:scroll_to_50000}}
 ```
+- `row/thread-rows.test.tsx`: a thread's toggle opens it without selecting
+  the row; an open thread's messages are set in; a heading is named, counted
+  and not selectable; in a live view, opening a thread asks the core and its
+  messages appear.
+- `row/group-label.logic.test.ts`: date bands, years, read and starred groups,
+  empty values.
+- `message-list.commands.test.tsx`: `*` and `\` open and close every thread.

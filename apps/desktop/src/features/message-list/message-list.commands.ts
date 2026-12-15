@@ -33,6 +33,20 @@ const LIST_COMMANDS: readonly { id: string; title: string; action: (list: ListAc
       },
     },
     {
+      id: "list.expandAllThreads",
+      title: "Expand all threads",
+      action: (list) => {
+        list.setAllThreadsExpanded(true);
+      },
+    },
+    {
+      id: "list.collapseAllThreads",
+      title: "Collapse all threads",
+      action: (list) => {
+        list.setAllThreadsExpanded(false);
+      },
+    },
+    {
       id: "message.openInTab",
       title: "Open message in a new tab",
       action: (list) => {
@@ -42,7 +56,7 @@ const LIST_COMMANDS: readonly { id: string; title: string; action: (list: ListAc
   ];
 
 // ANCHOR: list_commands
-/** F, B, N, P and Enter, acting on the list of the visible tab. */
+/** F, B, N, P, `*`, `\` and Enter, acting on the list of the visible tab. */
 export function registerListCommands(commands: CommandRegistry = commandRegistry): void {
   for (const { id, title, action } of LIST_COMMANDS) {
     commands.register({

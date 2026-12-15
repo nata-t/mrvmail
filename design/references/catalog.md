@@ -788,12 +788,14 @@ References:
 
 Measurements (at 1x):
 - Colors: L-text-primary (dark `#c1bfc2`); divider L-divider.
+- Built (4.8.4, `features/message-list/row/date-group-header.tsx`) from `inbox-list__grouped__dark__01` ("Starred", "[Gmail]/Important"): the heading in `--text-muted` at the sender column, a `--divider` line under it, more space above than below. It keeps the list's `--row-height`, text at the bottom, so every row stays the same height for the virtual list.
 
-Tokens used: filled in 2.2.
+Tokens used: `--row-height`, `--text-muted`, `--divider`, `text-sm`.
 
-Accepted differences: none yet.
+Accepted differences: the count after the label (`--text-muted`, as the list header's) isn't in the capture; Thunderbird's group headers show it. The capture's extra space above a group is only the row's own height here, since rows must all be one height.
 
 Missing states: none known
+- Thread rows (4.8.4, `row/thread-toggle.tsx`): `missing-reference`. Notion Mail shows a thread's count ("EmakiCMS 2") but no open/close control; a ghost `xs` IconButton with the U1 chevrons follows the count, as Thunderbird's twisty sits by the thread. Messages in an open thread are set in by `ps-5`. A capture of any mail client's open thread would settle it.
 
 ## thread-view
 

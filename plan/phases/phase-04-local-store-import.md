@@ -422,7 +422,7 @@ measured before any other UI work.
   list, which resolves `TODO(phase-4.8.3)`. Rows use `contain: strict` and are
   memoized. **Check:** component test scrolls to row 50,000 and sees its
   subject. **Design refs:** `inbox-row`, `loading-state`.
-- [ ] **4.8.4 Add thread rows and group headers.**
+- [x] **4.8.4 Add thread rows and group headers.**
   - `row/thread-toggle.tsx` calls `set_thread_expanded`.
   - `*` and `\` expand and collapse all threads (`key_expandAllThreads`, `key_collapseAllThreads`).
   - `row/date-group-header.tsx` renders `GroupHeader` rows.

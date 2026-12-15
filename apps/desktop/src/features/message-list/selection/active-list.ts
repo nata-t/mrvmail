@@ -8,6 +8,8 @@ export interface ListActions {
   previousUnread: () => void;
   /** Opens the selected message in a tab. */
   openSelected: (background: boolean) => void;
+  /** Opens or closes every thread of a threaded view. */
+  setAllThreadsExpanded: (expanded: boolean) => void;
 }
 
 /** Filled by the message list of the active tab (message-rows.tsx). */

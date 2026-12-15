@@ -1,3 +1,5 @@
+import type { QueryClient } from "@tanstack/react-query";
+
 import {
   defineQueryKeys,
   registerInvalidation,
@@ -18,13 +20,16 @@ export const defaultViewOptions: ViewOptions = {
   grouping: "Unthreaded",
 };
 
+/** Refetches a view's pages (every one) and its count. */
+export function invalidateView(queryClient: QueryClient, handle: ViewHandle): void {
+  const windows = [...messageListKeys.all, "window", handle];
+  void queryClient.invalidateQueries({ queryKey: windows });
+  void queryClient.invalidateQueries({ queryKey: messageListKeys.count(handle) });
+}
+
 // ANCHOR: messages_changed_rule
 // A view changed: refetch its windows (every page) and its count.
 registerInvalidation("MessagesChanged", (event, queryClient) => {
-  for (const handle of event.view_ids) {
-    const windows = [...messageListKeys.all, "window", handle];
-    void queryClient.invalidateQueries({ queryKey: windows });
-    void queryClient.invalidateQueries({ queryKey: messageListKeys.count(handle) });
-  }
+  for (const handle of event.view_ids) invalidateView(queryClient, handle);
 });
 // ANCHOR_END: messages_changed_rule

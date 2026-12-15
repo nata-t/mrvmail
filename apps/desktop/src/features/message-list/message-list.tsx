@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, ListSkeleton } from "@/shared/design-system";
 import { MessageRows, type MessageOpener } from "./message-rows";
 import { useMessageView } from "./use-message-view";
 import { useMessageWindow } from "./use-message-window";
+import { useThreadExpansion } from "./use-thread-expansion";
 
 export interface MessageListProps {
   /** Which messages to show; `null` while nothing is chosen. */
@@ -35,6 +36,7 @@ export function MessageList({
 }: MessageListProps) {
   const handle = useMessageView(spec, options);
   const page = useMessageWindow(handle);
+  const threads = useThreadExpansion(handle);
   const [now] = useState(Date.now);
   if (spec === null) {
     return null;
@@ -62,6 +64,9 @@ export function MessageList({
       rowAt={page.rowAt}
       loaded={page.loaded}
       onRange={page.setRange}
+      view={options}
+      onToggleThread={threads.toggle}
+      onSetAllThreads={threads.setAll}
       selectedId={selectedId}
       onSelect={onSelect}
       onOpen={onOpen}

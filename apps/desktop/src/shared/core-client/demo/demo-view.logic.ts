@@ -7,6 +7,7 @@ import type {
   ViewSpec,
 } from "../bindings";
 import { hasFlag, MessageFlag } from "../mail-flags";
+import { withGroupHeaders } from "./demo-groups.logic";
 import type { DemoMessage } from "./demo-mail.fixtures";
 
 type Compare = (a: MessageRow, b: MessageRow) => number;
@@ -91,13 +92,14 @@ function threadRows(rows: MessageRow[], compare: Compare): ViewRow[] {
 // ANCHOR: build_view_rows
 /**
  * The rows a view shows. A conversation (`Thread`) always reads oldest first,
- * as `initWithConversation` forces. `GroupedBySort` arrives with live views
- * (Phase 4.6); until then the demo lists it unthreaded.
+ * as `initWithConversation` forces. `GroupedBySort` adds a heading before
+ * each group, as the core does (`with_group_headers`).
  */
 export function buildViewRows(
   messages: DemoMessage[],
   spec: ViewSpec,
   options: ViewOptions,
+  now: number = Date.now(),
 ): ViewRow[] {
   const effective: ViewOptions =
     spec.kind === "Thread"
@@ -107,6 +109,9 @@ export function buildViewRows(
   const compare = comparator(effective);
   if (effective.grouping === "Threaded") {
     return threadRows(rows, compare);
+  }
+  if (effective.grouping === "GroupedBySort") {
+    return withGroupHeaders(rows.sort(compare), effective.sort, now);
   }
   return rows.sort(compare).map((row) => ({ kind: "Message", ...row }));
 }

@@ -10,9 +10,11 @@ export const SORT_COLUMNS: readonly { column: SortColumn; label: string }[] = [
   { column: "MarkedFlag", label: "Starred" },
 ];
 
+/** Thunderbird's View > Threads choices: flat, threaded, or grouped by the sort column. */
 export const GROUPINGS: readonly { grouping: Grouping; label: string }[] = [
   { grouping: "Unthreaded", label: "Unthreaded" },
   { grouping: "Threaded", label: "Threaded" },
+  { grouping: "GroupedBySort", label: "Group by sort" },
 ];
 
 // ANCHOR: with_sort

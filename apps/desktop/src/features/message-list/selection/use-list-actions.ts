@@ -22,6 +22,7 @@ export interface ListActionInputs {
   selectedId: number | null;
   onSelect: (message: MessageRow) => void;
   onOpen?: ((message: MessageRow, options: { background: boolean }) => void) | undefined;
+  onSetAllThreads?: ((expanded: boolean) => void) | undefined;
 }
 
 // ANCHOR: use_list_actions
@@ -30,7 +31,7 @@ export interface ListActionInputs {
  * page), then `reveal` scrolls the new row into view by its position.
  */
 export function useListActions(
-  { loaded, selectedId, onSelect, onOpen }: ListActionInputs,
+  { loaded, selectedId, onSelect, onOpen, onSetAllThreads }: ListActionInputs,
   reveal: (index: number) => void,
 ) {
   const rows = useMemo<ViewRow[]>(() => loaded.map((entry) => entry.row), [loaded]);
@@ -51,8 +52,11 @@ export function useListActions(
       openSelected: (background) => {
         if (selected) onOpen?.(selected.message, { background });
       },
+      setAllThreadsExpanded: (expanded) => {
+        onSetAllThreads?.(expanded);
+      },
     };
     return { actions, selection, positions, anySelected: selected !== undefined };
-  }, [rows, positions, selection, selectedId, onOpen, reveal]);
+  }, [rows, positions, selection, selectedId, onOpen, onSetAllThreads, reveal]);
 }
 // ANCHOR_END: use_list_actions

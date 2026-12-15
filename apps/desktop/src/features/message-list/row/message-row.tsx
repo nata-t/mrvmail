@@ -1,5 +1,5 @@
 // design-ref: inbox-row, row-selected | inbox-list__default__light__01 (one line: unread dot, sender column 256 bold when unread, subject, date right in --text-muted; rows --row-height), inbox-list__snippets__light__01 (snippet muted after the subject), reader-split__selected__light__01 (selected --surface-selected, radius ≈ 4, inset 12); unread-dot, U1 attachment icon; no sender avatar (missing-reference: Notion Mail's list has none)
-import type { KeyboardEvent, MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 import type { MessageRow as MessageRowData } from "@/shared/core-client";
 import { cn, Icon, UnreadDot } from "@/shared/design-system";
@@ -11,6 +11,10 @@ export interface MessageRowProps {
   unread: boolean;
   /** Messages in the thread, for a collapsed thread row. */
   threadCount?: number | undefined;
+  /** The open/close button of a thread row, after the count. */
+  threadToggle?: ReactNode;
+  /** A message inside an open thread: its sender sits further in. */
+  indent?: boolean | undefined;
   selected: boolean;
   /** The one row in the Tab order (roving tabindex): the selected one, or the first. */
   focusable: boolean;
@@ -83,18 +87,20 @@ function rowKeys(onSelect: MessageRowProps["onSelect"], onOpen: MessageRowProps[
 }
 
 /** The sender, bold when unread, then the thread's message count. */
-function SenderCell({ message, unread, threadCount }: MessageRowProps) {
+function SenderCell({ message, unread, threadCount, threadToggle, indent }: MessageRowProps) {
   const sender = message.sender_name ?? message.sender ?? "(no sender)";
   const showCount = threadCount !== undefined && threadCount > 1;
   return (
     <span
       className={cn(
-        "flex w-(--list-sender-width) max-w-2/5 shrink-0 gap-1",
+        "flex w-(--list-sender-width) max-w-2/5 shrink-0 items-center gap-1",
         unread && "font-semibold",
+        indent && "ps-5",
       )}
     >
       <span className="truncate">{sender}</span>
       {showCount && <span className="shrink-0 font-normal text-text-muted">{threadCount}</span>}
+      {threadToggle}
     </span>
   );
 }

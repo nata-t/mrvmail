@@ -1,7 +1,7 @@
 // design-ref: inbox-list, row-selected | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); message-row.tsx in the virtual list
 import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 
-import type { MessageRow as MessageRowData, ViewRow } from "@/shared/core-client";
+import type { MessageRow as MessageRowData, ViewOptions, ViewRow } from "@/shared/core-client";
 
 import { ListRow } from "./row/list-row";
 import { rowContent } from "./row/row-props.logic";
@@ -27,7 +27,15 @@ export interface MessageRowsProps {
   /** Whether this list's tab is the visible one: only it answers the list commands. */
   active?: boolean | undefined;
   now: number;
+  /** The view's sort and grouping: they name headings and indent thread messages. */
+  view?: Pick<ViewOptions, "sort" | "grouping"> | undefined;
+  /** Opens or closes one thread. */
+  onToggleThread?: ((thread: number, expanded: boolean) => void) | undefined;
+  /** Opens or closes every thread (`*` and `\`). */
+  onSetAllThreads?: ((expanded: boolean) => void) | undefined;
 }
+
+const UNTHREADED = { sort: "Date", grouping: "Unthreaded" } as const;
 
 /** Opens a message in a tab, in the background or not. */
 export type MessageOpener = (message: MessageRowData, options: { background: boolean }) => void;
@@ -42,10 +50,10 @@ export function fromRows(rows: readonly ViewRow[]) {
 }
 
 /** Callbacks that keep their identity, so memoized rows don't re-render for them. */
-function useStableHandlers(onSelect: MessageRowsProps["onSelect"], onOpen?: MessageOpener) {
-  const latest = useRef({ onSelect, onOpen });
+function useStableHandlers({ onSelect, onOpen, onToggleThread }: MessageRowsProps) {
+  const latest = useRef({ onSelect, onOpen, onToggleThread });
   useEffect(() => {
-    latest.current = { onSelect, onOpen };
+    latest.current = { onSelect, onOpen, onToggleThread };
   });
   const select = useCallback((m: MessageRowData) => {
     latest.current.onSelect(m);
@@ -53,13 +61,16 @@ function useStableHandlers(onSelect: MessageRowsProps["onSelect"], onOpen?: Mess
   const open = useCallback((m: MessageRowData, background: boolean) => {
     latest.current.onOpen?.(m, { background });
   }, []);
-  return { select, open };
+  const toggle = useCallback((thread: number, expanded: boolean) => {
+    latest.current.onToggleThread?.(thread, expanded);
+  }, []);
+  return { select, open, toggle };
 }
 
 // ANCHOR: message_rows
 /** The rows of a view, virtualized, with single selection; Up and Down move it, and focus follows. */
 export function MessageRows(props: MessageRowsProps) {
-  const { total, rowAt, onRange, selectedId, active = false, now } = props;
+  const { total, rowAt, onRange, selectedId, active = false, now, view = UNTHREADED } = props;
   const scrollRef = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualRows(total, scrollRef);
   const focusRow = (index: number) => {
@@ -81,7 +92,7 @@ export function MessageRows(props: MessageRowsProps) {
   );
   const list = useListActions(props, reveal);
   activeList.useProvide(list.actions, active);
-  const handlers = useStableHandlers(props.onSelect, props.onOpen);
+  const handlers = useStableHandlers(props);
   const items = virtualizer.getVirtualItems();
   const first = items[0]?.index ?? 0;
   const last = items.at(-1)?.index ?? 0;
@@ -113,8 +124,11 @@ export function MessageRows(props: MessageRowsProps) {
             selected={selected}
             focusable={list.anySelected ? selected : index === 0}
             now={now}
+            sort={view.sort}
+            threaded={view.grouping === "Threaded"}
             onSelect={handlers.select}
             onOpen={handlers.open}
+            onToggleThread={handlers.toggle}
           />
         );
       }}
