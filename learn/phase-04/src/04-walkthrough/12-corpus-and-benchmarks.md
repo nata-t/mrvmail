@@ -69,6 +69,23 @@ so the same files can be imported into Thunderbird for comparisons:
 {{#include ../../../../crates/mrv-testkit/src/corpus/writer.rs:mbox_writer}}
 ```
 
+## Generating one
+
+`mrv corpus generate` writes a corpus; the defaults are the standard one.
+The phase's visible result uses a smaller one, every message in the Inbox:
+
+```console
+$ mrv corpus generate --messages 100000 --folders 1 --seed 42 --out .devdata/corpus100k
+100000 messages in 1 folder, 29576 threads (19850 with attachments, 27059 HTML-only, 10095 non-UTF-8), seed 42, in 0.2 s
+```
+
+That is a 67 MB mbox. Generation is fast because nothing is parsed or stored:
+the cost of a corpus is in importing it, which the benchmarks measure.
+
+```rust,ignore
+{{#include ../../../../crates/mrv-cli/src/commands/corpus.rs:corpus_generate}}
+```
+
 ## How it's tested
 
 `crates/mrv-testkit/tests/corpus.rs` generates 1,000 messages twice with seed

@@ -456,7 +456,7 @@ B2, B3, B5 and B7.
 
   All randomness comes from `ChaCha8Rng::seed_from_u64(seed)`.
   **Check:** two runs with seed 42 produce byte-identical files (test on 1,000 messages).
-- [ ] **4.9.2 Add `mrv corpus generate`.** `crates/mrv-cli/src/commands/corpus.rs`:
+- [x] **4.9.2 Add `mrv corpus generate`.** `crates/mrv-cli/src/commands/corpus.rs`:
   `--messages`, `--folders`, `--inbox`, `--seed`, `--out`. **Check:** the
   visible-result command writes a 100k mbox and its manifest.
 - [ ] **4.9.3 Create `crates/mrv-bench`.**

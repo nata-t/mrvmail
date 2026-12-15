@@ -44,16 +44,23 @@ enum Command {
         #[command(subcommand)]
         command: commands::threads::ThreadsCommand,
     },
+    /// Generate the benchmark corpus
+    Corpus {
+        #[command(subcommand)]
+        command: commands::corpus::CorpusCommand,
+    },
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
-    let config = resolve_config(cli.data_dir)?;
+    // The corpus is plain files: only the other commands open a data folder.
+    let config = || resolve_config(cli.data_dir.clone());
     match cli.command {
-        Command::Info { json } => commands::info::run(config, json).await,
-        Command::Import { path, kind } => commands::import::run(config, path, kind).await,
-        Command::Threads { command } => commands::threads::run(config, command).await,
+        Command::Info { json } => commands::info::run(config()?, json).await,
+        Command::Import { path, kind } => commands::import::run(config()?, path, kind).await,
+        Command::Threads { command } => commands::threads::run(config()?, command).await,
+        Command::Corpus { command } => commands::corpus::run(command),
     }
 }
 

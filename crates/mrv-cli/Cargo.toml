@@ -18,6 +18,7 @@ dirs.workspace = true
 indicatif.workspace = true
 mrv-core.workspace = true
 mrv-import.workspace = true
+mrv-testkit.workspace = true
 mrv-types.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal"] }

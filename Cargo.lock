@@ -2147,6 +2147,7 @@ dependencies = [
  "indicatif",
  "mrv-core",
  "mrv-import",
+ "mrv-testkit",
  "mrv-types",
  "serde_json",
  "tempfile",
