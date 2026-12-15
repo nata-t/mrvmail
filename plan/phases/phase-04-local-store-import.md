@@ -407,6 +407,8 @@ measured before any other UI work.
   - `apps/desktop/e2e-desktop/perf/scroll.perf.ts` (WebdriverIO + `tauri-driver`) scrolls for 10 s. `frame-sampler.logic.ts` records `requestAnimationFrame` deltas, because WebKitGTK has no long-animation-frame API.
   - Write the result to `bench/baseline.json` (`B4`). If it fails, apply the fallbacks from 13-performance-budgets in order, and record each attempt.
 
+  - Status 2026-12-15: the harness runs (`just e2e-desktop`); median 58.7 fps, worst 46 ms, 1–4 slow frames per 10 s on a busy desktop. Attempts in `bench/B4-attempts.md`. The user chose to build 4.8.2–4.8.5 first and judge B4, and any fallback 2 (canvas rows), at 4.8.6 on imported mail with other apps closed. This step is ticked when B4 is settled there.
+
   **Check:** the perf script prints average fps and the worst frame.
 - [ ] **4.8.2 Virtualize the rows.** `virtual/use-virtual-rows.ts` uses
   `useVirtualizer` with a fixed `estimateSize`. The size is read once from
