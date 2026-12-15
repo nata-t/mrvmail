@@ -45,7 +45,7 @@ e2e:
     just e2e-visual
 
 # The real Tauri app under WebdriverIO (tauri-driver + WebKitWebDriver); B4's scroll measurement.
-# Needs `cargo install tauri-driver` and `sudo apt install webkit2gtk-driver`.
+# Needs `cargo install tauri-driver` and `sudo apt install webkitgtk-webdriver` (webkit2gtk-driver before Ubuntu 26.04).
 e2e-desktop:
     pnpm -C apps/desktop e2e-desktop
 
