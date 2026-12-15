@@ -3,83 +3,78 @@
     "budget": "60 fps, no frame > 32 ms",
     "source": "?perf=list: 200,000 synthetic rows, production React build, WebKitGTK",
     "measured": "2026-12-15",
-    "commit": "36f8933",
+    "commit": "85f533b",
     "scroll": {
       "ms": 10000,
       "px_per_frame": 120,
       "runs": 3
     },
     "median": {
-      "frames": 586,
-      "slowFrames": 2,
-      "avgFps": 58.7,
-      "worstMs": 46,
+      "frames": 560,
+      "slowFrames": 0,
+      "avgFps": 56,
+      "worstMs": 32,
       "frame_gaps": {
-        "<=17ms": 461,
-        "17-25ms": 115,
+        "<=17ms": 361,
+        "17-25ms": 191,
         "25-32ms": 8,
-        ">32ms": 2
+        ">32ms": 0
       },
-      "slow_frame_positions": [
-        5,
-        370
-      ]
+      "slow_frame_positions": []
     },
     "runs": [
       {
-        "frames": 586,
+        "frames": 581,
         "slowFrames": 2,
-        "avgFps": 58.7,
+        "avgFps": 58.1,
         "worstMs": 46,
         "frame_gaps": {
-          "<=17ms": 461,
-          "17-25ms": 115,
-          "25-32ms": 8,
+          "<=17ms": 415,
+          "17-25ms": 154,
+          "25-32ms": 10,
           ">32ms": 2
         },
         "slow_frame_positions": [
-          5,
-          370
+          4,
+          8
         ]
       },
       {
-        "frames": 593,
-        "slowFrames": 1,
-        "avgFps": 59.3,
-        "worstMs": 38,
+        "frames": 560,
+        "slowFrames": 0,
+        "avgFps": 56,
+        "worstMs": 32,
         "frame_gaps": {
-          "<=17ms": 462,
-          "17-25ms": 127,
-          "25-32ms": 3,
-          ">32ms": 1
+          "<=17ms": 361,
+          "17-25ms": 191,
+          "25-32ms": 8,
+          ">32ms": 0
         },
-        "slow_frame_positions": [
-          178
-        ]
+        "slow_frame_positions": []
       },
       {
-        "frames": 584,
+        "frames": 537,
         "slowFrames": 4,
-        "avgFps": 58.4,
-        "worstMs": 34,
+        "avgFps": 53.7,
+        "worstMs": 43,
         "frame_gaps": {
-          "<=17ms": 437,
-          "17-25ms": 141,
-          "25-32ms": 2,
+          "<=17ms": 282,
+          "17-25ms": 232,
+          "25-32ms": 19,
           ">32ms": 4
         },
         "slow_frame_positions": [
-          183,
-          386,
-          418,
-          492
+          73,
+          244,
+          319,
+          459
         ]
       }
     ],
     "idle_baseline": {
-      "frames": 180,
+      "frames": 179,
       "slowFrames": 0,
-      "avgFps": 60.1,
+      "avgFps": 60,
       "worstMs": 18
     },
     "met": false

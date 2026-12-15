@@ -15,6 +15,8 @@ Budget: 60 fps, no frame over 32 ms (13-performance-budgets). Measured with
 | 5 | Fallback 1, smaller DOM: one translated container instead of a transform per row (rows already fixed height, `contain: strict`, no per-row popovers) | WebKitGTK | 58.8–58.9 fps, worst 34–37 ms, 1–2 slow |
 | 6 | 3 s warm-up scroll before measuring, to test a JIT warm-up theory | WebKitGTK | no better (57–58.6 fps): not warm-up |
 | 7 | Three runs, median counts (a single run varied from 49 to 59 fps on a busy desktop) | WebKitGTK | median 58.7 fps, worst 46 ms, 2 slow; runs 58.4–59.3 |
+| 8 | Same code, Chrome and Telegram closed, after a fresh build (load ≈ 7 at the start) | WebKitGTK | median 54.3 fps; runs 50.9–54.6 |
+| 9 | Same, once the load average had settled below 1.5. The laptop was on battery, "balanced" power profile, CPU idling at 400 MHz | WebKitGTK | median 56 fps, worst 32 ms, 0 slow; runs 53.7–58.1 |
 
 With nothing moving the window holds 60 fps (worst gap 18 ms), so the target
 is reachable. Slow frames fall mid-run, 1–4 per 10 s, while other apps are
