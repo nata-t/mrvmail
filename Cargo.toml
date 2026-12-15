@@ -22,6 +22,7 @@ dirs = "7"
 indicatif = "0.18"
 insta = { version = "1", features = ["json"] }
 jiff = "1"
+mail-builder = "2.0.1"
 mail-parser = "1.0"
 mrv-core = { path = "crates/mrv-core" }
 mrv-import = { path = "crates/mrv-import" }
@@ -36,6 +37,8 @@ rusqlite = { version = "0.43", features = ["array", "bundled", "collation"] }
 rusqlite_migration = "2.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+rand = "0.10.5"
+rand_chacha = "0.10.0"
 # tauri-specta 2.0.0-rc.29 requires exactly this specta release.
 specta = { version = "=2.0.0-rc.28", features = ["derive"] }
 tempfile = "3"

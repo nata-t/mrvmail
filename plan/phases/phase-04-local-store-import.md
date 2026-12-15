@@ -448,7 +448,7 @@ measured before any other UI work.
 **Outcome:** A deterministic corpus, `mrv-bench`, and recorded numbers for B1,
 B2, B3, B5 and B7.
 
-- [ ] **4.9.1 Write the corpus generator.** `crates/mrv-testkit/src/corpus/`:
+- [x] **4.9.1 Write the corpus generator.** `crates/mrv-testkit/src/corpus/`:
   - `spec.rs`: the counts and ratios from 13-performance-budgets;
   - `people.rs`, `threads.rs` (1–40 messages per thread, real `References`), `charsets.rs` (10% non-UTF-8);
   - `message_builder.rs`: uses `mail-builder`; 20% with attachments, 30% HTML-only;

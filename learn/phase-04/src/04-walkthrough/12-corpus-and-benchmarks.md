@@ -1,3 +1,88 @@
 # Corpus and benchmarks
 
-> Written as the code for this topic lands in Phase 4.
+**In one sentence:** the performance budgets are measured on a made-up
+mailbox that is the same, byte for byte, on every machine and every run.
+
+**Where it lives:** `crates/mrv-testkit/src/corpus/` · 13-performance-budgets
+
+## Why a generated corpus
+
+A budget like "open a 200,000-message folder in 100 ms" only means something
+against a fixed mailbox. Real mail can't be shared or committed, and a random
+mailbox would give different numbers every run. So the corpus is generated:
+the same seed always writes the same bytes, and nobody's mail is involved.
+
+## What it contains
+
+The standard corpus is 500,000 messages in 100 folders, 200,000 of them in
+the Inbox. Its mix follows the budgets document:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/corpus/spec.rs:corpus_spec}}
+```
+
+- **Threads.** Most threads are one message, many a short exchange, and a few
+  long discussions of up to 40. A reply usually answers the previous message
+  and sometimes an earlier one, so threads branch, and each reply carries real
+  `References`:
+
+  ```rust,ignore
+  {{#include ../../../../crates/mrv-testkit/src/corpus/threads.rs:plan_threads}}
+  ```
+
+- **Attachments and HTML.** A fifth of the messages carry an attachment, and
+  three in ten have only an HTML body.
+- **Legacy charsets.** One in ten is written in an older charset, with text
+  that needs it:
+
+  ```rust,ignore
+  {{#include ../../../../crates/mrv-testkit/src/corpus/charsets.rs:charsets}}
+  ```
+
+- **People.** 400 made-up people at reserved domains (`example.com`,
+  `corpus.test`), so no address can reach anyone.
+
+## Same seed, same bytes
+
+All randomness comes from one `ChaCha8Rng` seeded with `--seed`, drawn in a
+fixed order:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/corpus/mod.rs:generate_corpus}}
+```
+
+Three things would otherwise change from run to run, and each is pinned:
+
+- **Dates** count back from a fixed day (2026-12-01), not from today.
+- **Message-IDs** are built from the message number and the seed.
+- **MIME boundaries**, which mail-builder makes from the clock unless the
+  Content-Type already names one, are named too:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/corpus/message_builder.rs:build_message}}
+```
+
+Each folder is written as an mbox the way Thunderbird writes Local Folders,
+so the same files can be imported into Thunderbird for comparisons:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/corpus/writer.rs:mbox_writer}}
+```
+
+## How it's tested
+
+`crates/mrv-testkit/tests/corpus.rs` generates 1,000 messages twice with seed
+42 and compares every file:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/tests/corpus.rs:byte_identical}}
+```
+
+It also checks that another seed writes different mail, and that the
+manifest matches the spec and the mbox files: the Inbox count, the total, and
+the shares of attachments, HTML and legacy charsets.
+
+`crates/mrv-import/tests/corpus_import.rs` imports that corpus through the
+real reader. Every message arrives, every sender has a name, and threading
+rebuilds exactly the threads the generator planned, from the `References`
+alone.
