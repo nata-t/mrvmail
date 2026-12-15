@@ -146,6 +146,20 @@ thread, heading, and a skeleton while its page loads:
 {{#include ../../../../apps/desktop/src/features/message-list/row/list-row.tsx:list_row}}
 ```
 
+## Measuring the first paint
+
+When a view's first rows reach the screen, the list leaves a
+`performance.mark` named `mrv:first-rows`. The benchmark scripts read it to
+time how long a folder takes to open (B1), the same way in every build:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/use-first-rows-mark.ts:first_rows_mark}}
+```
+
+The selected message is kept by its ID in the tab's state, not by its
+position, so when new mail arrives and the view refetches, the same message
+stays selected even if it moved.
+
 ## How it's tested
 
 - `frame-sampler.logic.test.ts`: averages, the worst frame, an empty run, and
@@ -171,3 +185,5 @@ thread, heading, and a skeleton while its page loads:
 - `row/group-label.logic.test.ts`: date bands, years, read and starred groups,
   empty values.
 - `message-list.commands.test.tsx`: `*` and `\` open and close every thread.
+- `message-list.test.tsx`: the selected message stays selected after the
+  view refreshes, and `mrv:first-rows` is marked once per view.

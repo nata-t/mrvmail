@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, ListSkeleton } from "@/shared/design-system";
 import { MessageRows, type MessageOpener } from "./message-rows";
 import { useMessageView } from "./use-message-view";
 import { useMessageWindow } from "./use-message-window";
+import { useFirstRowsMark } from "./use-first-rows-mark";
 import { useThreadExpansion } from "./use-thread-expansion";
 
 export interface MessageListProps {
@@ -37,6 +38,7 @@ export function MessageList({
   const handle = useMessageView(spec, options);
   const page = useMessageWindow(handle);
   const threads = useThreadExpansion(handle);
+  useFirstRowsMark(handle, page.loaded.length > 0);
   const [now] = useState(Date.now);
   if (spec === null) {
     return null;
