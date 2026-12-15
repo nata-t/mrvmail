@@ -61,6 +61,13 @@ run held 60 frames a second with no frame over 23 ms. Each attempt is in
 `bench/B4-attempts.md`, and the script now records the power state with every
 number. Whether B4 must also hold on battery is decided on imported mail.
 
+On imported mail (the 100,000-message benchmark corpus) the real list held
+60 frames a second with the "performance" profile, even on battery. With
+"balanced" on battery it managed a median of 54, and its first scroll had a
+104 ms frame while the CPU woke up. So B4 is judged with the performance
+profile, and a second target, B4b, covers battery with a power-saving
+profile: a median of at least 50 frames a second and no frame over 66 ms.
+
 ## Only the visible rows
 
 TanStack Virtual decides which rows exist. Every row is exactly

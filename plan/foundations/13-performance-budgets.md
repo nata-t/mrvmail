@@ -27,7 +27,8 @@ server, which both clients sync from.
 | B1 | Cold start to first rows painted (500k corpus, Inbox open) | ≤ 1.0 s | 4.9 |
 | B2 | Warm start | ≤ 0.5 s | 4.9 |
 | B3 | Open a 200k folder (first window of rows) | ≤ 100 ms | 4.9 |
-| B4 | Scroll the message list | 60 fps, no frame > 32 ms | 4.8 |
+| B4 | Scroll the message list (mains power or the "performance" profile) | 60 fps, no frame > 32 ms | 4.8 |
+| B4b | Scroll the message list on battery with a power-saving profile | median run ≥ 50 fps, no frame > 66 ms in any run | 4.8 |
 | B5 | Change the sort or switch threading in a 200k folder | ≤ 300 ms | 4.9 |
 | B6 | Open a message (cached body) to rendered | ≤ 80 ms | 5 |
 | B7 | Import 500k messages from mbox | ≤ 5 min | 4.9 |

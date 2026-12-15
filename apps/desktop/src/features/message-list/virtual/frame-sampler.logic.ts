@@ -32,6 +32,18 @@ export function meetsB4(stats: FrameStats): boolean {
   return stats.avgFps >= 59 && stats.slowFrames === 0;
 }
 
+/** B4b's limits: on battery with a power-saving profile (13-performance-budgets). */
+export const B4B_MIN_FPS = 50;
+export const B4B_MAX_FRAME_MS = 66;
+
+/**
+ * Whether runs meet B4b: the median run averages 50 fps or more, and no
+ * frame in any run takes longer than 66 ms (four refreshes).
+ */
+export function meetsB4b(median: FrameStats, runs: readonly FrameStats[]): boolean {
+  return median.avgFps >= B4B_MIN_FPS && runs.every((run) => run.worstMs <= B4B_MAX_FRAME_MS);
+}
+
 /**
  * Records frame gaps until the returned function is called, which stops and
  * returns them. `raf` and `now` are injectable for tests.

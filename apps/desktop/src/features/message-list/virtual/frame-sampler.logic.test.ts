@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { meetsB4, startFrameSampler, summarizeFrames } from "./frame-sampler.logic";
+import { meetsB4, meetsB4b, startFrameSampler, summarizeFrames } from "./frame-sampler.logic";
 
 describe("frame sampler", () => {
   it("averages fps and finds the worst frame", () => {
@@ -14,6 +14,18 @@ describe("frame sampler", () => {
     const stats = summarizeFrames(Array.from({ length: 600 }, () => 16.67));
     expect(stats.avgFps).toBe(60);
     expect(meetsB4(stats)).toBe(true);
+  });
+
+  it("judges B4b on the median run's fps and every run's worst frame", () => {
+    const run = (avgFps: number, worstMs: number) => ({
+      frames: 500,
+      avgFps,
+      worstMs,
+      slowFrames: 0,
+    });
+    expect(meetsB4b(run(53.9, 55), [run(42, 66), run(53.9, 55), run(57.4, 45)])).toBe(true);
+    expect(meetsB4b(run(53.9, 55), [run(42, 104), run(53.9, 55)])).toBe(false);
+    expect(meetsB4b(run(49.9, 30), [run(49.9, 30)])).toBe(false);
   });
 
   it("handles an empty run", () => {

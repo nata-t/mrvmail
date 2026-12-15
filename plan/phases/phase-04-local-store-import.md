@@ -435,12 +435,18 @@ measured before any other UI work.
   `performance.mark("mrv:first-rows")` fires when the first window paints.
   Selection is kept by `MessageId` across `MessagesChanged`. **Check:**
   `just dev` after an import. **Design refs:** `folder-tree`, `sidebar-item`, `empty-state`.
-- [ ] **4.8.6 Measure B4 again on imported data.** Runs after 4.9.2, which
+- [x] **4.8.6 Measure B4 again on imported data.** Runs after 4.9.2, which
   generates the corpus. Import the 100k corpus and
   rerun `scroll.perf.ts` with `--folder`. Update `bench/baseline.json`.
   Measure on mains power and on battery (`baseline.json` records the power
   state), and decide with the user whether B4 must hold on battery.
   **Check:** B4 meets 60 fps with no frame over 32 ms.
+- [ ] **4.8.6a Remove the first-scroll stall on battery.** B4b (the user's
+  choice, 2026-12-15): on battery with "balanced", the first scroll after
+  opening has frames up to 104 ms while the CPU ramps up. Find what the first
+  frames do (first page fetches, first layouts, JIT) and keep every frame
+  under 66 ms. **Check:** `MRV_PERF_FOLDER=.devdata/bench100k just e2e-desktop`
+  on battery with "balanced" prints "meets B4b".
 - [ ] **4.8.7 Commit.** `feat(message-list): virtualized list on live views`.
 
 ### 4.9 Benchmark corpus and first measurements

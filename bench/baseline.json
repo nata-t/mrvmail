@@ -150,5 +150,154 @@
       "worstMs": 17
     },
     "met": true
+  },
+  "B4b": {
+    "budget": "median run >= 50 fps, no frame > 66 ms in any run",
+    "source": "the Inbox of .devdata/bench100k in the real app, production React build, WebKitGTK",
+    "measured": "2026-12-15",
+    "commit": "807ba83",
+    "scroll": {
+      "ms": 10000,
+      "px_per_frame": 120,
+      "runs": 3
+    },
+    "power": {
+      "on_ac": false,
+      "profile": "balanced"
+    },
+    "median": {
+      "frames": 540,
+      "slowFrames": 12,
+      "avgFps": 53.9,
+      "worstMs": 55,
+      "frame_gaps": {
+        "<=17ms": 324,
+        "17-25ms": 173,
+        "25-32ms": 31,
+        ">32ms": 12
+      },
+      "slow_frame_positions": [
+        123,
+        151,
+        205,
+        230,
+        257,
+        258,
+        284,
+        294,
+        296,
+        297,
+        301,
+        439
+      ]
+    },
+    "runs": [
+      {
+        "frames": 420,
+        "slowFrames": 44,
+        "avgFps": 42,
+        "worstMs": 104,
+        "frame_gaps": {
+          "<=17ms": 101,
+          "17-25ms": 191,
+          "25-32ms": 84,
+          ">32ms": 44
+        },
+        "slow_frame_positions": [
+          1,
+          2,
+          8,
+          26,
+          32,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          55,
+          56,
+          65,
+          70,
+          79,
+          80,
+          84,
+          105,
+          110,
+          111,
+          112,
+          113,
+          115,
+          117,
+          119,
+          135,
+          137,
+          157,
+          159,
+          160,
+          162,
+          165,
+          171,
+          183,
+          191,
+          281,
+          282,
+          350,
+          353,
+          354
+        ]
+      },
+      {
+        "frames": 540,
+        "slowFrames": 12,
+        "avgFps": 53.9,
+        "worstMs": 55,
+        "frame_gaps": {
+          "<=17ms": 324,
+          "17-25ms": 173,
+          "25-32ms": 31,
+          ">32ms": 12
+        },
+        "slow_frame_positions": [
+          123,
+          151,
+          205,
+          230,
+          257,
+          258,
+          284,
+          294,
+          296,
+          297,
+          301,
+          439
+        ]
+      },
+      {
+        "frames": 574,
+        "slowFrames": 1,
+        "avgFps": 57.4,
+        "worstMs": 45,
+        "frame_gaps": {
+          "<=17ms": 423,
+          "17-25ms": 132,
+          "25-32ms": 18,
+          ">32ms": 1
+        },
+        "slow_frame_positions": [
+          366
+        ]
+      }
+    ],
+    "idle_baseline": {
+      "frames": 180,
+      "slowFrames": 0,
+      "avgFps": 60.1,
+      "worstMs": 18
+    },
+    "met": false
   }
 }
