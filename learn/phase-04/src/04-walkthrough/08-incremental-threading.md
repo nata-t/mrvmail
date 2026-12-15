@@ -49,6 +49,30 @@ ID plus references) are linked by a chain of shared IDs. That's the same
 grouping batch JWZ produces, whatever the order. The next steps prove it with
 a property test.
 
+### A query plan that went quadratic
+
+The first import of the 100,000-message benchmark corpus slowed to 33
+messages a second and kept slowing. Sampling the writer thread put every
+sample inside this lookup. With a few IDs, SQLite read `message_references`
+through its index. With dozens (a reply deep in a long thread carries up to 39
+references) it switched plans: it walked every message of the account and
+probed each one's references, so each new message cost more than the last.
+
+`CROSS JOIN` tells SQLite to keep the tables in the written order, so the
+index is always used:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/threading/incremental/lookup.rs:connected_threads_sql}}
+```
+
+The same import then took 113 seconds instead of most of an hour, and still
+produced exactly the planned threads. A test pins the plan for 1 to 39 IDs, so
+a future SQLite can't quietly bring the scan back:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/threading/incremental/lookup_tests.rs:plan_test}}
+```
+
 ## Late parents
 
 When a message arrives after its replies, correct threading gives those

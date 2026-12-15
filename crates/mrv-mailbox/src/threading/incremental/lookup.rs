@@ -62,8 +62,26 @@ pub fn connected_threads(
     if ids.is_empty() {
         return Ok(Vec::new());
     }
-    // ?1 is the account; ?2… are the IDs, used by both halves of the union.
-    let marks: Vec<String> = (2..ids.len() + 2).map(|n| format!("?{n}")).collect();
+    let sql = connected_threads_sql(ids.len(), correct);
+    let values = std::iter::once(Value::from(message.account.0))
+        .chain(ids.iter().map(|id| Value::from((*id).to_owned())));
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map(params_from_iter(values), |r| r.get(0))?;
+    Ok(rows.map(|r| r.map(ThreadId)).collect::<Result<_, _>>()?)
+}
+
+// ANCHOR: connected_threads_sql
+/// The query behind [`connected_threads`] for `count` IDs. ?1 is the account;
+/// ?2… are the IDs, used by both halves of the union.
+///
+/// The second half reads `message_references` through its `ref_rfc_id` index
+/// and looks each message up by ID. `CROSS JOIN` fixes that order: with
+/// dozens of IDs (a reply deep in a long thread) SQLite's planner otherwise
+/// scans every message of the account and probes its references, which made
+/// importing 100,000 messages quadratic.
+#[must_use]
+pub fn connected_threads_sql(count: usize, correct: bool) -> String {
+    let marks: Vec<String> = (2..count + 2).map(|n| format!("?{n}")).collect();
     let marks = marks.join(", ");
     let mut sql = format!(
         "SELECT thread_id FROM messages WHERE account_id = ?1 AND rfc_message_id IN ({marks})"
@@ -71,19 +89,13 @@ pub fn connected_threads(
     if correct {
         let _ = write!(
             sql,
-            " UNION SELECT m.thread_id FROM message_references r JOIN messages m ON m.id = r.message_id
-              WHERE m.account_id = ?1 AND r.ref_rfc_id IN ({marks})"
+            " UNION SELECT m.thread_id FROM message_references r CROSS JOIN messages m
+              ON m.id = r.message_id WHERE m.account_id = ?1 AND r.ref_rfc_id IN ({marks})"
         );
     }
-    let sql = format!(
-        "SELECT DISTINCT thread_id FROM ({sql}) WHERE thread_id IS NOT NULL ORDER BY thread_id"
-    );
-    let values = std::iter::once(Value::from(message.account.0))
-        .chain(ids.iter().map(|id| Value::from((*id).to_owned())));
-    let mut stmt = conn.prepare(&sql)?;
-    let rows = stmt.query_map(params_from_iter(values), |r| r.get(0))?;
-    Ok(rows.map(|r| r.map(ThreadId)).collect::<Result<_, _>>()?)
+    format!("SELECT DISTINCT thread_id FROM ({sql}) WHERE thread_id IS NOT NULL ORDER BY thread_id")
 }
+// ANCHOR_END: connected_threads_sql
 
 /// The thread whose messages carry this subject key, for subject threading.
 pub fn subject_thread(
@@ -100,3 +112,7 @@ pub fn subject_thread(
         .optional()?;
     Ok(id.map(ThreadId))
 }
+
+#[cfg(test)]
+#[path = "lookup_tests.rs"]
+mod tests;
