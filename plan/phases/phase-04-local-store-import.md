@@ -430,12 +430,13 @@ measured before any other UI work.
 
   **Check:** component tests.
   **Design refs:** `date-group-header`, `list-header`, `inbox-row`.
-- [ ] **4.8.5 Show the folder tree on real data.** `folder-tree` lists Local
+- [x] **4.8.5 Show the folder tree on real data.** `folder-tree` lists Local
   Folders with nested imported folders. Selecting one opens its view.
   `performance.mark("mrv:first-rows")` fires when the first window paints.
   Selection is kept by `MessageId` across `MessagesChanged`. **Check:**
   `just dev` after an import. **Design refs:** `folder-tree`, `sidebar-item`, `empty-state`.
-- [ ] **4.8.6 Measure B4 again on imported data.** Import the 100k corpus and
+- [ ] **4.8.6 Measure B4 again on imported data.** Runs after 4.9.2, which
+  generates the corpus. Import the 100k corpus and
   rerun `scroll.perf.ts` with `--folder`. Update `bench/baseline.json`.
   Measure on mains power and on battery (`baseline.json` records the power
   state), and decide with the user whether B4 must hold on battery.
