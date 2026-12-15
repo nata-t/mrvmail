@@ -1,50 +1,50 @@
-// B4 (13-performance-budgets): scroll the message list for 10 s in the real
-// WebKitGTK window and report average fps and the worst frame.
-import { browser } from "@wdio/globals";
+// B4 (13-performance-budgets): scroll the message list in the real WebKitGTK
+// window and report average fps and the worst frame. A desktop with other
+// apps running varies a lot between runs, so it scrolls several times and the
+// median run counts.
 import { execSync } from "node:child_process";
 
-import type { FrameStats } from "../../src/features/message-list/virtual/frame-sampler.logic";
+import { meetsB4 } from "../../src/features/message-list/virtual/frame-sampler.logic";
 import { recordBaseline } from "./baseline";
+import { idleBaseline, openPerfPage, scrollOnce, type ScrollRun } from "./page";
 
 const SCROLL_MS = 10_000;
 /** Three rows a frame: a brisk fling, so every frame lays out new rows. */
 const PX_PER_FRAME = 120;
+const RUNS = Number(process.env.MRV_PERF_RUNS ?? 3);
+const react = process.env.MRV_PERF_REACT === "development" ? "development" : "production";
 
-interface PerfWindow {
-  mrvPerf?: { scrollFor: (ms: number, px: number) => Promise<FrameStats> };
+function describeRun(run: ScrollRun): string {
+  return (
+    `${String(run.avgFps)} fps average, worst frame ${String(run.worstMs)} ms, ` +
+    `${String(run.slowFrames)} of ${String(run.frames)} frames over 32 ms`
+  );
 }
 
 describe("B4: scrolling the message list", () => {
-  it("scrolls 200k synthetic rows for 10 s", async () => {
-    await browser.url("http://localhost:1420/?perf=list");
-    await browser.waitUntil(() =>
-      browser.execute(() => (window as PerfWindow).mrvPerf !== undefined),
-    );
-    const stats = await browser.execute(
-      (ms: number, px: number) => {
-        const harness = (window as PerfWindow).mrvPerf;
-        if (!harness) throw new Error("no perf harness on the page");
-        return harness.scrollFor(ms, px);
-      },
-      SCROLL_MS,
-      PX_PER_FRAME,
-    );
-    const met = stats.avgFps >= 59 && stats.slowFrames === 0;
-    console.log(
-      `B4: ${String(stats.avgFps)} fps average, worst frame ${String(stats.worstMs)} ms, ` +
-        `${String(stats.slowFrames)} of ${String(stats.frames)} frames over 32 ms ` +
-        `(${met ? "meets" : "misses"} 60 fps, no frame > 32 ms)`,
-    );
+  it(`scrolls 200k synthetic rows for 10 s, ${String(RUNS)} times`, async () => {
+    await openPerfPage();
+    const runs: ScrollRun[] = [];
+    for (let i = 0; i < RUNS; i += 1) {
+      const run = await scrollOnce(SCROLL_MS, PX_PER_FRAME);
+      console.log(`B4 run ${String(i + 1)}: ${describeRun(run)}`);
+      runs.push(run);
+    }
+    const median = [...runs].sort((a, b) => a.avgFps - b.avgFps).at(Math.floor(runs.length / 2));
+    if (!median) throw new Error("no runs");
+    const idle = await idleBaseline(3_000);
+    const met = meetsB4(median);
+    console.log(`B4 idle baseline (nothing moving): ${JSON.stringify(idle)}`);
+    console.log(`B4 median: ${describeRun(median)} (${met ? "meets" : "misses"} B4)`);
     recordBaseline("B4", {
       budget: "60 fps, no frame > 32 ms",
-      source: "?perf=list: 200,000 synthetic rows, debug build, WebKitGTK",
+      source: `?perf=list: 200,000 synthetic rows, ${react} React build, WebKitGTK`,
       measured: new Date().toISOString().slice(0, 10),
       commit: execSync("git rev-parse --short HEAD").toString().trim(),
-      scroll: { ms: SCROLL_MS, px_per_frame: PX_PER_FRAME },
-      avg_fps: stats.avgFps,
-      worst_frame_ms: stats.worstMs,
-      slow_frames: stats.slowFrames,
-      frames: stats.frames,
+      scroll: { ms: SCROLL_MS, px_per_frame: PX_PER_FRAME, runs: RUNS },
+      median,
+      runs,
+      idle_baseline: idle,
       met,
     });
   });

@@ -8,9 +8,10 @@ if (!root) {
   throw new Error("index.html has no #root element");
 }
 
-// Dev builds only: `?perf=list` shows B4's measuring page instead of the app
-// (4.8.1). Production builds drop this branch and its import.
-const perfPage = import.meta.env.DEV && new URLSearchParams(location.search).get("perf") === "list";
+// Dev builds and `--mode perf` builds only: `?perf=list` shows B4's measuring
+// page instead of the app (4.8.1). Release builds drop this branch and its import.
+const perfBuild = import.meta.env.DEV || import.meta.env.VITE_PERF_PAGE === "1";
+const perfPage = perfBuild && new URLSearchParams(location.search).get("perf") === "list";
 
 if (perfPage) {
   void import("@/features/message-list").then(({ PerfListPage }) => {

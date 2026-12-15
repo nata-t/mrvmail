@@ -11,6 +11,7 @@ design/references/cache/
 target/
 node_modules/
 dist/
+dist-perf/
 *.tsbuildinfo
 
 # Local data, secrets and generated reports

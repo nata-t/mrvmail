@@ -13,7 +13,12 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), serveReferences()],
   // `vite --mode web` runs the UI in a plain browser against MockTransport.
-  define: mode === "web" ? { "import.meta.env.VITE_TRANSPORT": JSON.stringify("mock") } : {},
+  // `vite build --mode perf` keeps B4's measuring page in a production build
+  // (4.8.1), so the scroll is timed with the React that ships.
+  define: {
+    ...(mode === "web" ? { "import.meta.env.VITE_TRANSPORT": JSON.stringify("mock") } : {}),
+    ...(mode === "perf" ? { "import.meta.env.VITE_PERF_PAGE": JSON.stringify("1") } : {}),
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

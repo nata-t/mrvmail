@@ -15,6 +15,7 @@ export interface VirtualRowsProps {
 export function VirtualRows({ count, renderRow, label }: VirtualRowsProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualRows(count, scrollRef);
+  const items = virtualizer.getVirtualItems();
   return (
     <div
       ref={scrollRef}
@@ -24,16 +25,17 @@ export function VirtualRows({ count, renderRow, label }: VirtualRowsProps) {
       className="h-full overflow-y-auto px-3 py-2 contain-strict"
     >
       <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((item) => (
-          <div
-            key={item.key}
-            data-index={item.index}
-            className="absolute inset-x-0 top-0 h-(--row-height) contain-strict"
-            style={{ transform: `translateY(${String(item.start)}px)` }}
-          >
-            {renderRow(item.index)}
-          </div>
-        ))}
+        {/* One element moves per frame: the rows inside flow one after another. */}
+        <div
+          className="absolute inset-x-0 top-0"
+          style={{ transform: `translateY(${String(items[0]?.start ?? 0)}px)` }}
+        >
+          {items.map((item) => (
+            <div key={item.key} data-index={item.index} className="h-(--row-height) contain-strict">
+              {renderRow(item.index)}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

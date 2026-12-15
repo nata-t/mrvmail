@@ -4,6 +4,10 @@ import { startFrameSampler, summarizeFrames, type FrameStats } from "./frame-sam
 export interface PerfHarness {
   /** Scrolls the list for `ms`, `pxPerFrame` each frame, bouncing at the ends. */
   scrollFor: (ms: number, pxPerFrame: number) => Promise<FrameStats>;
+  /** Samples frames with nothing moving: the most the window can do. */
+  idleFor: (ms: number) => Promise<FrameStats>;
+  /** Every frame gap of the last run, in ms, for a histogram. */
+  lastDeltas: () => number[];
 }
 
 declare global {
@@ -17,6 +21,8 @@ declare global {
  * Scrolls `scroller` like a steady fling while sampling frame gaps. Each frame
  * moves the list, so every frame has to lay out and paint new rows.
  */
+let lastRun: number[] = [];
+
 export function scrollFor(scroller: HTMLElement, ms: number, pxPerFrame: number) {
   return new Promise<FrameStats>((resolve) => {
     const stop = startFrameSampler();
@@ -24,7 +30,8 @@ export function scrollFor(scroller: HTMLElement, ms: number, pxPerFrame: number)
     let direction = 1;
     const step = (time: number) => {
       if (time >= end) {
-        resolve(summarizeFrames(stop()));
+        lastRun = stop();
+        resolve(summarizeFrames(lastRun));
         return;
       }
       const max = scroller.scrollHeight - scroller.clientHeight;
@@ -38,6 +45,16 @@ export function scrollFor(scroller: HTMLElement, ms: number, pxPerFrame: number)
 }
 // ANCHOR_END: scroll_for
 
+function idleFor(ms: number) {
+  return new Promise<FrameStats>((resolve) => {
+    const stop = startFrameSampler();
+    setTimeout(() => {
+      lastRun = stop();
+      resolve(summarizeFrames(lastRun));
+    }, ms);
+  });
+}
+
 /** Puts the harness on `window` for the WebdriverIO script. */
 export function installPerfHarness(scroller: () => HTMLElement | null): () => void {
   window.mrvPerf = {
@@ -46,6 +63,8 @@ export function installPerfHarness(scroller: () => HTMLElement | null): () => vo
       if (!element) return Promise.reject(new Error("the list isn't on screen"));
       return scrollFor(element, ms, pxPerFrame);
     },
+    idleFor,
+    lastDeltas: () => lastRun,
   };
   return () => {
     delete window.mrvPerf;

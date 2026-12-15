@@ -11,6 +11,12 @@ const root = path.resolve(desktop, "../..");
 const application = path.join(root, "target/debug/mrvmail-desktop");
 const DEV_URL = "http://localhost:1420";
 
+/**
+ * `MRV_PERF_REACT=development` times the Vite dev server; by default the page
+ * comes from a production build (`--mode perf`), as the shipped app's would.
+ */
+const production = process.env.MRV_PERF_REACT !== "development";
+
 let vite: ChildProcess | undefined;
 let tauriDriver: ChildProcess | undefined;
 let dataDir: string | undefined;
@@ -25,6 +31,19 @@ async function waitForVite(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error(`Vite didn't start at ${DEV_URL}`);
+}
+
+/** Serves the page at `devUrl`: a production build, or the dev server. */
+function startVite(): ChildProcess {
+  const serve = ["--port", "1420", "--strictPort"];
+  if (!production) return spawn("pnpm", ["exec", "vite", ...serve], { cwd: desktop });
+  const outDir = ["--mode", "perf", "--outDir", "dist-perf"];
+  const build = spawnSync("pnpm", ["exec", "vite", "build", ...outDir], {
+    cwd: desktop,
+    stdio: "inherit",
+  });
+  if (build.status !== 0) throw new Error("vite build --mode perf failed");
+  return spawn("pnpm", ["exec", "vite", "preview", ...outDir, ...serve], { cwd: desktop });
 }
 
 export const config: WebdriverIO.Config = {
@@ -48,10 +67,7 @@ export const config: WebdriverIO.Config = {
     if (build.status !== 0) throw new Error("cargo build failed");
     dataDir = mkdtempSync(path.join(os.tmpdir(), "mrv-e2e-desktop-"));
     process.env.MRV_DATA_DIR = dataDir;
-    vite = spawn("pnpm", ["exec", "vite", "--port", "1420", "--strictPort"], {
-      cwd: desktop,
-      stdio: "ignore",
-    });
+    vite = startVite();
     await waitForVite();
   },
   beforeSession: () => {
