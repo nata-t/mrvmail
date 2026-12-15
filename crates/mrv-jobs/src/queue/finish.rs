@@ -1,6 +1,6 @@
 use mrv_store::StoreError;
 use mrv_types::JobId;
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use mrv_types::JobState;
 
@@ -73,3 +73,24 @@ pub fn mark_cancelled(conn: &Connection, id: JobId, now: i64) -> Result<bool, St
     Ok(changed > 0)
 }
 // ANCHOR_END: mark_cancelled
+
+/// Cancels a job and says what state it was in: `Some(Queued)` or
+/// `Some(Running)` if it was cancelled, `None` if it had already ended. A
+/// running job also needs its worker told (`RunningJobs::cancel_claimed`).
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the job can't be read or updated.
+pub fn cancel_job(conn: &Connection, id: JobId, now: i64) -> Result<Option<JobState>, StoreError> {
+    let state: Option<String> = conn
+        .prepare_cached("SELECT state FROM jobs WHERE id = ?1")?
+        .query_row([id.0], |r| r.get(0))
+        .optional()?;
+    let before = state.as_deref().and_then(JobState::from_db_str);
+    let active = matches!(before, Some(JobState::Queued | JobState::Running));
+    Ok(if active && mark_cancelled(conn, id, now)? {
+        before
+    } else {
+        None
+    })
+}

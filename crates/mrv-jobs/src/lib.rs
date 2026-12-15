@@ -10,8 +10,8 @@ mod runner;
 
 pub use progress::{DB_EVERY, EVENT_EVERY, JobEvents, JobRef, NoJobEvents, ProgressReporter};
 pub use queue::{
-    CANCELLED, JobRow, JobState, MAX_ATTEMPTS, NewJob, claim_next, complete, enqueue, fail,
-    find_job, list_jobs, mark_cancelled, recover_running, retry_delay,
+    CANCELLED, JobRow, JobState, MAX_ATTEMPTS, NewJob, cancel_job, claim_next, complete, enqueue,
+    fail, find_job, list_jobs, mark_cancelled, recover_running, retry_delay,
 };
 pub use runner::{
     Clock, JobContext, JobFuture, JobHandler, JobRunner, RunnerConfig, RunningJobs, SystemClock,

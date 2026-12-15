@@ -9,7 +9,9 @@ mod recover;
 
 pub use claim::claim_next;
 pub use enqueue::{NewJob, enqueue};
-pub use finish::{CANCELLED, MAX_ATTEMPTS, complete, fail, mark_cancelled, retry_delay};
+pub use finish::{
+    CANCELLED, MAX_ATTEMPTS, cancel_job, complete, fail, mark_cancelled, retry_delay,
+};
 pub use job::{JobRow, find_job, list_jobs};
 pub use mrv_types::JobState;
 pub use recover::recover_running;

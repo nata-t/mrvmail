@@ -9,7 +9,7 @@ use tokio::task::JoinHandle;
 
 use super::worker::{Shared, worker_loop};
 use super::{Clock, JobHandler, RunningJobs, SystemClock};
-use crate::{JobEvents, NewJob, NoJobEvents, enqueue, mark_cancelled, recover_running};
+use crate::{JobEvents, JobState, NewJob, NoJobEvents, cancel_job, enqueue, recover_running};
 
 /// How the runner behaves.
 #[derive(Clone)]
@@ -125,10 +125,16 @@ impl JobRunner {
             return Ok(true);
         }
         let now = self.shared.clock.now();
-        self.shared
+        let before = self
+            .shared
             .writer
-            .write(move |tx| mark_cancelled(tx, id, now))
-            .await
+            .write(move |tx| cancel_job(tx, id, now))
+            .await?;
+        // Claimed but not started yet: its worker will find a cancelled token.
+        if before == Some(JobState::Running) {
+            self.shared.running.cancel_claimed(id);
+        }
+        Ok(before.is_some())
     }
 
     /// Stops the workers once their current jobs finish.

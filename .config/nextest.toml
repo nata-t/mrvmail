@@ -1,3 +1,9 @@
+# A test still running after 5 minutes is stopped and reported as a failure,
+# so a hang can't stall a run (the slow property tests take about a minute
+# on a busy machine).
+[profile.default]
+slow-timeout = { period = "60s", terminate-after = 5 }
+
 # `cargo nextest run --profile ci` writes target/nextest/ci/junit.xml for CI.
 [profile.ci]
 fail-fast = false

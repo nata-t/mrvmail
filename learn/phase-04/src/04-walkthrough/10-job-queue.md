@@ -84,6 +84,15 @@ units of work and stops, and the job is kept as failed with the error
 "cancelled", so it never retries. A queued job is marked cancelled straight
 away.
 
+There is a short gap between a worker claiming a job (the row says
+"running") and registering its cancel token. A cancel in that gap once found
+no token, marked the row cancelled, and the job then ran forever. Now a
+cancelled token waits for the job, which stops as soon as it starts:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-jobs/src/runner/cancel.rs:cancel_claimed}}
+```
+
 ## Reporting progress
 
 A handler calls `ctx.progress(done, total)` as often as it likes, say once per
@@ -215,3 +224,8 @@ bar ("512 B of 2.0 KB" is 25%), an ending toasts the count, Stop cancels and
 keeps what was imported, a failure shows the error and stops the retries, and
 events for other jobs are ignored. It also checks the palette command and that
 an import's end refetches the folder tree.
+
+`crates/mrv-jobs/src/runner/cancel.rs` checks that a job cancelled before it
+starts starts cancelled, and `queue_tests.rs` that `cancel_job` reports the
+state it stopped. The race showed up as a test that hung for twenty minutes;
+nextest now stops any test still running after five.

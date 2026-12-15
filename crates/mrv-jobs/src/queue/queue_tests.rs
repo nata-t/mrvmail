@@ -173,3 +173,30 @@ fn listing_active_jobs_leaves_out_finished_ones() {
     assert_eq!(active.len(), 1);
     assert_eq!(active[0].summary().state, JobState::Queued);
 }
+
+#[test]
+fn cancel_job_reports_the_state_it_stopped() {
+    let (_dir, conn) = db();
+    let queued = add(&conn, "import_mailbox", 100, NOW);
+    let running = add(&conn, "import_mailbox", 100, NOW);
+    claim_next(&conn, NOW).unwrap();
+    assert_eq!(
+        cancel_job(&conn, queued, NOW).unwrap(),
+        Some(JobState::Running),
+        "claimed first"
+    );
+    assert_eq!(
+        cancel_job(&conn, running, NOW).unwrap(),
+        Some(JobState::Queued)
+    );
+    assert_eq!(
+        cancel_job(&conn, running, NOW).unwrap(),
+        None,
+        "already cancelled"
+    );
+    assert_eq!(
+        cancel_job(&conn, JobId(999), NOW).unwrap(),
+        None,
+        "no such job"
+    );
+}
