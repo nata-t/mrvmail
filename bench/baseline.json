@@ -1,5 +1,5 @@
 {
-  "B4": {
+  "B4_synthetic": {
     "budget": "60 fps, no frame > 32 ms",
     "source": "?perf=list: 200,000 synthetic rows, production React build, WebKitGTK",
     "measured": "2026-12-15",
@@ -62,6 +62,82 @@
           "<=17ms": 596,
           "17-25ms": 4,
           "25-32ms": 0,
+          ">32ms": 0
+        },
+        "slow_frame_positions": []
+      }
+    ],
+    "idle_baseline": {
+      "frames": 179,
+      "slowFrames": 0,
+      "avgFps": 60,
+      "worstMs": 17
+    },
+    "met": true
+  },
+  "B4": {
+    "budget": "60 fps, no frame > 32 ms",
+    "source": "the Inbox of .devdata/bench100k in the real app, production React build, WebKitGTK",
+    "measured": "2026-12-15",
+    "commit": "1a32603",
+    "scroll": {
+      "ms": 10000,
+      "px_per_frame": 120,
+      "runs": 3
+    },
+    "power": {
+      "on_ac": false,
+      "profile": "performance"
+    },
+    "median": {
+      "frames": 600,
+      "slowFrames": 0,
+      "avgFps": 60,
+      "worstMs": 29,
+      "frame_gaps": {
+        "<=17ms": 579,
+        "17-25ms": 19,
+        "25-32ms": 2,
+        ">32ms": 0
+      },
+      "slow_frame_positions": []
+    },
+    "runs": [
+      {
+        "frames": 601,
+        "slowFrames": 0,
+        "avgFps": 60.1,
+        "worstMs": 28,
+        "frame_gaps": {
+          "<=17ms": 461,
+          "17-25ms": 137,
+          "25-32ms": 3,
+          ">32ms": 0
+        },
+        "slow_frame_positions": []
+      },
+      {
+        "frames": 600,
+        "slowFrames": 0,
+        "avgFps": 60,
+        "worstMs": 24,
+        "frame_gaps": {
+          "<=17ms": 512,
+          "17-25ms": 88,
+          "25-32ms": 0,
+          ">32ms": 0
+        },
+        "slow_frame_positions": []
+      },
+      {
+        "frames": 600,
+        "slowFrames": 0,
+        "avgFps": 60,
+        "worstMs": 29,
+        "frame_gaps": {
+          "<=17ms": 579,
+          "17-25ms": 19,
+          "25-32ms": 2,
           ">32ms": 0
         },
         "slow_frame_positions": []

@@ -65,8 +65,15 @@ export const config: WebdriverIO.Config = {
       stdio: "inherit",
     });
     if (build.status !== 0) throw new Error("cargo build failed");
-    dataDir = mkdtempSync(path.join(os.tmpdir(), "mrv-e2e-desktop-"));
-    process.env.MRV_DATA_DIR = dataDir;
+    // `MRV_PERF_FOLDER` opens an existing data folder (an imported corpus)
+    // and leaves it in place; otherwise the core gets a throwaway one.
+    const folder = process.env.MRV_PERF_FOLDER;
+    if (folder) {
+      process.env.MRV_DATA_DIR = path.resolve(root, folder);
+    } else {
+      dataDir = mkdtempSync(path.join(os.tmpdir(), "mrv-e2e-desktop-"));
+      process.env.MRV_DATA_DIR = dataDir;
+    }
     vite = startVite();
     await waitForVite();
   },

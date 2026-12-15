@@ -5,3 +5,4 @@ export { defaultViewOptions, messageListKeys } from "./message-list.queries";
 export { PAGE_SIZE } from "./virtual/virtual-rows.logic";
 export { registerListCommands } from "./message-list.commands";
 export { PerfListPage } from "./virtual/perf-list-page";
+export { installPerfHarness } from "./virtual/perf-harness";

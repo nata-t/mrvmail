@@ -14,6 +14,12 @@ const SCROLL_MS = 10_000;
 const PX_PER_FRAME = 120;
 const RUNS = Number(process.env.MRV_PERF_RUNS ?? 3);
 const react = process.env.MRV_PERF_REACT === "development" ? "development" : "production";
+/** `MRV_PERF_FOLDER` scrolls the real list on that data folder; else the synthetic page. */
+const folder = process.env.MRV_PERF_FOLDER;
+const mode = folder ? "folder" : "list";
+const source = folder
+  ? `the Inbox of ${folder} in the real app`
+  : "?perf=list: 200,000 synthetic rows";
 
 function describeRun(run: ScrollRun): string {
   return (
@@ -23,8 +29,8 @@ function describeRun(run: ScrollRun): string {
 }
 
 describe("B4: scrolling the message list", () => {
-  it(`scrolls 200k synthetic rows for 10 s, ${String(RUNS)} times`, async () => {
-    await openPerfPage();
+  it(`scrolls ${source} for 10 s, ${String(RUNS)} times`, async () => {
+    await openPerfPage(mode);
     const runs: ScrollRun[] = [];
     for (let i = 0; i < RUNS; i += 1) {
       const run = await scrollOnce(SCROLL_MS, PX_PER_FRAME);
@@ -37,9 +43,10 @@ describe("B4: scrolling the message list", () => {
     const met = meetsB4(median);
     console.log(`B4 idle baseline (nothing moving): ${JSON.stringify(idle)}`);
     console.log(`B4 median: ${describeRun(median)} (${met ? "meets" : "misses"} B4)`);
-    recordBaseline("B4", {
+    // The real list on imported mail is B4; the synthetic page is kept beside it.
+    recordBaseline(folder ? "B4" : "B4_synthetic", {
       budget: "60 fps, no frame > 32 ms",
-      source: `?perf=list: 200,000 synthetic rows, ${react} React build, WebKitGTK`,
+      source: `${source}, ${react} React build, WebKitGTK`,
       measured: new Date().toISOString().slice(0, 10),
       commit: execSync("git rev-parse --short HEAD").toString().trim(),
       scroll: { ms: SCROLL_MS, px_per_frame: PX_PER_FRAME, runs: RUNS },

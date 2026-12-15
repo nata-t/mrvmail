@@ -28,10 +28,20 @@ function histogram(deltas: readonly number[]): Record<string, number> {
   return buckets;
 }
 
-export async function openPerfPage(): Promise<void> {
-  await browser.url("http://localhost:1420/?perf=list");
-  await browser.waitUntil(() =>
-    browser.execute(() => (window as PerfWindow).mrvPerf !== undefined),
+/**
+ * Opens the synthetic page (`list`) or the real app on its data folder
+ * (`folder`), and waits until the list shows rows.
+ */
+export async function openPerfPage(mode: "list" | "folder"): Promise<void> {
+  await browser.url(`http://localhost:1420/?perf=${mode}`);
+  await browser.waitUntil(
+    () =>
+      browser.execute(
+        () =>
+          (window as PerfWindow).mrvPerf !== undefined &&
+          document.querySelectorAll('[data-virtual-list] [role="option"]').length > 0,
+      ),
+    { timeout: 30_000 },
   );
 }
 
