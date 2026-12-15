@@ -5,6 +5,8 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 export const OVERSCAN = 10;
 /** Until the CSS has been read: the comfortable `--row-height`. */
 const FALLBACK_ROW_HEIGHT = 40;
+/** The `<html>` attributes that change `--row-height` (theme-provider.tsx). */
+const DENSITY_ATTRIBUTES = ["data-density", "data-font-scale"];
 
 /** `--row-height` as the element sees it (density changes it), in px. */
 export function readRowHeight(element: Element | null): number {
@@ -13,24 +15,43 @@ export function readRowHeight(element: Element | null): number {
   return Number.isFinite(value) && value > 0 ? value : FALLBACK_ROW_HEIGHT;
 }
 
+/** The row height, read once and again whenever the density changes. */
+function useRowHeight(scrollRef: RefObject<HTMLElement | null>): number {
+  const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
+  useLayoutEffect(() => {
+    const read = () => {
+      setRowHeight(readRowHeight(scrollRef.current));
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributeFilter: DENSITY_ATTRIBUTES });
+    return () => {
+      observer.disconnect();
+    };
+  }, [scrollRef]);
+  return rowHeight;
+}
+
 // ANCHOR: use_virtual_rows
 /**
  * Only the rows near the viewport exist in the DOM. Every row has the same
  * height (`--row-height`), so positions are arithmetic and nothing is measured.
  */
 export function useVirtualRows(count: number, scrollRef: RefObject<HTMLElement | null>) {
-  const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
-  useLayoutEffect(() => {
-    setRowHeight(readRowHeight(scrollRef.current));
-  }, [scrollRef]);
+  const rowHeight = useRowHeight(scrollRef);
   // The virtualizer is a mutable object that re-renders this hook itself, so
   // the React Compiler leaving it unmemoized is what it needs.
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual, by design
-  return useVirtualizer({
+  const virtualizer = useVirtualizer({
     count,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => rowHeight,
     overscan: OVERSCAN,
   });
+  useLayoutEffect(() => {
+    // A new height moves every row: drop the cached positions.
+    virtualizer.measure();
+  }, [virtualizer, rowHeight]);
+  return virtualizer;
 }
 // ANCHOR_END: use_virtual_rows

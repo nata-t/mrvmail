@@ -1,3 +1,98 @@
 # The virtual list
 
-> Written as the code for this topic lands in Phase 4.
+**In one sentence:** the message list keeps only the rows near the viewport
+in the page, so a folder of 200,000 messages scrolls like one of 30.
+
+**Where it lives:** `apps/desktop/src/features/message-list/virtual/` ·
+budget B4 (13-performance-budgets)
+
+## Measure first
+
+B4 says the list scrolls at 60 frames a second with no frame over 32 ms. It
+was measured before any other list work, so problems would show up while
+they were still cheap to fix.
+
+A development build has a measuring page, `?perf=list`: the real message row
+over 200,000 made-up messages, with no app around it. Each message is
+generated from its position, so the page needs no core:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/perf-transport.ts:perf_message}}
+```
+
+The app runs in WebKitGTK, which can't report slow frames itself. So the page
+counts the time between `requestAnimationFrame` callbacks while it scrolls:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/perf-harness.ts:scroll_for}}
+```
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/frame-sampler.logic.ts:summarize_frames}}
+```
+
+`just e2e-desktop` starts the real Tauri window through WebdriverIO and
+`tauri-driver`, scrolls the page three times for ten seconds, and writes the
+median run to `bench/baseline.json`. Playwright can't drive a Tauri window,
+which is why this one test uses a different tool.
+
+## What the first measurements found
+
+The first version managed 11.5 frames a second. Two fixes brought it to 60
+in Chromium:
+
+- **Date formatters.** Each row built about seven `Intl.DateTimeFormat`
+  objects to print its date. Building 210 of them took 19.5 ms, a whole
+  frame; reusing them took 0.5 ms. The formatters are now made once:
+
+  ```typescript
+  {{#include ../../../../apps/desktop/src/shared/format/relative-time.logic.ts:cached_formatter}}
+  ```
+
+- **Memoized rows.** Every frame re-rendered all thirty rows, though only two
+  or three were new. Memoized rows draw only the ones coming into view.
+
+In WebKitGTK the list then ran at about 58 frames a second, with one to four
+frames of 34 to 46 ms in each ten seconds. With nothing moving the window
+holds 60, so the target is reachable. Each attempt is recorded in
+`bench/B4-attempts.md`. The final judgement waits for the real list on
+imported mail, measured with other apps closed.
+
+## Only the visible rows
+
+TanStack Virtual decides which rows exist. Every row is exactly
+`--row-height` tall, so a row's position is its index times the height:
+nothing is measured, and the virtualizer just does arithmetic. The height is
+read from CSS, and read again when the density changes:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/use-virtual-rows.ts:use_virtual_rows}}
+```
+
+The rows sit in one container that moves as you scroll. Moving one element a
+frame, rather than repositioning each row, was one of the B4 fixes:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/virtual-rows.tsx:virtual_rows}}
+```
+
+## Pages of rows
+
+The core hands out rows in windows (previous chapter). The list asks for them
+in pages of 100: every page the visible rows touch, plus the next one, so
+rows are usually ready before they scroll into view. Thunderbird's tree view
+keeps a similar "tolerance buffer" of rows beyond the edge:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/virtual-rows.logic.ts:pages_for}}
+```
+
+## How it's tested
+
+- `frame-sampler.logic.test.ts`: averages, the worst frame, an empty run, and
+  that the sampler records the gaps between callbacks until stopped.
+- `virtual-rows.logic.test.ts`: the pages for a range, the buffer page, no
+  buffer past the end, a range running past the end, an empty list.
+- `use-virtual-rows.test.tsx`: the list is `--row-height` × rows tall, and
+  changes when the density does.
+- `e2e-desktop/perf/scroll.perf.ts`: the B4 measurement itself.
