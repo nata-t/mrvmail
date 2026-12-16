@@ -17,6 +17,9 @@ pub struct PartNode {
     pub content_type: String,
     /// The Content-Type `charset` parameter, as written.
     pub charset: Option<String>,
+    /// For `format=flowed` text (RFC 3676), whether `delsp=yes`; `None` for
+    /// fixed text.
+    pub flowed: Option<bool>,
     /// The Content-Disposition value, lowercase (`inline`, `attachment`).
     pub disposition: Option<String>,
     /// The Content-Disposition `filename`, else the Content-Type `name`.
@@ -33,6 +36,17 @@ pub struct PartNode {
     pub decoded_size: u64,
     /// Multipart sections, or the one `$` body of a `message/rfc822` part.
     pub children: Vec<PartNode>,
+}
+
+impl PartNode {
+    /// The part numbered `id` in this tree.
+    #[must_use]
+    pub fn find(&self, id: &PartId) -> Option<&PartNode> {
+        if &self.id == id {
+            return Some(self);
+        }
+        self.children.iter().find_map(|child| child.find(id))
+    }
 }
 
 // ANCHOR: build_part_tree
@@ -57,6 +71,7 @@ fn node(part: MessagePart<'_>, id: PartId, depth: usize) -> PartNode {
             .content_type()
             .and_then(|ct| ct.attribute("charset"))
             .map(str::to_owned),
+        flowed: flowed(part),
         disposition: part
             .content_disposition()
             .map(|cd| cd.ctype().to_ascii_lowercase()),
@@ -98,6 +113,16 @@ fn news_body(part: MessagePart<'_>, id: &PartId, depth: usize) -> Vec<PartNode> 
         .map(|nested| node(nested.root().root_part(), id.rfc822_body(), depth))
         .into_iter()
         .collect()
+}
+
+/// `Some(delsp)` for a `format=flowed` part.
+fn flowed(part: MessagePart<'_>) -> Option<bool> {
+    let ct = part.content_type()?;
+    let is = |name, value: &str| {
+        ct.attribute(name)
+            .is_some_and(|v| v.eq_ignore_ascii_case(value))
+    };
+    is("format", "flowed").then(|| is("delsp", "yes"))
 }
 
 /// `<a@b>` becomes `a@b`, as `MimeThisIsStartPart` does (`mimemrel.cpp`).

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use jiff::tz::TimeZone;
 
 use mrv_store::{
-    AccountKind, BlobStore, NewAccount, NewFolder, Store, WriterHandle, find_folder,
+    AccountKind, BlobStore, NewAccount, NewFolder, ReadPool, Store, WriterHandle, find_folder,
     find_local_account, insert_account, insert_folder,
 };
 use mrv_types::{AccountId, FolderFlags, FolderId, FolderNode};
@@ -76,6 +76,12 @@ impl MailboxService {
     #[must_use]
     pub fn writer(&self) -> &WriterHandle {
         self.store.writer()
+    }
+
+    /// The store's read pool, for queries outside the open views.
+    #[must_use]
+    pub fn readers(&self) -> &ReadPool {
+        self.store.readers()
     }
 
     #[must_use]

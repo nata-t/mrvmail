@@ -1,4 +1,5 @@
 pub mod accounts;
+pub mod attachments;
 pub mod folders;
 pub mod messages;
 pub mod settings;

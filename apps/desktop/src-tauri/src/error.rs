@@ -26,10 +26,14 @@ impl From<CoreError> for CommandError {
             CoreError::InvalidSettingScope(_)
             | CoreError::InvalidSettingKey(_)
             | CoreError::SettingTooLarge { .. }
-            | CoreError::Mailbox(MailboxError::InvalidView(_) | MailboxError::UnknownView(_)) => {
-                CommandErrorKind::InvalidInput
-            }
-            CoreError::Mailbox(MailboxError::Store(_) | MailboxError::BlobsNotSaved(_))
+            | CoreError::Mailbox(
+                MailboxError::InvalidView(_)
+                | MailboxError::UnknownView(_)
+                | MailboxError::UnknownMessage(_),
+            ) => CommandErrorKind::InvalidInput,
+            CoreError::Mailbox(
+                MailboxError::Store(_) | MailboxError::BlobsNotSaved(_) | MailboxError::Task(_),
+            )
             | CoreError::Store(_)
             | CoreError::DataDir { .. }
             | CoreError::Logging(_)

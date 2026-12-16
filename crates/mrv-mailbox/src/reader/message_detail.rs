@@ -1,0 +1,120 @@
+use mail_parser::MessageParser;
+use mrv_mime::{BodyChoice, PartNode, build_part_tree, select_body};
+use mrv_store::{BlobHash, StoredAttachment, attachments_of};
+use mrv_types::{AttachmentView, BodyInfo, BodyKind, MessageDetail, MessageId, PartOutline};
+use rusqlite::OptionalExtension;
+
+use super::{ReaderPrefs, header_view};
+use crate::{MailboxError, MailboxService};
+
+/// The stored facts `message_detail` starts from.
+struct Row {
+    date: i64,
+    blob_hash: Option<String>,
+    attachments: Vec<StoredAttachment>,
+    prefs: ReaderPrefs,
+}
+
+impl MailboxService {
+    // ANCHOR: message_detail
+    /// The header fields, body choice, attachments and part outline of one
+    /// message. The body itself loads through `mrv://` (5.3). A message whose
+    /// body isn't stored yet has an empty outline and no body.
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::UnknownMessage`] if there is no such message;
+    /// [`MailboxError::Store`] if it can't be read.
+    pub async fn message_detail(&self, id: MessageId) -> Result<MessageDetail, MailboxError> {
+        let row = self.readers().read(move |conn| read_row(conn, id)).await?;
+        let row = row.ok_or(MailboxError::UnknownMessage(id))?;
+        let raw = match row
+            .blob_hash
+            .as_deref()
+            .and_then(|h| h.parse::<BlobHash>().ok())
+        {
+            Some(hash) => self.blobs().get(&hash)?,
+            None => Vec::new(),
+        };
+        let message = MessageParser::new().parse(&raw);
+        let tree = message.as_ref().map(build_part_tree);
+        Ok(MessageDetail {
+            id,
+            header: message
+                .as_ref()
+                .map_or_default(|m| header_view(m, row.date)),
+            body: body_info(tree.as_ref(), row.prefs.prefer_plaintext),
+            attachments: row.attachments.into_iter().map(attachment_view).collect(),
+            part_outline: tree.as_ref().map_or_default(outline),
+        })
+    }
+    // ANCHOR_END: message_detail
+}
+
+fn read_row(
+    conn: &rusqlite::Connection,
+    id: MessageId,
+) -> Result<Option<Row>, mrv_store::StoreError> {
+    let found = conn
+        .query_row(
+            "SELECT date, blob_hash FROM messages WHERE id = ?1",
+            [id.0],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    let Some((date, blob_hash)) = found else {
+        return Ok(None);
+    };
+    let attachments = attachments_of(conn, id)?;
+    let prefs = ReaderPrefs::load(conn)?;
+    Ok(Some(Row {
+        date,
+        blob_hash,
+        attachments,
+        prefs,
+    }))
+}
+
+fn body_info(tree: Option<&PartNode>, prefer_plaintext: bool) -> BodyInfo {
+    let choice = tree.map_or(BodyChoice::None, |t| select_body(t, prefer_plaintext));
+    let (kind, part_id) = match choice {
+        BodyChoice::Html(id) => (BodyKind::Html, Some(id.to_string())),
+        BodyChoice::Plain(id) => (BodyKind::Plain, Some(id.to_string())),
+        BodyChoice::None => (BodyKind::None, None),
+    };
+    BodyInfo { kind, part_id }
+}
+
+fn attachment_view(stored: StoredAttachment) -> AttachmentView {
+    let f = stored.fields;
+    AttachmentView {
+        id: stored.id,
+        file_name: f.filename.unwrap_or_else(|| format!("part-{}", f.part_id)),
+        part_id: f.part_id,
+        content_type: f.mime_type,
+        size: f.size,
+        content_id: f.content_id,
+        is_inline: f.is_inline,
+    }
+}
+
+/// Every part, depth-first, with its depth below the root.
+#[must_use]
+pub fn outline(tree: &PartNode) -> Vec<PartOutline> {
+    let mut out = Vec::new();
+    push_outline(tree, 0, &mut out);
+    out
+}
+
+fn push_outline(node: &PartNode, depth: u32, out: &mut Vec<PartOutline>) {
+    out.push(PartOutline {
+        part_id: node.id.to_string(),
+        depth,
+        content_type: node.content_type.clone(),
+        size: node.decoded_size,
+        file_name: node.filename.clone(),
+    });
+    for child in &node.children {
+        push_outline(child, depth + 1, out);
+    }
+}

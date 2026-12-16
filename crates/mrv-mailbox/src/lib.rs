@@ -7,19 +7,22 @@ mod events;
 mod folders;
 mod ingest;
 mod live_view;
+mod reader;
 mod service;
 mod threading;
 
 pub use error::MailboxError;
 pub use events::{MailboxEvents, NoEvents};
 pub use ingest::{
-    HeaderOnlyMessage, IngestBatch, IngestReport, LocationInput, PrepareContext, PreparedMessage,
-    RawMessage, prepare_all, prepare_message,
+    BODY_SUMMARY_JOB, BodySummaryJob, HeaderOnlyMessage, IngestBatch, IngestReport, LocationInput,
+    PrepareContext, PreparedMessage, RawMessage, SNIPPET_CHARS, body_summary, prepare_all,
+    prepare_message, snippet_of,
 };
 pub use live_view::{
     COALESCE, DateGroup, Expansion, LiveView, LiveViews, MAX_OPEN_VIEWS, MessageMeta, PREFIX_ROWS,
     RowKey, ViewAwareEvents, ViewChanges, ViewFilter, date_group, key_query,
 };
+pub use reader::{ReaderPrefs, addresses, header_view};
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
 pub use threading::ThreadingPrefs;
 pub use threading::{

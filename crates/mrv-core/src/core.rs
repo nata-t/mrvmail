@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 
 use mrv_jobs::JobRunner;
 use mrv_mailbox::MailboxService;
@@ -23,6 +24,8 @@ pub struct Core {
     pub(crate) mailbox: MailboxService,
     /// Started on first use (see `jobs.rs`).
     pub(crate) jobs: OnceCell<JobRunner>,
+    /// Whether this run already looked for messages needing a snippet.
+    pub(crate) backfill_checked: AtomicBool,
 }
 
 impl Core {
@@ -52,6 +55,7 @@ impl Core {
             settings,
             mailbox,
             jobs: OnceCell::new(),
+            backfill_checked: AtomicBool::new(false),
         })
     }
     // ANCHOR_END: core_open

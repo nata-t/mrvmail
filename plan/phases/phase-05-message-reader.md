@@ -78,7 +78,7 @@ Each UI file records the entries it used in its `// design-ref:` line.
 
 ## Data model changes
 
-`crates/mrv-store/migrations/0501_remote_content.sql` (new table; report it for 06-data-model):
+`crates/mrv-store/migrations/0502_remote_content.sql` (new table; report it for 06-data-model):
 
 ```sql
 -- Senders and domains allowed (or denied) to load remote content.
@@ -136,19 +136,19 @@ attachments and decodes text the way Thunderbird does.
   - `text/plain_to_html.rs`: escape, then linkify http, https and mailto with the `linkify` crate. Quotes become `<blockquote type="cite">` and the signature `<div class="mrv-sig">`. Trailing blank lines are trimmed.
 
   **Check:** unit tests and a port of `test_trailingBlankLines.js`.
-- [ ] **5.1.6 Fill snippets and attachments at ingest.**
+- [x] **5.1.6 Fill snippets and attachments at ingest.**
   - `crates/mrv-mailbox/src/ingest/body_summary.rs`: `body_summary(raw) -> BodySummary { snippet, attachments, has_attachments }`. The snippet is the first 200 characters of the body text, with quotes and signature removed and whitespace collapsed.
   - Ingest writes `snippet`, `has_attachments` and `attachments` rows.
   - Job `body_summary_backfill` (mrv-jobs) fills messages imported before this step. It is enqueued once at startup while any `snippet IS NULL`.
   - Rerun B7 and update `bench/baseline.json`.
 
   **Check:** `crates/mrv-mailbox/tests/body_summary.rs`; B7 still ≤ 5 min.
-- [ ] **5.1.7 Expose message details.** `crates/mrv-mailbox/src/reader/message_detail.rs`:
+- [x] **5.1.7 Expose message details.** `crates/mrv-mailbox/src/reader/message_detail.rs`:
   `MailboxService::message_detail(id) -> MessageDetail { header: HeaderView,
   attachments, body: BodyInfo, part_outline }`. Add the `get_message` command
   and `mrv show <id> [--tree]`. **Check:** `mrv show 1 --tree` prints numbered
   parts.
-- [ ] **5.1.8 Commit.** `feat(mime): part tree, body choice, attachments and charsets`.
+- [x] **5.1.8 Commit.** `feat(mime): part tree, body choice, attachments and charsets`. Closed by the step commits 5.1.1–5.1.7.
 
 ### 5.2 HTML sanitizer
 
@@ -270,7 +270,7 @@ frame that sizes itself to its content.
 **Outcome:** Remote content is blocked by default, with a banner to allow it
 once, or always for a sender or domain.
 
-- [ ] **5.5.1 Add the table and repository.** Migration `0501_remote_content.sql`.
+- [ ] **5.5.1 Add the table and repository.** Migration `0502_remote_content.sql`.
   `crates/mrv-store/src/repos/remote_content/`: `set_permission(pattern, action)`,
   `permission(pattern)`, `remove_permission`, `list_permissions`. Write
   `plan/decisions/0019-remote-content-permissions.md` (a table versus a JSON list
@@ -449,7 +449,7 @@ Command: `just test && just e2e && just e2e-desktop`
 ## Post-phase checklist
 
 - [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
-- [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0501 table, sandbox wording, `mrv://localhost` form).
+- [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0502 table, sandbox wording, `mrv://localhost` form).
 - [ ] Update `design/references/catalog.md` for `message-header`, `remote-content-banner`, `attachment-chip`, `thread-view`, `message-card`.
 - [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [ ] Take screenshots (HTML message with banner, after allowing, conversation, attachments, reader window with panel) into `learn/phase-05/src/images/` and fill `00-overview.md`.

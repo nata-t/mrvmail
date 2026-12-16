@@ -3,6 +3,7 @@ use mrv_store::{BlobHash, BlobStore, BodyState, Finished, PendingBlob};
 use mrv_types::MessageFlags;
 use rayon::prelude::*;
 
+use super::body_summary::body_summary;
 use super::sender_name::sender_name;
 use super::{HeaderOnlyMessage, PrepareContext, PreparedMessage, RawMessage};
 use crate::MailboxError;
@@ -35,6 +36,9 @@ fn with_blob(message: &RawMessage, blob_hash: BlobHash, ctx: &PrepareContext) ->
     prepared.size = message.raw.len() as u64;
     prepared.body_state = BodyState::Full;
     prepared.blob_hash = Some(blob_hash.to_string());
+    let summary = body_summary(&message.raw);
+    prepared.has_attachments = summary.has_attachments;
+    prepared.summary = Some(summary);
     prepared
 }
 
@@ -77,6 +81,7 @@ fn from_parsed(
         keywords: Vec::new(),
         body_state: BodyState::Headers,
         blob_hash: None,
+        summary: None,
         rfc_message_id: headers.message_id,
         references: headers.references,
         sender: headers.sender,

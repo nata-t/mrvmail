@@ -2,6 +2,9 @@
 source: crates/mrv-store/tests/schema.rs
 expression: "schema_rows(&path).join(\"\\n\\n\")"
 ---
+index attachments_message ON attachments
+CREATE INDEX attachments_message ON attachments(message_id)
+
 index folders_top_level_name ON folders
 CREATE UNIQUE INDEX folders_top_level_name ON folders(account_id, name) WHERE parent_id IS NULL
 

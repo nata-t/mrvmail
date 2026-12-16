@@ -60,3 +60,29 @@ Seven Thunderbird tests are ported, including the eight disposition × type ×
 name cases of `test_hidden_attachments.js`, the sizes of
 `test_attachment_size.js`, and the Apple Mail and unreferenced-part messages
 of `browser_unreferencedRelatedPart.js`.
+
+## Computed once, at ingest
+
+The message list needs a snippet and a paperclip for every row, and it can't
+parse 100,000 bodies to draw a screen. So `body_summary` runs while a
+message is imported, in the same parallel step that writes its blob. It
+stores three things:
+
+- the snippet: the first 200 characters of the body text, without quoted
+  lines or the signature, with whitespace collapsed (from the plain-text
+  alternative when there is one);
+- one `attachments` row per part `attachment_list` returns, inline images
+  included and flagged;
+- `has_attachments`, true only when a part is listed, not just shown inline.
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/ingest/body_summary.rs:body_summary}}
+```
+
+Messages imported before Phase 5 have no snippet. At start-up the core
+queues one `body_summary_backfill` job if any stored message lacks one. The
+job fills them 200 at a time, in the background, behind any import.
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/ingest/backfill.rs:summarize_missing}}
+```

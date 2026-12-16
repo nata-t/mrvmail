@@ -1,13 +1,18 @@
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use mrv_import::{IMPORT_JOB, ImportJobHandler};
 use mrv_jobs::{JobHandler, JobRunner, RunnerConfig, list_jobs};
+use mrv_mailbox::{BODY_SUMMARY_JOB, BodySummaryJob};
 use mrv_types::{ImportSource, JobId, JobSummary};
 
 use crate::{Core, CoreError};
 
 /// Imports run before routine work that later phases add (indexing, prefetch).
 const IMPORT_PRIORITY: i64 = 100;
+
+/// Filling in snippets is routine work: it waits behind imports.
+const BACKFILL_PRIORITY: i64 = 200;
 
 // ANCHOR: core_jobs
 impl Core {
@@ -60,15 +65,44 @@ impl Core {
 
     async fn jobs(&self) -> Result<&JobRunner, CoreError> {
         let start = || async {
-            let handlers: Vec<Arc<dyn JobHandler>> =
-                vec![Arc::new(ImportJobHandler::new(self.mailbox.clone()))];
+            let handlers: Vec<Arc<dyn JobHandler>> = vec![
+                Arc::new(ImportJobHandler::new(self.mailbox.clone())),
+                Arc::new(BodySummaryJob::new(self.mailbox.clone())),
+            ];
             let config = RunnerConfig {
                 events: Arc::new(self.events.clone()),
                 ..RunnerConfig::default()
             };
             JobRunner::start(self.store.writer().clone(), handlers, config).await
         };
-        Ok(self.jobs.get_or_try_init(start).await?)
+        let runner = self.jobs.get_or_try_init(start).await?;
+        self.queue_backfill(runner).await?;
+        Ok(runner)
     }
+
+    // ANCHOR: queue_backfill
+    /// Queues the snippet backfill once per run while stored messages lack a
+    /// snippet (they were imported before snippets existed) and no backfill
+    /// is already queued.
+    async fn queue_backfill(&self, runner: &JobRunner) -> Result<(), CoreError> {
+        if self.backfill_checked.swap(true, Ordering::SeqCst) {
+            return Ok(());
+        }
+        if self.mailbox.missing_summaries().await? == 0 {
+            return Ok(());
+        }
+        let active = self
+            .store
+            .readers()
+            .read(|conn| list_jobs(conn, true))
+            .await?;
+        if active.iter().all(|job| job.kind != BODY_SUMMARY_JOB) {
+            runner
+                .enqueue(BODY_SUMMARY_JOB, "{}".to_owned(), BACKFILL_PRIORITY)
+                .await?;
+        }
+        Ok(())
+    }
+    // ANCHOR_END: queue_backfill
 }
 // ANCHOR_END: core_jobs

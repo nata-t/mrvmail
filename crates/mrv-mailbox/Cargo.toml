@@ -9,6 +9,8 @@ publish.workspace = true
 
 [dependencies]
 jiff.workspace = true
+mail-parser.workspace = true
+mrv-jobs.workspace = true
 mrv-mime.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true

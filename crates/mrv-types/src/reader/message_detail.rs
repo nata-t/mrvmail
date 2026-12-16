@@ -1,0 +1,75 @@
+use serde::Serialize;
+
+use crate::MessageId;
+
+/// One mailbox of an address header: `Ana Lee <ana@example.com>`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct EmailAddress {
+    pub name: Option<String>,
+    pub address: String,
+}
+
+/// The header fields the reader shows (Phase 5.4 completes the field set).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, specta::Type)]
+pub struct HeaderView {
+    pub subject: Option<String>,
+    pub from: Vec<EmailAddress>,
+    pub to: Vec<EmailAddress>,
+    pub cc: Vec<EmailAddress>,
+    pub bcc: Vec<EmailAddress>,
+    pub reply_to: Vec<EmailAddress>,
+    /// Unix seconds.
+    pub date: i64,
+}
+
+/// What kind of body the reader shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
+#[serde(rename_all = "snake_case")]
+pub enum BodyKind {
+    Html,
+    Plain,
+    /// The message has no displayable body (only attachments, or nothing).
+    None,
+}
+
+/// The body part chosen for display.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct BodyInfo {
+    pub kind: BodyKind,
+    /// The jsmime part number of the body; `None` when `kind` is `none`.
+    pub part_id: Option<String>,
+}
+
+/// One attachment row, for the attachment list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct AttachmentView {
+    pub id: i64,
+    pub part_id: String,
+    pub file_name: String,
+    pub content_type: String,
+    pub size: Option<u64>,
+    pub content_id: Option<String>,
+    /// Shown inside the body through `cid:`; the list hides it.
+    pub is_inline: bool,
+}
+
+/// One line of the part outline: a part and how deep it sits.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct PartOutline {
+    pub part_id: String,
+    pub depth: u32,
+    pub content_type: String,
+    pub size: u64,
+    pub file_name: Option<String>,
+}
+
+/// Everything the reader needs about one message apart from its rendered
+/// body, which loads separately through `mrv://`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct MessageDetail {
+    pub id: MessageId,
+    pub header: HeaderView,
+    pub body: BodyInfo,
+    pub attachments: Vec<AttachmentView>,
+    pub part_outline: Vec<PartOutline>,
+}

@@ -34,6 +34,11 @@ export const commands = {
 	/**  Closes a list. Closing one that isn't open is fine. */
 	closeView: (handle: ViewHandle, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("close_view", { handle }, options)),
 	/**
+	 *  One message's header fields, body choice, attachments and part outline.
+	 *  The body itself loads in the message frame through `mrv://`.
+	 */
+	getMessage: (id: MessageId, options?: InvokeOptions) => typedError<MessageDetail, CommandError>(__TAURI_INVOKE("get_message", { id }, options)),
+	/**
 	 *  Queues an import into Local Folders and returns its job. The webview hears
 	 *  `JobProgress` (in bytes) and `JobFinished` for it.
 	 */
@@ -54,6 +59,30 @@ export const events = {
 
 /* Types */
 export type AccountId = number;
+
+/**  One attachment row, for the attachment list. */
+export type AttachmentView = {
+	id: number,
+	part_id: string,
+	file_name: string,
+	content_type: string,
+	size: number | null,
+	content_id: string | null,
+	/**  Shown inside the body through `cid:`; the list hides it. */
+	is_inline: boolean,
+};
+
+/**  The body part chosen for display. */
+export type BodyInfo = {
+	kind: BodyKind,
+	/**  The jsmime part number of the body; `None` when `kind` is `none`. */
+	part_id: string | null,
+};
+
+/**  What kind of body the reader shows. */
+export type BodyKind = "html" | "plain" | 
+/**  The message has no displayable body (only attachments, or nothing). */
+"none";
 
 /**
  *  What a failed command returns to the UI. The core-client exposes it as the
@@ -90,6 +119,12 @@ export type CoreInfo = {
 	db_size_bytes: number,
 };
 
+/**  One mailbox of an address header: `Ana Lee <ana@example.com>`. */
+export type EmailAddress = {
+	name: string | null,
+	address: string,
+};
+
 export type FolderId = number;
 
 /**  One folder and its subfolders, as the sidebar draws them. */
@@ -119,6 +154,18 @@ export type GroupHeaderRow = {
  *  `Subject`, `Sender` and `Recipients`.
  */
 export type Grouping = "Unthreaded" | "Threaded" | "GroupedBySort";
+
+/**  The header fields the reader shows (Phase 5.4 completes the field set). */
+export type HeaderView = {
+	subject: string | null,
+	from: EmailAddress[],
+	to: EmailAddress[],
+	cc: EmailAddress[],
+	bcc: EmailAddress[],
+	reply_to: EmailAddress[],
+	/**  Unix seconds. */
+	date: number,
+};
 
 /**
  *  What to import. Each kind becomes folders under Local Folders. It is also
@@ -161,6 +208,18 @@ export type JobSummary = {
 	last_error: string | null,
 };
 
+/**
+ *  Everything the reader needs about one message apart from its rendered
+ *  body, which loads separately through `mrv://`.
+ */
+export type MessageDetail = {
+	id: MessageId,
+	header: HeaderView,
+	body: BodyInfo,
+	attachments: AttachmentView[],
+	part_outline: PartOutline[],
+};
+
 export type MessageId = number;
 
 /**  What the message list needs to draw one message. */
@@ -182,6 +241,15 @@ export type MessageRow = {
 	/**  `nsMsgMessageFlags` bits: read `0x1`, replied `0x2`, starred `0x4`. */
 	flags: number,
 	has_attachments: boolean,
+};
+
+/**  One line of the part outline: a part and how deep it sits. */
+export type PartOutline = {
+	part_id: string,
+	depth: number,
+	content_type: string,
+	size: number,
+	file_name: string | null,
 };
 
 /**  `nsILiveView::SortColumn`. */

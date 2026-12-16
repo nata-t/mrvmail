@@ -19,4 +19,12 @@ pub enum MailboxError {
     /// be committed. Carries the cause.
     #[error("message bytes couldn't be saved: {0}")]
     BlobsNotSaved(String),
+
+    /// No message has this ID.
+    #[error("no message {0:?}")]
+    UnknownMessage(mrv_types::MessageId),
+
+    /// A background task panicked or was cancelled before it finished.
+    #[error("background task failed: {0}")]
+    Task(String),
 }

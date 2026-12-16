@@ -39,6 +39,14 @@ enum Command {
         #[arg(long, value_enum)]
         kind: commands::import::Kind,
     },
+    /// Show one message: header fields, body choice and attachments
+    Show {
+        /// The message's ID
+        id: i64,
+        /// Also print its numbered MIME parts
+        #[arg(long)]
+        tree: bool,
+    },
     /// Work with conversation threads
     Threads {
         #[command(subcommand)]
@@ -59,6 +67,7 @@ async fn main() -> anyhow::Result<()> {
     match cli.command {
         Command::Info { json } => commands::info::run(config()?, json).await,
         Command::Import { path, kind } => commands::import::run(config()?, path, kind).await,
+        Command::Show { id, tree } => commands::show::run(config()?, id, tree).await,
         Command::Threads { command } => commands::threads::run(config()?, command).await,
         Command::Corpus { command } => commands::corpus::run(command),
     }

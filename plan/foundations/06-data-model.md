@@ -186,7 +186,8 @@ settings keys or `message_properties` / `folder_properties` names.
 | `0401_mail_core` | 4 | the Phase 4 block above |
 | `0402_threading` | 4 | `messages.thread_parent_id`; indexes on `message_references(ref_rfc_id)` and `messages(account_id, subject_key)` |
 | `0403_import_indexes` | 4 | index on `messages(blob_hash)`; unique top-level folder names per account |
-| `0501_remote_content` | 5 | `remote_content_senders` (sender/domain allow list) |
+| `0501_attachment_index` | 5 | index `attachments(message_id)` for per-message reads and replaces |
+| `0502_remote_content` | 5 | `remote_content_senders` (sender/domain allow list) |
 | `0601_accounts` | 6 | `identities`, `servers` |
 | `0801_folder_remote_path` | 8 | unique index on `folders(account_id, remote_path)` |
 | `0901_folder_sync_state` | 9 | `folder_sync_state` |

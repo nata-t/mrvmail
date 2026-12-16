@@ -1,5 +1,5 @@
 use mrv_mime::ParsedHeaders;
-use mrv_store::BodyState;
+use mrv_store::{BodyState, BodySummaryRow};
 use mrv_types::{FolderId, MessageFlags};
 
 /// Settings shared by every message in an import.
@@ -48,6 +48,9 @@ pub struct PreparedMessage {
     pub body_state: BodyState,
     /// Hex blake3 of the raw bytes; `None` when only headers are known.
     pub blob_hash: Option<String>,
+    /// Snippet and attachments from the body; `None` when only headers are
+    /// known.
+    pub summary: Option<BodySummaryRow>,
 }
 // ANCHOR_END: prepared_message
 

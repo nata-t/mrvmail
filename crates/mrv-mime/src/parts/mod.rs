@@ -11,7 +11,7 @@ mod tree;
 pub use attachments::{AttachmentInfo, attachment_list, display_name};
 pub use body_select::{BodyChoice, select_body};
 pub use cid_refs::CidRefs;
-pub use lookup::decoded_part;
+pub use lookup::{decoded_part, part_text};
 pub use part_id::PartId;
 pub use tree::{MAX_PART_DEPTH, PartNode, build_part_tree};
 

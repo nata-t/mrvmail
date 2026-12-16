@@ -2356,6 +2356,8 @@ version = "0.1.0"
 dependencies = [
  "insta",
  "jiff",
+ "mail-parser",
+ "mrv-jobs",
  "mrv-mime",
  "mrv-store",
  "mrv-testkit",

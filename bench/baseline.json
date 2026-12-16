@@ -134,12 +134,13 @@
   "B7": {
     "budget": "<= 300 s",
     "measure": "Import 500k messages (projected from the timed run)",
-    "value": 125.5,
+    "value": 110.3,
     "unit": "s",
     "met": true,
     "corpus_messages": 500000,
     "measured": "2026-12-16",
-    "commit": "bd3c12f"
+    "commit": "987d640+5.1.6",
+    "note": "with body summaries at ingest (5.1.6): snippet, attachment rows; 125.5 s before, the attachments(message_id) index (0501) keeps it linear"
   },
   "B4b": {
     "budget": "median run >= 50 fps, no frame > 66 ms in any run",

@@ -20,6 +20,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::mailbox::commands::view_window,
             crate::features::mailbox::commands::view_count,
             crate::features::mailbox::commands::close_view,
+            crate::features::reader::commands::get_message,
             crate::features::import::commands::start_import,
             crate::features::jobs::commands::cancel_job,
             crate::features::jobs::commands::list_jobs,

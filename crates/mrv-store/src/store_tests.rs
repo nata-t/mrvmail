@@ -10,7 +10,7 @@ fn temp_store() -> (tempfile::TempDir, Store) {
 #[tokio::test]
 async fn open_migrates_to_the_latest_version() {
     let (_dir, store) = temp_store();
-    assert_eq!(store.schema_version().await.unwrap(), 5);
+    assert_eq!(store.schema_version().await.unwrap(), 6);
     assert_eq!(
         store
             .meta("core_version_at_create")
@@ -28,7 +28,7 @@ async fn reopening_is_idempotent() {
     store.close().unwrap();
 
     let again = Store::open(&dir.path().join("mrvmail.sqlite"), "0.2.0").unwrap();
-    assert_eq!(again.schema_version().await.unwrap(), 5);
+    assert_eq!(again.schema_version().await.unwrap(), 6);
     assert_eq!(again.meta("created_at").await.unwrap(), created);
     assert_eq!(
         again

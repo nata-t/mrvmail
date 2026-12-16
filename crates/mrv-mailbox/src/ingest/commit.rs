@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 
 use mrv_store::{
     Location, NewMessage, StoreError, ensure_tag, insert_location, insert_message,
-    insert_references, message_ids_in_folder_with_blob, recount_folder, tag_message,
+    insert_references, message_ids_in_folder_with_blob, recount_folder, save_body_summary,
+    tag_message,
 };
 use mrv_types::{AccountId, FolderId, MessageFlags, MessageId, ThreadId};
 use rusqlite::Connection;
@@ -72,6 +73,9 @@ fn write_message(
     };
     insert_location(conn, &at)?;
     insert_references(conn, id, &m.references)?;
+    if let Some(summary) = &m.summary {
+        save_body_summary(conn, id, summary)?;
+    }
     for key in &m.keywords {
         tag_message(conn, id, ensure_tag(conn, key)?)?;
     }

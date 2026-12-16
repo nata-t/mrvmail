@@ -1,6 +1,7 @@
 use mail_parser::{Message, MessageParser, MessagePart};
 
-use super::PartId;
+use super::{PartId, PartNode};
+use crate::text::decode_text_part;
 
 /// One step down a part number: section `n` of a multipart, or the body of
 /// a message part (`$`).
@@ -16,6 +17,20 @@ enum Step {
 pub fn decoded_part(message: &Message<'_>, id: &PartId) -> Option<Vec<u8>> {
     let steps = steps(id)?;
     walk(message.root().root_part(), &steps)
+}
+
+/// The text of a text part: its bytes decoded with its charset, in
+/// Thunderbird's order (`decode_text_part`). `None` when `id` isn't in the
+/// tree or the message.
+#[must_use]
+pub fn part_text(message: &Message<'_>, tree: &PartNode, id: &PartId) -> Option<String> {
+    let node = tree.find(id)?;
+    let bytes = decoded_part(message, id)?;
+    Some(decode_text_part(
+        &bytes,
+        node.charset.as_deref(),
+        &node.content_type,
+    ))
 }
 
 fn walk(part: MessagePart<'_>, steps: &[Step]) -> Option<Vec<u8>> {

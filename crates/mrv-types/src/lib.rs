@@ -5,6 +5,7 @@ mod cancel;
 mod flags;
 mod ids;
 mod jobs;
+mod reader;
 mod version;
 mod views;
 
@@ -12,6 +13,9 @@ pub use cancel::CancelToken;
 pub use flags::{FolderFlags, MessageFlags};
 pub use ids::{AccountId, FolderId, JobId, MessageId, TagId, ThreadId};
 pub use jobs::{ImportSource, JobState, JobSummary};
+pub use reader::{
+    AttachmentView, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail, PartOutline,
+};
 pub use version::CORE_VERSION;
 pub use views::{
     FolderNode, GroupHeaderRow, Grouping, MessageRow, SortColumn, ThreadRow, ViewHandle,

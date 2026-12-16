@@ -113,3 +113,10 @@ replies (Phase 13).
 
 Ported test: `test_trailingBlankLines.js` (fixed and flowed, without the
 pref-off case) in `tests/trailing_blank_lines.rs`.
+
+## Snippets (`mailnews/db/panorama`, `nsMsgDBView`)
+
+Thunderbird's message list shows a preview only for some accounts and
+computes it lazily. We compute a snippet for every message at ingest instead,
+so the list never parses bodies: first 200 characters, quotes and signature
+removed.
