@@ -9,12 +9,16 @@ use crate::StoreError;
 // process the writer actor means writes never collide; `busy_timeout` covers
 // a second process, such as `mrv import` while the app is open, by waiting up
 // to five seconds for the other writer instead of failing at once.
+// `mmap_size` lets SQLite read the file through memory mapping, not a copy of
+// each page: a fresh process opening a large folder reads much of the
+// database at once (B1, B2; 4.9.5).
 const CONNECTION_PRAGMAS: &str = "
     PRAGMA busy_timeout = 5000;
     PRAGMA synchronous = NORMAL;
     PRAGMA foreign_keys = ON;
     PRAGMA cache_size = -200000;
     PRAGMA temp_store = MEMORY;
+    PRAGMA mmap_size = 268435456;
 ";
 
 // ANCHOR: open_database
