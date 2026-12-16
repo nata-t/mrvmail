@@ -19,6 +19,8 @@ import { toast } from "@/shared/design-system";
 
 import { finishedMessage, totalMessages, type ImportPhase } from "./import-dialog.logic";
 import { IMPORT_JOB } from "./import.queries";
+import { useImportDialogStore } from "./import.store";
+import { useResumedImport, type Follow } from "./use-resumed-import";
 
 type Finished = CoreEventOf<"JobFinished">;
 type Finish = (event: Finished, before: number) => Promise<void>;
@@ -46,7 +48,10 @@ function useFinish(onEnd: () => void, setPhase: SetPhase): Finish {
       if (!event.ok && !cancelled) {
         // A failed job retries by itself; here the user decides instead.
         void transport.cancelJob(event.job_id);
-        setPhase({ step: "failed", message: event.error ?? "The import failed." });
+        const message = event.error ?? "The import failed.";
+        setPhase({ step: "failed", message });
+        // Nobody may be watching: a resumed import, or one left running.
+        if (!useImportDialogStore.getState().open) toast(`The import stopped: ${message}`);
         return;
       }
       const added = totalMessages(await transport.listFolders()) - before;
@@ -82,6 +87,26 @@ function useJobEvents(
   });
 }
 
+/** Shows a job's progress, and ends the run at once if the job already ended. */
+function useFollow(
+  runningRef: RefObject<Running | null>,
+  endings: Map<JobId, Finished>,
+  finish: Finish,
+  setPhase: SetPhase,
+): Follow {
+  return useCallback(
+    async (jobId, before, progress) => {
+      const done = progress?.progress_done ?? 0;
+      const total = progress?.progress_total ?? 0;
+      setPhase({ step: "running", jobId, done, total, before });
+      const early = endings.get(jobId);
+      if (early) await finish(early, before);
+      else runningRef.current = { jobId, before };
+    },
+    [runningRef, endings, finish, setPhase],
+  );
+}
+
 // ANCHOR: use_import_job
 /**
  * Runs one import at a time: starts the job, follows its progress, and when
@@ -97,14 +122,13 @@ export function useImportJob(onEnd: () => void): ImportJob {
   const finish = useFinish(onEnd, setPhase);
   useJobEvents(runningRef, endings, finish, setPhase);
 
+  const follow = useFollow(runningRef, endings, finish, setPhase);
+  useResumedImport(follow);
+
   const start = async (source: ImportSource) => {
     try {
       const before = totalMessages(await transport.listFolders());
-      const jobId = await transport.startImport(source);
-      setPhase({ step: "running", jobId, done: 0, total: 0, before });
-      const early = endings.get(jobId);
-      if (early) await finish(early, before);
-      else runningRef.current = { jobId, before };
+      await follow(await transport.startImport(source), before);
     } catch (error) {
       setPhase({ step: "failed", message: toCoreError(error).message });
     }

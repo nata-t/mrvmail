@@ -9,6 +9,7 @@ import {
   createQueryClient,
   TransportProvider,
   type FolderNode,
+  type JobSummary,
   type MockTransport,
 } from "@/shared/core-client";
 import { ThemeProvider, Toaster } from "@/shared/design-system";
@@ -19,14 +20,15 @@ import { ImportDialog } from "./import-dialog";
 import { registerImportCommands } from "./import.commands";
 import { IMPORT_JOB } from "./import.queries";
 import { useImportDialogStore } from "./import.store";
+import { RESUMING_MESSAGE } from "./use-resumed-import";
 
 function folders(total: number): FolderNode[] {
   const inbox = { id: 1, account_id: 1, parent_id: null, name: "INBOX", flags: 0 };
   return [{ ...inbox, total_count: total, unread_count: 0, children: [] }];
 }
 
-/** The dialog, open, over a mock transport whose folders hold 10 messages, then 2,510. */
-function openDialog(transport: MockTransport = createMockTransport()) {
+/** The dialog, closed, over a mock transport whose folders hold 10 messages, then 2,510. */
+function renderDialog(transport: MockTransport = createMockTransport()) {
   vi.spyOn(transport, "listFolders")
     .mockResolvedValueOnce(folders(10))
     .mockResolvedValue(folders(2_510));
@@ -37,10 +39,19 @@ function openDialog(transport: MockTransport = createMockTransport()) {
     </ThemeProvider>,
     transport,
   );
-  act(() => {
-    useImportDialogStore.getState().setOpen(true);
-  });
   return transport;
+}
+
+function setOpen(open: boolean) {
+  act(() => {
+    useImportDialogStore.getState().setOpen(open);
+  });
+}
+
+function openDialog(transport?: MockTransport) {
+  const opened = renderDialog(transport);
+  setOpen(true);
+  return opened;
 }
 
 /** Picks the mbox card, the file through the dialog, then starts. */
@@ -130,6 +141,49 @@ describe("ImportDialog", () => {
     expect(screen.getByRole("button", { name: "Start import" })).toBeDisabled();
   });
 });
+
+// ANCHOR: resumed_import_test
+describe("an import resumed at start-up", () => {
+  const resumed: JobSummary = {
+    id: 1,
+    kind: IMPORT_JOB,
+    state: "Running",
+    progress_done: 1024,
+    progress_total: 2048,
+    last_error: null,
+  };
+
+  it("is announced, followed in the dialog, and toasted when it ends", async () => {
+    const transport = createMockTransport();
+    vi.spyOn(transport, "listJobs").mockResolvedValue([resumed]);
+    renderDialog(transport);
+    expect(await screen.findByText(RESUMING_MESSAGE)).toBeInTheDocument();
+    setOpen(true);
+    const bar = await screen.findByRole("progressbar", { name: "Import progress" });
+    expect(bar).toHaveAttribute("aria-valuenow", "50");
+    act(() => {
+      transport.emit(finished(true, null));
+    });
+    expect(
+      await screen.findByText("Imported 2,500 messages into Local Folders"),
+    ).toBeInTheDocument();
+  });
+
+  it("toasts a failure, since the dialog is closed", async () => {
+    const transport = createMockTransport();
+    vi.spyOn(transport, "listJobs").mockResolvedValue([resumed]);
+    renderDialog(transport);
+    await screen.findByText(RESUMING_MESSAGE);
+    setOpen(true);
+    await screen.findByRole("progressbar", { name: "Import progress" });
+    setOpen(false);
+    act(() => {
+      transport.emit(finished(false, "Disk full"));
+    });
+    expect(await screen.findByText("The import stopped: Disk full")).toBeInTheDocument();
+  });
+});
+// ANCHOR_END: resumed_import_test
 
 describe("import commands and queries", () => {
   it("opens the dialog from the palette command", () => {

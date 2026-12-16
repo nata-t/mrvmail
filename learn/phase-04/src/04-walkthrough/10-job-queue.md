@@ -169,6 +169,15 @@ Three details matter:
 - A failed job would retry by itself after a back-off. The dialog shows the
   error and cancels the job, so the user decides whether to try again.
 
+An import interrupted by quitting resumes by itself when the app opens
+(recovery, above), but at first nothing on screen showed it: the Inbox just
+grew. So the dialog asks the core for unfinished jobs once at start-up, says
+so in a toast, and follows the job as if it had started it:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/import/use-resumed-import.ts:use_resumed_import}}
+```
+
 When any import ends, even a cancelled one, the folder tree is refetched:
 batches committed before the end stay.
 
@@ -222,8 +231,16 @@ core:
 over the mock transport, pushing the core's events by hand: progress moves the
 bar ("512 B of 2.0 KB" is 25%), an ending toasts the count, Stop cancels and
 keeps what was imported, a failure shows the error and stops the retries, and
-events for other jobs are ignored. It also checks the palette command and that
-an import's end refetches the folder tree.
+events for other jobs are ignored. An import the core resumed at start-up is
+announced, followed in the dialog and toasted when it ends, and its failure is
+a toast while the dialog is closed:
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/import/import-dialog.test.tsx:resumed_import_test}}
+```
+
+It also checks the palette command and that an import's end refetches the
+folder tree.
 
 `crates/mrv-jobs/src/runner/cancel.rs` checks that a job cancelled before it
 starts starts cancelled, and `queue_tests.rs` that `cancel_job` reports the
