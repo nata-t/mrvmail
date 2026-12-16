@@ -131,7 +131,7 @@ attachments and decodes text the way Thunderbird does.
   - an HTML `<meta charset>` overrides a guessed charset, but never a declared one.
 
   **Check:** ports of `test_jsmime_charset.js`, `browser_detectCharset.js` and `browser_untypedTextCteCharset.js`.
-- [ ] **5.1.5 Handle format=flowed and plain text.**
+- [x] **5.1.5 Handle format=flowed and plain text.**
   - `text/flowed.rs`: `unflow(text, delsp) -> Vec<FlowedParagraph { quote_depth, text, is_signature }>` ports `MimeInlineTextPlainFlowed_parse_line`. That covers space-stuffing, soft breaks, `delsp=yes`, `-- ` (never flowed) and quote-depth-wins.
   - `text/plain_to_html.rs`: escape, then linkify http, https and mailto with the `linkify` crate. Quotes become `<blockquote type="cite">` and the signature `<div class="mrv-sig">`. Trailing blank lines are trimmed.
 

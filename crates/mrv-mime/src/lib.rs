@@ -14,4 +14,6 @@ pub use parts::{
     build_part_tree, decoded_part, display_name, select_body,
 };
 pub use subject::strip_reply_prefixes;
-pub use text::{decode_text_part, lookup_charset};
+pub use text::{
+    FlowedParagraph, decode_text_part, fixed_lines, lookup_charset, plain_to_html, unflow,
+};

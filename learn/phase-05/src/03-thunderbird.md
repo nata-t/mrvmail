@@ -92,3 +92,24 @@ whole part instead of the line dam. **Skip:** `X-Sun-Charset`, the
 wrongly-declared cases need it; it may come with the reader's menu later),
 and UTF-7, which `encoding_rs` doesn't decode (`test_jsmime_charset.js`'s
 UTF-7 cases are header cases in any case).
+
+## format=flowed (`mailnews/mime/src/mimetpfl.cpp`)
+
+- `MimeInlineTextPlainFlowed_parse_line`: a leading space is stuffing; else
+  count `>` then drop one space; a line whose last character is a space is
+  flowed unless it is only quote marks and a space; `-- ` is a signature
+  separator, never flowed; `delSp` drops the trailing space; a change in
+  quote level ends the paragraph ("quote-depth-wins", RFC 2646 4.5); quote
+  levels are capped at `MAX_CITE_LEVEL` (100).
+- `mSanitizeTrailingBlankLines` holds empty lines back and only writes them
+  when more content follows, so trailing ones vanish.
+
+**Copy:** the line rules, the signature rule and the trailing-line rule.
+**Simplify:** we build paragraphs first and render them second, instead of
+streaming HTML per line; `mozITXTToHTMLConv` becomes escaping plus `linkify`
+(no smileys or `*bold*` glyph substitution). **Skip:** the
+`mail.body_sanitize_trailing_blank_lines` pref (always on) and quoting for
+replies (Phase 13).
+
+Ported test: `test_trailingBlankLines.js` (fixed and flowed, without the
+pref-off case) in `tests/trailing_blank_lines.rs`.

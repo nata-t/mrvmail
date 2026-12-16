@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 chardetng.workspace = true
 encoding_rs.workspace = true
+linkify.workspace = true
 mail-parser.workspace = true
 mime_guess.workspace = true
 mrv-types.workspace = true
