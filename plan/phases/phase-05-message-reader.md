@@ -24,9 +24,9 @@
 
 ## Pre-phase checklist
 
-- [ ] Phase 4 is marked done in `plan/README.md`.
+- [x] Phase 4 is marked done in `plan/README.md`.
 - [x] **User decision (decision 0010, made in 5.2.1):** the message frame is an opaque-origin sandbox (`allow-scripts` without `allow-same-origin`). Message scripts are stripped and blocked by CSP. Only one script, our CSP-hashed height reporter, may run, and it can only `postMessage` the height. This changes the line "with no scripts" in [02-architecture.md](../foundations/02-architecture.md#security-boundaries). The alternative (same-origin `srcdoc`, no scripts) is described in the decision. Get the user's OK before 5.3. **Approved 2026-12-14;** the record is written.
-- [ ] Copy `TB/mailnews/test/data/` files `01-plaintext.eml` … `30-plaintext+(HTML+embedded-image)+attachment.eml` into `crates/mrv-testkit/fixtures/tb-data/` with a `README.md` noting MPL-2.0 and the source path.
+- [x] Copy `TB/mailnews/test/data/` files `01-plaintext.eml` … `30-plaintext+(HTML+embedded-image)+attachment.eml` into `crates/mrv-testkit/fixtures/tb-data/` with a `README.md` noting MPL-2.0 and the source path.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 5` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
@@ -102,9 +102,9 @@ No other new tables:
 **Outcome:** `mrv-mime` builds the part tree, picks the body, classifies
 attachments and decodes text the way Thunderbird does.
 
-- [ ] **5.1.1 Number the parts.**
-  - `crates/mrv-mime/src/parts/part_id.rs`: `PartId(String)` with `child(n)` and `rfc822_body()` (appends `$`).
-  - `parts/tree.rs`: `build_part_tree(&mail_parser::Message) -> PartNode { id, content_type, charset, disposition, filename, content_id, decoded_size, children }`. Depth is capped at 32.
+- [x] **5.1.1 Number the parts.**
+  - `crates/mrv-mime/src/parts/part_id.rs`: `PartId(String)` with `child(n)`, `rfc822_body()` (appends `$`) and `parse`.
+  - `parts/tree.rs`: `build_part_tree(&mail_parser::Message) -> PartNode { id, content_type, charset, disposition, filename, content_id, decoded_size, children }`. Depth is capped at 64 (`MAX_PART_DEPTH`, Thunderbird's limit). `message/news` bodies are numbered `$` like `message/rfc822`.
 
   **Check:** `crates/mrv-mime/tests/mime_tree.rs` ports the part-number expectations of `test_mime_tree.js`, and `test_mime_recursion.js`.
 - [ ] **5.1.2 Choose the body.** `parts/body_select.rs`:

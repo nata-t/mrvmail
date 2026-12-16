@@ -9,3 +9,6 @@ Small, made-up mailboxes for import tests. Addresses use the reserved
 - `threads/`: fifteen messages forming six conversations, with a manifest; see its README.
 - `eml/`: two `.eml` files (one with an upper-case extension) and a text file
   the reader must skip.
+- `tb-data/`: Thunderbird's 30 numbered MIME test messages (MPL-2.0), for the
+  body-choice, attachment and charset tests; see its README.
+- `jsmime/`: the jsmime parser test messages (MPL-2.0) for the part-number tests; see its README.
