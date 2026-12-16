@@ -77,3 +77,18 @@ Ported tests: `test_hidden_attachments.js`, `test_text_attachment.js`,
 `test_message_attachment.js`, `test_attachment_size.js` (decoded sizes),
 `test_badContentType.js`, `browser_attachmentInAltPart.js` and
 `browser_unreferencedRelatedPart.js`, in `tests/attachments.rs`.
+
+## Charsets (`mailnews/mime/src/mimetext.cpp`, `comi18n.cpp`)
+
+- `MimeInlineText_initializeCharset`: the Content-Type `charset`, else
+  `X-Sun-Charset`, else UTF-8 for `text/calendar` ("Microsoft Outlook
+  generates UTF-8 but omits the charset parameter"), else autodetect.
+- Autodetect feeds the first lines (the "line dam") to `MIME_detect_charset`,
+  which is Gecko's `EncodingDetector` (chardetng) with UTF-8 allowed.
+
+**Copy:** the order and the detector. **Simplify:** detection reads the
+whole part instead of the line dam. **Skip:** `X-Sun-Charset`, the
+"Repair Text Encoding" override (`browser_detectCharset.js`'s
+wrongly-declared cases need it; it may come with the reader's menu later),
+and UTF-7, which `encoding_rs` doesn't decode (`test_jsmime_charset.js`'s
+UTF-7 cases are header cases in any case).

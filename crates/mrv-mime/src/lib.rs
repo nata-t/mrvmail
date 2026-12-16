@@ -6,10 +6,12 @@
 mod headers;
 mod parts;
 mod subject;
+mod text;
 
 pub use headers::{ParsedHeaders, Priority, parse_headers, status_flags, tag_keys};
 pub use parts::{
     AttachmentInfo, BodyChoice, CidRefs, MAX_PART_DEPTH, PartId, PartNode, attachment_list,
-    build_part_tree, display_name, select_body,
+    build_part_tree, decoded_part, display_name, select_body,
 };
 pub use subject::strip_reply_prefixes;
+pub use text::{decode_text_part, lookup_charset};

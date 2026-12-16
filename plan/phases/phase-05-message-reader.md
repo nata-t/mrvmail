@@ -123,7 +123,7 @@ attachments and decodes text the way Thunderbird does.
   of `test_hidden_attachments.js`, `test_text_attachment.js`,
   `test_message_attachment.js`, `test_attachment_size.js`,
   `test_badContentType.js` and `browser_attachmentInAltPart.js`.
-- [ ] **5.1.4 Decode text with charset fallbacks.** `src/text/charset.rs`:
+- [x] **5.1.4 Decode text with charset fallbacks.** `src/text/charset.rs`:
   `decode_text_part(bytes, declared, content_type) -> String`:
   - the declared charset, looked up as a WHATWG label with `encoding_rs`;
   - `text/calendar` with no charset is UTF-8;
