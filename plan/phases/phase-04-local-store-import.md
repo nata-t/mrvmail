@@ -507,7 +507,9 @@ B2, B3, B5 and B7.
   prefix wait for it. Threaded and grouped views keep today's path. Record
   the change to decision 0018's contract. **Check:** `just bench-startup`
   prints "meets 400" for B2, and the live-view tests pass.
-- [ ] **4.9.6 Commit.** `perf(bench): corpus generator and first baseline`.
+- [x] **4.9.6 Commit.** `perf(bench): corpus generator and first baseline`.
+  - Done 2026-12-16: the generator, benches and baseline landed in per-step
+    commits (4.9.1–4.9.5a); this commit closes the sub-phase.
 
 ## Learning site pages
 
