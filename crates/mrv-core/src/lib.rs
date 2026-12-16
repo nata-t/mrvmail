@@ -14,7 +14,10 @@ mod settings;
 
 pub use crate::core::{Core, DATABASE_FILE};
 pub use config::{CoreConfig, DATA_DIR_ENV};
-pub use content::{BASE_HEADERS, Content, ContentResponse, ContentRoute, PART_CSP, Theme};
+pub use content::{
+    BASE_HEADERS, Content, ContentResponse, ContentRoute, FRAME_HEIGHT_REPORTER, PART_CSP, Theme,
+    body_document, reader_style,
+};
 pub use error::CoreError;
 pub use events::{CoreEvent, EventBus};
 pub use info::CoreInfo;

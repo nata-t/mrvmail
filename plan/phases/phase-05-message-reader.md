@@ -200,7 +200,7 @@ frame that sizes itself to its content.
   - `src-tauri/src/protocol.rs` registers the scheme with `register_asynchronous_uri_scheme_protocol`. It calls `core.content().serve(route)` and only maps the result to an HTTP response.
 
   **Check:** route unit tests.
-- [ ] **5.3.2 Build the body document.** `content/body_document.rs`:
+- [x] **5.3.2 Build the body document.** `content/body_document.rs`:
   `body_document(&SanitizedHtml, &ReaderStyle) -> String`. It writes the
   doctype, `<meta charset>`, the reader stylesheet for the theme (colors and
   fonts copied from the design tokens into `reader_style.rs`, keyed by

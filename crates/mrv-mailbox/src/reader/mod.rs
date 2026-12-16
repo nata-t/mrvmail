@@ -1,6 +1,7 @@
 //! Reading one message: its header fields, body choice, attachments and
 //! part outline.
 
+mod body;
 mod content;
 mod header_view;
 mod message_detail;
