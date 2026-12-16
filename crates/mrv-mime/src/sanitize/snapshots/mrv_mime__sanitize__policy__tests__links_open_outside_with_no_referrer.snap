@@ -1,0 +1,7 @@
+---
+source: crates/mrv-mime/src/sanitize/policy_tests.rs
+expression: clean(html)
+---
+<a href="https://example.com/x" target="_blank" rel="noopener noreferrer">x</a>
+<a target="_blank" rel="noopener noreferrer">js</a><a href="mailto:ana@example.com" target="_blank" rel="noopener noreferrer">mail</a>
+<a target="_blank" rel="noopener noreferrer">ftp</a><a target="_blank" rel="noopener noreferrer">rel</a>

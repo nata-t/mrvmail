@@ -1,0 +1,9 @@
+---
+source: crates/mrv-mime/src/sanitize/policy_tests.rs
+expression: clean(html)
+---
+<center><table width="600" cellpadding="0" bgcolor="#ffffff" align="center">
+<tbody><tr><td style="padding:8px" valign="top" colspan="2"><font face="Arial" color="red" size="2">Hello</font></td></tr>
+</tbody></table></center>
+<style>.x { color: red }</style>
+<p class="lead" dir="rtl" lang="he">שלום</p>

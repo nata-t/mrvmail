@@ -160,7 +160,7 @@ rewritten and every remote resource counted.
   - **Rendering:** an opaque-origin sandboxed iframe from `mrv://` with a per-response CSP and one hashed height reporter. The alternative is same-origin `srcdoc` with no scripts, which inherits the app CSP and puts message content in the app's origin.
 
   The user approved the rendering on 2026-12-14 and the record exists; this step adds the sanitizer comparison to it, then logs the 02-architecture change in `PLAN-CHANGES.md`. **Check:** the record exists with status Accepted.
-- [ ] **5.2.2 Set the tag and attribute policy.** `crates/mrv-mime/src/sanitize/policy.rs`:
+- [x] **5.2.2 Set the tag and attribute policy.** `crates/mrv-mime/src/sanitize/policy.rs`:
   `email_policy() -> ammonia::Builder`.
   - Tags: email-safe tags including `table`, `font`, `center` and `style`. Keep the content of `<style>` (`rm_clean_content_tags(["style"])`).
   - Attributes: `style`, `class`, `dir`, `lang`, `align`, `valign`, `width`, `height`, `bgcolor`, `color`, `border`, `cellpadding`, `cellspacing`, `face`, `size`.

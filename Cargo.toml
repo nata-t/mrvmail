@@ -12,6 +12,7 @@ license = "MPL-2.0"
 publish = false
 
 [workspace.dependencies]
+ammonia = "4"
 anyhow = "1"
 bitflags = "2"
 chardetng = "1"

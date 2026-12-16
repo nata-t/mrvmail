@@ -5,6 +5,7 @@
 
 mod headers;
 mod parts;
+mod sanitize;
 mod subject;
 mod text;
 
@@ -13,6 +14,7 @@ pub use parts::{
     AttachmentInfo, BodyChoice, CidRefs, MAX_PART_DEPTH, PartId, PartNode, attachment_list,
     build_part_tree, decoded_part, display_name, part_text, select_body,
 };
+pub use sanitize::email_policy;
 pub use subject::strip_reply_prefixes;
 pub use text::{
     FlowedParagraph, decode_text_part, fixed_lines, lookup_charset, plain_to_html, unflow,

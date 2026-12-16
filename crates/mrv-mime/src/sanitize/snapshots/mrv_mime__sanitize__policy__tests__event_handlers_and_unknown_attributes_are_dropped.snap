@@ -1,0 +1,6 @@
+---
+source: crates/mrv-mime/src/sanitize/policy_tests.rs
+expression: clean(html)
+---
+<img src="https://x.example/a.png" alt="A">
+<div style="color:red">t</div>

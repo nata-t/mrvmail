@@ -1,0 +1,8 @@
+---
+source: crates/mrv-mime/src/sanitize/policy_tests.rs
+expression: clean(html)
+---
+<p>a</p>
+
+
+<p>b</p>
