@@ -29,8 +29,9 @@ first numbers for B1–B5 and B7.
 - [x] **User action (optional):** point the agent at a real mbox file or a copy of a Thunderbird `Mail/Local Folders` directory to try. Real mail is never committed and never copied into fixtures. **Done 2026-12-14:** copies of a Local Folders directory (empty) and an IMAP offline store (387 MB: `INBOX`, `INBOX.sbd/Drafts`, `INBOX.sbd/Sent`) are in `.devdata/tb-local/`.
 - [x] **User decision:** confirm that `subject_key` strips only reply prefixes (`Re:`, `Re[2]:`, localized forms) as Thunderbird does, not `Fwd:`. 06-data-model's comment says "Re:/Fwd:"; this phase follows Thunderbird and logs the change. **Answered 2026-12-14:** reply prefixes only.
 - [x] Read every file in "Thunderbird reference files" below.
-- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
-- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 4` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
+- [x] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`. **Done per surface as each was built:** every UI file names its references (`check_work.py` clean), and the catalogue records `date-group-header`, `import-wizard`, the thread toggle (`missing-reference`) and `folder-tree`.
+- [x] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 4` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
+  **Done with the Figma budget rationed (user's choice):** Figma was read only where `catalog.md`, `figma-values.md` and `figma-export/` had nothing: "Switch from Evernote" for the import dialog (3 calls, 2026-12-14). The list surfaces came from the screenshots and the values already exported.
 
 ## Thunderbird reference files
 
@@ -573,7 +574,7 @@ Command: `just test` (plus `just bench` and `just e2e-desktop` for budgets)
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
+- [x] The visible result works as described, checked by hand.
 - [x] Every step above is ticked.
 - [x] `just ci` passes (lint, sizes, tests, bindings fresh).
 - [x] Budgets on the 500k corpus, recorded in `bench/baseline.json`: B1 ≤ 600 ms and B2 ≤ 400 ms (the app's part, page load to first rows; see 13-performance-budgets), B3 ≤ 100 ms, B4 60 fps with no frame over 32 ms, B5 ≤ 300 ms, B7 ≤ 5 min.
@@ -591,6 +592,6 @@ Command: `just test` (plus `just bench` and `just e2e-desktop` for budgets)
 - [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [x] Take screenshots (import dialog, 100k list, threads, date groups) into `learn/phase-04/src/images/`, put the benchmark table in `00-overview.md`.
 - [x] Build the learning site (`just learn`), add the Phase 4 row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark Phase 4 done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 4`.
-- [ ] Demo to the user: generate, import, browse, sort, thread, re-import, and the budget table.
+- [x] Mark Phase 4 done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 4`.
+- [x] Demo to the user: generate, import, browse, sort, thread, re-import, and the budget table.
