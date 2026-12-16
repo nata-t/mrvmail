@@ -173,7 +173,7 @@ rewritten and every remote resource counted.
   drops `@import`, `expression(`, `behavior`, `-moz-binding` and
   `position: fixed|sticky` (overlay spoofing). It records every `url(…)`.
   **Check:** unit tests.
-- [ ] **5.2.4 Rewrite URLs.** `sanitize/url_rewrite.rs`, an ammonia attribute filter:
+- [x] **5.2.4 Rewrite URLs.** `sanitize/url_rewrite.rs`, an ammonia attribute filter:
   - `cid:x` becomes the `mrv` part URL from `CidMap`. An unknown cid becomes empty.
   - http(s) in `src`, `srcset`, `background`, `poster` and CSS is kept, counted in `RemoteResources { count, hosts }`, and blocked later by CSP.
   - `href` keeps http, https and mailto only. Other schemes are removed, the same set `ShouldBlockUnexposedProtocol` allows.

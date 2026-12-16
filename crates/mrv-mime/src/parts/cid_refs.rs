@@ -41,7 +41,7 @@ fn is_url_end(c: char) -> bool {
 }
 
 /// `%40` becomes `@`. Bad escapes stay as written.
-fn percent_decode(raw: &str) -> String {
+pub(crate) fn percent_decode(raw: &str) -> String {
     let bytes = raw.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;

@@ -4,7 +4,9 @@
 mod css_filter;
 mod policy;
 mod remote;
+mod url_rewrite;
 
 pub use css_filter::filter_css;
 pub use policy::email_policy;
 pub use remote::{RemoteResources, remote_host};
+pub use url_rewrite::{CidMap, UrlRewriter};

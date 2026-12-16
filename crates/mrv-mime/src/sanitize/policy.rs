@@ -119,8 +119,9 @@ const TAG_ATTRIBUTES: &[(&str, &[&str])] = &[
 ];
 
 /// Schemes a URL attribute may keep. `data:` is narrowed to images, and
-/// `cid:` is rewritten to an `mrv` part URL, by `url_rewrite`.
-const URL_SCHEMES: &[&str] = &["http", "https", "mailto", "cid", "data"];
+/// `cid:` is rewritten to an `mrv` part URL, by `url_rewrite`, which also
+/// drops any `mrv:` URL the message wrote itself.
+const URL_SCHEMES: &[&str] = &["http", "https", "mailto", "cid", "data", "mrv"];
 
 // ANCHOR: email_policy
 /// The allow-list for HTML mail: layout and text tags, presentation
