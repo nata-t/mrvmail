@@ -1,4 +1,11 @@
-import type { FolderNode, ViewHandle, ViewOptions, ViewSpec, ViewWindow } from "../bindings";
+import type {
+  FolderNode,
+  MessageRow,
+  ViewHandle,
+  ViewOptions,
+  ViewSpec,
+  ViewWindow,
+} from "../bindings";
 import { hasFlag, MessageFlag } from "../mail-flags";
 import { DEMO_ACCOUNTS, DEMO_FOLDERS, type DemoAccount } from "./demo-folders";
 import { generateDemoMessages, type DemoMessage } from "./demo-mail.fixtures";
@@ -14,6 +21,8 @@ export interface DemoMailSource {
   viewWindow(handle: ViewHandle, offset: number, limit: number): ViewWindow;
   viewCount(handle: ViewHandle): number;
   closeView(handle: ViewHandle): void;
+  /** One message's row, or `undefined` if no message has that ID. */
+  message(id: number): MessageRow | undefined;
 }
 
 let sharedMessages: DemoMessage[] | undefined;
@@ -77,6 +86,7 @@ function folderTree(messages: DemoMessage[]): FolderNode[] {
 
 export function createDemoMailSource(messages: DemoMessage[] = demoMessages()): DemoMailSource {
   const views = new DemoViews(messages);
+  const byId = new Map(messages.map((m) => [m.row.id, m.row]));
   return {
     listFolders: () => folderTree(messages),
     openView: (spec, options) => views.open(spec, options),
@@ -89,5 +99,6 @@ export function createDemoMailSource(messages: DemoMessage[] = demoMessages()): 
     closeView: (handle) => {
       views.close(handle);
     },
+    message: (id) => byId.get(id),
   };
 }

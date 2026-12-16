@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 
 import { commands, events, type CoreEventPayload } from "./bindings";
 import { CoreRequestError, type CoreError } from "./core-error";
+import { contentUrl, messageBodyPath } from "./content-url";
 import type { Transport, Unsubscribe } from "./transport";
 
 type CommandResult<T> = { status: "ok"; data: T } | { status: "error"; error: CoreError };
@@ -60,6 +61,8 @@ export function createTauriTransport(): Transport {
     cancelJob: async (id) => unwrap(await commands.cancelJob(id)),
     listJobs: async (activeOnly) => unwrap(await commands.listJobs(activeOnly)),
     pickPath: ({ directory, title }) => open({ directory, multiple: false, title }),
+    getMessage: async (id) => unwrap(await commands.getMessage(id)),
+    messageBodyUrl: (id, options) => contentUrl(messageBodyPath(id, options)),
   };
 }
 // ANCHOR_END: tauri_transport

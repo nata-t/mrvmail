@@ -5,6 +5,7 @@ import type {
   ImportSource,
   JobId,
   JobSummary,
+  MessageDetail,
   ThreadId,
   Value,
   ViewHandle,
@@ -12,6 +13,7 @@ import type {
   ViewSpec,
   ViewWindow,
 } from "./bindings";
+import type { BodyUrlOptions } from "./content-url";
 
 /** Stops a listener. Calling it twice is harmless. */
 export type Unsubscribe = () => void;
@@ -63,5 +65,9 @@ export interface Transport {
   listJobs(activeOnly: boolean): Promise<JobSummary[]>;
   /** The system's open dialog (not mrv-core, but platform all the same); `null` if closed. */
   pickPath(options: PickPathOptions): Promise<string | null>;
+  /** One message's header fields, body choice, attachments and part outline. */
+  getMessage(id: number): Promise<MessageDetail>;
+  /** Where the message frame loads the body: `mrv://` in the app, a fixture page elsewhere. */
+  messageBodyUrl(id: number, options: BodyUrlOptions): string;
 }
 // ANCHOR_END: transport_interface

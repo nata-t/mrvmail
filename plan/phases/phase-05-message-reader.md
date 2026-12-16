@@ -217,7 +217,7 @@ frame that sizes itself to its content.
   startup). It posts `{ type: "mrv:frame-height", height }` on load, from a
   `ResizeObserver` on `<html>`, and on image `load`. **Check:** a test checks
   the CSP hash matches the file.
-- [ ] **5.3.5 Build the frame.** `features/reader/message-frame/message-frame.tsx`
+- [x] **5.3.5 Build the frame.** `features/reader/message-frame/message-frame.tsx`
   renders `<iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
   referrerPolicy="no-referrer">`, with no `allow-same-origin`. `use-frame-height.ts`
   accepts a message only when `event.source === iframe.contentWindow` and the

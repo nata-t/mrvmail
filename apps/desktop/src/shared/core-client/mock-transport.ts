@@ -3,6 +3,7 @@ import { CoreRequestError } from "./core-error";
 import { jobCalls, type MockJobs } from "./mock-job-calls";
 import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-source";
 import { defaultMockFixtures, type MockFixtures } from "./mock-fixtures";
+import { readerCalls } from "./mock-reader-calls";
 import { createMockSettings } from "./mock-settings";
 import { checkSetting } from "./setting-rules";
 import type { Transport } from "./transport";
@@ -90,6 +91,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       return () => listeners.delete(listener);
     },
     ...mailCalls(mail),
+    ...readerCalls(mail),
     ...jobCalls(options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath),
     emit,
   };

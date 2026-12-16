@@ -3,7 +3,8 @@ use mrv_types::{EmailAddress, HeaderView};
 
 // ANCHOR: header_view
 /// The header fields of `message` for the reader. `date` is the stored date
-/// (the Date header or its fallback), so the reader and the list agree.
+/// (the Date header or its fallback) in milliseconds, so the reader and the
+/// list agree.
 #[must_use]
 pub fn header_view(message: &Message<'_>, date: i64) -> HeaderView {
     let root = message.root();

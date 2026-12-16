@@ -42,7 +42,7 @@ impl MailboxService {
             id,
             header: message
                 .as_ref()
-                .map_or_default(|m| header_view(m, row.date)),
+                .map_or_default(|m| header_view(m, row.date.saturating_mul(1000))),
             body: body_info(tree.as_ref(), row.prefs.prefer_plaintext),
             attachments: row.attachments.into_iter().map(attachment_view).collect(),
             part_outline: tree.as_ref().map_or_default(outline),

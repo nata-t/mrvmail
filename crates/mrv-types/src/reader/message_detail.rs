@@ -18,7 +18,7 @@ pub struct HeaderView {
     pub cc: Vec<EmailAddress>,
     pub bcc: Vec<EmailAddress>,
     pub reply_to: Vec<EmailAddress>,
-    /// Unix seconds.
+    /// Unix milliseconds, as in `MessageRow`.
     pub date: i64,
 }
 

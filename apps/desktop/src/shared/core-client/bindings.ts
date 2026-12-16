@@ -163,7 +163,7 @@ export type HeaderView = {
 	cc: EmailAddress[],
 	bcc: EmailAddress[],
 	reply_to: EmailAddress[],
-	/**  Unix seconds. */
+	/**  Unix milliseconds, as in `MessageRow`. */
 	date: number,
 };
 
