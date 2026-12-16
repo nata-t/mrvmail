@@ -12,6 +12,7 @@ blake3.workspace = true
 mrv-types.workspace = true
 rusqlite.workspace = true
 rusqlite_migration.workspace = true
+rustix.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["sync", "rt"] }
 unicode-normalization.workspace = true

@@ -1,5 +1,5 @@
 use mrv_mime::{ParsedHeaders, parse_headers, status_flags, strip_reply_prefixes, tag_keys};
-use mrv_store::{BlobStore, BodyState};
+use mrv_store::{BlobHash, BlobStore, BodyState, Finished, PendingBlob};
 use mrv_types::MessageFlags;
 use rayon::prelude::*;
 
@@ -19,8 +19,14 @@ pub fn prepare_message(
     blobs: &BlobStore,
     ctx: &PrepareContext,
 ) -> Result<PreparedMessage, MailboxError> {
-    let headers = parse_headers(&message.raw);
     let blob_hash = blobs.put(&message.raw)?;
+    Ok(with_blob(message, blob_hash, ctx))
+}
+// ANCHOR_END: prepare_message
+
+/// The row for `message`, whose bytes are stored under `blob_hash`.
+fn with_blob(message: &RawMessage, blob_hash: BlobHash, ctx: &PrepareContext) -> PreparedMessage {
+    let headers = parse_headers(&message.raw);
     let flags = status_flags(&headers) | message.flags;
     let fallback = message.fallback_date.unwrap_or(ctx.received_at);
     let keywords = tag_keys(&headers);
@@ -29,9 +35,8 @@ pub fn prepare_message(
     prepared.size = message.raw.len() as u64;
     prepared.body_state = BodyState::Full;
     prepared.blob_hash = Some(blob_hash.to_string());
-    Ok(prepared)
+    prepared
 }
-// ANCHOR_END: prepare_message
 
 impl PreparedMessage {
     // ANCHOR: from_headers
@@ -83,15 +88,44 @@ fn from_parsed(
     }
 }
 
-/// Prepares many messages on rayon's thread pool, keeping their order.
+// ANCHOR: prepare_all
+/// Prepares many messages on rayon's thread pool, keeping their order. Their
+/// blobs are written unsynced and then made durable together (`settle`), one
+/// pair of filesystem syncs for the whole batch instead of two per message.
+/// No message is returned before its blob is on disk.
 #[must_use]
 pub fn prepare_all(
     messages: &[RawMessage],
     blobs: &BlobStore,
     ctx: &PrepareContext,
 ) -> Vec<Result<PreparedMessage, MailboxError>> {
-    messages
+    let written: Vec<Result<(PreparedMessage, Option<PendingBlob>), MailboxError>> = messages
         .par_iter()
-        .map(|m| prepare_message(m, blobs, ctx))
-        .collect()
+        .map(|m| {
+            let finished = blobs.put_unsynced(&m.raw)?;
+            let prepared = with_blob(m, finished.hash(), ctx);
+            Ok(match finished {
+                Finished::Present(_) => (prepared, None),
+                Finished::Pending(pending) => (prepared, Some(pending)),
+            })
+        })
+        .collect();
+    let mut pending = Vec::new();
+    let mut prepared = Vec::with_capacity(written.len());
+    for result in written {
+        prepared.push(result.map(|(message, blob)| {
+            pending.extend(blob);
+            message
+        }));
+    }
+    if let Err(error) = blobs.settle(pending) {
+        // Nothing is durable, so nothing may be committed.
+        let failed = error.to_string();
+        return prepared
+            .into_iter()
+            .map(|r| r.and_then(|_| Err(MailboxError::BlobsNotSaved(failed.clone()))))
+            .collect();
+    }
+    prepared
 }
+// ANCHOR_END: prepare_all

@@ -9,7 +9,7 @@ mod repos;
 mod store;
 mod writer;
 
-pub use blobs::{BadBlobHash, BlobHash, BlobStore, BlobWriter, path_for};
+pub use blobs::{BadBlobHash, BlobHash, BlobStore, BlobWriter, Finished, PendingBlob, path_for};
 pub use db::open_database;
 pub use error::StoreError;
 pub use read_pool::{READERS, ReadPool, compare_locale, register_locale_collation};

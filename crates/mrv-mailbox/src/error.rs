@@ -14,4 +14,9 @@ pub enum MailboxError {
     /// recently used.
     #[error("no open view {0}")]
     UnknownView(u32),
+
+    /// A batch's blobs couldn't be made durable, so none of its messages may
+    /// be committed. Carries the cause.
+    #[error("message bytes couldn't be saved: {0}")]
+    BlobsNotSaved(String),
 }

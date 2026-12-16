@@ -95,3 +95,38 @@ fn a_large_message_streams_through() {
         "compressed to {on_disk} bytes"
     );
 }
+
+fn pending(finished: crate::Finished) -> crate::PendingBlob {
+    match finished {
+        crate::Finished::Pending(blob) => blob,
+        crate::Finished::Present(hash) => panic!("{hash} was already stored"),
+    }
+}
+
+// ANCHOR: settle_test
+#[test]
+fn unsynced_blobs_appear_only_once_settled() {
+    let (_dir, store) = temp_store();
+    let first = pending(store.put_unsynced(MESSAGE).unwrap());
+    let again = pending(store.put_unsynced(MESSAGE).unwrap());
+    let hash = first.hash();
+    assert!(!store.exists(&hash), "not visible before settle");
+    store.settle(vec![first, again]).unwrap();
+    assert_eq!(store.get(&hash).unwrap(), MESSAGE);
+    let leftovers = std::fs::read_dir(super::tmp_dir(store.root()))
+        .unwrap()
+        .count();
+    assert_eq!(leftovers, 0, "no temporary files remain");
+}
+// ANCHOR_END: settle_test
+
+#[test]
+fn bytes_already_stored_are_not_written_again() {
+    let (_dir, store) = temp_store();
+    let hash = store.put(MESSAGE).unwrap();
+    match store.put_unsynced(MESSAGE).unwrap() {
+        crate::Finished::Present(present) => assert_eq!(present, hash),
+        crate::Finished::Pending(_) => panic!("stored twice"),
+    }
+    store.settle(Vec::new()).unwrap();
+}

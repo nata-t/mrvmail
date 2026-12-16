@@ -67,6 +67,27 @@ impl BlobStore {
         writer.finish()
     }
 
+    /// Writes `bytes` without syncing; [`Self::settle`] makes a batch of
+    /// these durable together. Import uses this for its chunks.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Io`] if writing fails; nothing is left behind.
+    pub fn put_unsynced(&self, bytes: &[u8]) -> Result<super::Finished, StoreError> {
+        let mut writer = self.writer()?;
+        writer.write_all(bytes)?;
+        writer.finish_unsynced()
+    }
+
+    /// Makes blobs from [`Self::put_unsynced`] durable and visible.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Io`] if syncing or renaming fails.
+    pub fn settle(&self, pending: Vec<super::PendingBlob>) -> Result<(), StoreError> {
+        super::settle(&self.root, pending)
+    }
+
     /// A reader that decompresses the blob as it is read.
     ///
     /// # Errors

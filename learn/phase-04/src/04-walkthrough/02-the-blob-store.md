@@ -85,3 +85,34 @@ bare "file not found".
 - A leftover file and folder in `tmp/` are gone after reopening, and finished
   blobs are untouched.
 - A 2 MB message streams through and compresses to under a tenth of its size.
+
+## Making a batch durable at once
+
+Syncing every blob, then its directory, costs two waits on the disk per
+message. Importing 100,000 messages took 109 seconds on disk against 28 in
+memory (`/tmp`, where syncing is free): most of import was waiting for the
+disk.
+
+Import doesn't need each blob durable on its own, only before its row
+commits. So the batch path writes blobs without syncing, then makes the whole
+batch durable with two `syncfs(2)` calls: one for the bytes, then the renames
+to their hash paths, then one for the names:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/blobs/batch.rs:settle}}
+```
+
+A blob still gets its name only after its bytes are on disk, so a crash can't
+leave a truncated file under a real hash for a later import to trust. Ingest
+prepares a chunk this way:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/ingest/prepare.rs:prepare_all}}
+```
+
+The same 100,000-message import then took 36 seconds on disk, instead of 109.
+Single blobs (`BlobStore::put`) still sync on their own.
+
+```rust,ignore
+{{#include ../../../../crates/mrv-store/src/blobs/blob_store_tests.rs:settle_test}}
+```

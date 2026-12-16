@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use tempfile::NamedTempFile;
 use zstd::stream::write::Encoder;
 
+use super::batch::{Finished, PendingBlob};
 use super::{BlobHash, path_for, tmp_dir};
 use crate::StoreError;
 
@@ -66,6 +67,23 @@ impl BlobWriter {
         Ok(hash)
     }
     // ANCHOR_END: finish
+
+    /// Like [`Self::finish`], but leaves the blob unsynced and unnamed, for
+    /// [`super::settle`] to make many blobs durable at once. A blob whose hash
+    /// path already exists is done: its temporary file is deleted.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Io`] if compressing fails.
+    pub fn finish_unsynced(self) -> Result<Finished, StoreError> {
+        let hash = BlobHash(*self.hasher.finalize().as_bytes());
+        let file = self.encoder.finish()?;
+        let dest = path_for(&self.root, &hash);
+        if dest.exists() {
+            return Ok(Finished::Present(hash));
+        }
+        Ok(Finished::Pending(PendingBlob { hash, file, dest }))
+    }
 }
 
 impl Write for BlobWriter {

@@ -2373,6 +2373,7 @@ dependencies = [
  "mrv-types",
  "rusqlite",
  "rusqlite_migration",
+ "rustix",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",

@@ -29,7 +29,7 @@ impl From<CoreError> for CommandError {
             | CoreError::Mailbox(MailboxError::InvalidView(_) | MailboxError::UnknownView(_)) => {
                 CommandErrorKind::InvalidInput
             }
-            CoreError::Mailbox(MailboxError::Store(_))
+            CoreError::Mailbox(MailboxError::Store(_) | MailboxError::BlobsNotSaved(_))
             | CoreError::Store(_)
             | CoreError::DataDir { .. }
             | CoreError::Logging(_)
