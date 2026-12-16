@@ -470,7 +470,7 @@ B2, B3, B5 and B7.
 - [x] **4.9.2 Add `mrv corpus generate`.** `crates/mrv-cli/src/commands/corpus.rs`:
   `--messages`, `--folders`, `--inbox`, `--seed`, `--out`. **Check:** the
   visible-result command writes a 100k mbox and its manifest.
-- [ ] **4.9.3 Create `crates/mrv-bench`.**
+- [x] **4.9.3 Create `crates/mrv-bench`.**
   - Criterion benches: `benches/open_view.rs` (B3), `sort_switch.rs` (B5), `import.rs` (B7, also runnable as a single timed run with `mrv-bench import`).
   - They run against `MRV_BENCH_DATA`, prepared by a new `just bench-prepare` recipe (generate and import the corpus). `just bench` runs the benches and the report.
   - `src/report/`: `mrv-bench report` writes `bench/results/<date>-<sha>.json` and a Markdown table.

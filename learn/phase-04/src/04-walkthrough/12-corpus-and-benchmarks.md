@@ -86,6 +86,59 @@ the cost of a corpus is in importing it, which the benchmarks measure.
 {{#include ../../../../crates/mrv-cli/src/commands/corpus.rs:corpus_generate}}
 ```
 
+## Benchmarks
+
+`crates/mrv-bench` measures the budgets the core owns. Two recipes run it:
+
+```make
+{{#include ../../../../justfile:bench}}
+```
+
+`just bench-prepare` generates the corpus and imports it into
+`.devdata/bench/data`, timing the whole import (B7). `just bench` runs three
+Criterion benches against that data and then the report.
+
+- **B3, open a folder:** open a view of the largest folder and fetch its first
+  100 rows, as the list does when a folder is picked:
+
+  ```rust,ignore
+  {{#include ../../../../crates/mrv-bench/src/scenarios.rs:open_first_window}}
+  ```
+
+- **B5, switch sort or threading:** with the view open, move to the next of
+  subject order, threads, and date order, and fetch the first rows again:
+
+  ```rust,ignore
+  {{#include ../../../../crates/mrv-bench/src/scenarios.rs:switch_options}}
+  ```
+
+- **B7, import:** a Criterion bench imports 2,000 messages, and the full figure
+  comes from the timed import, projected to 500,000 messages:
+
+  ```rust,ignore
+  {{#include ../../../../crates/mrv-bench/src/import_run.rs:timed_import}}
+  ```
+
+The report reads Criterion's results and the timed import, compares each with
+its budget, and writes `bench/results/<date>-<sha>.json` and a Markdown table,
+with the corpus size and the machine it ran on:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-bench/src/report/results.rs:rows}}
+```
+
+The first run, on the 100,000-message corpus, on battery:
+
+| Budget | Measure | Value | Limit | Met |
+|---|---|---|---|---|
+| B3 | Open the Inbox (first window of rows) | 71.0 ms | 100 ms | yes |
+| B5 | Change the sort or threading | 124.1 ms | 300 ms | yes |
+| B7 | Import 500k messages (projected from the timed run) | 551.0 s | 300 s | no |
+
+Import is the one that misses: 907 messages a second against the 1,667 B7
+needs. Step 4.9.5 measures on the full 500,000-message corpus and works on
+it.
+
 ## How it's tested
 
 `crates/mrv-testkit/tests/corpus.rs` generates 1,000 messages twice with seed

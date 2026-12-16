@@ -11,7 +11,7 @@ mod jobs;
 mod logging;
 mod settings;
 
-pub use crate::core::Core;
+pub use crate::core::{Core, DATABASE_FILE};
 pub use config::{CoreConfig, DATA_DIR_ENV};
 pub use error::CoreError;
 pub use events::{CoreEvent, EventBus};

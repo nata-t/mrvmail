@@ -49,6 +49,20 @@ e2e:
 e2e-desktop:
     pnpm -C apps/desktop e2e-desktop
 
+# ANCHOR: bench
+# The benchmark corpus, imported and timed (B7): 100k messages in one folder by
+# default; `just bench-prepare 500000 100 200000` makes the standard one.
+bench-prepare messages="100000" folders="1" inbox="100000":
+    cargo run -q --release -p mrv-cli -- corpus generate --messages {{messages}} --folders {{folders}} --inbox {{inbox}} --seed 42 --out .devdata/bench/corpus
+    rm -rf .devdata/bench/data
+    cargo run -q --release -p mrv-bench -- import --corpus .devdata/bench/corpus --data .devdata/bench/data
+
+# Criterion benches (B3, B5, B7) on the prepared corpus, then the report in bench/results/.
+bench:
+    MRV_BENCH_DATA={{justfile_directory()}}/.devdata/bench/data cargo bench -p mrv-bench
+    cargo run -q --release -p mrv-bench -- report
+# ANCHOR_END: bench
+
 # ANCHOR: e2e_visual
 # Run the visual baselines in Playwright's image, so every machine renders the same pixels (`just e2e-visual --update-snapshots` rewrites them)
 e2e-visual *args:

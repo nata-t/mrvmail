@@ -1,0 +1,43 @@
+[package]
+name = "mrv-bench"
+description = "Benchmarks for the performance budgets: Criterion benches, a timed import and the report"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mrv-bench"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+jiff.workspace = true
+mrv-core.workspace = true
+mrv-import.workspace = true
+mrv-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[dev-dependencies]
+criterion.workspace = true
+mrv-testkit.workspace = true
+tempfile.workspace = true
+
+[[bench]]
+name = "open_view"
+harness = false
+
+[[bench]]
+name = "sort_switch"
+harness = false
+
+[[bench]]
+name = "import"
+harness = false
+
+[lints]
+workspace = true
