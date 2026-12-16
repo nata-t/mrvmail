@@ -194,7 +194,7 @@ rewritten and every remote resource counted.
 **Outcome:** Bodies load through `mrv://` with a strict CSP, in a sandboxed
 frame that sizes itself to its content.
 
-- [ ] **5.3.1 Route `mrv://` requests.**
+- [x] **5.3.1 Route `mrv://` requests.**
   - `crates/mrv-core/src/content/route.rs`: `ContentRoute::parse(&Uri)` for `message/<id>/body`, `message/<id>/part/<partId>` and `attachment/<id>`. Anything else is `NotFound`.
   - Tauri on Linux serves a custom scheme as `mrv://localhost/<path>`. `shared/core-client/content-url.ts` builds that form; the plan writes `mrv://message/…` for short.
   - `src-tauri/src/protocol.rs` registers the scheme with `register_asynchronous_uri_scheme_protocol`. It calls `core.content().serve(route)` and only maps the result to an HTTP response.

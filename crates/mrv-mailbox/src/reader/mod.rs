@@ -1,9 +1,11 @@
 //! Reading one message: its header fields, body choice, attachments and
 //! part outline.
 
+mod content;
 mod header_view;
 mod message_detail;
 mod prefs;
 
+pub use content::PartBytes;
 pub use header_view::{addresses, header_view};
 pub use prefs::ReaderPrefs;

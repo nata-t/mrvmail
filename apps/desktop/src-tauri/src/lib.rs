@@ -7,6 +7,7 @@ mod core_state;
 mod error;
 mod events;
 mod features;
+mod protocol;
 
 pub use bindings::export_bindings;
 
@@ -28,6 +29,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(specta.invoke_handler())
+        .register_asynchronous_uri_scheme_protocol(protocol::SCHEME, protocol::handle)
         .setup(move |app| {
             specta.mount_events(app);
             core_state::open_core(app)?;

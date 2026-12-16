@@ -22,7 +22,7 @@ pub use live_view::{
     COALESCE, DateGroup, Expansion, LiveView, LiveViews, MAX_OPEN_VIEWS, MessageMeta, PREFIX_ROWS,
     RowKey, ViewAwareEvents, ViewChanges, ViewFilter, date_group, key_query,
 };
-pub use reader::{ReaderPrefs, addresses, header_view};
+pub use reader::{PartBytes, ReaderPrefs, addresses, header_view};
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
 pub use threading::ThreadingPrefs;
 pub use threading::{

@@ -3,6 +3,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 mod config;
+mod content;
 mod core;
 mod error;
 mod events;
@@ -13,6 +14,7 @@ mod settings;
 
 pub use crate::core::{Core, DATABASE_FILE};
 pub use config::{CoreConfig, DATA_DIR_ENV};
+pub use content::{BASE_HEADERS, Content, ContentResponse, ContentRoute, PART_CSP, Theme};
 pub use error::CoreError;
 pub use events::{CoreEvent, EventBus};
 pub use info::CoreInfo;

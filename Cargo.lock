@@ -2326,6 +2326,7 @@ dependencies = [
  "mrv-import",
  "mrv-jobs",
  "mrv-mailbox",
+ "mrv-mime",
  "mrv-store",
  "mrv-testkit",
  "mrv-types",

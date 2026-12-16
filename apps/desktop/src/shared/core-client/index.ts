@@ -42,3 +42,12 @@ export { useSetting, type SettingStatus } from "./settings/use-setting";
 export type { MockJobs } from "./mock-job-calls";
 export type { JsonValue, PickPathOptions, SettingScope, Transport, Unsubscribe } from "./transport";
 export { TransportProvider, useTransport } from "./transport-context";
+export {
+  attachmentPath,
+  CONTENT_ORIGIN,
+  contentUrl,
+  messageBodyPath,
+  messagePartPath,
+  type BodyUrlOptions,
+  type ReaderTheme,
+} from "./content-url";

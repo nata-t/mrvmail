@@ -11,6 +11,7 @@ publish.workspace = true
 mrv-import.workspace = true
 mrv-jobs.workspace = true
 mrv-mailbox.workspace = true
+mrv-mime.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true
 serde.workspace = true
