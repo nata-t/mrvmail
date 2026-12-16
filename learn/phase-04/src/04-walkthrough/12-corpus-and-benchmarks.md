@@ -139,6 +139,32 @@ Import is the one that misses: 907 messages a second against the 1,667 B7
 needs. Step 4.9.5 measures on the full 500,000-message corpus and works on
 it.
 
+## Start-up: B1 and B2
+
+Start-up is timed in the real app, not in a bench. `just bench-startup`
+launches it twice on the prepared corpus through WebdriverIO, the first
+launch cold, the second warm. The start comes from the kernel: when the
+process started, read from `/proc`:
+
+```typescript
+{{#include ../../../../apps/desktop/e2e-desktop/perf/process-start.ts:process_start}}
+```
+
+The end is the `mrv:first-rows` mark the list leaves when the Inbox's rows
+reach the screen. The page's `performance.timeOrigin` splits the time in two:
+before the page starts loading (the app and WebKit starting), and after (the
+page's code, the core and the first query).
+
+The first measurement, on the 100,000-message corpus, on battery:
+
+| Launch | Total | To the page loading | Page to first rows | Budget |
+|---|---|---|---|---|
+| Cold (B1) | 2,297 ms | 1,239 ms | 1,058 ms | 1,000 ms |
+| Warm (B2) | 2,449 ms | 1,361 ms | 1,088 ms | 500 ms |
+
+Both miss, by a lot, and both halves are about a second. Step 4.9.5 works on
+them.
+
 ## How it's tested
 
 `crates/mrv-testkit/tests/corpus.rs` generates 1,000 messages twice with seed

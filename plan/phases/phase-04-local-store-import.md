@@ -476,7 +476,7 @@ B2, B3, B5 and B7.
   - `src/report/`: `mrv-bench report` writes `bench/results/<date>-<sha>.json` and a Markdown table.
 
   **Check:** `just bench` runs end to end on the 100k corpus.
-- [ ] **4.9.4 Measure B1 and B2.** `e2e-desktop/perf/startup.perf.ts` measures
+- [x] **4.9.4 Measure B1 and B2.** `e2e-desktop/perf/startup.perf.ts` measures
   process start to `mrv:first-rows` with the Inbox open. Cold means the first
   launch after `just bench-prepare`. Warm means the second launch. **Check:**
   the script prints both numbers.

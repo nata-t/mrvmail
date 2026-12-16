@@ -253,5 +253,31 @@
       "worstMs": 18
     },
     "met": true
+  },
+  "B1": {
+    "source": ".devdata/bench/data, process start to mrv:first-rows, production React build, WebKitGTK",
+    "measured": "2026-12-16",
+    "commit": "ec2f110",
+    "power": {
+      "on_ac": false,
+      "profile": "balanced"
+    },
+    "budget": "cold start <= 1.0 s",
+    "ms": 2297,
+    "to_page_ms": 1239,
+    "met": false
+  },
+  "B2": {
+    "source": ".devdata/bench/data, process start to mrv:first-rows, production React build, WebKitGTK",
+    "measured": "2026-12-16",
+    "commit": "ec2f110",
+    "power": {
+      "on_ac": false,
+      "profile": "balanced"
+    },
+    "budget": "warm start <= 0.5 s",
+    "ms": 2449,
+    "to_page_ms": 1361,
+    "met": false
   }
 }
