@@ -162,8 +162,48 @@ The first measurement, on the 100,000-message corpus, on battery:
 | Cold (B1) | 2,297 ms | 1,239 ms | 1,058 ms | 1,000 ms |
 | Warm (B2) | 2,449 ms | 1,361 ms | 1,088 ms | 500 ms |
 
-Both miss, by a lot, and both halves are about a second. Step 4.9.5 works on
-them.
+Both miss, by a lot, and both halves are about a second.
+
+## The baseline
+
+On the standard 500,000-message corpus, plugged in with the "performance"
+profile, measured on the release app:
+
+| Budget | Measure | Result | Budget | Met |
+|---|---|---|---|---|
+| B1 | Cold start: page load to first rows | 450 ms | 600 ms | yes |
+| B2 | Warm start: page load to first rows | 435 ms | 400 ms | no |
+| B3 | Open the 200k Inbox (first window) | 92.9 ms | 100 ms | yes |
+| B4 | Scroll the 200k Inbox | 60 fps, worst 22 ms | 60 fps, ≤ 32 ms | yes |
+| B5 | Change sort or threading | 149 ms | 300 ms | yes |
+| B7 | Import 500,000 messages | 125.5 s | 300 s | yes |
+
+About 0.9 s more passes before the page loads (Tauri and WebKitGTK
+starting), so B1 and B2 budget the part the app controls; the time from
+process start is recorded beside them.
+
+Getting there took four fixes, each measured before and after:
+
+- **Blob durability in batches.** Import synced every blob and its directory:
+  two waits on the disk per message. Two `syncfs` calls per chunk took a
+  100,000-message import from 109 to 36 seconds (B7 from 544 to 125 s).
+- **One view, not two.** The Inbox's list remounted during start-up and opened
+  its view twice; a released view is now handed back if it is wanted again at
+  once.
+- **Memory-mapped reads** (`PRAGMA mmap_size`): opening the Inbox in a fresh
+  process went from about 165 to 110 ms.
+- **Asking early.** The folder list and the first screen's settings are read at
+  boot, side by side, instead of one after another as components mount; the
+  first page of rows no longer waits for the count.
+
+The trail is in the marks the app leaves for each first core call:
+
+```typescript
+{{#include ../../../../apps/desktop/src/shared/core-client/startup-marks.ts:startup_marks}}
+```
+
+B2 is still 35 ms over. Most of what is left is opening the view, which orders
+all 200,000 rows before answering; step 4.9.5a answers the first window first.
 
 ## How it's tested
 

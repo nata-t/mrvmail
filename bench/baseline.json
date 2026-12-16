@@ -1,9 +1,54 @@
 {
-  "B4_synthetic": {
+  "machine": {
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1265U",
+    "cores": 12,
+    "memory_gib": 15,
+    "os": "Ubuntu 26.04 LTS",
+    "on_ac": true
+  },
+  "B1": {
+    "source": "/home/natnael-tadele/Desktop/kilet/my-projects/mrvmail/.devdata/bench/data, process start to mrv:first-rows, release app, WebKitGTK",
+    "measured": "2026-12-16",
+    "commit": "19c4174",
+    "power": {
+      "on_ac": true,
+      "profile": "performance"
+    },
+    "budget": "page load to first rows <= 600 ms",
+    "app_ms": 450,
+    "process_ms": 1441,
+    "to_page_ms": 991,
+    "met": true
+  },
+  "B2": {
+    "source": "/home/natnael-tadele/Desktop/kilet/my-projects/mrvmail/.devdata/bench/data, process start to mrv:first-rows, release app, WebKitGTK",
+    "measured": "2026-12-16",
+    "commit": "19c4174",
+    "power": {
+      "on_ac": true,
+      "profile": "performance"
+    },
+    "budget": "page load to first rows <= 400 ms",
+    "app_ms": 435,
+    "process_ms": 1332,
+    "to_page_ms": 897,
+    "met": false
+  },
+  "B3": {
+    "budget": "<= 100 ms",
+    "measure": "Open the Inbox (first window of rows)",
+    "value": 92.9,
+    "unit": "ms",
+    "met": true,
+    "corpus_messages": 500000,
+    "measured": "2026-12-16",
+    "commit": "bd3c12f"
+  },
+  "B4": {
     "budget": "60 fps, no frame > 32 ms",
-    "source": "?perf=list: 200,000 synthetic rows, production React build, WebKitGTK",
-    "measured": "2026-12-15",
-    "commit": "5daf088",
+    "source": "the Inbox of .devdata/bench/data in the real app, production React build, WebKitGTK",
+    "measured": "2026-12-16",
+    "commit": "19c4174",
     "scroll": {
       "ms": 10000,
       "px_per_frame": 120,
@@ -17,10 +62,10 @@
       "frames": 600,
       "slowFrames": 0,
       "avgFps": 60,
-      "worstMs": 18,
+      "worstMs": 22,
       "frame_gaps": {
-        "<=17ms": 598,
-        "17-25ms": 2,
+        "<=17ms": 595,
+        "17-25ms": 5,
         "25-32ms": 0,
         ">32ms": 0
       },
@@ -31,10 +76,10 @@
         "frames": 600,
         "slowFrames": 0,
         "avgFps": 60,
-        "worstMs": 23,
+        "worstMs": 22,
         "frame_gaps": {
-          "<=17ms": 596,
-          "17-25ms": 4,
+          "<=17ms": 537,
+          "17-25ms": 63,
           "25-32ms": 0,
           ">32ms": 0
         },
@@ -44,99 +89,23 @@
         "frames": 600,
         "slowFrames": 0,
         "avgFps": 60,
-        "worstMs": 18,
+        "worstMs": 22,
         "frame_gaps": {
-          "<=17ms": 598,
-          "17-25ms": 2,
+          "<=17ms": 595,
+          "17-25ms": 5,
           "25-32ms": 0,
           ">32ms": 0
         },
         "slow_frame_positions": []
       },
-      {
-        "frames": 600,
-        "slowFrames": 0,
-        "avgFps": 60,
-        "worstMs": 24,
-        "frame_gaps": {
-          "<=17ms": 596,
-          "17-25ms": 4,
-          "25-32ms": 0,
-          ">32ms": 0
-        },
-        "slow_frame_positions": []
-      }
-    ],
-    "idle_baseline": {
-      "frames": 179,
-      "slowFrames": 0,
-      "avgFps": 60,
-      "worstMs": 17
-    },
-    "met": true
-  },
-  "B4": {
-    "budget": "60 fps, no frame > 32 ms",
-    "source": "the Inbox of .devdata/bench100k in the real app, production React build, WebKitGTK",
-    "measured": "2026-12-15",
-    "commit": "3d0c0bc",
-    "scroll": {
-      "ms": 10000,
-      "px_per_frame": 120,
-      "runs": 3
-    },
-    "power": {
-      "on_ac": true,
-      "profile": "balanced"
-    },
-    "median": {
-      "frames": 600,
-      "slowFrames": 0,
-      "avgFps": 60,
-      "worstMs": 25,
-      "frame_gaps": {
-        "<=17ms": 592,
-        "17-25ms": 8,
-        "25-32ms": 0,
-        ">32ms": 0
-      },
-      "slow_frame_positions": []
-    },
-    "runs": [
       {
         "frames": 601,
         "slowFrames": 0,
-        "avgFps": 60.1,
+        "avgFps": 60,
         "worstMs": 21,
         "frame_gaps": {
-          "<=17ms": 593,
-          "17-25ms": 8,
-          "25-32ms": 0,
-          ">32ms": 0
-        },
-        "slow_frame_positions": []
-      },
-      {
-        "frames": 600,
-        "slowFrames": 0,
-        "avgFps": 60,
-        "worstMs": 23,
-        "frame_gaps": {
-          "<=17ms": 593,
-          "17-25ms": 7,
-          "25-32ms": 0,
-          ">32ms": 0
-        },
-        "slow_frame_positions": []
-      },
-      {
-        "frames": 600,
-        "slowFrames": 0,
-        "avgFps": 60,
-        "worstMs": 25,
-        "frame_gaps": {
-          "<=17ms": 592,
-          "17-25ms": 8,
+          "<=17ms": 596,
+          "17-25ms": 5,
           "25-32ms": 0,
           ">32ms": 0
         },
@@ -150,6 +119,26 @@
       "worstMs": 18
     },
     "met": true
+  },
+  "B5": {
+    "budget": "<= 300 ms",
+    "measure": "Change the sort or threading",
+    "value": 149.3,
+    "unit": "ms",
+    "met": true,
+    "corpus_messages": 500000,
+    "measured": "2026-12-16",
+    "commit": "bd3c12f"
+  },
+  "B7": {
+    "budget": "<= 300 s",
+    "measure": "Import 500k messages (projected from the timed run)",
+    "value": 125.5,
+    "unit": "s",
+    "met": true,
+    "corpus_messages": 500000,
+    "measured": "2026-12-16",
+    "commit": "bd3c12f"
   },
   "B4b": {
     "budget": "median run >= 50 fps, no frame > 66 ms in any run",
@@ -254,30 +243,80 @@
     },
     "met": true
   },
-  "B1": {
-    "source": ".devdata/bench/data, process start to mrv:first-rows, production React build, WebKitGTK",
-    "measured": "2026-12-16",
-    "commit": "ec2f110",
-    "power": {
-      "on_ac": false,
-      "profile": "balanced"
+  "B4_synthetic": {
+    "budget": "60 fps, no frame > 32 ms",
+    "source": "?perf=list: 200,000 synthetic rows, production React build, WebKitGTK",
+    "measured": "2026-12-15",
+    "commit": "5daf088",
+    "scroll": {
+      "ms": 10000,
+      "px_per_frame": 120,
+      "runs": 3
     },
-    "budget": "cold start <= 1.0 s",
-    "ms": 2297,
-    "to_page_ms": 1239,
-    "met": false
-  },
-  "B2": {
-    "source": ".devdata/bench/data, process start to mrv:first-rows, production React build, WebKitGTK",
-    "measured": "2026-12-16",
-    "commit": "ec2f110",
     "power": {
-      "on_ac": false,
-      "profile": "balanced"
+      "on_ac": true,
+      "profile": "performance"
     },
-    "budget": "warm start <= 0.5 s",
-    "ms": 2449,
-    "to_page_ms": 1361,
-    "met": false
+    "median": {
+      "frames": 600,
+      "slowFrames": 0,
+      "avgFps": 60,
+      "worstMs": 18,
+      "frame_gaps": {
+        "<=17ms": 598,
+        "17-25ms": 2,
+        "25-32ms": 0,
+        ">32ms": 0
+      },
+      "slow_frame_positions": []
+    },
+    "runs": [
+      {
+        "frames": 600,
+        "slowFrames": 0,
+        "avgFps": 60,
+        "worstMs": 23,
+        "frame_gaps": {
+          "<=17ms": 596,
+          "17-25ms": 4,
+          "25-32ms": 0,
+          ">32ms": 0
+        },
+        "slow_frame_positions": []
+      },
+      {
+        "frames": 600,
+        "slowFrames": 0,
+        "avgFps": 60,
+        "worstMs": 18,
+        "frame_gaps": {
+          "<=17ms": 598,
+          "17-25ms": 2,
+          "25-32ms": 0,
+          ">32ms": 0
+        },
+        "slow_frame_positions": []
+      },
+      {
+        "frames": 600,
+        "slowFrames": 0,
+        "avgFps": 60,
+        "worstMs": 24,
+        "frame_gaps": {
+          "<=17ms": 596,
+          "17-25ms": 4,
+          "25-32ms": 0,
+          ">32ms": 0
+        },
+        "slow_frame_positions": []
+      }
+    ],
+    "idle_baseline": {
+      "frames": 179,
+      "slowFrames": 0,
+      "avgFps": 60,
+      "worstMs": 17
+    },
+    "met": true
   }
 }

@@ -489,7 +489,22 @@ B2, B3, B5 and B7.
   - `PRAGMA mmap_size`;
   - larger ingest batches.
 
+  - Status 2026-12-16: baseline recorded in `bench/baseline.json` (B1 450 ms,
+    B2 435 ms, B3 92.9 ms, B4 60 fps, B5 149 ms, B7 125.5 s, with the machine).
+    Fixes so far, each its own commit: batched blob durability (B7 544 →
+    125 s), one view instead of two at start-up, `mmap_size`, and boot-time
+    reads. B2 still misses by 35 ms: 4.9.5a.
+
   **Check:** every budget in the done criteria holds.
+- [ ] **4.9.5a Answer the first window before the full order (B2).** The
+  baseline (2026-12-16, 500k corpus, mains, "performance") meets every budget
+  but B2: 435 ms against 400. Opening the 200k Inbox costs about 110 ms, most
+  of it the key query ordering all 200,000 rows. For unthreaded views,
+  `open_view` answers from the first 200 keys (`LIMIT`) and an index-only
+  count, and builds the full order in the background; windows past the
+  prefix wait for it. Threaded and grouped views keep today's path. Record
+  the change to decision 0018's contract. **Check:** `just bench-startup`
+  prints "meets 400" for B2, and the live-view tests pass.
 - [ ] **4.9.6 Commit.** `perf(bench): corpus generator and first baseline`.
 
 ## Learning site pages

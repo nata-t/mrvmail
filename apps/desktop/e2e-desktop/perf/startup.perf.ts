@@ -85,6 +85,9 @@ describe("B1 and B2: start to first rows", () => {
       met: launch.total - launch.toPage <= budget,
     });
     const budget = (ms: number) => `page load to first rows <= ${String(ms)} ms`;
+    // Only the release app's numbers count: a debug build's unoptimized core
+    // is far slower, so its runs are printed but never recorded.
+    if (process.env.MRV_PERF_RELEASE !== "1") return;
     recordBaseline("B1", { ...common, budget: budget(COLD_BUDGET), ...entry(cold, COLD_BUDGET) });
     recordBaseline("B2", { ...common, budget: budget(WARM_BUDGET), ...entry(warm, WARM_BUDGET) });
   });
