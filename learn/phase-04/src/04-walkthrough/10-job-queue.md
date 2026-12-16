@@ -171,8 +171,9 @@ Three details matter:
 
 An import interrupted by quitting resumes by itself when the app opens
 (recovery, above), but at first nothing on screen showed it: the Inbox just
-grew. So the dialog asks the core for unfinished jobs once at start-up, says
-so in a toast, and follows the job as if it had started it:
+grew. So the dialog asks the core for unfinished jobs once at start-up and,
+if an import is still going, opens on its progress bar, as if it had started
+the job itself:
 
 ```typescript
 {{#include ../../../../apps/desktop/src/features/import/use-resumed-import.ts:use_resumed_import}}
@@ -232,8 +233,8 @@ over the mock transport, pushing the core's events by hand: progress moves the
 bar ("512 B of 2.0 KB" is 25%), an ending toasts the count, Stop cancels and
 keeps what was imported, a failure shows the error and stops the retries, and
 events for other jobs are ignored. An import the core resumed at start-up is
-announced, followed in the dialog and toasted when it ends, and its failure is
-a toast while the dialog is closed:
+opened in the dialog and toasted when it ends, and its failure is a toast if
+the dialog was closed meanwhile:
 
 ```typescript
 {{#include ../../../../apps/desktop/src/features/import/import-dialog.test.tsx:resumed_import_test}}

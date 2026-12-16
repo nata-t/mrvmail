@@ -397,12 +397,12 @@ recovery. The import dialog drives them.
 - [x] **4.7.5a Show an import resumed at start-up.** Found in the Phase 4 hand
   check: an import interrupted by quitting resumed in the core with nothing
   on screen. When the app opens, `features/import/use-resumed-import.ts` asks
-  `list_jobs` for a queued or running import; if there is one, a toast says
-  it is resuming, the dialog follows its progress like one started there,
-  and it ends with the usual toast. A failure while the dialog is closed is a
-  toast too. **Check:** `import-dialog.test.tsx` ("an import resumed at
-  start-up") and `use-resumed-import.test.ts`. **Design refs:** `toast`,
-  `import-wizard` (no new surface).
+  `list_jobs` for a queued or running import; if there is one, the dialog
+  opens on its progress (user's choice, after first trying a toast), says the
+  import carries on where it stopped, and ends with the usual toast. A
+  failure while the dialog is closed is a toast. **Check:** `import-dialog.test.tsx` ("an import resumed at
+  start-up") and `use-resumed-import.test.ts`. **Design refs:** `import-wizard`,
+  `toast` (no new surface).
 - [x] **4.7.6 Commit.** `feat(jobs): durable job queue and import dialog`.
 
 ### 4.8 Virtualized message list on real data

@@ -98,7 +98,8 @@ function useFollow(
     async (jobId, before, progress) => {
       const done = progress?.progress_done ?? 0;
       const total = progress?.progress_total ?? 0;
-      setPhase({ step: "running", jobId, done, total, before });
+      const resumed = progress !== undefined;
+      setPhase({ step: "running", jobId, done, total, before, resumed });
       const early = endings.get(jobId);
       if (early) await finish(early, before);
       else runningRef.current = { jobId, before };

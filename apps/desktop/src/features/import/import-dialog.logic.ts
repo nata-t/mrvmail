@@ -3,7 +3,15 @@ import type { FolderNode, JobId } from "@/shared/core-client";
 /** Where the dialog is: choosing a source, watching a job, or showing why it failed. */
 export type ImportPhase =
   | { step: "choose" }
-  | { step: "running"; jobId: JobId; done: number; total: number; before: number }
+  | {
+      step: "running";
+      jobId: JobId;
+      done: number;
+      total: number;
+      before: number;
+      /** Picked up at start-up after the app quit midway. */
+      resumed: boolean;
+    }
   | { step: "failed"; message: string };
 
 /** How far along, 0 to 100. Progress is in bytes of the source files. */

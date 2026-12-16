@@ -18,6 +18,7 @@ const DESCRIPTION = {
   choose: "Messages are copied into Local Folders. Nothing is changed at the source.",
   running: "Copying messages into Local Folders.",
   failed: "Nothing more was copied. Messages imported before the problem stay.",
+  resumed: "The app closed during this import, so it carries on where it stopped.",
 } as const;
 
 // ANCHOR: import_dialog
@@ -34,7 +35,9 @@ export function ImportDialog() {
       <DialogContent className="max-w-(--command-palette-width)">
         <div className="flex flex-col gap-1">
           <DialogTitle>Import mail</DialogTitle>
-          <DialogDescription>{DESCRIPTION[phase.step]}</DialogDescription>
+          <DialogDescription>
+            {DESCRIPTION[phase.step === "running" && phase.resumed ? "resumed" : phase.step]}
+          </DialogDescription>
         </div>
         {phase.step === "choose" && <ImportForm onStart={(source) => void job.start(source)} />}
         {phase.step === "running" && (

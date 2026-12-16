@@ -1,16 +1,16 @@
 import { useEffect } from "react";
 
 import { useTransport, type JobId, type JobSummary } from "@/shared/core-client";
-import { toast } from "@/shared/design-system";
 
 import { totalMessages } from "./import-dialog.logic";
 import { IMPORT_JOB } from "./import.queries";
+import { useImportDialogStore } from "./import.store";
 
-/** Shows a job's progress in the dialog; `before` is the message count to toast against. */
+/**
+ * Shows a job's progress in the dialog; `before` is the message count to
+ * toast against, and `progress` is given for a job resumed at start-up.
+ */
 export type Follow = (jobId: JobId, before: number, progress?: JobSummary) => Promise<void>;
-
-export const RESUMING_MESSAGE =
-  "Resuming an unfinished import. Choose Import mail (Ctrl+K) to follow it.";
 
 /** An import still queued or running: one the core picked up again at start-up. */
 export function unfinishedImport(jobs: readonly JobSummary[]): JobSummary | undefined {
@@ -22,9 +22,9 @@ export function unfinishedImport(jobs: readonly JobSummary[]): JobSummary | unde
 // ANCHOR: use_resumed_import
 /**
  * Once, when the app opens: an import interrupted by quitting resumes by
- * itself in the core, so the dialog follows it and a toast says so. Without
- * this the Inbox would just grow with nothing on screen. The ending toast
- * counts what arrived after the app opened.
+ * itself in the core, so the dialog opens on its progress. Without this the
+ * Inbox would just grow with nothing on screen. The ending toast counts what
+ * arrived after the app opened.
  */
 export function useResumedImport(follow: Follow): void {
   const transport = useTransport();
@@ -35,10 +35,10 @@ export function useResumedImport(follow: Follow): void {
       .then((jobs) => {
         const job = unfinishedImport(jobs);
         if (!mounted || !job) return;
-        toast(RESUMING_MESSAGE);
-        return transport
-          .listFolders()
-          .then((folders) => follow(job.id, totalMessages(folders), job));
+        return transport.listFolders().then(async (folders) => {
+          await follow(job.id, totalMessages(folders), job);
+          useImportDialogStore.getState().setOpen(true);
+        });
       })
       // Not knowing about a resumed import only loses its progress bar; the
       // import itself goes on, and its end still refetches the folders.

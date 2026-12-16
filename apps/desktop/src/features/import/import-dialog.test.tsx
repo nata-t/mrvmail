@@ -20,7 +20,6 @@ import { ImportDialog } from "./import-dialog";
 import { registerImportCommands } from "./import.commands";
 import { IMPORT_JOB } from "./import.queries";
 import { useImportDialogStore } from "./import.store";
-import { RESUMING_MESSAGE } from "./use-resumed-import";
 
 function folders(total: number): FolderNode[] {
   const inbox = { id: 1, account_id: 1, parent_id: null, name: "INBOX", flags: 0 };
@@ -153,14 +152,14 @@ describe("an import resumed at start-up", () => {
     last_error: null,
   };
 
-  it("is announced, followed in the dialog, and toasted when it ends", async () => {
+  it("opens the dialog on its progress, and toasts when it ends", async () => {
     const transport = createMockTransport();
     vi.spyOn(transport, "listJobs").mockResolvedValue([resumed]);
     renderDialog(transport);
-    expect(await screen.findByText(RESUMING_MESSAGE)).toBeInTheDocument();
-    setOpen(true);
     const bar = await screen.findByRole("progressbar", { name: "Import progress" });
     expect(bar).toHaveAttribute("aria-valuenow", "50");
+    expect(useImportDialogStore.getState().open).toBe(true);
+    expect(screen.getByText(/carries on where it stopped/)).toBeInTheDocument();
     act(() => {
       transport.emit(finished(true, null));
     });
@@ -169,12 +168,10 @@ describe("an import resumed at start-up", () => {
     ).toBeInTheDocument();
   });
 
-  it("toasts a failure, since the dialog is closed", async () => {
+  it("toasts a failure if the dialog was closed meanwhile", async () => {
     const transport = createMockTransport();
     vi.spyOn(transport, "listJobs").mockResolvedValue([resumed]);
     renderDialog(transport);
-    await screen.findByText(RESUMING_MESSAGE);
-    setOpen(true);
     await screen.findByRole("progressbar", { name: "Import progress" });
     setOpen(false);
     act(() => {
