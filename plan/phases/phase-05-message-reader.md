@@ -206,7 +206,7 @@ frame that sizes itself to its content.
   fonts copied from the design tokens into `reader_style.rs`, keyed by
   `?theme=`), the height reporter, and the body. Plain text uses the 5.1.5
   output. **Check:** insta snapshot.
-- [ ] **5.3.3 Build the CSP and headers.** `content/csp.rs`: `csp_for(&RemoteDecision, reporter_hash)`:
+- [x] **5.3.3 Build the CSP and headers.** `content/csp.rs`: `csp_for(&RemoteDecision, reporter_hash)`:
   - Always: `default-src 'none'; script-src 'sha256-…'; style-src 'unsafe-inline'; img-src mrv: data:`, plus `font-src`, `media-src`, `frame-src 'none'`, `form-action 'none'`, `base-uri 'none'`, `connect-src 'none'`.
   - When remote content is allowed, add `https: http:` to `img-src`, `font-src`, `media-src` and `style-src`. Trusted domains add only those hosts.
   - Response headers: `nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`.

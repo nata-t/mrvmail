@@ -2,12 +2,14 @@
 //! bodies as framed documents, parts and attachments as bytes.
 
 mod body_document;
+mod csp;
 mod reader_style;
 mod response;
 mod route;
 mod serve;
 
 pub use body_document::{FRAME_HEIGHT_REPORTER, body_document};
+pub use csp::csp_for;
 pub use reader_style::reader_style;
 pub use response::{BASE_HEADERS, ContentResponse, PART_CSP};
 pub use route::{ContentRoute, Theme};
