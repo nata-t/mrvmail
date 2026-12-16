@@ -169,7 +169,7 @@ rewritten and every remote resource counted.
   - Never allowed: `script`, `iframe`, `object`, `embed`, `form`, `base`, `meta`.
 
   **Check:** snapshot tests.
-- [ ] **5.2.3 Filter CSS.** `sanitize/css_filter.rs`: `filter_css(&str, &mut RemoteResources) -> String`
+- [x] **5.2.3 Filter CSS.** `sanitize/css_filter.rs`: `filter_css(&str, &mut RemoteResources) -> String`
   drops `@import`, `expression(`, `behavior`, `-moz-binding` and
   `position: fixed|sticky` (overlay spoofing). It records every `url(…)`.
   **Check:** unit tests.
