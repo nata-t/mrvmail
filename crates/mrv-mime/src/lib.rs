@@ -14,7 +14,10 @@ pub use parts::{
     AttachmentInfo, BodyChoice, CidRefs, MAX_PART_DEPTH, PartId, PartNode, attachment_list,
     build_part_tree, decoded_part, display_name, part_text, select_body,
 };
-pub use sanitize::{CidMap, RemoteResources, UrlRewriter, email_policy, filter_css, remote_host};
+pub use sanitize::{
+    CidMap, RemoteResources, SanitizeContext, SanitizedHtml, UrlRewriter, email_policy, filter_css,
+    remote_host, sanitize_html,
+};
 pub use subject::strip_reply_prefixes;
 pub use text::{
     FlowedParagraph, decode_text_part, fixed_lines, lookup_charset, plain_to_html, unflow,

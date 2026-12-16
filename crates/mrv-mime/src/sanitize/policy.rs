@@ -77,6 +77,12 @@ const TAGS: &[&str] = &[
     "wbr",
 ];
 
+/// Whether the policy keeps `tag`.
+#[must_use]
+pub fn is_allowed_tag(tag: &str) -> bool {
+    TAGS.contains(&tag)
+}
+
 /// Attributes allowed on every tag: presentation only.
 const GENERIC_ATTRIBUTES: &[&str] = &[
     "style",

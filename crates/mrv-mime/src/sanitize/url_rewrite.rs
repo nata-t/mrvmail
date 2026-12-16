@@ -4,6 +4,7 @@ use std::sync::Mutex;
 
 use super::RemoteResources;
 use super::css_filter::filter_css_with;
+use super::policy::is_allowed_tag;
 use crate::{PartId, PartNode};
 
 /// Content-ID → the URL that serves that part, for `cid:` references.
@@ -68,6 +69,11 @@ impl UrlRewriter {
         attribute: &str,
         value: &'u str,
     ) -> Option<Cow<'u, str>> {
+        // `ammonia` asks about elements it then removes; their URLs must
+        // not be counted.
+        if !is_allowed_tag(element) {
+            return None;
+        }
         match attribute {
             "href" => link(value).then_some(Cow::Borrowed(value)),
             "src" | "background" | "poster" => self.resource(element, value).map(Cow::Owned),

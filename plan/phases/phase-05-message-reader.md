@@ -179,7 +179,7 @@ rewritten and every remote resource counted.
   - `href` keeps http, https and mailto only. Other schemes are removed, the same set `ShouldBlockUnexposedProtocol` allows.
 
   **Check:** unit tests.
-- [ ] **5.2.5 Assemble and test hostile input.** `sanitize/mod.rs`:
+- [x] **5.2.5 Assemble and test hostile input.** `sanitize/mod.rs`:
   `sanitize_html(html, &SanitizeContext) -> SanitizedHtml { html, remote }`.
   `crates/mrv-mime/tests/sanitize_hostile.rs` covers:
   - `onerror`, `javascript:` and SVG `<script>`;
@@ -187,7 +187,7 @@ rewritten and every remote resource counted.
   - the element types of `browser_generalContentPolicy.js`.
 
   Seed `crates/mrv-mime/fuzz/corpus/sanitize/` for Phase 27.3. **Check:** `cargo nextest run -p mrv-mime sanitize`.
-- [ ] **5.2.6 Commit.** `feat(mime): html sanitizer with cid rewriting and remote accounting`.
+- [x] **5.2.6 Commit.** `feat(mime): html sanitizer with cid rewriting and remote accounting`. Closed by the step commits 5.2.1–5.2.5.
 
 ### 5.3 Message protocol handler (`mrv://`) and sandboxed frame
 
