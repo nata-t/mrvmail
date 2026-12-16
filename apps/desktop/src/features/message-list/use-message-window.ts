@@ -63,7 +63,12 @@ export function useMessageWindow(handle: ViewHandle | null): MessagePages {
   const { byPage, loaded, error } = useQueries({
     queries: pages.map((page) => ({
       queryKey: messageListKeys.window(view, page),
-      queryFn: () => transport.viewWindow(view, page * PAGE_SIZE, PAGE_SIZE),
+      queryFn: async () => {
+        const window = await transport.viewWindow(view, page * PAGE_SIZE, PAGE_SIZE);
+        // The B4 trace matches slow frames to page arrivals (frame-trace.ts).
+        performance.mark("mrv:page", { detail: { view, page } });
+        return window;
+      },
       enabled: handle !== null,
     })),
     combine,

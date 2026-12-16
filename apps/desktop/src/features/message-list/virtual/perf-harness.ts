@@ -1,4 +1,5 @@
 import { startFrameSampler, summarizeFrames, type FrameStats } from "./frame-sampler.logic";
+import { startFrameTrace, type TracedFrame } from "./frame-trace";
 
 /** What the perf scripts call in the page (`window.mrvPerf`). */
 export interface PerfHarness {
@@ -8,6 +9,8 @@ export interface PerfHarness {
   idleFor: (ms: number) => Promise<FrameStats>;
   /** Every frame gap of the last run, in ms, for a histogram. */
   lastDeltas: () => number[];
+  /** The last run's frames slower than `ms`, with what happened in them. */
+  slowFrames: (ms: number) => TracedFrame[];
 }
 
 declare global {
@@ -22,14 +25,18 @@ declare global {
  * moves the list, so every frame has to lay out and paint new rows.
  */
 let lastRun: number[] = [];
+let lastTrace: TracedFrame[] = [];
 
 export function scrollFor(scroller: HTMLElement, ms: number, pxPerFrame: number) {
   return new Promise<FrameStats>((resolve) => {
     const stop = startFrameSampler();
+    const trace = startFrameTrace(scroller);
     const end = performance.now() + ms;
     let direction = 1;
     const step = (time: number) => {
+      trace.frame(time);
       if (time >= end) {
+        lastTrace = trace.stop();
         lastRun = stop();
         resolve(summarizeFrames(lastRun));
         return;
@@ -65,6 +72,7 @@ export function installPerfHarness(scroller: () => HTMLElement | null): () => vo
     },
     idleFor,
     lastDeltas: () => lastRun,
+    slowFrames: (ms) => lastTrace.filter((frame) => frame.ms > ms),
   };
   return () => {
     delete window.mrvPerf;

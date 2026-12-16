@@ -6,7 +6,7 @@ import { execSync } from "node:child_process";
 
 import { meetsB4, meetsB4b } from "../../src/features/message-list/virtual/frame-sampler.logic";
 import { recordBaseline } from "./baseline";
-import { idleBaseline, openPerfPage, scrollOnce, type ScrollRun } from "./page";
+import { idleBaseline, openPerfPage, scrollOnce, slowFrames, type ScrollRun } from "./page";
 import { powerState } from "./power";
 
 const SCROLL_MS = 10_000;
@@ -35,6 +35,9 @@ describe("B4: scrolling the message list", () => {
     for (let i = 0; i < RUNS; i += 1) {
       const run = await scrollOnce(SCROLL_MS, PX_PER_FRAME);
       console.log(`B4 run ${String(i + 1)}: ${describeRun(run)}`);
+      console.log(
+        `B4 run ${String(i + 1)} frames over 25 ms: ${JSON.stringify(await slowFrames(25))}`,
+      );
       runs.push(run);
     }
     const median = [...runs].sort((a, b) => a.avgFps - b.avgFps).at(Math.floor(runs.length / 2));

@@ -7,6 +7,7 @@ interface PerfWindow {
     scrollFor: (ms: number, px: number) => Promise<FrameStats>;
     idleFor: (ms: number) => Promise<FrameStats>;
     lastDeltas: () => number[];
+    slowFrames: (ms: number) => unknown[];
   };
 }
 
@@ -67,4 +68,9 @@ export async function scrollOnce(ms: number, px: number): Promise<ScrollRun> {
 /** Frames with nothing moving: the most this window can do. */
 export async function idleBaseline(ms: number): Promise<FrameStats | undefined> {
   return browser.execute((ms: number) => (window as PerfWindow).mrvPerf?.idleFor(ms), ms);
+}
+
+/** The last run's slow frames (over `ms`), with rows added and pages arrived in each. */
+export async function slowFrames(ms: number): Promise<unknown[]> {
+  return browser.execute((ms: number) => (window as PerfWindow).mrvPerf?.slowFrames(ms) ?? [], ms);
 }
