@@ -1,10 +1,28 @@
+use std::sync::LazyLock;
+
+use base64::Engine;
 use mrv_mime::SanitizedHtml;
+use sha2::{Digest, Sha256};
 
 use super::{Theme, reader_style};
 
+// ANCHOR: reporter_hash
 /// The height reporter, run inside the frame (decision 0010). Its exact
 /// text is hashed into every body's CSP.
 pub const FRAME_HEIGHT_REPORTER: &str = include_str!("frame_height_reporter.js");
+
+/// Base64 SHA-256 of [`FRAME_HEIGHT_REPORTER`], as CSP's `'sha256-…'`
+/// wants it; computed once.
+static REPORTER_HASH: LazyLock<String> = LazyLock::new(|| {
+    base64::engine::general_purpose::STANDARD.encode(Sha256::digest(FRAME_HEIGHT_REPORTER))
+});
+
+/// The reporter's hash for the CSP.
+#[must_use]
+pub fn reporter_hash() -> &'static str {
+    &REPORTER_HASH
+}
+// ANCHOR_END: reporter_hash
 
 // ANCHOR: body_document
 /// The document the message frame loads: a doctype, UTF-8, the reader

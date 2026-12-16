@@ -27,6 +27,7 @@ tracing-subscriber.workspace = true
 
 [dev-dependencies]
 insta.workspace = true
+mrv-types.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 mrv-testkit.workspace = true
 tempfile.workspace = true

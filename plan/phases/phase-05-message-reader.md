@@ -212,7 +212,7 @@ frame that sizes itself to its content.
   - Response headers: `nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`.
 
   **Check:** unit tests per decision.
-- [ ] **5.3.4 Add the height reporter.** `crates/mrv-core/src/content/frame_height_reporter.js`
+- [x] **5.3.4 Add the height reporter.** `crates/mrv-core/src/content/frame_height_reporter.js`
   (under 20 lines, embedded with `include_str!`; its SHA-256 is computed once at
   startup). It posts `{ type: "mrv:frame-height", height }` on load, from a
   `ResizeObserver` on `<html>`, and on image `load`. **Check:** a test checks
