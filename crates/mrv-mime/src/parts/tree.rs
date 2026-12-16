@@ -23,6 +23,9 @@ pub struct PartNode {
     pub filename: Option<String>,
     /// The Content-ID, without angle brackets.
     pub content_id: Option<String>,
+    /// The `start` parameter of a `multipart/related` (RFC 2387), without
+    /// angle brackets: the Content-ID of its root part.
+    pub start: Option<String>,
     /// Size of the body after the transfer encoding is undone.
     pub decoded_size: u64,
     /// Multipart sections, or the one `$` body of a `message/rfc822` part.
@@ -56,6 +59,10 @@ fn node(part: MessagePart<'_>, id: PartId, depth: usize) -> PartNode {
             .map(|cd| cd.ctype().to_ascii_lowercase()),
         filename: part.attachment_name().map(str::to_owned),
         content_id: part.content_id().map(str::to_owned),
+        start: part
+            .content_type()
+            .and_then(|ct| ct.attribute("start"))
+            .map(strip_angle_brackets),
         decoded_size: u64::try_from(part.decoded_len()).unwrap_or(u64::MAX),
         id,
         children,
@@ -85,6 +92,12 @@ fn news_body(part: MessagePart<'_>, id: &PartId, depth: usize) -> Vec<PartNode> 
         .map(|nested| node(nested.root().root_part(), id.rfc822_body(), depth))
         .into_iter()
         .collect()
+}
+
+/// `<a@b>` becomes `a@b`, as `MimeThisIsStartPart` does (`mimemrel.cpp`).
+fn strip_angle_brackets(value: &str) -> String {
+    let value = value.strip_prefix('<').unwrap_or(value);
+    value.strip_suffix('>').unwrap_or(value).to_owned()
 }
 
 fn content_type(part: MessagePart<'_>) -> String {

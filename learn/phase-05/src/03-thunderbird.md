@@ -28,3 +28,23 @@ Ported tests: `test_mime_tree.js` (the "Simple", "Body", "Nested messages" and
 "Torture" part numbers on jsmime's data files) and `test_mime_recursion.js`
 (50 levels decode; 1,000 levels stop at the cap), in
 `crates/mrv-mime/tests/mime_tree.rs`.
+
+## Choosing the body (`mailnews/mime/src/mimemalt.cpp`, `mimemrel.cpp`)
+
+- `MimeMultipartAlternative_prioritize_part` ranks parts (`priority_t` in
+  `mimemalt.h`): text/plain is below html "because the html and the text part
+  may be switched, or we have an extra text/plain added by f.ex. a buggy virus
+  checker"; images are `PRIORITY_LOW`, or undisplayable with
+  `prefer_plaintext`; `flush_children` keeps the **last** part of the highest
+  priority.
+- `MimeThisIsStartPart` strips the angle brackets from both the `start`
+  parameter and the Content-ID before comparing (bug 471402, bug 1149663).
+
+**Copy:** the priority order and the last-wins rule, and the `start` rule.
+**Simplify:** `text/calendar` and `text/rtf` are undisplayable until the
+reader can show them; an unmatched `start` falls back to the first part
+instead of showing nothing. **Skip:** the "show all body parts" mode
+(`html_as_p == 4`).
+
+Ported tests: the 31 `tb-data` messages (`tests/body_select.rs`) and
+`test_multipart_related_start.js`.

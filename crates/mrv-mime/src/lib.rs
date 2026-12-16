@@ -8,5 +8,5 @@ mod parts;
 mod subject;
 
 pub use headers::{ParsedHeaders, Priority, parse_headers, status_flags, tag_keys};
-pub use parts::{MAX_PART_DEPTH, PartId, PartNode, build_part_tree};
+pub use parts::{BodyChoice, MAX_PART_DEPTH, PartId, PartNode, build_part_tree, select_body};
 pub use subject::strip_reply_prefixes;

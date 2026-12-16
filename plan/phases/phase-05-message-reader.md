@@ -107,7 +107,7 @@ attachments and decodes text the way Thunderbird does.
   - `parts/tree.rs`: `build_part_tree(&mail_parser::Message) -> PartNode { id, content_type, charset, disposition, filename, content_id, decoded_size, children }`. Depth is capped at 64 (`MAX_PART_DEPTH`, Thunderbird's limit). `message/news` bodies are numbered `$` like `message/rfc822`.
 
   **Check:** `crates/mrv-mime/tests/mime_tree.rs` ports the part-number expectations of `test_mime_tree.js`, and `test_mime_recursion.js`.
-- [ ] **5.1.2 Choose the body.** `parts/body_select.rs`:
+- [x] **5.1.2 Choose the body.** `parts/body_select.rs`:
   `select_body(&PartNode, prefer_plaintext) -> BodyChoice { Html(PartId) | Plain(PartId) | None }`.
   - `multipart/alternative`: the last displayable part with the highest priority (`mimemalt.cpp`).
   - `multipart/related`: the root from `start`, or the first child.
