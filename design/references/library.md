@@ -64,8 +64,10 @@
 |---|---|---|---|
 | `shot:screenshots/app-frame__annotated__light__01.jpg` | app-frame__annotated__light__01 | — |  |
 | `shot:screenshots/app-frame__notion-page-2__light__01.png` | app-frame__notion-page-2__light__01 | — |  |
+| `shot:screenshots/attachment-chip__embed-cards__light__01.png` | attachment-chip__embed-cards__light__01 | — |  |
 | `shot:screenshots/command-palette__open__dark__01.jpg` | command-palette__open__dark__01 | — |  |
 | `shot:screenshots/composer-full__popup__dark__01.avif` | composer-full__popup__dark__01 | — |  |
+| `shot:screenshots/composer-full__slash-menu-schedule__light__01.png` | composer-full__slash-menu-schedule__light__01 | — |  |
 | `shot:screenshots/composer-inline__comment-input__light__01.png` | composer-inline__comment-input__light__01 | — |  |
 | `shot:screenshots/composer-toolbar__slash-menu__light__01.jpg` | composer-toolbar__slash-menu__light__01 | — |  |
 | `shot:screenshots/contact-card__side-panel__light__01.png` | contact-card__side-panel__light__01 | — |  |
@@ -77,14 +79,18 @@
 | `shot:screenshots/inbox-list__snippets__light__01.png` | inbox-list__snippets__light__01 | — |  |
 | `shot:screenshots/label-pill__mobile-marketing__light__01.webp` | label-pill__mobile-marketing__light__01 | — |  |
 | `shot:screenshots/list-header__auto-label__light__01.png` | list-header__auto-label__light__01 | — |  |
+| `shot:screenshots/message-header__reader-open__light__01.png` | message-header__reader-open__light__01 | — |  |
 | `shot:screenshots/onboarding-welcome__sign-in__light__01.webp` | onboarding-welcome__sign-in__light__01 | — |  |
 | `shot:screenshots/reader-split__default__light__01.jpeg` | reader-split__default__light__01 | — |  |
 | `shot:screenshots/reader-split__selected__light__01.png` | reader-split__selected__light__01 | — |  |
+| `shot:screenshots/remote-content-banner__card-with-pill__light__01.png` | remote-content-banner__card-with-pill__light__01 | — |  |
+| `shot:screenshots/remote-content-banner__feature-cards__light__01.png` | remote-content-banner__feature-cards__light__01 | — |  |
 | `shot:screenshots/sidebar-item__default__light__01.png` | sidebar-item__default__light__01 | — |  |
 | `shot:screenshots/sidebar-item__hover-row__light__01.png` | sidebar-item__hover-row__light__01 | — |  |
 | `shot:screenshots/sidebar-item__selected__light__01.png` | sidebar-item__selected__light__01 | — |  |
 | `shot:screenshots/sidebar-section__default__light__01.png` | sidebar-section__default__light__01 | — |  |
 | `shot:screenshots/sidebar__default__light__01.png` | sidebar__default__light__01 | — |  |
+| `shot:screenshots/sidebar__views-and-mail__light__02.png` | sidebar__views-and-mail__light__02 | — |  |
 | `shot:screenshots/thread-view__document__light__01.png` | thread-view__document__light__01 | — |  |
 | `shot:screenshots/views-list__mobile-marketing__light__01.jpeg` | views-list__mobile-marketing__light__01 | — |  |
 

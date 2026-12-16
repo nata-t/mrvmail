@@ -45,9 +45,9 @@ built (2.4 and 2.5); since then two things changed, and both are accepted here:
 | `date-group-header` | 4 | ✅ | ✅ | — |
 | `thread-view` | 5 | ✅ | ❌ | document |
 | `message-card` | 5 | ✅ | ❌ | — |
-| `message-header` | 5 | ✅ | ❌ | — |
-| `remote-content-banner` | 5 | ❌ | ❌ | — |
-| `attachment-chip` | 5 | ✅ | ❌ | — |
+| `message-header` | 5 | ✅ | ❌ | reader-open |
+| `remote-content-banner` | 5 | ✅ | ❌ | feature-cards, card-with-pill |
+| `attachment-chip` | 5 | ✅ | ❌ | embed-cards |
 | `reader-split` | 3 | ✅ | ❌ | default, selected |
 | `label-pill` | 12 | ✅ | ✅ | — |
 | `views-list` | 12 | ❌ | ✅ | — |
@@ -97,7 +97,7 @@ Reported to the user on 2026-12-04 (step 2.1.6). Each gap is marked
 `missing-reference` in its section below. The number is the phase that first
 builds the surface. The user chose to continue and add captures later.
 
-- **No reference at all (36):** `dialog` (2), `tooltip` (2), `empty-state` (3), `error-state` (3), `keyboard-shortcuts-sheet` (3), `loading-state` (3), `settings-modal` (3), `tab-bar` (3), `import-wizard` (4), `remote-content-banner` (5), `oauth-waiting` (7), `folder-tree` (8), `sync-status` (9), `notifications-desktop` (10), `context-menu` (11), `view-editor` (12), `composer-attachments` (13), `signature-editor` (14), `quick-filters` (15), `search-bar` (15), `search-results` (15), `auto-label-setup` (16), `rule-editor` (16), `junk-banner` (17), `contacts-list` (22), `invite-card` (23), `calendar-event-editor` (24), `calendar-month` (24), `key-assistant` (25), `key-manager` (25), `security-indicator` (25), `integrations-list` (34), `ai-settings` (35), `ai-digest` (36), `ai-compose` (37), `ai-chat` (39).
+- **No reference at all (35):** `dialog` (2), `tooltip` (2), `empty-state` (3), `error-state` (3), `keyboard-shortcuts-sheet` (3), `loading-state` (3), `settings-modal` (3), `tab-bar` (3), `import-wizard` (4), `oauth-waiting` (7), `folder-tree` (8), `sync-status` (9), `notifications-desktop` (10), `context-menu` (11), `view-editor` (12), `composer-attachments` (13), `signature-editor` (14), `quick-filters` (15), `search-bar` (15), `search-results` (15), `auto-label-setup` (16), `rule-editor` (16), `junk-banner` (17), `contacts-list` (22), `invite-card` (23), `calendar-event-editor` (24), `calendar-month` (24), `key-assistant` (25), `key-manager` (25), `security-indicator` (25), `integrations-list` (34), `ai-settings` (35), `ai-digest` (36), `ai-compose` (37), `ai-chat` (39).
 - **Light only, dark missing (18):** `app-frame` (3), `reader-split` (3), `sidebar-section` (3), `attachment-chip` (5), `message-card` (5), `message-header` (5), `thread-view` (5), `account-connect` (6), `onboarding-welcome` (6), `settings-row` (6), `row-hover-actions` (11), `row-selected` (11), `sidebar-account-switcher` (12), `composer-inline` (14), `snippets-picker` (14), `contact-card` (22), `calendar-week` (24), `ai-summary` (36).
 - **Dark only, light missing (4):** `command-palette` (3), `dropdown-menu` (3), `views-list` (12), `composer-recipients` (13).
 - **Most wanted (needed by Phases 2–3):** `tab-bar`, `keyboard-shortcuts-sheet`, `tooltip`, `dialog`, `empty-state`, `loading-state`, `error-state`, `settings-modal`, `command-palette`, `dropdown-menu`, plus a dark
@@ -205,7 +205,7 @@ were used on 2026-12-04.
 | # | Label | Node | Status |
 |---|---|---|---|
 | F01 | Homepage | `fig:SMhKvO:2:23323` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: `get_variable_defs` returned no variables (2026-12-04); product shots for `sidebar`, `onboarding-welcome` (Phases 3, 6). |
-| F02 | Wikis | `fig:SMhKvO:2:28233` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: document and callout patterns for `thread-view`, `remote-content-banner` (Phases 5, 17). |
+| F02 | Wikis | `fig:SMhKvO:2:28233` | Read 2026-12-16 with one `get_screenshot` (1440×12477, saved at 0.48× as `figma-export/wikis-page.png`). Crops in `screenshots/`: embed and bookmark cards (`attachment-chip`), feature cards (`remote-content-banner`). Values in `figma-values.md` § Wikis. |
 | F03 | Mobile Apps | `fig:SMhKvO:2:29574` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: tone only (U18). |
 | F04 | Enterprise | `fig:SMhKvO:2:29089` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: security pages for `settings-modal`, `key-manager` (Phases 25, 28). |
 | F05 | Pricing | `fig:SMhKvO:2:27245` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: option cards for `settings-row`, `ai-settings` (Phases 28, 35). |
@@ -329,6 +329,7 @@ Missing states: dark theme (`missing-reference`)
 Left sidebar: account switcher, Inbox, Views, folders/labels, footer. First used in Phase 3.
 
 References:
+- `screenshots/sidebar__views-and-mail__light__02.png`: Notion Mail sidebar large: account row with compose icon, Search, "Views" (+) with colored view icons, "Mail" group (All mail, Sent, Drafts, Spam), Settings; grouped inbox with label-pill group headings beside it.
 - `screenshots/sidebar__default__light__01.png`
 - `screenshots/app-frame__notion-page-2__light__01.png` (shows this surface too)
 - `screenshots/command-palette__open__dark__01.jpg` (shows this surface too)
@@ -844,6 +845,7 @@ Missing states: dark theme (`missing-reference`)
 Sender, recipients, date, details popover. First used in Phase 5.
 
 References:
+- `screenshots/message-header__reader-open__light__01.png`: Notion Mail's reader (2026-12-16 capture). Subject 28–30 bold with emoji, label pills under it, then sender name (Medium) over "To <address>" (muted), date right-aligned muted; the HTML body sits below in its own frame. Also shows `reader-split` (list and reader side by side) and the reader toolbar.
 - `screenshots/reader-split__selected__light__01.png` (shows this surface too)
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
@@ -863,28 +865,34 @@ Missing states: dark theme (`missing-reference`)
 "Images blocked" style banner. First used in Phase 5.
 
 References:
+- `screenshots/remote-content-banner__feature-cards__light__01.png`: Wikis' security feature cards, the banner's pattern (accent icon, bold title, muted text, inline link).
+- `screenshots/remote-content-banner__card-with-pill__light__01.png`: a card with an outlined pill ("Coming Spring 2023"), the pattern for the blocked-count badge.
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
-- `missing-reference`: no screenshot shows this surface yet.
 
-Measurements (at 1x):
-- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
+Measurements (at 1x, from the 0.48× page screenshot; see `figma-values.md` § Wikis):
+- Card: fill `#f6f5f4` (warm gray, close to L-sunken), no border, radius about 8, padding about 32 at the website's scale; in the reader it shrinks to the document's 16 padding and a single row.
+- Icon 16–20 in the accent above or before the title; title Inter SemiBold 14, text Regular 14 muted, link underlined.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- The website cards are tall feature tiles; the banner keeps their surface, icon and type but lays them out as one row with "Show once" and a menu at the end (derived; Notion has no remote-content notice).
 
-Missing states: all (`missing-reference`)
+Missing states: menu open, after "Show once", dark theme (`missing-reference`)
 
 ## attachment-chip
 
 Attachment tiles and chips, plus the preview. First used in Phase 5.
 
 References:
+- `screenshots/attachment-chip__embed-cards__light__01.png`: the document inside Wikis ("How to send email campaigns") with two embed cards (thumbnail over a footer: app icon, bold title, muted meta line) and a bookmark row (icon, title, muted URL, in a bordered box).
 - `screenshots/reader-split__default__light__01.jpeg` (shows this surface too)
 - Figma: Contact Sales (`fig:SMhKvO:2:26722`, U10,U20); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
 
-Measurements (at 1x):
-- Colors: L-base with L-text-muted (low-resolution capture only).
+Measurements (at 1x, from the 0.48× page screenshot; see `figma-values.md` § Wikis):
+- Image attachment: the embed card. Thumbnail area on `#f6f5f4`, then a footer row: 20px icon, name Inter Medium 14 primary, size Regular 12 muted; 1px `rgba(0,0,0,0.1)` border, radius 4.
+- File attachment: the bookmark row. White, 1px `rgba(0,0,0,0.1)` border, radius 4, padding about 8×12; 20px U1 file icon by MIME type, name over size.
+- Colors: L-base with L-text-muted.
 
 Tokens used: filled in 2.2.
 
@@ -897,6 +905,7 @@ Missing states: dark theme (`missing-reference`)
 Split view (list and reader side by side) and full view. First used in Phase 3.
 
 References:
+- `screenshots/message-header__reader-open__light__01.png` (reader open beside the list, toolbar with up/down, auto-label, snooze, label, archive, trash, more)
 - `screenshots/reader-split__default__light__01.jpeg`
 - `screenshots/reader-split__selected__light__01.png`
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
@@ -1023,23 +1032,27 @@ Missing states: all (`missing-reference`)
 "This message may be junk" banner with Not junk action. First used in Phase 17.
 
 References:
+- `screenshots/remote-content-banner__feature-cards__light__01.png`: Wikis' security feature cards, the banner's pattern (accent icon, bold title, muted text, inline link).
+- `screenshots/remote-content-banner__card-with-pill__light__01.png`: a card with an outlined pill ("Coming Spring 2023"), the pattern for the blocked-count badge.
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
-- `missing-reference`: no screenshot shows this surface yet.
 
-Measurements (at 1x):
-- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
+Measurements (at 1x, from the 0.48× page screenshot; see `figma-values.md` § Wikis):
+- Card: fill `#f6f5f4` (warm gray, close to L-sunken), no border, radius about 8, padding about 32 at the website's scale; in the reader it shrinks to the document's 16 padding and a single row.
+- Icon 16–20 in the accent above or before the title; title Inter SemiBold 14, text Regular 14 muted, link underlined.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- The website cards are tall feature tiles; the banner keeps their surface, icon and type but lays them out as one row with "Show once" and a menu at the end (derived; Notion has no remote-content notice).
 
-Missing states: all (`missing-reference`)
+Missing states: menu open, after "Show once", dark theme (`missing-reference`)
 
 ## composer-full
 
 Full composer (tab or window). First used in Phase 13.
 
 References:
+- `screenshots/composer-full__slash-menu-schedule__light__01.png`: popup composer (From, Add recipient, Cc/Bcc, Subject), the slash menu ("Basic blocks", "Snippets" groups), the Send split button and the bottom toolbar; beside it the scheduling card (`calendar-week`).
 - `screenshots/composer-full__popup__dark__01.avif`
 - `screenshots/composer-toolbar__slash-menu__light__01.jpg` (shows this surface too)
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Page 1 (`fig:Ml8zBe:1:132`, U4,U5,U19,U20,U22); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21); Components / Ecommerce Club (`fig:b8rhGY:14363:10`, U3); Catalog / Ecommerce Club (`fig:b8rhGY:14363:14`, U3)
@@ -1364,17 +1377,20 @@ Missing states: dark theme (`missing-reference`)
 Desktop notification content (OS-styled; text and layout only). First used in Phase 10.
 
 References:
+- `screenshots/remote-content-banner__feature-cards__light__01.png`: Wikis' security feature cards, the banner's pattern (accent icon, bold title, muted text, inline link).
+- `screenshots/remote-content-banner__card-with-pill__light__01.png`: a card with an outlined pill ("Coming Spring 2023"), the pattern for the blocked-count badge.
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
-- `missing-reference`: no screenshot shows this surface yet.
 
-Measurements (at 1x):
-- Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.
+Measurements (at 1x, from the 0.48× page screenshot; see `figma-values.md` § Wikis):
+- Card: fill `#f6f5f4` (warm gray, close to L-sunken), no border, radius about 8, padding about 32 at the website's scale; in the reader it shrinks to the document's 16 padding and a single row.
+- Icon 16–20 in the accent above or before the title; title Inter SemiBold 14, text Regular 14 muted, link underlined.
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences:
+- The website cards are tall feature tiles; the banner keeps their surface, icon and type but lays them out as one row with "Show once" and a menu at the end (derived; Notion has no remote-content notice).
 
-Missing states: all (`missing-reference`)
+Missing states: menu open, after "Show once", dark theme (`missing-reference`)
 
 ## import-wizard
 

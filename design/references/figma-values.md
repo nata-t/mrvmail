@@ -95,6 +95,20 @@ as `figma-export/switch-from-evernote.metadata.xml`) and `get_design_context`
 | List row | 24 tall, 3 apart; 14px check icon, text 20 from the left, Regular 16 / 23 |
 | Section heading | "Import from Evernote, instantly": 44 tall heading, a 23-tall muted line 7 below (`2:21042`, `2:21043`) |
 
+## Wikis (`fig:SMhKvO:2:28233`)
+
+Read on 2026-12-16 with one `get_screenshot` (1440×12477 page, returned at
+693×6000, so measurements below are from a 0.48× image and approximate). Saved
+as `figma-export/wikis-page.png`; crops in `screenshots/`.
+
+| Pattern | Where (0.48× y) | Values |
+|---|---|---|
+| Feature card | 3585–3782 (security grid) | fill `#f6f5f4`, no border, radius about 8; accent icon 16–20 (`#eb5a47`-like red) above a SemiBold 14 title and Regular 14 muted text; inline link underlined → `remote-content-banner` |
+| Card with pill | 2045–2250 ("Verification") | outlined pill: 1px `#000000` border, full radius, Regular 11 text → blocked-count badge |
+| Embed card | 2500–2650 (email campaigns doc) | thumbnail on `#f6f5f4`; footer row with 20px app icon, bold 12–14 title, muted 12 meta line; 1px light border, radius about 4 → image `attachment-chip` |
+| Bookmark row | 2690–2720 | white, 1px light border, radius about 4; icon, title, muted URL → file `attachment-chip` |
+| Platform buttons | 5530–5545 ("Mac", "Windows") | white, 1px light border, radius 4, 12–14 label with a 14 icon → small secondary buttons |
+
 ## Palette seen so far (light)
 
 | Hex | Role in the references |
@@ -110,3 +124,4 @@ as `figma-export/switch-from-evernote.metadata.xml`) and `get_design_context`
 | `rgba(0,0,0,0.1)` | input border |
 | `#2eaadc` | checked checkbox (accent) |
 | `#ffcc00` | favourite star |
+| `#f6f5f4` | Wikis card and embed-thumbnail surface (warm) |

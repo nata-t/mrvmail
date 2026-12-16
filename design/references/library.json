@@ -1172,6 +1172,18 @@
     "usage_rows": []
   },
   {
+    "id": "shot:screenshots/attachment-chip__embed-cards__light__01.png",
+    "source": "screenshot",
+    "label": "attachment-chip__embed-cards__light__01",
+    "path": "design/references/screenshots/attachment-chip__embed-cards__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "attachment-chip"
+    ],
+    "usage_rows": []
+  },
+  {
     "id": "shot:screenshots/command-palette__open__dark__01.jpg",
     "source": "screenshot",
     "label": "command-palette__open__dark__01",
@@ -1188,6 +1200,18 @@
     "source": "screenshot",
     "label": "composer-full__popup__dark__01",
     "path": "design/references/screenshots/composer-full__popup__dark__01.avif",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "composer-full"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/composer-full__slash-menu-schedule__light__01.png",
+    "source": "screenshot",
+    "label": "composer-full__slash-menu-schedule__light__01",
+    "path": "design/references/screenshots/composer-full__slash-menu-schedule__light__01.png",
     "description": "",
     "kind": "surface-capture",
     "surfaces": [
@@ -1328,6 +1352,18 @@
     "usage_rows": []
   },
   {
+    "id": "shot:screenshots/message-header__reader-open__light__01.png",
+    "source": "screenshot",
+    "label": "message-header__reader-open__light__01",
+    "path": "design/references/screenshots/message-header__reader-open__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "message-header"
+    ],
+    "usage_rows": []
+  },
+  {
     "id": "shot:screenshots/onboarding-welcome__sign-in__light__01.webp",
     "source": "screenshot",
     "label": "onboarding-welcome__sign-in__light__01",
@@ -1360,6 +1396,30 @@
     "kind": "surface-capture",
     "surfaces": [
       "reader-split"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/remote-content-banner__card-with-pill__light__01.png",
+    "source": "screenshot",
+    "label": "remote-content-banner__card-with-pill__light__01",
+    "path": "design/references/screenshots/remote-content-banner__card-with-pill__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "remote-content-banner"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/remote-content-banner__feature-cards__light__01.png",
+    "source": "screenshot",
+    "label": "remote-content-banner__feature-cards__light__01",
+    "path": "design/references/screenshots/remote-content-banner__feature-cards__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "remote-content-banner"
     ],
     "usage_rows": []
   },
@@ -1416,6 +1476,18 @@
     "source": "screenshot",
     "label": "sidebar__default__light__01",
     "path": "design/references/screenshots/sidebar__default__light__01.png",
+    "description": "",
+    "kind": "surface-capture",
+    "surfaces": [
+      "sidebar"
+    ],
+    "usage_rows": []
+  },
+  {
+    "id": "shot:screenshots/sidebar__views-and-mail__light__02.png",
+    "source": "screenshot",
+    "label": "sidebar__views-and-mail__light__02",
+    "path": "design/references/screenshots/sidebar__views-and-mail__light__02.png",
     "description": "",
     "kind": "surface-capture",
     "surfaces": [
