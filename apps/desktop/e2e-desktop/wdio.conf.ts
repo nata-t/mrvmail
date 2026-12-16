@@ -8,7 +8,13 @@ import path from "node:path";
 const desktop = path.resolve(import.meta.dirname, "..");
 const root = path.resolve(desktop, "../..");
 /** A debug build loads the page from Vite at `devUrl`, so `?perf=list` exists. */
-const application = path.join(root, "target/debug/mrvmail-desktop");
+/**
+ * `MRV_PERF_RELEASE=1` measures the release app (optimized core, the page
+ * built in), as users run it: B1 and B2. Otherwise a debug build loads the
+ * page from Vite at `devUrl`, so `?perf=list` and `?perf=folder` exist.
+ */
+const release = process.env.MRV_PERF_RELEASE === "1";
+const application = path.join(root, `target/${release ? "release" : "debug"}/mrvmail-desktop`);
 const DEV_URL = "http://localhost:1420";
 
 /**
@@ -61,11 +67,12 @@ export const config: WebdriverIO.Config = {
 
   // Build the app, start Vite, and give the core a throwaway data folder.
   onPrepare: async () => {
-    const build = spawnSync("cargo", ["build", "-p", "mrvmail-desktop"], {
-      cwd: root,
-      stdio: "inherit",
-    });
-    if (build.status !== 0) throw new Error("cargo build failed");
+    // `tauri build --no-bundle` builds the page, then the release app with it inside.
+    const [command, args] = release
+      ? ["pnpm", ["tauri", "build", "--no-bundle"]]
+      : ["cargo", ["build", "-p", "mrvmail-desktop"]];
+    const build = spawnSync(command, args, { cwd: release ? desktop : root, stdio: "inherit" });
+    if (build.status !== 0) throw new Error(`${command} build failed`);
     // `MRV_PERF_FOLDER` opens an existing data folder (an imported corpus)
     // and leaves it in place; otherwise the core gets a throwaway one.
     const folder = process.env.MRV_PERF_FOLDER;
@@ -75,8 +82,10 @@ export const config: WebdriverIO.Config = {
       dataDir = mkdtempSync(path.join(os.tmpdir(), "mrv-e2e-desktop-"));
       process.env.MRV_DATA_DIR = dataDir;
     }
-    vite = startVite();
-    await waitForVite();
+    if (!release) {
+      vite = startVite();
+      await waitForVite();
+    }
   },
   beforeSession: () => {
     tauriDriver = spawn(path.join(os.homedir(), ".cargo/bin/tauri-driver"), [], {

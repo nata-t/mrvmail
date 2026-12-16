@@ -24,8 +24,8 @@ server, which both clients sync from.
 
 | ID | Measure | Budget | First measured |
 |---|---|---|---|
-| B1 | Cold start to first rows painted (500k corpus, Inbox open) | ≤ 1.0 s | 4.9 |
-| B2 | Warm start | ≤ 0.5 s | 4.9 |
+| B1 | Cold start: page starting to load to first rows painted (500k corpus, Inbox open); time from process start recorded beside it | ≤ 600 ms | 4.9 |
+| B2 | Warm start: the same, on the second launch | ≤ 400 ms | 4.9 |
 | B3 | Open a 200k folder (first window of rows) | ≤ 100 ms | 4.9 |
 | B4 | Scroll the message list (mains power or the "performance" profile) | 60 fps, no frame > 32 ms | 4.8 |
 | B4b | Scroll the message list on battery with a power-saving profile | median run ≥ 50 fps, no frame > 66 ms in any run | 4.8 |

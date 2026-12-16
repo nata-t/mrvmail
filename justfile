@@ -57,9 +57,9 @@ bench-prepare messages="100000" folders="1" inbox="100000":
     rm -rf .devdata/bench/data
     cargo run -q --release -p mrv-bench -- import --corpus .devdata/bench/corpus --data .devdata/bench/data
 
-# B1 and B2: start the real app twice on the prepared corpus, timing process start to first rows.
+# B1 and B2: start the release app twice on the prepared corpus, timing process start to first rows.
 bench-startup:
-    MRV_PERF_FOLDER={{justfile_directory()}}/.devdata/bench/data MRV_PERF_SPEC=startup pnpm -C apps/desktop e2e-desktop
+    MRV_PERF_RELEASE=1 MRV_PERF_FOLDER={{justfile_directory()}}/.devdata/bench/data MRV_PERF_SPEC=startup pnpm -C apps/desktop e2e-desktop
 
 # Criterion benches (B3, B5, B7) on the prepared corpus, then the report in bench/results/.
 bench:

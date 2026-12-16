@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 
 import { App, boot } from "./app";
 
+// Start-up marks for B1 and B2 (startup.perf.ts): the script runs, then boot ends.
+performance.mark("mrv:script");
+
 const root = document.getElementById("root");
 if (!root) {
   throw new Error("index.html has no #root element");
@@ -18,6 +21,7 @@ function startApp(appRoot: HTMLElement) {
   // The saved theme is read before the first render, so the window never
   // flashes the default theme (3.7.3).
   void boot().then((booted) => {
+    performance.mark("mrv:booted");
     createRoot(appRoot).render(
       <StrictMode>
         <App boot={booted} />
