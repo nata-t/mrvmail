@@ -155,7 +155,7 @@ attachments and decodes text the way Thunderbird does.
 **Outcome:** HTML bodies come out of Rust safe, with `cid:` references
 rewritten and every remote resource counted.
 
-- [ ] **5.2.1 Write decision 0010.** `plan/decisions/0010-html-sanitizer-and-rendering.md`:
+- [x] **5.2.1 Write decision 0010.** `plan/decisions/0010-html-sanitizer-and-rendering.md`:
   - **Sanitizer:** `ammonia`, compared with a custom `html5ever` walker and with DOMPurify in the webview.
   - **Rendering:** an opaque-origin sandboxed iframe from `mrv://` with a per-response CSP and one hashed height reporter. The alternative is same-origin `srcdoc` with no scripts, which inherits the app CSP and puts message content in the app's origin.
 

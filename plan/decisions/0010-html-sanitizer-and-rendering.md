@@ -26,12 +26,27 @@ a webview can't reproduce one to one.
    directly. Pros: no script in the frame. Cons: message content inherits the
    app's CSP and sits in the app's origin, so a sanitizer bug reaches the app.
 
-Sanitizer: `ammonia` in Rust, compared in 5.2.1 with a custom `html5ever`
-walker and DOMPurify in the webview.
+Sanitizer (compared in 5.2.1, 2026-12-16):
+
+| | `ammonia` (Rust) | Custom `html5ever` walker (Rust) | DOMPurify (webview) |
+|---|---|---|---|
+| Parser | html5ever, the spec's tree builder | html5ever | the webview's own |
+| Model | allow-list of tags, attributes and URL schemes; `attribute_filter` hook per attribute | whatever we write | allow-list, hooks |
+| Maintenance | maintained, used by crates.io and docs.rs, fuzzed | ours alone; every parser quirk is our bug | maintained, widely used |
+| Runs | in the core, before anything reaches the webview; also from `mrv` and tests | in the core | only in a webview: hostile HTML enters the app's process first, and the CLI and core tests can't use it |
+| `<style>` | can keep the element but not filter its selectors | could filter selectors | can keep or drop |
+| Cost | one dependency (html5ever, already in the tree) | a few hundred lines to own | JS in the app origin, which decision 0010's frame exists to avoid |
+
+`ammonia` wins: it is the html5ever walker someone else maintains and
+fuzzes, and it runs where the rest of the reader's logic runs. Its one gap,
+stylesheets, is covered by our own `filter_css` (5.2.3) on `<style>` text and
+`style` attributes, and by the per-response CSP (5.3.3), which blocks every
+remote URL a stylesheet could name until the user allows remote content.
 
 ## Decision
 - Option 1: opaque-origin sandboxed iframe with one CSP-hashed height reporter.
-- Sanitize with `ammonia` in Rust before anything reaches the webview.
+- Sanitize with `ammonia` in Rust before anything reaches the webview, with
+  our own CSS filter for `<style>` and `style` (chosen 2026-12-16, 5.2.1).
 - Approved by the user on 2026-12-14.
 
 ## Consequences
