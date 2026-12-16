@@ -31,7 +31,7 @@ function Tabs() {
 
 export function App({ boot }: { boot?: Boot }) {
   return (
-    <Providers transport={boot?.transport} theme={boot?.theme}>
+    <Providers transport={boot?.transport} queryClient={boot?.queryClient} theme={boot?.theme}>
       <ThemeCommands />
       <Tabs />
     </Providers>

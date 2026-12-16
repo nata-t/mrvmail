@@ -18,10 +18,15 @@ export const themeSettingSchema = z.object({
  */
 export async function loadThemeSettings(transport: Transport): Promise<Partial<ThemeSettings>> {
   try {
-    const parsed = themeSettingSchema.safeParse(await transport.settingsGet("app", "ui.theme"));
-    return parsed.success ? parsed.data : {};
+    return themeFromSetting(await transport.settingsGet("app", "ui.theme"));
   } catch {
     return {};
   }
+}
+
+/** The theme in a stored `ui.theme` value; the defaults if it doesn't parse. */
+export function themeFromSetting(value: unknown): Partial<ThemeSettings> {
+  const parsed = themeSettingSchema.safeParse(value);
+  return parsed.success ? parsed.data : {};
 }
 // ANCHOR_END: load_theme

@@ -1,15 +1,53 @@
-import { createTransport, type Transport } from "@/shared/core-client";
+import type { QueryClient } from "@tanstack/react-query";
+
+import { folderKeys } from "@/features/folder-tree";
+import {
+  createQueryClient,
+  createTransport,
+  settingsKeys,
+  type JsonValue,
+  type Transport,
+} from "@/shared/core-client";
 import type { ThemeSettings } from "@/shared/design-system";
 
-import { loadThemeSettings } from "./theme-setting";
+import { themeFromSetting } from "./theme-setting";
 
 export interface Boot {
   transport: Transport;
+  queryClient: QueryClient;
   theme: Partial<ThemeSettings>;
 }
 
-/** What the window needs before its first render: the transport and the saved theme. */
+/**
+ * The settings the first screen reads: the theme, the open tabs (tabs) and
+ * the pane sizes (three-pane). Read here, at once, they don't wait for one
+ * another as each component mounts.
+ */
+const FIRST_SCREEN_SETTINGS = ["ui.theme", "ui.tabs", "ui.panes"] as const;
+
+// ANCHOR: boot
+/**
+ * What the window needs before its first render: the transport, the query
+ * cache and the saved theme. The folder list and the first screen's settings
+ * are asked for at once, side by side, and land in the cache the components
+ * read from, so the Inbox can open without waiting on a chain of round trips
+ * (B1, B2).
+ */
 export async function boot(): Promise<Boot> {
   const transport = createTransport();
-  return { transport, theme: await loadThemeSettings(transport) };
+  const queryClient = createQueryClient();
+  // A failure here is left for the component's own query to show.
+  queryClient
+    .query({ queryKey: folderKeys.tree(), queryFn: () => transport.listFolders() })
+    .catch(() => undefined);
+  const [theme] = FIRST_SCREEN_SETTINGS.map((key) =>
+    queryClient
+      .query({
+        queryKey: settingsKeys.value("app", key),
+        queryFn: () => transport.settingsGet("app", key),
+      })
+      .catch((): JsonValue | null => null),
+  );
+  return { transport, queryClient, theme: themeFromSetting(await theme) };
 }
+// ANCHOR_END: boot

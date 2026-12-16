@@ -55,7 +55,10 @@ export function useMessageWindow(handle: ViewHandle | null): MessagePages {
     queryFn: () => transport.viewCount(view),
     enabled: handle !== null,
   });
-  const total = count.data ?? 0;
+  // Until the count arrives, the first two pages are asked for beside it: a
+  // view always shows page 0, and waiting for the count first cost a round
+  // trip at start-up (B1, B2).
+  const total = count.data ?? 2 * PAGE_SIZE;
   const pageKey = pagesFor(range, total).join();
   // `pages` keeps its identity while the same pages are needed, so `combine` does too.
   const pages = useMemo(() => (pageKey === "" ? [] : pageKey.split(",").map(Number)), [pageKey]);
