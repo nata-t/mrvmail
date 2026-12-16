@@ -480,7 +480,7 @@ B2, B3, B5 and B7.
   process start to `mrv:first-rows` with the Inbox open. Cold means the first
   launch after `just bench-prepare`. Warm means the second launch. **Check:**
   the script prints both numbers.
-- [ ] **4.9.5 Record the baseline and fix hot spots.** Generate the 500k corpus,
+- [x] **4.9.5 Record the baseline and fix hot spots.** Generate the 500k corpus,
   import it, and run everything. Write `bench/baseline.json` with B1, B2, B3,
   B4, B5, B7 and the machine description. For each budget missed, fix it in its
   own commit with before and after numbers. Candidates:
@@ -494,9 +494,11 @@ B2, B3, B5 and B7.
     Fixes so far, each its own commit: batched blob durability (B7 544 →
     125 s), one view instead of two at start-up, `mmap_size`, and boot-time
     reads. B2 still misses by 35 ms: 4.9.5a.
+  - Closed 2026-12-16 after 4.9.5a: B1 373 ms, B2 360 ms, B3 5.5 ms, B4
+    60 fps, B5 129 ms, B7 125.5 s, all met.
 
   **Check:** every budget in the done criteria holds.
-- [ ] **4.9.5a Answer the first window before the full order (B2).** The
+- [x] **4.9.5a Answer the first window before the full order (B2).** The
   baseline (2026-12-16, 500k corpus, mains, "performance") meets every budget
   but B2: 435 ms against 400. Opening the 200k Inbox costs about 110 ms, most
   of it the key query ordering all 200,000 rows. For unthreaded views,

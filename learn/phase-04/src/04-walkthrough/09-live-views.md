@@ -119,6 +119,34 @@ first one: there's no `OFFSET` for SQLite to scan through. Dates go to the UI
 in milliseconds, as JavaScript expects. A thread's counts are for the whole
 conversation, across folders.
 
+## Opening from the first rows
+
+On the 500,000-message corpus, ordering the Inbox's 200,000 keys took about
+110 ms, and start-up waited for it although the screen shows thirty rows. So
+a view sorted by date over folders, without threads or groups, opens from a
+prefix: the first 200 keys (two of the list's pages), read along the date
+index with `LIMIT`, and a count that reads only the folder index:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/fast_open.rs:prefix_and_count}}
+```
+
+`open_view` stores the prefix and the count and answers at once. The full
+order is built in the background 150 ms later, if the view is still open, and
+swapped in only if no option changed in the meantime (each change bumps the
+view's generation). A window past the prefix that arrives first builds the
+order itself:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/fast_open.rs:open_view}}
+```
+
+The wait matters. Without it, a view opened and closed at once (a benchmark
+loop, or someone clicking through folders) still ordered 200,000 rows on the
+read pool, and the next opens queued behind it: B3 went from 93 to 114 ms.
+With it, opening the Inbox takes about 5 ms, and the app's start-up 360 ms.
+Decision 0018 records the change to `open_view`'s contract.
+
 ## Open views and new mail
 
 The core keeps every open view in a registry, by handle. The UI opens a view,
@@ -193,6 +221,16 @@ has it, so a new profile opens with an empty Local Folders account.
   accented and hyphenated titles, read and starred both ways) and
   `testEmojiCharacters`. It adds a test that new mail rebuilds only the views
   it matches, in one round for two reports, and one for the 64-view cap.
+- `crates/mrv-mailbox/src/live_view/fast_open_tests.rs` seeds 1,000 messages
+  over two folders. The prefix and count equal the full order's, both ways and
+  over several folders; a fast-opened view's count, first window and a window
+  at row 700 equal the full order's; the full order arrives in the
+  background; a stale build isn't swapped in; a view closed at once builds
+  nothing; threads, other sorts and other filters take the full path.
+
+  ```rust,ignore
+  {{#include ../../../../crates/mrv-mailbox/src/live_view/fast_open_tests.rs:fast_open_test}}
+  ```
 - `crates/mrv-mailbox/tests/folders.rs`: a new profile lists one empty Local
   Folders account (and listing twice doesn't add a second); folders hang below
   their account's root.

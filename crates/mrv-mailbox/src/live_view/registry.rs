@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use jiff::tz::TimeZone;
 use mrv_store::ReadPool;
-use mrv_types::{ThreadId, ViewHandle, ViewOptions, ViewSpec, ViewWindow};
+use mrv_types::{ThreadId, ViewHandle, ViewOptions, ViewWindow};
 use tokio::sync::Mutex;
 
 use super::LiveView;
@@ -11,25 +11,25 @@ use crate::{MailboxError, unix_now};
 /// Open views kept at once; opening one more closes the least recently used.
 pub const MAX_OPEN_VIEWS: usize = 64;
 
-struct Entry {
-    view: LiveView,
-    used: u64,
+pub(super) struct Entry {
+    pub(super) view: LiveView,
+    pub(super) used: u64,
 }
 
 #[derive(Default)]
-struct Registry {
-    views: HashMap<ViewHandle, Entry>,
-    next_handle: u32,
-    clock: u64,
+pub(super) struct Registry {
+    pub(super) views: HashMap<ViewHandle, Entry>,
+    pub(super) next_handle: u32,
+    pub(super) clock: u64,
 }
 
 // ANCHOR: live_views
 /// Every open view, by handle. The UI opens a view, asks for windows and
 /// counts, changes options or open threads, and closes it (decision 0018).
 pub struct LiveViews {
-    readers: ReadPool,
-    tz: TimeZone,
-    registry: Mutex<Registry>,
+    pub(super) readers: ReadPool,
+    pub(super) tz: TimeZone,
+    pub(super) registry: Mutex<Registry>,
 }
 // ANCHOR_END: live_views
 
@@ -43,19 +43,9 @@ impl LiveViews {
         }
     }
 
-    /// Opens a view and builds its rows.
-    ///
-    /// # Errors
-    ///
-    /// [`MailboxError::InvalidView`] for a spec that can't be shown, or a
-    /// store error if the rows can't be read.
-    pub async fn open_view(
-        &self,
-        spec: ViewSpec,
-        options: ViewOptions,
-    ) -> Result<ViewHandle, MailboxError> {
-        let mut view = LiveView::new(spec, options, self.tz.clone())?;
-        view.rebuild(&self.readers, unix_now()).await?;
+    /// Adds an opened view, closing the least recently used one past
+    /// [`MAX_OPEN_VIEWS`], and returns its handle.
+    pub(super) async fn insert(&self, view: LiveView) -> ViewHandle {
         let mut registry = self.registry.lock().await;
         if registry.views.len() >= MAX_OPEN_VIEWS {
             let oldest = registry
@@ -70,7 +60,7 @@ impl LiveViews {
         let handle = ViewHandle(registry.next_handle);
         let used = registry.clock;
         registry.views.insert(handle, Entry { view, used });
-        Ok(handle)
+        handle
     }
 
     /// Closes a view. Returns whether it was open.
@@ -133,6 +123,10 @@ impl LiveViews {
     ) -> Result<ViewWindow, MailboxError> {
         let mut registry = self.registry.lock().await;
         let entry = touch(&mut registry, handle)?;
+        // Past a partial view's first rows, its full order is needed now.
+        if entry.view.needs_full_order(offset, limit) {
+            entry.view.rebuild(&self.readers, unix_now()).await?;
+        }
         entry.view.window(&self.readers, offset, limit).await
     }
 
@@ -183,7 +177,10 @@ impl LiveViews {
 }
 
 /// The view for `handle`, marked as just used.
-fn touch(registry: &mut Registry, handle: ViewHandle) -> Result<&mut Entry, MailboxError> {
+pub(super) fn touch(
+    registry: &mut Registry,
+    handle: ViewHandle,
+) -> Result<&mut Entry, MailboxError> {
     registry.clock += 1;
     let now = registry.clock;
     let entry = registry

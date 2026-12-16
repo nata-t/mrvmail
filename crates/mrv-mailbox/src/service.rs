@@ -69,7 +69,7 @@ impl MailboxService {
 
     /// Open message lists: open, page through, update and close them.
     #[must_use]
-    pub fn views(&self) -> &LiveViews {
+    pub fn views(&self) -> &Arc<LiveViews> {
         &self.views
     }
 

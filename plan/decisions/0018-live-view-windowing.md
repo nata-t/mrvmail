@@ -53,3 +53,18 @@ Option 3.
 - Date groups are computed in Rust, not with a SQL function as Panorama does.
 - Revisit the 64-view cap and per-view memory if Phase 12's saved views make
   many large views common.
+
+## Amendment 2026-12-16 (4.9.5a)
+Ordering all 200,000 keys of the Inbox took about 110 ms of start-up, which
+kept B2 over budget. An unthreaded view sorted by date over one or more
+folders now opens from a prefix: the first 200 keys (`PREFIX_ROWS`, the
+list's first two pages, read along `messages_date` with `LIMIT`) and an
+index-only count. The full key list is built in the background 150 ms later,
+if the view is still open, and swapped in when no option changed meanwhile.
+
+- `open_view` may return before the view's full order exists. `view_count`
+  is exact from the start; `view_window` inside the prefix answers at once,
+  and a window past it builds the full order first.
+- Threaded views, grouped views, other sorts and other filters keep the
+  original path.
+- Opening the Inbox: about 110 ms → 18 ms in the app; B3 92.9 → 5.5 ms.

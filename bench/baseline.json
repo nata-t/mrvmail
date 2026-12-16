@@ -9,40 +9,41 @@
   "B1": {
     "source": "/home/natnael-tadele/Desktop/kilet/my-projects/mrvmail/.devdata/bench/data, process start to mrv:first-rows, release app, WebKitGTK",
     "measured": "2026-12-16",
-    "commit": "19c4174",
+    "commit": "dd64e90",
     "power": {
       "on_ac": true,
       "profile": "performance"
     },
     "budget": "page load to first rows <= 600 ms",
-    "app_ms": 450,
-    "process_ms": 1441,
-    "to_page_ms": 991,
+    "app_ms": 373,
+    "process_ms": 1251,
+    "to_page_ms": 878,
     "met": true
   },
   "B2": {
     "source": "/home/natnael-tadele/Desktop/kilet/my-projects/mrvmail/.devdata/bench/data, process start to mrv:first-rows, release app, WebKitGTK",
     "measured": "2026-12-16",
-    "commit": "19c4174",
+    "commit": "dd64e90",
     "power": {
       "on_ac": true,
       "profile": "performance"
     },
     "budget": "page load to first rows <= 400 ms",
-    "app_ms": 435,
-    "process_ms": 1332,
-    "to_page_ms": 897,
-    "met": false
+    "app_ms": 360,
+    "process_ms": 1278,
+    "to_page_ms": 918,
+    "met": true
   },
   "B3": {
     "budget": "<= 100 ms",
     "measure": "Open the Inbox (first window of rows)",
-    "value": 92.9,
+    "value": 5.5,
     "unit": "ms",
     "met": true,
     "corpus_messages": 500000,
     "measured": "2026-12-16",
-    "commit": "bd3c12f"
+    "commit": "dd64e90",
+    "note": "first window answered from the first 200 keys (4.9.5a); 92.9 ms before"
   },
   "B4": {
     "budget": "60 fps, no frame > 32 ms",
@@ -123,12 +124,12 @@
   "B5": {
     "budget": "<= 300 ms",
     "measure": "Change the sort or threading",
-    "value": 149.3,
+    "value": 129.2,
     "unit": "ms",
     "met": true,
     "corpus_messages": 500000,
     "measured": "2026-12-16",
-    "commit": "bd3c12f"
+    "commit": "dd64e90"
   },
   "B7": {
     "budget": "<= 300 s",

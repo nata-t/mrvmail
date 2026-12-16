@@ -171,18 +171,18 @@ profile, measured on the release app:
 
 | Budget | Measure | Result | Budget | Met |
 |---|---|---|---|---|
-| B1 | Cold start: page load to first rows | 450 ms | 600 ms | yes |
-| B2 | Warm start: page load to first rows | 435 ms | 400 ms | no |
-| B3 | Open the 200k Inbox (first window) | 92.9 ms | 100 ms | yes |
+| B1 | Cold start: page load to first rows | 373 ms | 600 ms | yes |
+| B2 | Warm start: page load to first rows | 360 ms | 400 ms | yes |
+| B3 | Open the 200k Inbox (first window) | 5.5 ms | 100 ms | yes |
 | B4 | Scroll the 200k Inbox | 60 fps, worst 22 ms | 60 fps, ≤ 32 ms | yes |
-| B5 | Change sort or threading | 149 ms | 300 ms | yes |
+| B5 | Change sort or threading | 129 ms | 300 ms | yes |
 | B7 | Import 500,000 messages | 125.5 s | 300 s | yes |
 
 About 0.9 s more passes before the page loads (Tauri and WebKitGTK
 starting), so B1 and B2 budget the part the app controls; the time from
 process start is recorded beside them.
 
-Getting there took four fixes, each measured before and after:
+Getting there took five fixes, each measured before and after:
 
 - **Blob durability in batches.** Import synced every blob and its directory:
   two waits on the disk per message. Two `syncfs` calls per chunk took a
@@ -202,8 +202,11 @@ The trail is in the marks the app leaves for each first core call:
 {{#include ../../../../apps/desktop/src/shared/core-client/startup-marks.ts:startup_marks}}
 ```
 
-B2 is still 35 ms over. Most of what is left is opening the view, which orders
-all 200,000 rows before answering; step 4.9.5a answers the first window first.
+- **The first rows first.** Opening the Inbox ordered all 200,000 rows before
+  answering, about 110 ms, and kept B2 at 435 ms. A date-sorted folder view
+  now opens from its first 200 rows; the rest follow in the background
+  (chapter 9, "Opening from the first rows"). Opening fell to 18 ms
+  and B2 to 360 ms.
 
 ## How it's tested
 

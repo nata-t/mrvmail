@@ -15,8 +15,14 @@ use crate::MailboxError;
 #[derive(Debug, Clone)]
 pub struct LiveView {
     spec: ViewSpec,
-    inputs: KeyInputs,
-    keys: Vec<RowKey>,
+    pub(super) inputs: KeyInputs,
+    pub(super) keys: Vec<RowKey>,
+    /// Set while `keys` holds only the first rows (`fast_open.rs`): the view's
+    /// real row count, until the full order replaces the prefix.
+    pub(super) pending_total: Option<u32>,
+    /// Bumped by every change, so a full order built from older inputs is
+    /// never swapped in.
+    pub(super) generation: u64,
 }
 // ANCHOR_END: live_view
 
@@ -39,6 +45,8 @@ impl LiveView {
             spec,
             inputs,
             keys: Vec::new(),
+            pending_total: None,
+            generation: 0,
         })
     }
 
@@ -70,10 +78,12 @@ impl LiveView {
     /// Changes sort or grouping. Takes effect at the next rebuild.
     pub fn set_options(&mut self, options: ViewOptions) {
         self.inputs.options = options;
+        self.generation += 1;
     }
 
     /// Opens or closes one thread. Takes effect at the next rebuild.
     pub fn set_expanded(&mut self, thread: ThreadId, expanded: bool) {
+        self.generation += 1;
         let expansion = &mut self.inputs.expansion;
         if expanded == expansion.all {
             expansion.toggled.remove(&thread);
@@ -84,6 +94,7 @@ impl LiveView {
 
     /// Opens or closes every thread (`*` and `\` in Thunderbird).
     pub fn set_all_expanded(&mut self, expanded: bool) {
+        self.generation += 1;
         self.inputs.expansion = Expansion {
             all: expanded,
             toggled: HashSet::new(),
@@ -106,6 +117,8 @@ impl LiveView {
             .read(move |conn| compute_keys(conn, &inputs))
             .await?;
         self.inputs.now = now;
+        self.pending_total = None;
+        self.generation += 1;
         Ok(())
     }
     // ANCHOR_END: rebuild
@@ -129,7 +142,7 @@ impl LiveView {
         let rows = readers
             .read(move |conn| fetch_window(conn, &keys, &expansion))
             .await?;
-        let total = u32::try_from(total).unwrap_or(u32::MAX);
+        let total = self.count();
         Ok(ViewWindow {
             offset: u32::try_from(start).unwrap_or(u32::MAX),
             rows,
@@ -140,7 +153,8 @@ impl LiveView {
     /// How many rows the view has (messages, threads and headings).
     #[must_use]
     pub fn count(&self) -> u32 {
-        u32::try_from(self.keys.len()).unwrap_or(u32::MAX)
+        self.pending_total
+            .unwrap_or_else(|| u32::try_from(self.keys.len()).unwrap_or(u32::MAX))
     }
 }
 

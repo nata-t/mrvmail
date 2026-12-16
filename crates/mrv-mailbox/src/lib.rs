@@ -17,8 +17,8 @@ pub use ingest::{
     RawMessage, prepare_all, prepare_message,
 };
 pub use live_view::{
-    COALESCE, DateGroup, Expansion, LiveView, LiveViews, MAX_OPEN_VIEWS, MessageMeta, RowKey,
-    ViewAwareEvents, ViewChanges, ViewFilter, date_group, key_query,
+    COALESCE, DateGroup, Expansion, LiveView, LiveViews, MAX_OPEN_VIEWS, MessageMeta, PREFIX_ROWS,
+    RowKey, ViewAwareEvents, ViewChanges, ViewFilter, date_group, key_query,
 };
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
 pub use threading::ThreadingPrefs;
