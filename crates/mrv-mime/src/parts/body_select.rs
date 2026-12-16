@@ -1,4 +1,4 @@
-use super::{PartId, PartNode};
+use super::{PartId, PartNode, is_message};
 
 /// The part the reader shows as the message body.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -114,11 +114,4 @@ fn related_root(node: &PartNode) -> Option<&PartNode> {
             .find(|child| child.content_id.as_deref() == Some(start))
     });
     by_start.or_else(|| node.children.first())
-}
-
-fn is_message(content_type: &str) -> bool {
-    matches!(
-        content_type,
-        "message/rfc822" | "message/global" | "message/news"
-    )
 }

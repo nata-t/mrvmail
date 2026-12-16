@@ -48,3 +48,32 @@ instead of showing nothing. **Skip:** the "show all body parts" mode
 
 Ported tests: the 31 `tb-data` messages (`tests/body_select.rs`) and
 `test_multipart_related_start.js`.
+
+## Attachments (`mailnews/mime/src/mimemoz2.cpp`)
+
+- `BuildAttachmentList` marks a child as an attachment when it has no type, a
+  non-body type, isn't the first child (outside `multipart/alternative`), or
+  has a name ("to work around bug 674473"). It recurses into containers, and
+  lists an inline message and an AppleDouble pair as one item each.
+- `NotifyEmittersOfAttachmentList` then skips parts that aren't
+  `Content-Disposition: attachment`, are displayable inline and have no real
+  name.
+- `GenerateAttachmentData` names an unnamed `message/rfc822` after its subject
+  plus `.eml`, or `ForwardedMessage.eml`.
+- `mime_create` (`mimei.cpp`) keeps only what follows the last `?` of a
+  content type (bug 659355).
+
+**Copy:** both steps, the message naming and the bad-type rule.
+**Simplify:** `cid:`-referenced parts are found by scanning the HTML for
+`cid:` instead of libmime's related-part URL map; attachments inside an
+attached message aren't listed (open the message to see them); unnamed parts
+are called `part-<number>.<ext>` instead of "Part 1.2". The reader shows one
+body part, where libmime also shows following inline text and images of a
+`multipart/mixed`; those are neither listed nor shown, a known gap.
+**Skip:** uuencode and yEnc (`mail-parser` doesn't decode them) and external
+link attachments (feeds, Phase 33).
+
+Ported tests: `test_hidden_attachments.js`, `test_text_attachment.js`,
+`test_message_attachment.js`, `test_attachment_size.js` (decoded sizes),
+`test_badContentType.js`, `browser_attachmentInAltPart.js` and
+`browser_unreferencedRelatedPart.js`, in `tests/attachments.rs`.

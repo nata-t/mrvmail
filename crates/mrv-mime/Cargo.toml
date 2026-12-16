@@ -11,6 +11,7 @@ publish.workspace = true
 chardetng.workspace = true
 encoding_rs.workspace = true
 mail-parser.workspace = true
+mime_guess.workspace = true
 mrv-types.workspace = true
 unicode-normalization.workspace = true
 

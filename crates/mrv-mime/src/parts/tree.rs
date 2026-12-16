@@ -26,6 +26,9 @@ pub struct PartNode {
     /// The `start` parameter of a `multipart/related` (RFC 2387), without
     /// angle brackets: the Content-ID of its root part.
     pub start: Option<String>,
+    /// For a `message/rfc822` part, the Subject of the message it holds
+    /// (decoded); it names the attachment when the part has no filename.
+    pub subject: Option<String>,
     /// Size of the body after the transfer encoding is undone.
     pub decoded_size: u64,
     /// Multipart sections, or the one `$` body of a `message/rfc822` part.
@@ -63,6 +66,9 @@ fn node(part: MessagePart<'_>, id: PartId, depth: usize) -> PartNode {
             .content_type()
             .and_then(|ct| ct.attribute("start"))
             .map(strip_angle_brackets),
+        subject: part
+            .nested()
+            .and_then(|nested| nested.subject().map(str::to_owned)),
         decoded_size: u64::try_from(part.decoded_len()).unwrap_or(u64::MAX),
         id,
         children,
@@ -100,12 +106,19 @@ fn strip_angle_brackets(value: &str) -> String {
     value.strip_suffix('>').unwrap_or(value).to_owned()
 }
 
+/// The type in lowercase. Like `mime_create` (`mimei.cpp`, bug 659355), a
+/// type such as `=?windows-1252?q?application/pdf` keeps only what follows
+/// the last `?`.
 fn content_type(part: MessagePart<'_>) -> String {
     match part.content_type() {
-        Some(ct) => match ct.subtype() {
-            Some(sub) => format!("{}/{}", ct.ctype(), sub).to_ascii_lowercase(),
-            None => ct.ctype().to_ascii_lowercase(),
-        },
+        Some(ct) => {
+            let full = match ct.subtype() {
+                Some(sub) => format!("{}/{}", ct.ctype(), sub),
+                None => ct.ctype().to_owned(),
+            };
+            let tail = full.rsplit('?').next().unwrap_or(&full);
+            tail.to_ascii_lowercase()
+        }
         None if part.is_message() => "message/rfc822".to_owned(),
         None => "text/plain".to_owned(),
     }

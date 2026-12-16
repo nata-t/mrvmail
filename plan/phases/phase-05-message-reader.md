@@ -114,7 +114,7 @@ attachments and decodes text the way Thunderbird does.
   - `multipart/mixed`: the first body-type child.
 
   **Check:** table test over the 30 `tb-data` fixtures, plus `test_multipart_related_start.js`.
-- [ ] **5.1.3 Classify attachments.** `parts/attachments.rs`:
+- [x] **5.1.3 Classify attachments.** `parts/attachments.rs`:
   `attachment_list(&PartNode, &CidRefs) -> Vec<AttachmentInfo>` ports
   `BuildAttachmentList`. Parts of `multipart/related` that the HTML references by
   `cid:` are `is_inline` and hidden from the list. Unreferenced ones are listed
