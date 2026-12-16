@@ -996,6 +996,8 @@ Tokens used: filled in 2.2.
 
 Accepted differences: none yet.
 
+- Phase 4 (4.6.7): the tree shows real folders. "Local Folders" is an account root that always exists (as in Thunderbird), and imported Thunderbird folders keep their tree, with Inbox, Sent and Trash given their special icons and order. The look is Phase 3's sidebar rows unchanged; no new reference was needed.
+
 Missing states: all (`missing-reference`)
 
 ## sync-status

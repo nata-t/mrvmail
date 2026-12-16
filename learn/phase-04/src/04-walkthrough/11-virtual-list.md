@@ -45,9 +45,9 @@ in Chromium:
   objects to print its date. Building 210 of them took 19.5 ms, a whole
   frame; reusing them took 0.5 ms. The formatters are now made once:
 
-  ```typescript
-  {{#include ../../../../apps/desktop/src/shared/format/relative-time.logic.ts:cached_formatter}}
-  ```
+```typescript
+{{#include ../../../../apps/desktop/src/shared/format/relative-time.logic.ts:cached_formatter}}
+```
 
 - **Memoized rows.** Every frame re-rendered all thirty rows, though only two
   or three were new. Memoized rows draw only the ones coming into view.

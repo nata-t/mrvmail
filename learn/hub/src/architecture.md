@@ -13,8 +13,9 @@ React UI (apps/desktop/src)
                       │
 src-tauri (thin glue): commands call the core, events go to the webview
                       │
-mrv-core (crates/): Core facade ─► mailbox, accounts, sync, search, …
-                                 ─► mrv-store: one SQLite database
+mrv-core (crates/): Core facade ─► mrv-mailbox (ingest, threading, live views)
+                                 ─► mrv-import, mrv-jobs, later sync, search, …
+                                 ─► mrv-store: one SQLite database and a blob store
 ```
 
 ## The rules that shape everything

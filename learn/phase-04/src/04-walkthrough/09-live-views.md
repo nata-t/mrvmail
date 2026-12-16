@@ -228,9 +228,9 @@ has it, so a new profile opens with an empty Local Folders account.
   background; a stale build isn't swapped in; a view closed at once builds
   nothing; threads, other sorts and other filters take the full path.
 
-  ```rust,ignore
-  {{#include ../../../../crates/mrv-mailbox/src/live_view/fast_open_tests.rs:fast_open_test}}
-  ```
+```rust,ignore
+{{#include ../../../../crates/mrv-mailbox/src/live_view/fast_open_tests.rs:fast_open_test}}
+```
 - `crates/mrv-mailbox/tests/folders.rs`: a new profile lists one empty Local
   Folders account (and listing twice doesn't add a second); folders hang below
   their account's root.

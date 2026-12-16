@@ -26,18 +26,18 @@ the Inbox. Its mix follows the budgets document:
   and sometimes an earlier one, so threads branch, and each reply carries real
   `References`:
 
-  ```rust,ignore
-  {{#include ../../../../crates/mrv-testkit/src/corpus/threads.rs:plan_threads}}
-  ```
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/corpus/threads.rs:plan_threads}}
+```
 
 - **Attachments and HTML.** A fifth of the messages carry an attachment, and
   three in ten have only an HTML body.
 - **Legacy charsets.** One in ten is written in an older charset, with text
   that needs it:
 
-  ```rust,ignore
-  {{#include ../../../../crates/mrv-testkit/src/corpus/charsets.rs:charsets}}
-  ```
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/corpus/charsets.rs:charsets}}
+```
 
 - **People.** 400 made-up people at reserved domains (`example.com`,
   `corpus.test`), so no address can reach anyone.
@@ -101,23 +101,23 @@ Criterion benches against that data and then the report.
 - **B3, open a folder:** open a view of the largest folder and fetch its first
   100 rows, as the list does when a folder is picked:
 
-  ```rust,ignore
-  {{#include ../../../../crates/mrv-bench/src/scenarios.rs:open_first_window}}
-  ```
+```rust,ignore
+{{#include ../../../../crates/mrv-bench/src/scenarios.rs:open_first_window}}
+```
 
 - **B5, switch sort or threading:** with the view open, move to the next of
   subject order, threads, and date order, and fetch the first rows again:
 
-  ```rust,ignore
-  {{#include ../../../../crates/mrv-bench/src/scenarios.rs:switch_options}}
-  ```
+```rust,ignore
+{{#include ../../../../crates/mrv-bench/src/scenarios.rs:switch_options}}
+```
 
 - **B7, import:** a Criterion bench imports 2,000 messages, and the full figure
   comes from the timed import, projected to 500,000 messages:
 
-  ```rust,ignore
-  {{#include ../../../../crates/mrv-bench/src/import_run.rs:timed_import}}
-  ```
+```rust,ignore
+{{#include ../../../../crates/mrv-bench/src/import_run.rs:timed_import}}
+```
 
 The report reads Criterion's results and the timed import, compares each with
 its budget, and writes `bench/results/<date>-<sha>.json` and a Markdown table,

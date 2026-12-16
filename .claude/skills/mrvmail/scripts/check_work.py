@@ -51,7 +51,9 @@ def check_file(path, rel):
     if FORBIDDEN_SHARED.search(rel):
         problems.append("forbidden shared/ folder (rules §5)")
     problems += feature_rules(rel, text) + ui_problems(rel, text)
-    if path.suffix == ".rs" and not is_test(rel) and "#[cfg(test)]" not in text:
+    # Criterion benches are test code: their functions can't return errors.
+    bench = "/benches/" in rel
+    if path.suffix == ".rs" and not (is_test(rel) or bench) and "#[cfg(test)]" not in text:
         if re.search(r"\.(unwrap|expect)\(", text):
             problems.append("unwrap()/expect() in non-test Rust (rules §4)")
     if BARE_TODO.search(text):

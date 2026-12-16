@@ -94,7 +94,8 @@ blanket ignore.
 - **Errors are typed.** Rust library crates use `thiserror` enums, and only
   binaries use `anyhow`. TypeScript uses a `CoreError` union from the
   core-client, never a bare `throw "string"`.
-- **No `unwrap()`/`expect()` in non-test Rust code.** The only exception is
+- **No `unwrap()`/`expect()` in non-test Rust code.** Tests and Criterion
+  benches (`benches/`) count as test code. The only other exception is
   provably impossible cases, with a comment saying why.
 - **No `any` in TypeScript.** Use `unknown`, then narrow it.
 

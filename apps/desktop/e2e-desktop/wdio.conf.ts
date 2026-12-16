@@ -55,7 +55,8 @@ function startVite(): ChildProcess {
 export const config: WebdriverIO.Config = {
   runner: "local",
   // `MRV_PERF_SPEC=startup` runs one measurement; by default every one runs.
-  specs: [`./perf/${process.env.MRV_PERF_SPEC ?? "*"}.perf.ts`],
+  // `MRV_E2E_SPECS` runs other scripts, such as the learning-site screenshots.
+  specs: [process.env.MRV_E2E_SPECS ?? `./perf/${process.env.MRV_PERF_SPEC ?? "*"}.perf.ts`],
   maxInstances: 1,
   hostname: "127.0.0.1",
   port: 4444,

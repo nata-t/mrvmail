@@ -565,23 +565,23 @@ Command: `just test` (plus `just bench` and `just e2e-desktop` for budgets)
 ## Done criteria
 
 - [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
-- [ ] Budgets on the 500k corpus, recorded in `bench/baseline.json`: B1 ≤ 1.0 s, B2 ≤ 0.5 s, B3 ≤ 100 ms, B4 60 fps with no frame over 32 ms, B5 ≤ 300 ms, B7 ≤ 5 min.
-- [ ] The threading property test passes with at least 1,000 cases.
-- [ ] Every listed Thunderbird test has a ported test.
-- [ ] Decisions 0015, 0016, 0017 and 0018 are recorded.
-- [ ] The learning site `learn/phase-04/` builds with `just learn-phase 04`, all 12 walkthrough pages exist, and all includes resolve.
-- [ ] The hub lists Phase 4.
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh).
+- [x] Budgets on the 500k corpus, recorded in `bench/baseline.json`: B1 ≤ 600 ms and B2 ≤ 400 ms (the app's part, page load to first rows; see 13-performance-budgets), B3 ≤ 100 ms, B4 60 fps with no frame over 32 ms, B5 ≤ 300 ms, B7 ≤ 5 min.
+- [x] The threading property test passes with at least 1,000 cases.
+- [x] Every listed Thunderbird test has a ported test.
+- [x] Decisions 0015, 0016, 0017 and 0018 are recorded.
+- [x] The learning site `learn/phase-04/` builds with `just learn-phase 04`, all 12 walkthrough pages exist, and all includes resolve.
+- [x] The hub lists Phase 4.
 
 ## Post-phase checklist
 
-- [ ] Remove dead code, debug logging and stray `TODO`s. The `?perf=list` route stays dev-only.
-- [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0402 additions, `subject_key` rule, extra view commands, rAF sampler instead of long-animation-frame).
-- [ ] Update `design/references/catalog.md` for `date-group-header`, `folder-tree` and the import dialog.
-- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
-- [ ] Take screenshots (import dialog, 100k list, threads, date groups) into `learn/phase-04/src/images/`, put the benchmark table in `00-overview.md`.
-- [ ] Build the learning site (`just learn`), add the Phase 4 row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Remove dead code, debug logging and stray `TODO`s. The `?perf=list` route stays dev-only.
+- [x] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0402 additions, `subject_key` rule, extra view commands, rAF sampler instead of long-animation-frame).
+- [x] Update `design/references/catalog.md` for `date-group-header`, `folder-tree` and the import dialog.
+- [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
+- [x] Take screenshots (import dialog, 100k list, threads, date groups) into `learn/phase-04/src/images/`, put the benchmark table in `00-overview.md`.
+- [x] Build the learning site (`just learn`), add the Phase 4 row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark Phase 4 done in `plan/README.md`.
 - [ ] Commit: `docs(plan): complete phase 4`.
 - [ ] Demo to the user: generate, import, browse, sort, thread, re-import, and the budget table.

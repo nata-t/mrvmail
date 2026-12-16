@@ -61,6 +61,10 @@ bench-prepare messages="100000" folders="1" inbox="100000":
 bench-startup:
     MRV_PERF_RELEASE=1 MRV_PERF_FOLDER={{justfile_directory()}}/.devdata/bench/data MRV_PERF_SPEC=startup pnpm -C apps/desktop e2e-desktop
 
+# Phase 4's learning-site screenshots, in the release app over an imported 100k corpus.
+learn-shots-04 folder=".devdata/bench100k":
+    MRV_PERF_RELEASE=1 MRV_PERF_FOLDER={{absolute_path(folder)}} MRV_E2E_SPECS=./shots/phase-04.shots.ts pnpm -C apps/desktop e2e-desktop
+
 # Criterion benches (B3, B5, B7) on the prepared corpus, then the report in bench/results/.
 bench:
     MRV_BENCH_DATA={{justfile_directory()}}/.devdata/bench/data cargo bench -p mrv-bench
