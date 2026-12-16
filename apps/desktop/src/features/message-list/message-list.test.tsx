@@ -83,7 +83,10 @@ describe("MessageList", () => {
     });
 
     view.unmount();
-    expect(closed).toHaveBeenLastCalledWith(opened.at(-1));
+    // A released view closes a tick later, in case the list remounts at once.
+    await waitFor(() => {
+      expect(closed).toHaveBeenLastCalledWith(opened.at(-1));
+    });
   });
 
   it("says so when the folder is empty", async () => {
