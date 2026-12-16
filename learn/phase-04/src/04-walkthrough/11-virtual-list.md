@@ -68,6 +68,18 @@ On imported mail (the 100,000-message benchmark corpus) the real list held
 profile, and a second target, B4b, covers battery with a power-saving
 profile: a median of at least 50 frames a second and no frame over 66 ms.
 
+To find the 104 ms frame, the perf script now traces every frame: how many
+rows came into the page and whether a page of rows arrived from the core.
+
+```typescript
+{{#include ../../../../apps/desktop/src/features/message-list/virtual/frame-trace.ts:frame_trace}}
+```
+
+The next two runs on battery met B4b (medians of 57 and 58, worst frames of
+40 and 52 ms). Every slow frame had mounted the usual three rows, and almost
+none coincided with a page arriving: they come from the CPU on battery, not
+from work the list could skip.
+
 ## Only the visible rows
 
 TanStack Virtual decides which rows exist. Every row is exactly

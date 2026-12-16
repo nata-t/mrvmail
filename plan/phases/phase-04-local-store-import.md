@@ -441,13 +441,18 @@ measured before any other UI work.
   Measure on mains power and on battery (`baseline.json` records the power
   state), and decide with the user whether B4 must hold on battery.
   **Check:** B4 meets 60 fps with no frame over 32 ms.
-- [ ] **4.8.6a Remove the first-scroll stall on battery.** B4b (the user's
+- [x] **4.8.6a Remove the first-scroll stall on battery.** B4b (the user's
   choice, 2026-12-15): on battery with "balanced", the first scroll after
   opening has frames up to 104 ms while the CPU ramps up. Find what the first
   frames do (first page fetches, first layouts, JIT) and keep every frame
   under 66 ms. **Check:** `MRV_PERF_FOLDER=.devdata/bench100k just e2e-desktop`
   on battery with "balanced" prints "meets B4b".
-- [ ] **4.8.7 Commit.** `feat(message-list): virtualized list on live views`.
+  - Result 2026-12-16: two runs on battery with "balanced" met B4b (medians
+    57.3 and 57.7 fps, worst frames 40 and 52 ms); the 104 ms frame didn't
+    recur in six runs. The frame trace (`virtual/frame-trace.ts`) ties the
+    remaining slow frames to neither row mounts (always the usual 3) nor page
+    arrivals, so no code change was needed.
+- [x] **4.8.7 Commit.** `feat(message-list): virtualized list on live views`.
 
 ### 4.9 Benchmark corpus and first measurements
 

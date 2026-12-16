@@ -18,6 +18,9 @@ Budget: 60 fps, no frame over 32 ms (13-performance-budgets). Measured with
 | 8 | Same code, Chrome and Telegram closed, after a fresh build (load ≈ 7 at the start) | WebKitGTK | median 54.3 fps; runs 50.9–54.6 |
 | 9 | Same, once the load average had settled below 1.5. The laptop was on battery, "balanced" power profile, CPU idling at 400 MHz | WebKitGTK | median 56 fps, worst 32 ms, 0 slow; runs 53.7–58.1 |
 | 10 | Same code, on mains power, "performance" profile, load ≈ 0.3 | WebKitGTK | **meets B4**: 60 fps in all three runs, worst 19–23 ms, 0 slow |
+| 11 | Real list, 100k imported corpus, battery, "performance" | WebKitGTK | meets B4: 60 fps, worst 29 ms |
+| 12 | Same, battery, "balanced" (2026-12-15) | WebKitGTK | median 53.9 fps, a 104 ms frame in the first run: misses B4b |
+| 13 | Same, battery, "balanced", with the frame trace (2026-12-16), twice | WebKitGTK | meets B4b: medians 57.3 and 57.7 fps, worst 40 and 52 ms; slow frames match neither row mounts nor page arrivals |
 
 With nothing moving the window holds 60 fps (worst gap 18 ms), so the target
 is reachable. Slow frames fall mid-run, 1–4 per 10 s, while other apps are
