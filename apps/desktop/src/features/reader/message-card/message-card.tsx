@@ -1,0 +1,138 @@
+// design-ref: message-card, message-header | reader-split__default__light__01 (Notion Mail conversation: sender row with avatar, name and date over the body; cards divided by a light rule); TB thread-card.mjs (a compact card shows sender, text and date); message-header__reader-open__light__01 for the open card's header
+import { useEffect, useRef } from "react";
+
+import {
+  hasFlag,
+  MessageFlag,
+  useTransport,
+  type MessageDetail,
+  type MessageRow,
+} from "@/shared/core-client";
+import { IconButton, SenderAvatar } from "@/shared/design-system";
+import { relativeTime } from "@/shared/format";
+
+import { AttachmentList } from "../attachment-list/attachment-list";
+import { MessageBody } from "../message-body/message-body";
+import { DetailsPopover } from "../message-header/details-popover";
+import { headerFromRow } from "../message-header/header-from-row.logic";
+import { MessageHeader } from "../message-header/message-header";
+import { RemoteContentBanner } from "../remote-content-banner/remote-content-banner";
+import { useMessageDetail } from "../use-message-detail";
+
+export interface MessageCardProps {
+  message: MessageRow;
+  expanded: boolean;
+  /** "Now", for dates. */
+  now: number;
+  /** Opens or closes the card (Enter on its button); without it the card stays open. */
+  onToggle?: () => void;
+  /** Show the subject over the header (a single message has no thread heading). */
+  showSubject?: boolean;
+  /** Scroll this card into view when it mounts: the message picked in the list. */
+  focused?: boolean;
+}
+
+// ANCHOR: message_card
+/** One message of a conversation: a one-line summary, or its header, body and attachments. */
+export function MessageCard(props: MessageCardProps) {
+  return props.expanded ? <OpenCard {...props} /> : <ClosedCard {...props} />;
+}
+// ANCHOR_END: message_card
+
+function ClosedCard({ message, now, onToggle }: MessageCardProps) {
+  const unread = !hasFlag(message.flags, MessageFlag.Read);
+  const name = message.sender_name ?? message.sender ?? "(no sender)";
+  return (
+    <button
+      type="button"
+      aria-expanded={false}
+      onClick={onToggle}
+      className="flex w-full items-center gap-3 px-14 py-3 text-left text-sm outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset"
+    >
+      <SenderAvatar email={message.sender ?? ""} name={name} size="sm" />
+      <span
+        className={`w-40 shrink-0 truncate text-text-primary ${unread ? "font-semibold" : "font-medium"}`}
+      >
+        {name}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-text-muted">{message.snippet ?? ""}</span>
+      <time dateTime={new Date(message.date).toISOString()} className="shrink-0 text-text-muted">
+        {relativeTime(message.date, now)}
+      </time>
+    </button>
+  );
+}
+
+function OpenCard({ message, now, onToggle, showSubject = false, focused }: MessageCardProps) {
+  const detail = useMessageDetail(message.id);
+  const ref = useScrollIntoView(focused === true);
+  // The row's own fields show at once; the full header replaces them.
+  const header = detail.data?.header ?? headerFromRow(message);
+  const name = message.sender_name ?? message.sender ?? "(no sender)";
+  return (
+    <section ref={ref} aria-label={`Message from ${name}`}>
+      <MessageHeader
+        header={header}
+        now={now}
+        showSubject={showSubject}
+        details={
+          <>
+            <DetailsPopover header={header} />
+            {onToggle && (
+              <IconButton
+                icon="chevron-up"
+                label="Collapse message"
+                size="xs"
+                aria-expanded
+                onClick={onToggle}
+              />
+            )}
+          </>
+        }
+      />
+      <OpenCardContent id={message.id} detail={detail.data} />
+    </section>
+  );
+}
+
+/**
+ * The banner, the body in its frame, and the attachments. The frame keeps
+ * its place while the detail loads, so it never reloads.
+ */
+function OpenCardContent({ id, detail }: { id: number; detail: MessageDetail | undefined }) {
+  const transport = useTransport();
+  return (
+    <>
+      {detail && (
+        <RemoteContentBanner
+          remote={detail.remote}
+          onAllow={(scope) => {
+            void transport.allowRemoteContent(id, scope);
+          }}
+        />
+      )}
+      <MessageBody id={id} />
+      {detail && (
+        <AttachmentList
+          messageId={id}
+          attachments={detail.attachments}
+          thumbnailUrl={(attachment) => transport.attachmentUrl(attachment)}
+        />
+      )}
+    </>
+  );
+}
+
+/** Scrolls the element into view once, when it first mounts `focused`. */
+function useScrollIntoView(focused: boolean) {
+  const ref = useRef<HTMLElement>(null);
+  const done = useRef(false);
+  useEffect(() => {
+    if (!focused || done.current) return;
+    done.current = true;
+    // jsdom has no scrollIntoView.
+    const element = ref.current as Partial<HTMLElement> | null;
+    element?.scrollIntoView?.({ block: "start" });
+  }, [focused]);
+  return ref;
+}

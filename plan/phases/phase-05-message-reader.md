@@ -346,7 +346,7 @@ Thunderbird's naming and temp-file rules.
   expands unread messages, the last one and the focused one. More than three
   collapsed read cards in a row fold into "N older messages". **Check:** logic
   tests. **Design refs:** `thread-view`.
-- [ ] **5.7.3 Build `features/reader/message-card/`.** Collapsed: avatar, sender,
+- [x] **5.7.3 Build `features/reader/message-card/`.** Collapsed: avatar, sender,
   snippet, date. Expanded: header pane, remote banner, frame, attachments. The
   frame mounts only when the card is expanded. Enter toggles the focused card.
   **Check:** component tests. **Design refs:** `message-card`.

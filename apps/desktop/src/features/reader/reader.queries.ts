@@ -2,6 +2,7 @@ import { defineQueryKeys, registerInvalidation } from "@/shared/core-client";
 
 export const readerKeys = defineQueryKeys("reader", {
   detail: (id: number) => [id],
+  thread: (id: number) => [id],
 });
 
 // The header fields shown and the body chosen follow the `reading.*` settings.

@@ -22,15 +22,27 @@ export interface MessageHeaderProps {
   mine?: string[];
   /** The details popover's trigger (5.4.3). */
   details?: ReactNode;
+  /** Leave the subject to the thread above (a card in a conversation). */
+  showSubject?: boolean;
 }
 
 // ANCHOR: message_header
 /** Subject and labels, then who sent it to whom, and when. */
-export function MessageHeader({ header, now, mine, details }: MessageHeaderProps) {
+export function MessageHeader({
+  header,
+  now,
+  mine,
+  details,
+  showSubject = true,
+}: MessageHeaderProps) {
   return (
     <>
-      <SubjectBlock subject={header.subject} tags={header.tags} />
-      <Separator />
+      {showSubject && (
+        <>
+          <MessageSubject subject={header.subject} tags={header.tags} />
+          <Separator />
+        </>
+      )}
       <div className="flex items-start gap-2 px-14 py-6 text-sm">
         <SenderLine
           sender={header.from[0]}
@@ -54,7 +66,8 @@ export function MessageHeader({ header, now, mine, details }: MessageHeaderProps
 }
 // ANCHOR_END: message_header
 
-function SubjectBlock({ subject, tags }: { subject: string | null; tags: string[] }) {
+/** The subject as the page's heading, with the message's labels under it. */
+export function MessageSubject({ subject, tags }: { subject: string | null; tags: string[] }) {
   return (
     <header className="px-14 pt-10 pb-4">
       <h1 className="text-xl font-semibold text-text-primary">{subject ?? "(no subject)"}</h1>
