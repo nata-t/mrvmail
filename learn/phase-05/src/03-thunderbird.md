@@ -145,3 +145,34 @@ when the body is served, and trusted domains become sources in the body's
 CSP instead of a per-request check; permissions live in our own
 `remote_content_senders` table instead of `permissions.sqlite` (decision
 0019). **Skip for now:** feed articles (Phase 33).
+
+## Attachments (`mail/modules/AttachmentInfo.sys.mjs`)
+
+Thunderbird fetches an attachment by URL, names it with
+`DownloadPaths.sanitize`, numbers clashing names in `#uniqueFilenames`,
+writes temp files with `setupTempFile` (folder 0700, file 0600) and refuses
+to open or save an empty one.
+
+**Copy:** `#uniqueFilenames` exactly (case-insensitive, skipping numbers
+another attachment has), the 0700/0600 modes, refusing empty attachments
+(`open`, `saveAttachments`). **Simplify:** names are cleaned by our own
+`safe_file_name` (Firefox's `DownloadPaths` isn't in this repository);
+temp files live in `attachments-cache/` in the data folder and are pruned
+after a week instead of being deleted on exit, since the app that opened
+one may still be reading it; Save all picks the next free name where
+Thunderbird asks about each existing file. **Add:** opening `.desktop`,
+`.sh`, `.AppImage` or `.exe` asks first. **Skip for now:** detaching and
+deleting attachments, external (linked) attachments, the PDF viewer tab.
+
+## Conversation view (`mailnews/db/panorama/public/nsILiveView.idl` `initWithConversation`, `mail/base/content/widgets/treeview/thread-card.mjs`)
+
+Panorama's `initWithConversation` is a live view of one thread's messages across
+folders; the message list's card layout (`thread-card.mjs`) shows sender, subject and date.
+
+**Copy:** one conversation across every folder, oldest first, through the
+same `ViewSpec::Thread` filter the list uses. **Simplify:** the reader
+stacks the messages as cards, open or closed, instead of a second list;
+the closed card shows avatar, sender, snippet and date. **Add:** which
+cards start open (unread, newest, picked) and folding long runs of read
+cards, as webmail readers do.
+
