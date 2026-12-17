@@ -95,7 +95,7 @@ view was: the corpus's top threads have 20 unread messages, every unread
 card starts open, and each one loaded its own body at once. Each key press
 also rebuilt the whole thread.
 
-Four changes brought the median to 28 ms (p95 165 ms):
+Four changes brought the median to 35 ms (p95 157 ms):
 
 - The picked body loads alone; the others wait for it, then load only as
   they come near the screen:

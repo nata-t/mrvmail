@@ -325,7 +325,7 @@
     "budget": "open a message (cached body) to rendered, median <= 80 ms",
     "source": "/home/natnael-tadele/Desktop/kilet/my-projects/mrvmail/.devdata/bench/data, ArrowDown through the Inbox to mrv:message-rendered, release app, WebKitGTK, conversation view on (the default)",
     "measured": "2026-12-17",
-    "commit": "82dff7f",
+    "commit": "50ce19b",
     "power": {
       "on_ac": true,
       "profile": "balanced"
@@ -333,10 +333,10 @@
     "messages": 50,
     "html": 15,
     "plain": 35,
-    "median_ms": 28,
-    "p95_ms": 165,
-    "min_ms": 21,
-    "max_ms": 193,
+    "median_ms": 35,
+    "p95_ms": 157,
+    "min_ms": 24,
+    "max_ms": 204,
     "met": true
   }
 }
