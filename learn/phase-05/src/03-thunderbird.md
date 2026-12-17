@@ -131,3 +131,17 @@ docshell.
 document, and an opaque-origin sandboxed frame with one hashed script
 reports its height (decision 0010). **Skip:** libmime's streaming HTML
 output and its emitters.
+
+## Remote content (`mailnews/base/src/nsMsgContentPolicy.cpp`, `mail/modules/RemoteContentUtils.sys.mjs`)
+
+Thunderbird checks every request a message makes against the message's
+`remoteContentPolicy`, feed articles, `mail.trusteddomains` and the
+permission manager, and marks the message blocked the first time it says no.
+
+**Copy:** the order of the checks, the first-block marking, the permission
+patterns (address, then `@domain`) and their normalization, and the
+`browser_senderDomain.js` cases. **Simplify:** we decide once per message
+when the body is served, and trusted domains become sources in the body's
+CSP instead of a per-request check; permissions live in our own
+`remote_content_senders` table instead of `permissions.sqlite` (decision
+0019). **Skip for now:** feed articles (Phase 33).
