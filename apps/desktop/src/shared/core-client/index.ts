@@ -2,6 +2,9 @@ export type {
   CommandError,
   CoreEventPayload,
   CoreInfo,
+  EmailAddress,
+  HeaderView,
+  MessageDetail,
   FolderNode,
   GroupHeaderRow,
   Grouping,
@@ -19,6 +22,7 @@ export type {
   ViewWindow,
 } from "./bindings";
 export { CoreRequestError, toCoreError, type CoreError } from "./core-error";
+export { parseAddress, parseAddressList } from "./email-address";
 export { createTransport } from "./create-transport";
 export { CoreEventBridge } from "./events/core-event-bridge";
 export {

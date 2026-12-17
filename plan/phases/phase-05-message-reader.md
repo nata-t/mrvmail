@@ -255,7 +255,7 @@ frame that sizes itself to its content.
   - hidden unless `reading.show_all_headers`: in-reply-to, message-id, user-agent, organization.
 
   Sender is dropped when its mailbox is in From. Reply-To is dropped when it equals From or To. Addresses become `EmailAddress { name, address }`. **Check:** unit tests.
-- [ ] **5.4.2 Build `features/reader/message-header/`.** It shows `sender-avatar`,
+- [x] **5.4.2 Build `features/reader/message-header/`.** It shows `sender-avatar`,
   the name and address, the date (absolute in a tooltip), and recipients
   summarized as "to me, Ana +3". Promote `relative-time.logic.ts` from
   `message-list/row/` to `src/shared/format/` in the same commit (promotion

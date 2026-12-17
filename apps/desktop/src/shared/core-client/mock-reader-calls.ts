@@ -1,6 +1,7 @@
-import type { EmailAddress, MessageDetail, MessageRow } from "./bindings";
+import type { MessageDetail, MessageRow } from "./bindings";
 import { CoreRequestError } from "./core-error";
 import type { DemoMailSource } from "./demo/demo-mail-source";
+import { parseAddressList as addresses } from "./email-address";
 import type { Transport } from "./transport";
 
 /** The page Vite serves from `public/` in place of `mrv://` bodies. */
@@ -8,25 +9,13 @@ export const DEMO_BODY_PAGE = "/demo-message.html";
 
 type ReaderCalls = Pick<Transport, "getMessage" | "messageBodyUrl">;
 
-/** `"Ana Lee <ana@x>"` as an address; a bare address has no name. */
-function address(text: string): EmailAddress {
-  const match = /^(.*)<([^>]+)>\s*$/.exec(text);
-  if (!match) return { name: null, address: text.trim() };
-  const name = (match[1] ?? "").trim().replace(/^"|"$/g, "");
-  return { name: name || null, address: (match[2] ?? "").trim() };
-}
-
-function addresses(list: string | null): EmailAddress[] {
-  return list ? list.split(",").filter(Boolean).map(address) : [];
-}
-
 /** A demo message's detail: its header from the row, an HTML body. */
 export function demoDetail(row: MessageRow): MessageDetail {
   return {
     id: row.id,
     header: {
       subject: row.subject,
-      from: addresses(row.sender),
+      from: addresses(row.sender).map((a) => ({ ...a, name: a.name ?? row.sender_name })),
       to: addresses(row.recipients),
       cc: [],
       bcc: [],
