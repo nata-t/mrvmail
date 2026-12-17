@@ -260,7 +260,7 @@ frame that sizes itself to its content.
   summarized as "to me, Ana +3". Promote `relative-time.logic.ts` from
   `message-list/row/` to `src/shared/format/` in the same commit (promotion
   rule). **Check:** component tests. **Design refs:** `message-header`, `tooltip`.
-- [ ] **5.4.3 Add the details popover.** It lists every field, and has a
+- [x] **5.4.3 Add the details popover.** It lists every field, and has a
   "Show all headers" switch bound to `reading.show_all_headers` and a "Copy
   address" action. **Check:** component test. **Design refs:** `message-header`.
 - [ ] **5.4.4 Commit.** `feat(reader): header pane`.

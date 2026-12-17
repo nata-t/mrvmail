@@ -5,6 +5,7 @@ import type { MessageRow } from "@/shared/core-client";
 import { EmptyState } from "@/shared/design-system";
 
 import { MessageBody } from "./message-body/message-body";
+import { DetailsPopover } from "./message-header/details-popover";
 import { headerFromRow } from "./message-header/header-from-row.logic";
 import { MessageHeader } from "./message-header/message-header";
 import { useMessageDetail } from "./use-message-detail";
@@ -41,7 +42,11 @@ function OpenMessage({ message, now }: { message: MessageRow; now?: number | und
       aria-label={message.subject ?? "Message"}
       className="flex h-full flex-col overflow-y-auto"
     >
-      <MessageHeader header={header} now={now ?? mountedAt} />
+      <MessageHeader
+        header={header}
+        now={now ?? mountedAt}
+        details={<DetailsPopover header={header} />}
+      />
       <MessageBody id={message.id} />
     </article>
   );
