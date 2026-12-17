@@ -155,16 +155,37 @@ export type GroupHeaderRow = {
  */
 export type Grouping = "Unthreaded" | "Threaded" | "GroupedBySort";
 
-/**  The header fields the reader shows (Phase 5.4 completes the field set). */
+/**
+ *  The header fields the reader shows: Thunderbird's `gExpandedHeaderList`
+ *  (`TB/mail/base/content/msgHdrView.js`). The last group is filled only
+ *  with `reading.show_all_headers`.
+ */
 export type HeaderView = {
 	subject: string | null,
 	from: EmailAddress[],
+	/**  Dropped when it equals From or To. */
+	reply_to: EmailAddress[],
 	to: EmailAddress[],
 	cc: EmailAddress[],
 	bcc: EmailAddress[],
-	reply_to: EmailAddress[],
+	newsgroups: string[],
+	followup_to: string[],
+	/**  Message-IDs, oldest first. */
+	references: string[],
+	content_base: string | null,
+	/**  Tag labels, from the message's tags. */
+	tags: string[],
+	list_id: string | null,
 	/**  Unix milliseconds, as in `MessageRow`. */
 	date: number,
+	/**  Whether the fields below were filled (`reading.show_all_headers`). */
+	all_headers: boolean,
+	/**  Dropped when its mailbox is one of From's. */
+	sender: EmailAddress[],
+	in_reply_to: string[],
+	message_id: string | null,
+	user_agent: string | null,
+	organization: string | null,
 };
 
 /**

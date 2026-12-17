@@ -249,7 +249,7 @@ frame that sizes itself to its content.
 
 **Outcome:** The header pane shows Thunderbird's field set in the Notion layout.
 
-- [ ] **5.4.1 Build the header view in the core.** `crates/mrv-mailbox/src/reader/header_view.rs`:
+- [x] **5.4.1 Build the header view in the core.** `crates/mrv-mailbox/src/reader/header_view.rs`:
   `HeaderView` holds the fields of `gExpandedHeaderList`:
   - subject, from, reply-to, to, cc, bcc, newsgroups, references, followup-to, content-base, tags and list-id;
   - hidden unless `reading.show_all_headers`: in-reply-to, message-id, user-agent, organization.

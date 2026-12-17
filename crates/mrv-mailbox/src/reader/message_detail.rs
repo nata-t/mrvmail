@@ -11,6 +11,7 @@ use crate::{MailboxError, MailboxService};
 struct Row {
     date: i64,
     blob_hash: Option<String>,
+    tags: Vec<String>,
     attachments: Vec<StoredAttachment>,
     prefs: ReaderPrefs,
 }
@@ -38,11 +39,13 @@ impl MailboxService {
         };
         let message = MessageParser::new().parse(&raw);
         let tree = message.as_ref().map(build_part_tree);
+        let mut header = message.as_ref().map_or_default(|m| {
+            header_view(m, row.date.saturating_mul(1000), row.prefs.show_all_headers)
+        });
+        header.tags = row.tags;
         Ok(MessageDetail {
             id,
-            header: message
-                .as_ref()
-                .map_or_default(|m| header_view(m, row.date.saturating_mul(1000))),
+            header,
             body: body_info(tree.as_ref(), row.prefs.prefer_plaintext),
             attachments: row.attachments.into_iter().map(attachment_view).collect(),
             part_outline: tree.as_ref().map_or_default(outline),
@@ -67,12 +70,27 @@ fn read_row(
     };
     let attachments = attachments_of(conn, id)?;
     let prefs = ReaderPrefs::load(conn)?;
+    let tags = tag_labels(conn, id)?;
     Ok(Some(Row {
         date,
         blob_hash,
+        tags,
         attachments,
         prefs,
     }))
+}
+
+/// The labels of a message's tags, in the tags' order.
+fn tag_labels(
+    conn: &rusqlite::Connection,
+    id: MessageId,
+) -> Result<Vec<String>, mrv_store::StoreError> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT t.label FROM message_tags mt JOIN tags t ON t.id = mt.tag_id
+         WHERE mt.message_id = ?1 ORDER BY t.sort_order, t.label",
+    )?;
+    let rows = stmt.query_map([id.0], |r| r.get(0))?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }
 
 fn body_info(tree: Option<&PartNode>, prefer_plaintext: bool) -> BodyInfo {

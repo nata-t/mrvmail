@@ -9,17 +9,36 @@ pub struct EmailAddress {
     pub address: String,
 }
 
-/// The header fields the reader shows (Phase 5.4 completes the field set).
+/// The header fields the reader shows: Thunderbird's `gExpandedHeaderList`
+/// (`TB/mail/base/content/msgHdrView.js`). The last group is filled only
+/// with `reading.show_all_headers`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, specta::Type)]
 pub struct HeaderView {
     pub subject: Option<String>,
     pub from: Vec<EmailAddress>,
+    /// Dropped when it equals From or To.
+    pub reply_to: Vec<EmailAddress>,
     pub to: Vec<EmailAddress>,
     pub cc: Vec<EmailAddress>,
     pub bcc: Vec<EmailAddress>,
-    pub reply_to: Vec<EmailAddress>,
+    pub newsgroups: Vec<String>,
+    pub followup_to: Vec<String>,
+    /// Message-IDs, oldest first.
+    pub references: Vec<String>,
+    pub content_base: Option<String>,
+    /// Tag labels, from the message's tags.
+    pub tags: Vec<String>,
+    pub list_id: Option<String>,
     /// Unix milliseconds, as in `MessageRow`.
     pub date: i64,
+    /// Whether the fields below were filled (`reading.show_all_headers`).
+    pub all_headers: bool,
+    /// Dropped when its mailbox is one of From's.
+    pub sender: Vec<EmailAddress>,
+    pub in_reply_to: Vec<String>,
+    pub message_id: Option<String>,
+    pub user_agent: Option<String>,
+    pub organization: Option<String>,
 }
 
 /// What kind of body the reader shows.
