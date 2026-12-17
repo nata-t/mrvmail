@@ -858,6 +858,8 @@ Measurements (at 1x):
 Tokens used: filled in 2.2.
 
 Accepted differences:
+- Header pane (5.4.2, `features/reader/message-header/`): the Notion Mail reader layout (subject over label pills, divider, sender name over a muted "To …", date right). The 24px sender avatar left of the name is taken from Page 2's comment header (U6), not the reader capture, which shows none. The recipients line summarizes To and Cc as "To me, Ana +3".
+- Details popover (5.4.3): Page 2's property rows (label column muted, value column primary, 14 medium) in the popover surface; "Copy" is a ghost text button because the icon set has no copy glyph (`missing-reference`); "Show all headers" is a settings-row switch.
 - Sender avatars (2.5.1, `mail/sender-avatar/`): no capture shows one (Notion Mail rows have none). Built from the account avatar circle and the tag palette (`tags.css`): initials in `--tag-<hue>-text` on `--tag-<hue>`, the hue hashed from the address (FNV-1a), sizes 16 / 20 / 24.
 
 Missing states: dark theme (`missing-reference`)

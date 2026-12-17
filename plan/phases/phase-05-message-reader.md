@@ -263,7 +263,7 @@ frame that sizes itself to its content.
 - [x] **5.4.3 Add the details popover.** It lists every field, and has a
   "Show all headers" switch bound to `reading.show_all_headers` and a "Copy
   address" action. **Check:** component test. **Design refs:** `message-header`.
-- [ ] **5.4.4 Commit.** `feat(reader): header pane`.
+- [x] **5.4.4 Commit.** `feat(reader): header pane`. Closed by the step commits 5.4.1–5.4.3 and the visual baselines.
 
 ### 5.5 Remote content policy
 
