@@ -236,14 +236,14 @@ frame that sizes itself to its content.
   `tauri-plugin-opener`. Everything else is refused. Phishing checks come in
   27.4. **Check:** e2e-desktop test clicks a link and asserts no in-app
   navigation.
-- [ ] **5.3.8 Prove the isolation.** `apps/desktop/e2e-desktop/reader-security.spec.ts`:
+- [x] **5.3.8 Prove the isolation.** `apps/desktop/e2e-desktop/reader-security.spec.ts`:
   - an `onerror` payload doesn't run;
   - the frame has no `__TAURI_INTERNALS__`;
   - `javascript:` links are inert;
   - the parent DOM can't be reached from the frame.
 
   **Check:** `just e2e-desktop`.
-- [ ] **5.3.9 Commit.** `feat(reader): mrv protocol and sandboxed message frame`.
+- [x] **5.3.9 Commit.** `feat(reader): mrv protocol and sandboxed message frame`. Closed by the step commits 5.3.1–5.3.8.
 
 ### 5.4 Header pane
 
