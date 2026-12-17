@@ -44,7 +44,7 @@ export function Reader({ message, now, show }: ReaderProps) {
   const content =
     wantsThread && message.thread_id !== null ? (
       <ThreadView
-        key={message.id}
+        key={message.thread_id}
         threadId={message.thread_id}
         focusId={message.id}
         now={now ?? mountedAt}

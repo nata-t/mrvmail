@@ -377,7 +377,7 @@ side-panel slot, and B6 is measured.
   registers "Details": folder, size, Message-ID and the part outline. The
   summary (36) and chat (39) panels plug in here (09-ai-readiness). **Check:**
   component test registers a fake panel. **Design refs:** `reader-split`.
-- [ ] **5.8.4 Measure B6.** `e2e-desktop/perf/open-message.perf.ts` selects 50
+- [x] **5.8.4 Measure B6.** `e2e-desktop/perf/open-message.perf.ts` selects 50
   cached messages (HTML and plain) and measures selection to
   `mrv:message-rendered`. Record the median and p95 in `bench/baseline.json`.
   If the median is over 80 ms, add an LRU of 32 sanitized bodies keyed by

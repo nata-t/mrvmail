@@ -1,5 +1,5 @@
 // design-ref: loading-state, error-state, thread-view | loading: the document-body line skeleton the reader already used (Skeleton primitive, U5 fig:Ml8zBe:1:132 body column); error: ErrorState with the U2 sync-error drawing (illustration-uses.ts); no loading-state or error-state capture (missing-reference)
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useTransport } from "@/shared/core-client";
 import { ErrorState, Skeleton, useTheme } from "@/shared/design-system";
@@ -7,16 +7,25 @@ import { ErrorState, Skeleton, useTheme } from "@/shared/design-system";
 import { MessageFrame } from "../message-frame/message-frame";
 import type { FrameStatus } from "../message-frame/use-frame-height";
 import { useBodyVersion } from "./use-body-version";
+import { useBodyStarted } from "./use-near-viewport";
 
 export interface MessageBodyProps {
   id: number;
   /** Called when the frame has reported its height, so the page's layout is final. */
-  onReady?: () => void;
+  onReady?: (() => void) | undefined;
+  /** Wait: another body loads first (the picked message in a conversation). */
+  hold?: boolean | undefined;
+  /** Load only once the body comes near the visible part of the reader. */
+  lazy?: boolean | undefined;
 }
 
 // ANCHOR: message_body
-/** The body of one message: skeleton lines until the frame reports its height, an error if it never does. */
-export function MessageBody({ id, onReady }: MessageBodyProps) {
+/**
+ * The body of one message: skeleton lines until the frame reports its height,
+ * an error if it never does. In a conversation, a body can wait (`hold`) or
+ * load only near the screen (`lazy`), so the picked message loads alone.
+ */
+export function MessageBody({ id, onReady, hold = false, lazy = false }: MessageBodyProps) {
   const transport = useTransport();
   const { resolvedTheme } = useTheme();
   const version = useBodyVersion(id);
@@ -30,6 +39,14 @@ export function MessageBody({ id, onReady }: MessageBodyProps) {
     status: "loading",
   });
   const status = state.src === src ? state.status : "loading";
+  const placeholder = useRef<HTMLDivElement>(null);
+  if (!useBodyStarted(placeholder, hold, lazy)) {
+    return (
+      <div ref={placeholder} className="px-14 pb-10">
+        <BodySkeleton />
+      </div>
+    );
+  }
   return (
     <div className="px-14 pb-10">
       {status === "loading" && <BodySkeleton />}

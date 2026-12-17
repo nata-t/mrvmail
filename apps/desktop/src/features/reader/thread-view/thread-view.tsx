@@ -1,5 +1,5 @@
 // design-ref: thread-view, message-card | reader-split__default__light__01 and reader-split__selected__light__01 (the subject once as the page heading over a divider, then each message); thread-view__document__light__01 (Notion page rhythm); fold as a muted text row like Page 1's "Load more"
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { ThreadDetail } from "@/shared/core-client";
 import { Icon, Separator } from "@/shared/design-system";
@@ -35,14 +35,32 @@ function ThreadCards({
   now: number;
 }) {
   const [expanded, setExpanded] = useState(() => initialExpanded(thread.messages, focusId));
+  const [initialFocus] = useState(focusId);
+  // Picking another message of the same conversation opens its card in place.
+  const [shownFocus, setShownFocus] = useState(focusId);
+  if (focusId !== shownFocus) {
+    setShownFocus(focusId);
+    setExpanded((open) => new Set(open).add(focusId));
+  }
   const [unfolded, setUnfolded] = useState<ReadonlySet<number>>(new Set());
-  const toggle = (id: number) => {
+  // On opening, the picked message's body loads alone (B6); the others wait
+  // for it, then load as they come near the screen.
+  const [firstRendered, setFirstRendered] = useState(
+    () => !thread.messages.some((m) => m.id === focusId),
+  );
+  const bodyReady = useCallback(
+    (id: number) => {
+      if (id === initialFocus) setFirstRendered(true);
+    },
+    [initialFocus],
+  );
+  const toggle = useCallback((id: number) => {
     setExpanded((open) => {
       const next = new Set(open);
       if (!next.delete(id)) next.add(id);
       return next;
     });
-  };
+  }, []);
   return (
     <article
       aria-label={thread.subject ?? "Conversation"}
@@ -73,9 +91,10 @@ function ThreadCards({
                 expanded={item.expanded}
                 now={now}
                 focused={item.message.id === focusId}
-                onToggle={() => {
-                  toggle(item.message.id);
-                }}
+                holdBody={item.message.id !== initialFocus && !firstRendered}
+                lazyBody={item.message.id !== focusId}
+                onBodyReady={bodyReady}
+                onToggle={toggle}
               />
             )}
           </li>

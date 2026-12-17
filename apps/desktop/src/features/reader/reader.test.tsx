@@ -112,12 +112,17 @@ describe("Reader conversation view", () => {
     const transport = createMockTransport();
     await transport.settingsSet("app", CONVERSATION_VIEW, false);
     renderWithCore(<Reader message={threaded()} now={noon} />, transport);
-    expect(await screen.findByTitle("Message body")).toBeInTheDocument();
-    // Give the thread every chance to load: it must not appear.
+    // Until the setting loads, the default (the conversation) shows; then the one message.
+    const single = () => {
+      expect(screen.getAllByRole("region", { name: /^Message from/ })).toHaveLength(1);
+      expect(screen.queryByRole("button", { name: "Collapse message" })).not.toBeInTheDocument();
+      expect(screen.getByTitle("Message body")).toBeInTheDocument();
+    };
+    await waitFor(single);
+    // Give the thread every chance to come back: it must not.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByRole("list", { name: "Messages" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("region", { name: /^Message from/ })).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: "Collapse message" })).not.toBeInTheDocument();
+    single();
   });
 
   it("shows only the message when asked to, as a message tab does", async () => {
