@@ -6,16 +6,17 @@ import { createMockTransport, demoMessages, type MessageRow } from "@/shared/cor
 import { renderWithCore } from "@/test/render-with-core";
 
 import { HEIGHT_TIMEOUT_MS } from "./message-frame/use-frame-height";
-import { Reader } from "./reader";
+import { CONVERSATION_VIEW, Reader } from "./reader";
 
 function render(ui: ReactElement) {
   return renderWithCore(ui);
 }
 
 const noon = Date.UTC(2026, 11, 1, 12, 0);
+/** In no thread, so the reader shows it alone. */
 const message: MessageRow = {
   id: 7,
-  thread_id: 3,
+  thread_id: null,
   date: noon,
   sender: "mira@larkspur.example",
   sender_name: "Mira Okafor",
@@ -76,8 +77,8 @@ describe("Reader remote content", () => {
   it("shows the banner, and Show once hides it and reloads the body", async () => {
     const newsletter: MessageRow = { ...message, id: 2, subject: "The newsletter" };
     const transport = createMockTransport();
-    const row =
-      demoMessages().find((m) => /newsletter/i.test(m.row.subject ?? ""))?.row ?? newsletter;
+    const found = demoMessages().find((m) => /newsletter/i.test(m.row.subject ?? ""))?.row;
+    const row = found ? { ...found, thread_id: null } : newsletter;
     renderWithCore(<Reader message={row} now={noon} />, transport);
     const banner = await screen.findByRole("status", { name: "Remote content blocked" });
     const before = screen.getByTitle("Message body").getAttribute("src");
@@ -89,5 +90,33 @@ describe("Reader remote content", () => {
     });
     expect(screen.getByTitle("Message body").getAttribute("src")).not.toBe(before);
     expect(screen.getByTitle("Message body").getAttribute("src")).toContain("v=1");
+  });
+});
+
+describe("Reader conversation view", () => {
+  /** A demo message from a thread of three or more. */
+  function threaded(): MessageRow {
+    const rows = demoMessages().map((m) => m.row);
+    const found = rows.find((row) => rows.filter((r) => r.thread_id === row.thread_id).length >= 3);
+    if (!found) throw new Error("the demo mailbox has no thread of three");
+    return found;
+  }
+
+  it("shows the selected message's conversation by default", async () => {
+    render(<Reader message={threaded()} now={noon} />);
+    expect(await screen.findByRole("list", { name: "Messages" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("shows the one message when the setting is off", async () => {
+    const transport = createMockTransport();
+    await transport.settingsSet("app", CONVERSATION_VIEW, false);
+    renderWithCore(<Reader message={threaded()} now={noon} />, transport);
+    expect(await screen.findByTitle("Message body")).toBeInTheDocument();
+    // Give the thread every chance to load: it must not appear.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("list", { name: "Messages" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("region", { name: /^Message from/ })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Collapse message" })).not.toBeInTheDocument();
   });
 });

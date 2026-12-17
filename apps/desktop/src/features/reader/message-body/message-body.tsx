@@ -10,11 +10,13 @@ import { useBodyVersion } from "./use-body-version";
 
 export interface MessageBodyProps {
   id: number;
+  /** Called when the frame has reported its height, so the page's layout is final. */
+  onReady?: () => void;
 }
 
 // ANCHOR: message_body
 /** The body of one message: skeleton lines until the frame reports its height, an error if it never does. */
-export function MessageBody({ id }: MessageBodyProps) {
+export function MessageBody({ id, onReady }: MessageBodyProps) {
   const transport = useTransport();
   const { resolvedTheme } = useTheme();
   const version = useBodyVersion(id);
@@ -42,6 +44,7 @@ export function MessageBody({ id }: MessageBodyProps) {
           src={src}
           title="Message body"
           onStatus={(next) => {
+            if (next === "ready") onReady?.();
             // Unchanged status keeps the same state, so no render loop.
             setState((prev) =>
               prev.src === src && prev.status === next ? prev : { src, status: next },

@@ -819,6 +819,8 @@ Tokens used: filled in 2.2.
 
 Phase 5 body frame (5.3.6): the body renders in a sandboxed `mrv://` frame with `reader_style.rs` (token colors, 16 / 1.5, Page 1's 3 px quote bar, muted signature). `missing-reference`: the frame can't load the app's bundled Inter, so bodies fall back to the system sans until fonts are served through `mrv://`.
 
+- Conversation view (5.7.2–5.7.4, `features/reader/thread-view/`): the root's subject once as the `--text-xl` heading over a divider, then the cards oldest first. Unread, newest and picked cards start open; more than three closed read cards in a row fold into a muted "N older messages" row with a `chevron-down`, like Page 1's "Load more" row. The picked card scrolls to the top once its body has its height.
+
 Accepted differences: none yet.
 
 Missing states: dark theme (`missing-reference`)
@@ -838,7 +840,9 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+- Built in 5.7.3 (`features/reader/message-card/`): closed, one 14px row at `--space-14` sides: `sm` avatar, sender in a 160px column (semibold when unread, medium when read), snippet muted and truncated, date muted right; hover `--surface-hover`. Open: the message header without the subject (the thread shows it once), the remote-content banner, the body frame and the attachment list; a `chevron-up` "Collapse message" icon button sits next to the details button. Cards are divided by `--divider` rules, as Notion Mail separates the reply card in `reader-split__default__light__01`.
+
+Accepted differences: Notion Mail draws a reply being written as a bordered card; read messages here are plain divided sections, since a bordered card per message would box the body frame twice.
 
 Missing states: dark theme (`missing-reference`)
 

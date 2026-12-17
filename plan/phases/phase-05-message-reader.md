@@ -350,11 +350,11 @@ Thunderbird's naming and temp-file rules.
   snippet, date. Expanded: header pane, remote banner, frame, attachments. The
   frame mounts only when the card is expanded. Enter toggles the focused card.
   **Check:** component tests. **Design refs:** `message-card`.
-- [ ] **5.7.4 Pick single message or conversation.** With
+- [x] **5.7.4 Pick single message or conversation.** With
   `reading.conversation_view` on (default), the reader shows the selected
   message's thread, focused on that message. With it off, it shows one card.
   **Check:** component test for both.
-- [ ] **5.7.5 Commit.** `feat(reader): conversation view`.
+- [x] **5.7.5 Commit.** `feat(reader): conversation view`.
 
 ### 5.8 Reader in its own tab and window
 

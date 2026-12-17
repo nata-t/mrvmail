@@ -65,7 +65,7 @@ function ClosedCard({ message, now, onToggle }: MessageCardProps) {
 
 function OpenCard({ message, now, onToggle, showSubject = false, focused }: MessageCardProps) {
   const detail = useMessageDetail(message.id);
-  const ref = useScrollIntoView(focused === true);
+  const { ref, scroll } = useScrollIntoView(focused === true);
   // The row's own fields show at once; the full header replaces them.
   const header = detail.data?.header ?? headerFromRow(message);
   const name = message.sender_name ?? message.sender ?? "(no sender)";
@@ -79,27 +79,27 @@ function OpenCard({ message, now, onToggle, showSubject = false, focused }: Mess
           <>
             <DetailsPopover header={header} />
             {onToggle && (
-              <IconButton
-                icon="chevron-up"
-                label="Collapse message"
-                size="xs"
-                aria-expanded
-                onClick={onToggle}
-              />
+              <IconButton icon="chevron-up" label="Collapse message" size="xs" onClick={onToggle} />
             )}
           </>
         }
       />
-      <OpenCardContent id={message.id} detail={detail.data} />
+      <OpenCardContent id={message.id} detail={detail.data} onReady={scroll} />
     </section>
   );
+}
+
+interface OpenCardContentProps {
+  id: number;
+  detail: MessageDetail | undefined;
+  onReady: () => void;
 }
 
 /**
  * The banner, the body in its frame, and the attachments. The frame keeps
  * its place while the detail loads, so it never reloads.
  */
-function OpenCardContent({ id, detail }: { id: number; detail: MessageDetail | undefined }) {
+function OpenCardContent({ id, detail, onReady }: OpenCardContentProps) {
   const transport = useTransport();
   return (
     <>
@@ -111,7 +111,7 @@ function OpenCardContent({ id, detail }: { id: number; detail: MessageDetail | u
           }}
         />
       )}
-      <MessageBody id={id} />
+      <MessageBody id={id} onReady={onReady} />
       {detail && (
         <AttachmentList
           messageId={id}
@@ -123,16 +123,26 @@ function OpenCardContent({ id, detail }: { id: number; detail: MessageDetail | u
   );
 }
 
-/** Scrolls the element into view once, when it first mounts `focused`. */
+/**
+ * Scrolls a focused card to the top: on mount, and again once its body has
+ * its height (before that, the bodies above are short skeletons and there
+ * may be nothing to scroll yet).
+ */
 function useScrollIntoView(focused: boolean) {
   const ref = useRef<HTMLElement>(null);
-  const done = useRef(false);
-  useEffect(() => {
-    if (!focused || done.current) return;
-    done.current = true;
+  const settled = useRef(false);
+  const scrollNow = () => {
     // jsdom has no scrollIntoView.
     const element = ref.current as Partial<HTMLElement> | null;
     element?.scrollIntoView?.({ block: "start" });
+  };
+  useEffect(() => {
+    if (focused) scrollNow();
   }, [focused]);
-  return ref;
+  const scroll = () => {
+    if (!focused || settled.current) return;
+    settled.current = true;
+    scrollNow();
+  };
+  return { ref, scroll };
 }

@@ -47,7 +47,6 @@ describe("MessageCard", () => {
     expect(screen.getByTitle("Message body")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     const collapse = screen.getByRole("button", { name: "Collapse message" });
-    expect(collapse).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(collapse);
     expect(onToggle).toHaveBeenCalledOnce();
   });
