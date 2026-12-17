@@ -2,6 +2,13 @@
 //! `nsMsgContentPolicy`). Phase 5.5 decides per message; until then every
 //! message is blocked.
 
+mod normalize;
+
+pub use normalize::{
+    InvalidDomain, is_public_suffix, normalize_sender_address, normalize_sender_domain,
+    sender_patterns,
+};
+
 /// What the frame's CSP lets a message load from the network.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RemoteDecision {

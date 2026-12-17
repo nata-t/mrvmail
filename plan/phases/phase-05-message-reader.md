@@ -275,7 +275,7 @@ once, or always for a sender or domain.
   `permission(pattern)`, `remove_permission`, `list_permissions`. Write
   `plan/decisions/0019-remote-content-permissions.md` (a table versus a JSON list
   in `settings`). **Check:** repository tests.
-- [ ] **5.5.2 Normalize senders.** `crates/mrv-mailbox/src/remote_content/normalize.rs`
+- [x] **5.5.2 Normalize senders.** `crates/mrv-mailbox/src/remote_content/normalize.rs`
   ports `normalizeSenderAddress` and `normalizeSenderDomain`:
   - the domain becomes lowercase ACE (`idna`);
   - labels must match the regex, and the whole domain is at most 253 bytes;

@@ -24,7 +24,10 @@ pub use live_view::{
     RowKey, ViewAwareEvents, ViewChanges, ViewFilter, date_group, key_query,
 };
 pub use reader::{PartBytes, ReaderPrefs, addresses, header_view};
-pub use remote_content::RemoteDecision;
+pub use remote_content::{
+    InvalidDomain, RemoteDecision, is_public_suffix, normalize_sender_address,
+    normalize_sender_domain, sender_patterns,
+};
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
 pub use threading::ThreadingPrefs;
 pub use threading::{
