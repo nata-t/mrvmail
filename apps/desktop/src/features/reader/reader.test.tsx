@@ -119,4 +119,11 @@ describe("Reader conversation view", () => {
     expect(screen.getAllByRole("region", { name: /^Message from/ })).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Collapse message" })).not.toBeInTheDocument();
   });
+
+  it("shows only the message when asked to, as a message tab does", async () => {
+    render(<Reader message={threaded()} now={noon} single />);
+    expect(await screen.findByTitle("Message body")).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("list", { name: "Messages" })).not.toBeInTheDocument();
+  });
 });

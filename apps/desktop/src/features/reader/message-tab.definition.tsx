@@ -33,7 +33,7 @@ export const messageTabType: TabTypeDefinition<MessageTabState> = {
   canClose: () => true,
   title: (state) => state.message.subject ?? "(no subject)",
   icon: "mail",
-  render: ({ state }) => <Reader message={state.message} />,
+  render: ({ state }) => <Reader message={state.message} single />,
   persist: (state) => state,
   restore: restoreWith(z.object({ message: messageRow })),
 };
