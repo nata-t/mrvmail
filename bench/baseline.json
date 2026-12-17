@@ -320,5 +320,23 @@
       "worstMs": 17
     },
     "met": true
+  },
+  "B6": {
+    "budget": "open a message (cached body) to rendered, median <= 80 ms",
+    "source": "/home/natnael-tadele/Desktop/kilet/my-projects/mrvmail/.devdata/bench/data, ArrowDown through the Inbox to mrv:message-rendered, release app, WebKitGTK, conversation view on (the default)",
+    "measured": "2026-12-17",
+    "commit": "82dff7f",
+    "power": {
+      "on_ac": true,
+      "profile": "balanced"
+    },
+    "messages": 50,
+    "html": 15,
+    "plain": 35,
+    "median_ms": 28,
+    "p95_ms": 165,
+    "min_ms": 21,
+    "max_ms": 193,
+    "met": true
   }
 }
