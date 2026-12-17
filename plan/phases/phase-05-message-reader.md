@@ -341,7 +341,7 @@ Thunderbird's naming and temp-file rules.
   `thread_detail(thread_id) -> ThreadDetail { subject, messages }`. It uses
   `ViewSpec::Thread` from 4.6 (`ConversationFilter`), across all folders, oldest
   first. Command `get_thread`. **Check:** integration test on the threads fixture.
-- [ ] **5.7.2 Build `features/reader/thread-view/`.** It shows the subject header
+- [x] **5.7.2 Build `features/reader/thread-view/`.** It shows the subject header
   and the cards. `thread-view.logic.ts`: `initialExpanded(messages, focusId)`
   expands unread messages, the last one and the focused one. More than three
   collapsed read cards in a row fold into "N older messages". **Check:** logic
