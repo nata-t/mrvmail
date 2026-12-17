@@ -9,9 +9,11 @@ import {
   AlertDialogFooter,
   AlertDialogTitle,
   Button,
+  cn,
   Icon,
 } from "@/shared/design-system";
 
+import { useReaderInset } from "../reader-inset";
 import { AttachmentChip } from "./attachment-chip";
 import { listedAttachments, listSummary } from "./attachment-list.logic";
 import { useAttachmentActions, type PendingOpen } from "./use-attachment-actions";
@@ -27,9 +29,13 @@ export interface AttachmentListProps {
 export function AttachmentList({ messageId, attachments, thumbnailUrl }: AttachmentListProps) {
   const actions = useAttachmentActions(messageId);
   const listed = listedAttachments(attachments);
+  const inset = useReaderInset();
   if (listed.length === 0) return null;
   return (
-    <section aria-label="Attachments" className="mx-14 mt-6 mb-10 border-t border-divider pt-4">
+    <section
+      aria-label="Attachments"
+      className={cn("border-t border-divider pt-4", inset.mx, inset.attachmentsY)}
+    >
       <div className="mb-3 flex items-center gap-2 text-sm text-text-muted">
         <Icon name="attachment" size="sm" />
         <span className="flex-1">{listSummary(listed)}</span>

@@ -51,6 +51,12 @@ picture: `["E1", "[2,3,4,5]", "E6"]` is "open, a fold of four, open".
 {{#include ../../../../apps/desktop/src/features/reader/message-card/message-card.tsx:message_card}}
 ```
 
+Each message is its own bordered card, 12 px from the next, so it is always
+clear where one message ends; the picked one carries a stronger border and a
+soft shadow. The parts inside (header, banner, body, attachments) read their
+side padding from `reader-inset.ts`, so the same components fill the whole
+page for a single message and sit 24 px in on a card.
+
 A closed card is a `<button>`, so Enter opens it. An open card has a
 "Collapse message" button next to its details, so Enter on that closes it.
 Each open card mounts its own sandboxed frame; a closed card has none, so a

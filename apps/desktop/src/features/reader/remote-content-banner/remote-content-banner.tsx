@@ -1,7 +1,9 @@
 // design-ref: remote-content-banner, dropdown-menu | remote-content-banner__feature-cards__light__01 (Wikis feature card: warm --surface-sunken fill, no border, accent icon, semibold 14 title, muted 14 text); remote-content-banner__card-with-pill__light__01 (outlined pill for the count); U21 (duotone U1 icon for banners); dropdown-menu__open__dark__01 for the menu
 import type { RemoteScope, RemoteSummary } from "@/shared/core-client";
+import { useReaderInset } from "../reader-inset";
 import {
   Button,
+  cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -20,13 +22,17 @@ export interface RemoteContentBannerProps {
 // ANCHOR: remote_content_banner
 /** "Remote content blocked (12 items)", with Show once and a menu to always allow. */
 export function RemoteContentBanner({ remote, onAllow }: RemoteContentBannerProps) {
+  const inset = useReaderInset();
   if (!remote.blocked) return null;
   const items = remote.count === 1 ? "1 item" : `${String(remote.count)} items`;
   return (
     <div
       role="status"
       aria-label="Remote content blocked"
-      className="mx-14 mb-4 flex items-center gap-3 rounded-md bg-surface-sunken px-4 py-3 text-sm"
+      className={cn(
+        "mb-4 flex items-center gap-3 rounded-md bg-surface-sunken px-4 py-3 text-sm",
+        inset.mx,
+      )}
     >
       <Icon name="lock" style="duotone" size="md" className="shrink-0 text-danger" />
       <div className="min-w-0 flex-1">

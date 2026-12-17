@@ -2,10 +2,11 @@
 import { useRef, useState } from "react";
 
 import { useTransport } from "@/shared/core-client";
-import { ErrorState, Skeleton, useTheme } from "@/shared/design-system";
+import { cn, ErrorState, Skeleton, useTheme } from "@/shared/design-system";
 
 import { MessageFrame } from "../message-frame/message-frame";
 import type { FrameStatus } from "../message-frame/use-frame-height";
+import { useReaderInset } from "../reader-inset";
 import { useBodyVersion } from "./use-body-version";
 import { useBodyStarted } from "./use-near-viewport";
 
@@ -40,15 +41,16 @@ export function MessageBody({ id, onReady, hold = false, lazy = false }: Message
   });
   const status = state.src === src ? state.status : "loading";
   const placeholder = useRef<HTMLDivElement>(null);
+  const inset = useReaderInset();
   if (!useBodyStarted(placeholder, hold, lazy)) {
     return (
-      <div ref={placeholder} className="px-14 pb-10">
+      <div ref={placeholder} className={cn(inset.px, inset.bodyEnd)}>
         <BodySkeleton />
       </div>
     );
   }
   return (
-    <div className="px-14 pb-10">
+    <div className={cn(inset.px, inset.bodyEnd)}>
       {status === "loading" && <BodySkeleton />}
       {status === "failed" ? (
         <ErrorState
