@@ -13,8 +13,8 @@ export interface ReaderProps {
   message: MessageRow | null;
   /** "Now", for the date; the moment the reader mounted when left out. */
   now?: number | undefined;
-  /** Only this message, whatever `reading.conversation_view` says (a message tab). */
-  single?: boolean;
+  /** Overrides `reading.conversation_view`: a message tab shows one or the other. */
+  show?: "message" | "conversation" | undefined;
 }
 
 /** Show the selected message's whole conversation (Thunderbird's conversation view). */
@@ -24,10 +24,10 @@ const conversationSchema = z.boolean();
 // ANCHOR: reader
 /**
  * The selected message. With `reading.conversation_view` on (the default)
- * it shows the message's conversation, opened at that message; otherwise,
- * or when `single`, the one message.
+ * it shows the message's conversation, opened at that message; otherwise
+ * the one message. `show` overrides the setting.
  */
-export function Reader({ message, now, single = false }: ReaderProps) {
+export function Reader({ message, now, show }: ReaderProps) {
   const [conversation] = useSetting(CONVERSATION_VIEW, conversationSchema, true);
   const [mountedAt] = useState(Date.now);
   if (!message) {
@@ -39,7 +39,8 @@ export function Reader({ message, now, single = false }: ReaderProps) {
       />
     );
   }
-  if (conversation && !single && message.thread_id !== null) {
+  const wantsThread = show ? show === "conversation" : conversation;
+  if (wantsThread && message.thread_id !== null) {
     return (
       <ThreadView
         key={message.id}

@@ -53,10 +53,17 @@ const LIST_COMMANDS: readonly { id: string; title: string; action: (list: ListAc
         list.openSelected(false);
       },
     },
+    {
+      id: "message.openConversation",
+      title: "Open conversation in a new tab",
+      action: (list) => {
+        list.openSelected(false, true);
+      },
+    },
   ];
 
 // ANCHOR: list_commands
-/** F, B, N, P, `*`, `\` and Enter, acting on the list of the visible tab. */
+/** F, B, N, P, `*`, `\`, Enter and Ctrl+Shift+O, acting on the list of the visible tab. */
 export function registerListCommands(commands: CommandRegistry = commandRegistry): void {
   for (const { id, title, action } of LIST_COMMANDS) {
     commands.register({

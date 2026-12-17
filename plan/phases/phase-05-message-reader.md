@@ -361,7 +361,7 @@ Thunderbird's naming and temp-file rules.
 **Outcome:** The reader runs in a message tab or its own window, has a named
 side-panel slot, and B6 is measured.
 
-- [ ] **5.8.1 Finish the message tab.** The `message` tab renders the reader
+- [x] **5.8.1 Finish the message tab.** The `message` tab renders the reader
   with the tab title set to the subject. Ctrl+Shift+O (`key_openConversation`)
   opens the conversation in a tab. **Check:** `apps/desktop/e2e/reader.spec.ts`.
 - [ ] **5.8.2 Open the reader in a window.**

@@ -46,10 +46,9 @@ export function MailTab({ state, updateState, active }: TabRenderProps<MailTabSt
     },
     [updateState],
   );
-  const openMessage = useCallback<MessageOpener>((picked, { background }) => {
-    useTabsStore
-      .getState()
-      .open({ type: messageTabType.type, state: { message: picked } }, { background });
+  const openMessage = useCallback<MessageOpener>((picked, { background, conversation }) => {
+    const state = { message: picked, conversation: conversation ?? false };
+    useTabsStore.getState().open({ type: messageTabType.type, state }, { background });
   }, []);
   const sections: SidebarSectionData[] = roots.map((account) => ({
     id: `account:${String(account.account_id)}`,

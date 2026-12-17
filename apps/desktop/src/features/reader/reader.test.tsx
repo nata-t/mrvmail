@@ -121,7 +121,7 @@ describe("Reader conversation view", () => {
   });
 
   it("shows only the message when asked to, as a message tab does", async () => {
-    render(<Reader message={threaded()} now={noon} single />);
+    render(<Reader message={threaded()} now={noon} show="message" />);
     expect(await screen.findByTitle("Message body")).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByRole("list", { name: "Messages" })).not.toBeInTheDocument();

@@ -1,4 +1,4 @@
-// design-ref: thread-view | the message tab type: renders reader.tsx in a whole tab; U1 "mail" icon for its tab
+// design-ref: thread-view | the message tab type: renders reader.tsx (one message or its conversation) in a whole tab; U1 "mail" icon for its tab
 import { z } from "zod";
 
 import { restoreWith, type TabTypeDefinition } from "@/features/tabs";
@@ -7,12 +7,14 @@ import type { MessageRow } from "@/shared/core-client";
 import { Reader } from "./reader";
 
 /**
- * A message opened in its own tab. It keeps the row it was opened from, so
- * the tab can show and title itself before the core can load a message by
- * id (Phase 5).
+ * A message opened in its own tab (Enter), or its conversation
+ * (Ctrl+Shift+O, `cmd_openConversation`). It keeps the row it was opened
+ * from, so the tab can title itself before anything loads.
  */
 export interface MessageTabState {
   message: MessageRow;
+  /** Show the whole conversation, opened at this message. */
+  conversation: boolean;
 }
 
 const messageRow = z.object({
@@ -33,7 +35,10 @@ export const messageTabType: TabTypeDefinition<MessageTabState> = {
   canClose: () => true,
   title: (state) => state.message.subject ?? "(no subject)",
   icon: "mail",
-  render: ({ state }) => <Reader message={state.message} single />,
+  render: ({ state }) => (
+    <Reader message={state.message} show={state.conversation ? "conversation" : "message"} />
+  ),
   persist: (state) => state,
-  restore: restoreWith(z.object({ message: messageRow })),
+  // Tabs saved before 5.8.1 have no `conversation`: they showed one message.
+  restore: restoreWith(z.object({ message: messageRow, conversation: z.boolean().default(false) })),
 };

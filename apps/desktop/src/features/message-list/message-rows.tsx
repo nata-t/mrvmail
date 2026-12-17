@@ -37,8 +37,14 @@ export interface MessageRowsProps {
 
 const UNTHREADED = { sort: "Date", grouping: "Unthreaded" } as const;
 
-/** Opens a message in a tab, in the background or not. */
-export type MessageOpener = (message: MessageRowData, options: { background: boolean }) => void;
+/** How to open a message in a tab: behind the current one, and as its whole conversation. */
+export interface OpenOptions {
+  background: boolean;
+  conversation?: boolean;
+}
+
+/** Opens a message in a tab. */
+export type MessageOpener = (message: MessageRowData, options: OpenOptions) => void;
 
 /** `total`, `rowAt` and `loaded` for rows already in memory (tests, previews). */
 export function fromRows(rows: readonly ViewRow[]) {

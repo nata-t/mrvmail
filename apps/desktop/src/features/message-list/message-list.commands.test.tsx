@@ -86,7 +86,20 @@ describe("list commands", () => {
     const onOpen = vi.fn();
     const { run } = setup(true, onOpen);
     run("message.openInTab");
-    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), { background: false });
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), {
+      background: false,
+      conversation: false,
+    });
+  });
+
+  it("message.openConversation opens the selected message's conversation", () => {
+    const onOpen = vi.fn();
+    const { run } = setup(true, onOpen);
+    run("message.openConversation");
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), {
+      background: false,
+      conversation: true,
+    });
   });
 
   it("list.expandAllThreads and list.collapseAllThreads open and close every thread", () => {

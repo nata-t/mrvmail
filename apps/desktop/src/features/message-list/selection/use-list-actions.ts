@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import type { MessageRow, ViewRow } from "@/shared/core-client";
 
+import type { MessageOpener } from "../message-rows";
 import type { IndexedRow } from "../use-message-window";
 import { rowContent } from "../row/row-props.logic";
 import type { ListActions } from "./active-list";
@@ -21,7 +22,7 @@ export interface ListActionInputs {
   loaded: readonly IndexedRow[];
   selectedId: number | null;
   onSelect: (message: MessageRow) => void;
-  onOpen?: ((message: MessageRow, options: { background: boolean }) => void) | undefined;
+  onOpen?: MessageOpener | undefined;
   onSetAllThreads?: ((expanded: boolean) => void) | undefined;
 }
 
@@ -49,8 +50,8 @@ export function useListActions(
       previous: () => void show(selection.previous()),
       nextUnread: () => void show(selection.nextUnread()),
       previousUnread: () => void show(selection.previousUnread()),
-      openSelected: (background) => {
-        if (selected) onOpen?.(selected.message, { background });
+      openSelected: (background, conversation = false) => {
+        if (selected) onOpen?.(selected.message, { background, conversation });
       },
       setAllThreadsExpanded: (expanded) => {
         onSetAllThreads?.(expanded);
