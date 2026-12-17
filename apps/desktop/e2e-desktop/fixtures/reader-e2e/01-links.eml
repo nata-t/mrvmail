@@ -1,0 +1,10 @@
+From: Ana Lee <ana@example.invalid>
+To: me@example.invalid
+Subject: E2E links
+Date: Mon, 14 Dec 2026 09:00:00 +0000
+Message-ID: <e2e-links@example.invalid>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Read <a id="external" href="https://example.invalid/page">the page</a>.</p>
+<p><a id="mail" href="mailto:ana@example.invalid">Write back</a></p>

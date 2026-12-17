@@ -52,11 +52,30 @@ function startVite(): ChildProcess {
   return spawn("pnpm", ["exec", "vite", "preview", ...outDir, ...serve], { cwd: desktop });
 }
 
+/**
+ * What runs: `MRV_E2E_SPECS` names scripts (such as the learning-site
+ * screenshots); `MRV_PERF_SPEC=startup` runs one measurement; an imported
+ * corpus (`MRV_PERF_FOLDER`) runs every measurement, as in Phase 4; otherwise
+ * the functional specs run on the seeded fixtures.
+ */
+function specs(): string {
+  const { MRV_E2E_SPECS, MRV_PERF_SPEC, MRV_PERF_FOLDER } = process.env;
+  if (MRV_E2E_SPECS) return MRV_E2E_SPECS;
+  if (MRV_PERF_SPEC) return `./perf/${MRV_PERF_SPEC}.perf.ts`;
+  return MRV_PERF_FOLDER ? "./perf/*.perf.ts" : "./*.spec.ts";
+}
+
+/** Imports the fixture messages (`fixtures/reader-e2e/`) into a fresh data folder. */
+function seed(folder: string): void {
+  const fixtures = path.join(desktop, "e2e-desktop/fixtures/reader-e2e");
+  const args = ["run", "-q", "-p", "mrv-cli", "--", "--data-dir", folder, "import", fixtures];
+  const run = spawnSync("cargo", [...args, "--kind", "eml"], { cwd: root, stdio: "inherit" });
+  if (run.status !== 0) throw new Error("seeding the e2e data folder failed");
+}
+
 export const config: WebdriverIO.Config = {
   runner: "local",
-  // `MRV_PERF_SPEC=startup` runs one measurement; by default every one runs.
-  // `MRV_E2E_SPECS` runs other scripts, such as the learning-site screenshots.
-  specs: [process.env.MRV_E2E_SPECS ?? `./perf/${process.env.MRV_PERF_SPEC ?? "*"}.perf.ts`],
+  specs: [specs()],
   maxInstances: 1,
   hostname: "127.0.0.1",
   port: 4444,
@@ -82,6 +101,9 @@ export const config: WebdriverIO.Config = {
     } else {
       dataDir = mkdtempSync(path.join(os.tmpdir(), "mrv-e2e-desktop-"));
       process.env.MRV_DATA_DIR = dataDir;
+      // Links the app "opens" are written here instead of opening anything.
+      process.env.MRV_E2E_OPENED = path.join(dataDir, "opened.txt");
+      seed(dataDir);
     }
     if (!release) {
       vite = startVite();

