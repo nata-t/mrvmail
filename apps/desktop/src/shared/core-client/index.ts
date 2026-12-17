@@ -5,6 +5,9 @@ export type {
   EmailAddress,
   HeaderView,
   MessageDetail,
+  RemotePermissionView,
+  RemoteScope,
+  RemoteSummary,
   FolderNode,
   GroupHeaderRow,
   Grouping,
@@ -34,6 +37,7 @@ export {
 export { useCoreEvent } from "./events/use-core-event";
 export { FolderFlag, hasFlag, MessageFlag } from "./mail-flags";
 export { defaultMockFixtures, mockCoreInfo, type MockFixtures } from "./mock-fixtures";
+export { demoMessages } from "./demo/demo-mail-source";
 export {
   createMockTransport,
   type MockTransport,

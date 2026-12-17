@@ -91,7 +91,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       return () => listeners.delete(listener);
     },
     ...mailCalls(mail),
-    ...readerCalls(mail),
+    ...readerCalls(mail, emit),
     ...jobCalls(options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath),
     emit,
   };

@@ -881,6 +881,7 @@ Tokens used: filled in 2.2.
 
 Accepted differences:
 - The website cards are tall feature tiles; the banner keeps their surface, icon and type but lays them out as one row with "Show once" and a menu at the end (derived; Notion has no remote-content notice).
+- Built in 5.5.5 (`features/reader/remote-content-banner/`): `--surface-sunken` fill (stone-50, within a shade of the card's #f6f5f4), duotone `lock` icon in `--danger` (U21), semibold title with the outlined count pill, muted explanation; the menu lists "Always for <sender>", "Always for @<domain>" and the blocked hosts.
 
 Missing states: menu open, after "Show once", dark theme (`missing-reference`)
 
@@ -1048,6 +1049,7 @@ Tokens used: filled in 2.2.
 
 Accepted differences:
 - The website cards are tall feature tiles; the banner keeps their surface, icon and type but lays them out as one row with "Show once" and a menu at the end (derived; Notion has no remote-content notice).
+- Built in 5.5.5 (`features/reader/remote-content-banner/`): `--surface-sunken` fill (stone-50, within a shade of the card's #f6f5f4), duotone `lock` icon in `--danger` (U21), semibold title with the outlined count pill, muted explanation; the menu lists "Always for <sender>", "Always for @<domain>" and the blocked hosts.
 
 Missing states: menu open, after "Show once", dark theme (`missing-reference`)
 
@@ -1393,6 +1395,7 @@ Tokens used: filled in 2.2.
 
 Accepted differences:
 - The website cards are tall feature tiles; the banner keeps their surface, icon and type but lays them out as one row with "Show once" and a menu at the end (derived; Notion has no remote-content notice).
+- Built in 5.5.5 (`features/reader/remote-content-banner/`): `--surface-sunken` fill (stone-50, within a shade of the card's #f6f5f4), duotone `lock` icon in `--danger` (U21), semibold title with the outlined count pill, muted explanation; the menu lists "Always for <sender>", "Always for @<domain>" and the blocked hosts.
 
 Missing states: menu open, after "Show once", dark theme (`missing-reference`)
 

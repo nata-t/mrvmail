@@ -247,6 +247,7 @@ export type MessageDetail = {
 	body: BodyInfo,
 	attachments: AttachmentView[],
 	part_outline: PartOutline[],
+	remote: RemoteSummary,
 };
 
 export type MessageId = number;
@@ -299,6 +300,20 @@ export type RemoteScope =
 "sender" | 
 /**  Every message from this sender's domain. */
 "domain";
+
+/**  Remote content in one message, for the banner. */
+export type RemoteSummary = {
+	/**  Remote content is there and isn't allowed: show the banner. */
+	blocked: boolean,
+	/**  Remote references in the body (an image used twice counts twice). */
+	count: number,
+	/**  Their hosts, lowercase. */
+	hosts: string[],
+	/**  The sender's normalized address, for "Always for …". */
+	sender: string | null,
+	/**  The sender's domain, unless it is a public suffix, for "Always for @…". */
+	domain: string | null,
+};
 
 /**  `nsILiveView::SortColumn`. */
 export type SortColumn = "Date" | "Subject" | "Sender" | "Recipients" | 

@@ -1,8 +1,8 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { MessageRow } from "@/shared/core-client";
+import { createMockTransport, demoMessages, type MessageRow } from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
 
 import { HEIGHT_TIMEOUT_MS } from "./message-frame/use-frame-height";
@@ -69,5 +69,25 @@ describe("Reader", () => {
     render(<Reader message={null} />);
     expect(screen.getByText("No message selected")).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  });
+});
+
+describe("Reader remote content", () => {
+  it("shows the banner, and Show once hides it and reloads the body", async () => {
+    const newsletter: MessageRow = { ...message, id: 2, subject: "The newsletter" };
+    const transport = createMockTransport();
+    const row =
+      demoMessages().find((m) => /newsletter/i.test(m.row.subject ?? ""))?.row ?? newsletter;
+    renderWithCore(<Reader message={row} now={noon} />, transport);
+    const banner = await screen.findByRole("status", { name: "Remote content blocked" });
+    const before = screen.getByTitle("Message body").getAttribute("src");
+    fireEvent.click(within(banner).getByRole("button", { name: "Show once" }));
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("status", { name: "Remote content blocked" }),
+      ).not.toBeInTheDocument();
+    });
+    expect(screen.getByTitle("Message body").getAttribute("src")).not.toBe(before);
+    expect(screen.getByTitle("Message body").getAttribute("src")).toContain("v=1");
   });
 });

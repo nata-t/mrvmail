@@ -82,6 +82,21 @@ pub struct PartOutline {
     pub file_name: Option<String>,
 }
 
+/// Remote content in one message, for the banner.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, specta::Type)]
+pub struct RemoteSummary {
+    /// Remote content is there and isn't allowed: show the banner.
+    pub blocked: bool,
+    /// Remote references in the body (an image used twice counts twice).
+    pub count: u32,
+    /// Their hosts, lowercase.
+    pub hosts: Vec<String>,
+    /// The sender's normalized address, for "Always for …".
+    pub sender: Option<String>,
+    /// The sender's domain, unless it is a public suffix, for "Always for @…".
+    pub domain: Option<String>,
+}
+
 /// Everything the reader needs about one message apart from its rendered
 /// body, which loads separately through `mrv://`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
@@ -91,4 +106,5 @@ pub struct MessageDetail {
     pub body: BodyInfo,
     pub attachments: Vec<AttachmentView>,
     pub part_outline: Vec<PartOutline>,
+    pub remote: RemoteSummary,
 }

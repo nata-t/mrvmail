@@ -1,4 +1,10 @@
-import type { MessageDetail, MessageRow } from "./bindings";
+import type {
+  CoreEventPayload,
+  MessageDetail,
+  MessageRow,
+  RemoteScope,
+  RemoteSummary,
+} from "./bindings";
 import { CoreRequestError } from "./core-error";
 import type { DemoMailSource } from "./demo/demo-mail-source";
 import { parseAddressList as addresses } from "./email-address";
@@ -7,10 +13,32 @@ import type { Transport } from "./transport";
 /** The page Vite serves from `public/` in place of `mrv://` bodies. */
 export const DEMO_BODY_PAGE = "/demo-message.html";
 
-type ReaderCalls = Pick<Transport, "getMessage" | "messageBodyUrl">;
+type ReaderCalls = Pick<
+  Transport,
+  | "getMessage"
+  | "messageBodyUrl"
+  | "allowRemoteContent"
+  | "listRemotePermissions"
+  | "removeRemotePermission"
+>;
+
+/** Demo newsletters carry blocked remote content, so the banner shows. */
+const DEMO_HOSTS = ["cdn.tidepool.example", "track.tidepool.example"];
+
+function remoteSummary(row: MessageRow, allowed: boolean): RemoteSummary {
+  const sender = addresses(row.sender)[0]?.address ?? null;
+  const newsletter = /newsletter/i.test(row.subject ?? "");
+  return {
+    blocked: newsletter && !allowed,
+    count: newsletter ? 12 : 0,
+    hosts: newsletter ? DEMO_HOSTS : [],
+    sender,
+    domain: sender?.split("@")[1] ?? null,
+  };
+}
 
 /** A demo message's detail: its header from the row, an HTML body. */
-export function demoDetail(row: MessageRow): MessageDetail {
+export function demoDetail(row: MessageRow, allowed = false): MessageDetail {
   return {
     id: row.id,
     header: {
@@ -37,23 +65,71 @@ export function demoDetail(row: MessageRow): MessageDetail {
     body: { kind: "html", part_id: "" },
     attachments: [],
     part_outline: [],
+    remote: remoteSummary(row, allowed),
   };
 }
 
-/** The reader's calls, answered by the demo mailbox. */
-export function readerCalls(mail: DemoMailSource): ReaderCalls {
+/** "Show once" and the stored permissions, in memory. */
+function remoteState() {
+  const shownOnce = new Set<number>();
+  const permissions = new Map<string, number>();
+  return {
+    allowed(row: MessageRow): boolean {
+      const { sender, domain } = demoDetail(row).remote;
+      return (
+        shownOnce.has(row.id) ||
+        permissions.has(sender ?? "") ||
+        permissions.has(`@${domain ?? ""}`)
+      );
+    },
+    allow(row: MessageRow, scope: RemoteScope): void {
+      const { sender, domain } = demoDetail(row).remote;
+      if (scope === "once") shownOnce.add(row.id);
+      else if (scope === "sender" && sender) permissions.set(sender, Date.now());
+      else if (scope === "domain" && domain) permissions.set(`@${domain}`, Date.now());
+    },
+    list: () =>
+      [...permissions]
+        .sort()
+        .map(([pattern, created_at]) => ({ pattern, allowed: true, created_at })),
+    remove: (pattern: string) => permissions.delete(pattern),
+  };
+}
+
+/** The reader's calls, answered by the demo mailbox, with remote-content state in memory. */
+export function readerCalls(
+  mail: DemoMailSource,
+  emit: (event: CoreEventPayload) => void,
+): ReaderCalls {
+  const remote = remoteState();
+  const find = (id: number) => {
+    const row = mail.message(id);
+    if (!row)
+      throw new CoreRequestError({ kind: "InvalidInput", message: `no message ${String(id)}` });
+    return row;
+  };
   return {
     getMessage: (id) =>
       Promise.resolve().then(() => {
-        const row = mail.message(id);
-        if (!row)
-          throw new CoreRequestError({ kind: "InvalidInput", message: `no message ${String(id)}` });
-        return demoDetail(row);
+        const row = find(id);
+        return demoDetail(row, remote.allowed(row));
       }),
     messageBodyUrl: (id, options) => {
       const query = new URLSearchParams({ id: String(id), theme: options.theme });
       if (options.version !== undefined) query.set("v", String(options.version));
       return `${DEMO_BODY_PAGE}?${query.toString()}`;
     },
+    allowRemoteContent: (id, scope) =>
+      Promise.resolve().then(() => {
+        remote.allow(find(id), scope);
+        emit({ kind: "RemoteContentChanged", message_ids: scope === "once" ? [id] : [] });
+      }),
+    listRemotePermissions: () => Promise.resolve(remote.list()),
+    removeRemotePermission: (pattern) =>
+      Promise.resolve().then(() => {
+        const removed = remote.remove(pattern);
+        if (removed) emit({ kind: "RemoteContentChanged", message_ids: [] });
+        return removed;
+      }),
   };
 }

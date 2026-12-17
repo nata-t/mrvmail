@@ -295,7 +295,7 @@ once, or always for a sender or domain.
   | Sender | Domain)` and `list_remote_permissions` / `remove_remote_permission`.
   They emit `CoreEvent::RemoteContentChanged { message_ids }`. The frame reloads
   with a new `?v=` value. **Check:** `crates/mrv-core/tests/remote_content.rs`.
-- [ ] **5.5.5 Build the banner.** `features/reader/remote-content-banner/`:
+- [x] **5.5.5 Build the banner.** `features/reader/remote-content-banner/`:
   "Remote content blocked (N items)", with "Show once" and a menu: "Always for
   `sender`", "Always for `@domain`", and the list of hosts. The Privacy settings
   page lists the allowed senders, each with Remove. **Check:** component tests.

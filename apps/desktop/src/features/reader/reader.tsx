@@ -1,13 +1,14 @@
 // design-ref: thread-view, message-header, empty-state | message-header__reader-open__light__01 and reader-split__selected__light__01 (header over the body column); empty-state (no-message-selected, U2 Notion Club "reviewing")
 import { useState } from "react";
 
-import type { MessageRow } from "@/shared/core-client";
+import { useTransport, type MessageRow } from "@/shared/core-client";
 import { EmptyState } from "@/shared/design-system";
 
 import { MessageBody } from "./message-body/message-body";
 import { DetailsPopover } from "./message-header/details-popover";
 import { headerFromRow } from "./message-header/header-from-row.logic";
 import { MessageHeader } from "./message-header/message-header";
+import { RemoteContentBanner } from "./remote-content-banner/remote-content-banner";
 import { useMessageDetail } from "./use-message-detail";
 
 export interface ReaderProps {
@@ -34,6 +35,7 @@ export function Reader({ message, now }: ReaderProps) {
 
 function OpenMessage({ message, now }: { message: MessageRow; now?: number | undefined }) {
   const [mountedAt] = useState(Date.now);
+  const transport = useTransport();
   const detail = useMessageDetail(message.id);
   // The row's own fields show at once; the full header replaces them.
   const header = detail.data?.header ?? headerFromRow(message);
@@ -47,6 +49,14 @@ function OpenMessage({ message, now }: { message: MessageRow; now?: number | und
         now={now ?? mountedAt}
         details={<DetailsPopover header={header} />}
       />
+      {detail.data && (
+        <RemoteContentBanner
+          remote={detail.data.remote}
+          onAllow={(scope) => {
+            void transport.allowRemoteContent(message.id, scope);
+          }}
+        />
+      )}
       <MessageBody id={message.id} />
     </article>
   );

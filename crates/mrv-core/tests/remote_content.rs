@@ -178,3 +178,29 @@ async fn a_message_without_a_sender_cannot_be_allowed_always() {
         .await
         .unwrap();
 }
+
+/// What the banner shows: blocked, how many items, from which hosts, and
+/// whom "Always for …" would name.
+#[tokio::test]
+async fn the_detail_summarizes_remote_content() {
+    let (_dir, core) = core_with(vec![newsletter("News <news@News.Example.com>", 1)]).await;
+    let remote = core.message_detail(MessageId(1)).await.unwrap().remote;
+    assert!(remote.blocked);
+    assert_eq!(
+        (remote.count, remote.hosts.as_slice()),
+        (1, ["cdn.example".to_owned()].as_slice())
+    );
+    assert_eq!(remote.sender.as_deref(), Some("news@news.example.com"));
+    assert_eq!(remote.domain.as_deref(), Some("news.example.com"));
+    core.allow_remote_content(MessageId(1), RemoteScope::Once)
+        .await
+        .unwrap();
+    assert!(
+        !core
+            .message_detail(MessageId(1))
+            .await
+            .unwrap()
+            .remote
+            .blocked
+    );
+}

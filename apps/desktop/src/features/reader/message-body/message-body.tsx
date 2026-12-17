@@ -6,6 +6,7 @@ import { ErrorState, Skeleton, useTheme } from "@/shared/design-system";
 
 import { MessageFrame } from "../message-frame/message-frame";
 import type { FrameStatus } from "../message-frame/use-frame-height";
+import { useBodyVersion } from "./use-body-version";
 
 export interface MessageBodyProps {
   id: number;
@@ -16,7 +17,11 @@ export interface MessageBodyProps {
 export function MessageBody({ id }: MessageBodyProps) {
   const transport = useTransport();
   const { resolvedTheme } = useTheme();
-  const src = transport.messageBodyUrl(id, { theme: resolvedTheme });
+  const version = useBodyVersion(id);
+  const src = transport.messageBodyUrl(id, {
+    theme: resolvedTheme,
+    ...(version > 0 ? { version } : {}),
+  });
   // The status belongs to one body URL; a new message or theme starts over.
   const [state, setState] = useState<{ src: string; status: FrameStatus }>({
     src,

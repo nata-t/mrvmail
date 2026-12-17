@@ -27,7 +27,7 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: "reading", title: "Reading", icon: "mail", phase: 28 },
   { id: "composing", title: "Composing", icon: "compose", phase: 28 },
   { id: "notifications", title: "Notifications", icon: "bell", phase: 28 },
-  { id: "privacy", title: "Privacy", icon: "lock", phase: 28 },
+  { id: "privacy", title: "Privacy", icon: "lock", phase: 5 },
   { id: "accounts", title: "Accounts", icon: "user", phase: 6 },
   { id: "shortcuts", title: "Shortcuts", icon: "list", phase: 3 },
   { id: "about", title: "About", icon: "info", phase: 3 },

@@ -65,7 +65,7 @@ async fn imported(names: &[&str]) -> (TempDataDir, MailboxService, Vec<MessageId
 async fn detail_of_a_message_with_an_embedded_image_and_an_attachment() {
     let (_dir, mailbox, ids) =
         imported(&["10-plaintext+(HTML+embedded-image)+attachment.eml"]).await;
-    let detail = mailbox.message_detail(ids[0]).await.unwrap();
+    let detail = mailbox.message_detail(ids[0], false).await.unwrap();
     assert_eq!(
         detail.header.subject.as_deref(),
         Some("10 plaintext + (HTML + embedded image) + attachment")
@@ -103,7 +103,12 @@ async fn detail_of_a_message_with_an_embedded_image_and_an_attachment() {
 async fn prefer_plaintext_picks_the_plain_alternative() {
     let (_dir, mailbox, ids) = imported(&["06-plaintext+HMTL.eml"]).await;
     assert_eq!(
-        mailbox.message_detail(ids[0]).await.unwrap().body.kind,
+        mailbox
+            .message_detail(ids[0], false)
+            .await
+            .unwrap()
+            .body
+            .kind,
         BodyKind::Html
     );
     mailbox
@@ -111,7 +116,7 @@ async fn prefer_plaintext_picks_the_plain_alternative() {
         .write(|tx| set_setting(tx, &SettingScope::App, "reading.prefer_plaintext", "true"))
         .await
         .unwrap();
-    let detail = mailbox.message_detail(ids[0]).await.unwrap();
+    let detail = mailbox.message_detail(ids[0], false).await.unwrap();
     assert_eq!(
         (detail.body.kind, detail.body.part_id.as_deref()),
         (BodyKind::Plain, Some("1"))
@@ -121,7 +126,10 @@ async fn prefer_plaintext_picks_the_plain_alternative() {
 #[tokio::test]
 async fn unknown_messages_are_an_error() {
     let (_dir, mailbox, _) = imported(&[]).await;
-    let error = mailbox.message_detail(MessageId(999)).await.unwrap_err();
+    let error = mailbox
+        .message_detail(MessageId(999), false)
+        .await
+        .unwrap_err();
     assert!(matches!(
         error,
         MailboxError::UnknownMessage(MessageId(999))

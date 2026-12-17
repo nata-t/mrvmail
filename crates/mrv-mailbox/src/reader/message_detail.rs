@@ -18,15 +18,19 @@ struct Row {
 
 impl MailboxService {
     // ANCHOR: message_detail
-    /// The header fields, body choice, attachments and part outline of one
-    /// message. The body itself loads through `mrv://` (5.3). A message whose
+    /// The header fields, body choice, attachments, part outline and remote
+    /// content summary of one message (`allowed_this_session`: "Show once"). The body itself loads through `mrv://` (5.3). A message whose
     /// body isn't stored yet has an empty outline and no body.
     ///
     /// # Errors
     ///
     /// [`MailboxError::UnknownMessage`] if there is no such message;
     /// [`MailboxError::Store`] if it can't be read.
-    pub async fn message_detail(&self, id: MessageId) -> Result<MessageDetail, MailboxError> {
+    pub async fn message_detail(
+        &self,
+        id: MessageId,
+        allowed_this_session: bool,
+    ) -> Result<MessageDetail, MailboxError> {
         let row = self.readers().read(move |conn| read_row(conn, id)).await?;
         let row = row.ok_or(MailboxError::UnknownMessage(id))?;
         let raw = match row
@@ -43,12 +47,17 @@ impl MailboxService {
             header_view(m, row.date.saturating_mul(1000), row.prefs.show_all_headers)
         });
         header.tags = row.tags;
+        let parsed = message.as_ref().zip(tree.as_ref());
+        let remote = self
+            .remote_summary(id, parsed, allowed_this_session)
+            .await?;
         Ok(MessageDetail {
             id,
             header,
             body: body_info(tree.as_ref(), row.prefs.prefer_plaintext),
             attachments: row.attachments.into_iter().map(attachment_view).collect(),
             part_outline: tree.as_ref().map_or_default(outline),
+            remote,
         })
     }
     // ANCHOR_END: message_detail

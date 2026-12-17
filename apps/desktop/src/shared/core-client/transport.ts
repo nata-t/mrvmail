@@ -6,6 +6,8 @@ import type {
   JobId,
   JobSummary,
   MessageDetail,
+  RemotePermissionView,
+  RemoteScope,
   ThreadId,
   Value,
   ViewHandle,
@@ -69,5 +71,10 @@ export interface Transport {
   getMessage(id: number): Promise<MessageDetail>;
   /** Where the message frame loads the body: `mrv://` in the app, a fixture page elsewhere. */
   messageBodyUrl(id: number, options: BodyUrlOptions): string;
+  /** Lets a message load remote content once, or always for its sender or domain. */
+  allowRemoteContent(id: number, scope: RemoteScope): Promise<void>;
+  listRemotePermissions(): Promise<RemotePermissionView[]>;
+  /** Resolves to whether there was such a permission. */
+  removeRemotePermission(pattern: string): Promise<boolean>;
 }
 // ANCHOR_END: transport_interface

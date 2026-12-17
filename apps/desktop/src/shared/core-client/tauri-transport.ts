@@ -63,6 +63,12 @@ export function createTauriTransport(): Transport {
     pickPath: ({ directory, title }) => open({ directory, multiple: false, title }),
     getMessage: async (id) => unwrap(await commands.getMessage(id)),
     messageBodyUrl: (id, options) => contentUrl(messageBodyPath(id, options)),
+    allowRemoteContent: async (id, scope) => {
+      unwrap(await commands.allowRemoteContent(id, scope));
+    },
+    listRemotePermissions: async () => unwrap(await commands.listRemotePermissions()),
+    removeRemotePermission: async (pattern) =>
+      unwrap(await commands.removeRemotePermission(pattern)),
   };
 }
 // ANCHOR_END: tauri_transport

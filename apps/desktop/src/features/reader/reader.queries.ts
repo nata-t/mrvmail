@@ -10,3 +10,8 @@ registerInvalidation("SettingChanged", (event, queryClient) => {
     void queryClient.invalidateQueries({ queryKey: readerKeys.all });
   }
 });
+
+// Allowing or removing remote content changes the detail's banner.
+registerInvalidation("RemoteContentChanged", (_event, queryClient) => {
+  void queryClient.invalidateQueries({ queryKey: readerKeys.all });
+});

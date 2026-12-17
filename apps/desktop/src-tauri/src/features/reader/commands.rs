@@ -1,4 +1,3 @@
-use mrv_core::CoreError;
 use mrv_types::{MessageDetail, MessageId, RemotePermissionView, RemoteScope};
 use tauri::State;
 
@@ -13,12 +12,7 @@ pub async fn get_message(
     core: State<'_, CoreState>,
     id: MessageId,
 ) -> Result<MessageDetail, CommandError> {
-    Ok(core
-        .0
-        .mailbox()
-        .message_detail(id)
-        .await
-        .map_err(CoreError::from)?)
+    Ok(core.0.message_detail(id).await?)
 }
 
 /// Lets a message load remote content once, or always for its sender or domain.

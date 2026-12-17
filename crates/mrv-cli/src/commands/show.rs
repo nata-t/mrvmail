@@ -8,7 +8,7 @@ use mrv_types::{BodyKind, EmailAddress, MessageDetail, MessageId};
 /// attachments; with `--tree`, its numbered MIME parts.
 pub async fn run(config: CoreConfig, id: i64, tree: bool) -> anyhow::Result<()> {
     let core = Core::open(config)?;
-    let detail = core.mailbox().message_detail(MessageId(id)).await;
+    let detail = core.message_detail(MessageId(id)).await;
     core.shutdown()?;
     let detail = detail?;
     print!("{}", summary(&detail));

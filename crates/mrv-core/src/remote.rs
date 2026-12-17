@@ -1,11 +1,21 @@
 use mrv_store::{RemoteAction, list_permissions, remove_permission};
-use mrv_types::{MessageId, RemotePermissionView, RemoteScope};
+use mrv_types::{MessageDetail, MessageId, RemotePermissionView, RemoteScope};
 
 use mrv_mailbox::unix_now;
 
 use crate::{Core, CoreError, CoreEvent};
 
 impl Core {
+    /// One message's detail for the reader, with this run's "Show once"
+    /// choice applied to its remote-content summary.
+    ///
+    /// # Errors
+    ///
+    /// [`CoreError::Mailbox`] if there is no such message or it can't be read.
+    pub async fn message_detail(&self, id: MessageId) -> Result<MessageDetail, CoreError> {
+        Ok(self.mailbox.message_detail(id, self.shown_once(id)).await?)
+    }
+
     // ANCHOR: allow_remote_content
     /// Lets message `id` load remote content: once (this run only), or
     /// always for its sender's address or domain. The open frames reload on
