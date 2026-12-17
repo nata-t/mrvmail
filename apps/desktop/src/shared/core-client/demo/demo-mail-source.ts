@@ -25,6 +25,8 @@ export interface DemoMailSource {
   message(id: number): MessageRow | undefined;
   /** A conversation's messages, oldest first; empty if there is no such thread. */
   thread(id: number): MessageRow[];
+  /** The folder a message is filed in, as the Details panel names it. */
+  folderNames(id: number): string[];
 }
 
 let sharedMessages: DemoMessage[] | undefined;
@@ -102,6 +104,11 @@ export function createDemoMailSource(messages: DemoMessage[] = demoMessages()): 
       views.close(handle);
     },
     message: (id) => byId.get(id),
+    folderNames: (id) => {
+      const folderId = messages.find((m) => m.row.id === id)?.folderId;
+      const name = DEMO_FOLDERS.find((f) => f.id === folderId)?.name;
+      return name ? [name] : [];
+    },
     thread: (id) =>
       messages
         .map((m) => m.row)

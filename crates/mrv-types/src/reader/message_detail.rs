@@ -107,4 +107,16 @@ pub struct MessageDetail {
     pub attachments: Vec<AttachmentView>,
     pub part_outline: Vec<PartOutline>,
     pub remote: RemoteSummary,
+    pub info: MessageInfo,
+}
+
+/// Facts about the stored message, for the reader's Details panel.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, specta::Type)]
+pub struct MessageInfo {
+    /// The folders it is filed in (several for a Gmail message with labels).
+    pub folders: Vec<String>,
+    /// Its size in bytes, as stored.
+    pub size: u64,
+    /// The `Message-ID` header, without angle brackets.
+    pub message_id: Option<String>,
 }

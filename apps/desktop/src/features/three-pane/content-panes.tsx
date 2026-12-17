@@ -8,12 +8,12 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
   type PanelImperativeHandle,
+  useSavedResize,
 } from "@/shared/design-system";
 
 import type { PaneMetrics } from "./pane-metrics.logic";
 import type { ContentPane, PanePlan } from "./three-pane.types";
 import type { PaneSize } from "./use-pane-sizes";
-import { useSavedResize } from "./use-saved-resize";
 
 /** reader-split__selected__light__01: list 550 and reader 805 at a 1600 window. */
 const LIST_SHARE = "40%";

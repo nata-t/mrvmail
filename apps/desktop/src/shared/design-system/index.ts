@@ -137,6 +137,7 @@ export { Badge, badgeVariants } from "./primitives/badge";
 export { Progress } from "./primitives/progress";
 export { Skeleton } from "./primitives/skeleton";
 export { showUndoToast, toast, Toaster } from "./primitives/sonner";
+export { useSavedResize } from "./primitives/use-saved-resize";
 export { Avatar, AvatarFallback, AvatarImage, avatarVariants } from "./primitives/avatar";
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "./primitives/resizable";
 export type { PanelImperativeHandle } from "./primitives/resizable";

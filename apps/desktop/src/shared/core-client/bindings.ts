@@ -270,9 +270,20 @@ export type MessageDetail = {
 	attachments: AttachmentView[],
 	part_outline: PartOutline[],
 	remote: RemoteSummary,
+	info: MessageInfo,
 };
 
 export type MessageId = number;
+
+/**  Facts about the stored message, for the reader's Details panel. */
+export type MessageInfo = {
+	/**  The folders it is filed in (several for a Gmail message with labels). */
+	folders: string[],
+	/**  Its size in bytes, as stored. */
+	size: number,
+	/**  The `Message-ID` header, without angle brackets. */
+	message_id: string | null,
+};
 
 /**  What the message list needs to draw one message. */
 export type MessageRow = {

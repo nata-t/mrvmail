@@ -41,7 +41,11 @@ function remoteSummary(row: MessageRow, allowed: boolean): RemoteSummary {
 }
 
 /** A demo message's detail: its header from the row, an HTML body. */
-export function demoDetail(row: MessageRow, allowed = false): MessageDetail {
+export function demoDetail(
+  row: MessageRow,
+  allowed = false,
+  folders: string[] = [],
+): MessageDetail {
   return {
     id: row.id,
     header: {
@@ -69,6 +73,12 @@ export function demoDetail(row: MessageRow, allowed = false): MessageDetail {
     attachments: demoAttachments(row),
     part_outline: [],
     remote: remoteSummary(row, allowed),
+    info: {
+      folders,
+      // About the size of the demo body page, plus headers.
+      size: 4_096 + (row.id % 7) * 512,
+      message_id: `demo-${String(row.id)}@mrvmail.example`,
+    },
   };
 }
 
@@ -126,7 +136,7 @@ export function readerCalls(
     getMessage: (id) =>
       Promise.resolve().then(() => {
         const row = find(id);
-        return demoDetail(row, remote.allowed(row));
+        return demoDetail(row, remote.allowed(row), mail.folderNames(id));
       }),
     getThread: (id) => Promise.resolve().then(() => demoThread(mail, id)),
     messageBodyUrl: (id, options) => {

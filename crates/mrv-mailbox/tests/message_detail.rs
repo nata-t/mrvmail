@@ -49,6 +49,22 @@ async fn detail_of_a_message_with_an_embedded_image_and_an_attachment() {
 }
 
 #[tokio::test]
+async fn detail_carries_the_folders_size_and_message_id() {
+    let (_dir, mailbox, ids) =
+        imported(&["10-plaintext+(HTML+embedded-image)+attachment.eml"]).await;
+    let detail = mailbox.message_detail(ids[0], false).await.unwrap();
+    assert_eq!(detail.info.folders, ["Inbox"]);
+    assert!(detail.info.size > 1000, "{}", detail.info.size);
+    assert!(
+        detail
+            .info
+            .message_id
+            .as_deref()
+            .is_some_and(|id| id.contains('@'))
+    );
+}
+
+#[tokio::test]
 async fn prefer_plaintext_picks_the_plain_alternative() {
     let (_dir, mailbox, ids) = imported(&["06-plaintext+HMTL.eml"]).await;
     assert_eq!(

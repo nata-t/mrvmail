@@ -14,7 +14,7 @@ pub use flags::{FolderFlags, MessageFlags};
 pub use ids::{AccountId, FolderId, JobId, MessageId, TagId, ThreadId};
 pub use jobs::{ImportSource, JobState, JobSummary};
 pub use reader::{
-    AttachmentView, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail,
+    AttachmentView, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail, MessageInfo,
     OpenAttachmentOutcome, PartOutline, RemotePermissionView, RemoteScope, RemoteSummary,
     SavedAttachments, ThreadDetail,
 };

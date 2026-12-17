@@ -1,7 +1,9 @@
 use mail_parser::MessageParser;
 use mrv_mime::{BodyChoice, PartNode, build_part_tree, select_body};
 use mrv_store::{BlobHash, StoredAttachment, attachments_of};
-use mrv_types::{AttachmentView, BodyInfo, BodyKind, MessageDetail, MessageId, PartOutline};
+use mrv_types::{
+    AttachmentView, BodyInfo, BodyKind, MessageDetail, MessageId, MessageInfo, PartOutline,
+};
 use rusqlite::OptionalExtension;
 
 use super::{ReaderPrefs, header_view};
@@ -14,6 +16,7 @@ struct Row {
     tags: Vec<String>,
     attachments: Vec<StoredAttachment>,
     prefs: ReaderPrefs,
+    info: MessageInfo,
 }
 
 impl MailboxService {
@@ -58,6 +61,7 @@ impl MailboxService {
             attachments: row.attachments.into_iter().map(attachment_view).collect(),
             part_outline: tree.as_ref().map_or_default(outline),
             remote,
+            info: row.info,
         })
     }
     // ANCHOR_END: message_detail
@@ -69,13 +73,18 @@ fn read_row(
 ) -> Result<Option<Row>, mrv_store::StoreError> {
     let found = conn
         .query_row(
-            "SELECT date, blob_hash FROM messages WHERE id = ?1",
+            "SELECT date, blob_hash, size, rfc_message_id FROM messages WHERE id = ?1",
             [id.0],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)?, r.get(3)?)),
         )
         .optional()?;
-    let Some((date, blob_hash)) = found else {
+    let Some((date, blob_hash, size, message_id)) = found else {
         return Ok(None);
+    };
+    let info = MessageInfo {
+        folders: folder_names(conn, id)?,
+        size: u64::try_from(size).unwrap_or(0),
+        message_id,
     };
     let attachments = attachments_of(conn, id)?;
     let prefs = ReaderPrefs::load(conn)?;
@@ -86,7 +95,21 @@ fn read_row(
         tags,
         attachments,
         prefs,
+        info,
     }))
+}
+
+/// The names of the folders a message is filed in, in folder order.
+fn folder_names(
+    conn: &rusqlite::Connection,
+    id: MessageId,
+) -> Result<Vec<String>, mrv_store::StoreError> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT f.name FROM message_locations l JOIN folders f ON f.id = l.folder_id
+         WHERE l.message_id = ?1 ORDER BY f.sort_order, f.name",
+    )?;
+    let rows = stmt.query_map([id.0], |r| r.get(0))?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }
 
 /// The labels of a message's tags, in the tags' order.

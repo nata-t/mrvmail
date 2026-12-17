@@ -935,6 +935,8 @@ Accepted differences:
 - The handle turns `--border-strong` on hover and `--accent` while dragged or focused (derived: the capture is still).
 - Scrollbars (`ScrollArea`, 2.4.6) are derived: no capture shows one. A 6px round `--scrollbar-thumb` thumb inside `--scrollbar-size` 10, floating over the content and shown on hover or scroll.
 
+- Side panel (5.8.3, `features/reader/side-panel/`): U6, Page 2's right sidebar (`app-frame__notion-page-2__light__01`, `contact-card__side-panel__light__01`). `--sidebar` surface behind the same 1px `ResizableHandle`, 356 px by default (the capture's width at 1x), resizable down to 240 with the reader keeping 360; a muted 12px title ("Details") with a close button; rows of a muted `sm` U1 icon, a muted 14 label in a 96 px column and the 14 value, as "Page overview" lays them out. The reader's panel buttons sit in a toolbar row at its top right, as Page 2's header keeps its actions; the open panel's button shows pressed. The open panel and its width persist in `ui.reader.panel`.
+
 Missing states: dark theme (`missing-reference`)
 
 ## label-pill

@@ -6,6 +6,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
   type PanelImperativeHandle,
+  useSavedResize,
 } from "@/shared/design-system";
 
 import { ContentPanes } from "./content-panes";
@@ -13,7 +14,6 @@ import { panelsFor } from "./three-pane.logic";
 import type { ContentPane, PaneLayout } from "./three-pane.types";
 import { usePaneMetrics } from "./use-pane-metrics";
 import { usePaneSizes, type PaneSize, type PaneSizes } from "./use-pane-sizes";
-import { useSavedResize } from "./use-saved-resize";
 
 export interface ThreePaneProps {
   layout: PaneLayout;

@@ -7,6 +7,7 @@ import { useSetting, type MessageRow } from "@/shared/core-client";
 import { EmptyState } from "@/shared/design-system";
 
 import { MessageCard } from "./message-card/message-card";
+import { ReaderSidePanel } from "./side-panel/reader-side-panel";
 import { ThreadView } from "./thread-view/thread-view";
 
 export interface ReaderProps {
@@ -40,17 +41,19 @@ export function Reader({ message, now, show }: ReaderProps) {
     );
   }
   const wantsThread = show ? show === "conversation" : conversation;
-  if (wantsThread && message.thread_id !== null) {
-    return (
+  const content =
+    wantsThread && message.thread_id !== null ? (
       <ThreadView
         key={message.id}
         threadId={message.thread_id}
         focusId={message.id}
         now={now ?? mountedAt}
       />
+    ) : (
+      <OpenMessage key={message.id} message={message} now={now ?? mountedAt} />
     );
-  }
-  return <OpenMessage key={message.id} message={message} now={now ?? mountedAt} />;
+  // The side panels show the selected message, also in a conversation.
+  return <ReaderSidePanel message={message}>{content}</ReaderSidePanel>;
 }
 // ANCHOR_END: reader
 

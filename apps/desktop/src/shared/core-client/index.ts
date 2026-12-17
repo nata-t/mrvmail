@@ -7,6 +7,7 @@ export type {
   HeaderView,
   MessageDetail,
   OpenAttachmentOutcome,
+  PartOutline,
   RemotePermissionView,
   RemoteScope,
   RemoteSummary,

@@ -371,7 +371,7 @@ side-panel slot, and B6 is measured.
   `ReaderWindow` (no tab bar). `capabilities/reader-window.json` grants only
   the reader's commands. Ctrl+O (`key_openMessage`) opens it, following
   `openMessageInNewWindow`. **Check:** e2e-desktop test opens and closes a window.
-- [ ] **5.8.3 Add the side-panel slot.** `features/reader/side-panel/`:
+- [x] **5.8.3 Add the side-panel slot.** `features/reader/side-panel/`:
   `registerReaderPanel({ id, title, icon, render })` is exported from the reader's
   `index.ts`. The open panel and its width persist in `ui.reader.panel`. Phase 5
   registers "Details": folder, size, Message-ID and the part outline. The
