@@ -326,12 +326,12 @@ Thunderbird's naming and temp-file rules.
 - [x] **5.6.3 Serve attachment bytes.** `mrv://attachment/<id>` sends the stored
   MIME type and `Content-Disposition: attachment`. Chips use it for image
   thumbnails. **Check:** route test.
-- [ ] **5.6.4 Build `features/reader/attachment-list/`.** The header shows the
+- [x] **5.6.4 Build `features/reader/attachment-list/`.** The header shows the
   count and total size. Each `attachment-chip` has an icon by MIME type (or a
   thumbnail), the name and size. Click opens; the menu has Open, Save as… and
   Save all. A toast confirms "Saved to …". **Check:** component tests. **Design
   refs:** `attachment-chip`, `dropdown-menu`, `toast`.
-- [ ] **5.6.5 Commit.** `feat(reader): open and save attachments`.
+- [x] **5.6.5 Commit.** `feat(reader): open and save attachments`.
 
 ### 5.7 Conversation view
 

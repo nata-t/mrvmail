@@ -1,13 +1,16 @@
 export type {
+  AttachmentView,
   CommandError,
   CoreEventPayload,
   CoreInfo,
   EmailAddress,
   HeaderView,
   MessageDetail,
+  OpenAttachmentOutcome,
   RemotePermissionView,
   RemoteScope,
   RemoteSummary,
+  SavedAttachments,
   FolderNode,
   GroupHeaderRow,
   Grouping,
@@ -47,8 +50,16 @@ export { createQueryClient } from "./query/query-client";
 export { defineQueryKeys, type QueryKeys } from "./query/query-keys";
 export { settingsKeys } from "./settings/settings.queries";
 export { useSetting, type SettingStatus } from "./settings/use-setting";
+export type { MockAttachments } from "./mock-attachment-calls";
 export type { MockJobs } from "./mock-job-calls";
-export type { JsonValue, PickPathOptions, SettingScope, Transport, Unsubscribe } from "./transport";
+export type {
+  JsonValue,
+  PickPathOptions,
+  PickSavePathOptions,
+  SettingScope,
+  Transport,
+  Unsubscribe,
+} from "./transport";
 export { TransportProvider, useTransport } from "./transport-context";
 export {
   attachmentPath,

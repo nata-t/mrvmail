@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <!-- Browser mode's stand-in for a photo attachment: a plain landscape. -->
+  <rect width="320" height="200" fill="#e9e7e3"/>
+  <circle cx="240" cy="60" r="22" fill="#d6d3cd"/>
+  <path d="M0 160 L80 90 L140 140 L200 80 L320 170 L320 200 L0 200 Z" fill="#bdb9b1"/>
+  <path d="M0 180 L110 130 L220 175 L320 150 L320 200 L0 200 Z" fill="#a6a199"/>
+</svg>

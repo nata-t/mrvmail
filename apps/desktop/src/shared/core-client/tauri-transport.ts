@@ -1,9 +1,9 @@
 import type { UnlistenFn } from "@tauri-apps/api/event";
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 
 import { commands, events, type CoreEventPayload } from "./bindings";
 import { CoreRequestError, type CoreError } from "./core-error";
-import { contentUrl, messageBodyPath } from "./content-url";
+import { attachmentPath, contentUrl, messageBodyPath } from "./content-url";
 import type { Transport, Unsubscribe } from "./transport";
 
 type CommandResult<T> = { status: "ok"; data: T } | { status: "error"; error: CoreError };
@@ -69,6 +69,24 @@ export function createTauriTransport(): Transport {
     listRemotePermissions: async () => unwrap(await commands.listRemotePermissions()),
     removeRemotePermission: async (pattern) =>
       unwrap(await commands.removeRemotePermission(pattern)),
+    ...attachmentCommands(),
   };
 }
 // ANCHOR_END: tauri_transport
+
+/** Opening and saving attachments, and the save dialog they need. */
+function attachmentCommands(): Pick<
+  Transport,
+  "attachmentUrl" | "openAttachment" | "saveAttachment" | "saveAllAttachments" | "pickSavePath"
+> {
+  return {
+    attachmentUrl: (id) => contentUrl(attachmentPath(id)),
+    openAttachment: async (id, confirmed) => unwrap(await commands.openAttachment(id, confirmed)),
+    saveAttachment: async (id, path) => {
+      unwrap(await commands.saveAttachment(id, path));
+    },
+    saveAllAttachments: async (messageId, dir) =>
+      unwrap(await commands.saveAllAttachments(messageId, dir)),
+    pickSavePath: ({ title, defaultName }) => save({ title, defaultPath: defaultName }),
+  };
+}

@@ -3,6 +3,7 @@ import { CoreRequestError } from "./core-error";
 import { jobCalls, type MockJobs } from "./mock-job-calls";
 import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-source";
 import { defaultMockFixtures, type MockFixtures } from "./mock-fixtures";
+import { attachmentCalls, type MockAttachments } from "./mock-attachment-calls";
 import { readerCalls } from "./mock-reader-calls";
 import { createMockSettings } from "./mock-settings";
 import { checkSetting } from "./setting-rules";
@@ -13,6 +14,8 @@ export interface MockTransport extends Transport {
   emit(event: CoreEventPayload): void;
   /** The imports started and jobs cancelled so far. */
   jobs: MockJobs;
+  /** The attachments opened and the paths saved to so far. */
+  attachments: MockAttachments;
 }
 
 export interface MockTransportOptions extends Partial<MockFixtures> {
@@ -65,6 +68,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
   const fixtures = { ...defaultMockFixtures, ...options };
   const settings = createMockSettings(options.persistSettings ?? false);
   const mail = options.mail ?? createDemoMailSource();
+  const picked = options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath;
   const listeners = new Set<(event: CoreEventPayload) => void>();
   const emit = (event: CoreEventPayload) => {
     listeners.forEach((listener) => {
@@ -92,7 +96,8 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
     },
     ...mailCalls(mail),
     ...readerCalls(mail, emit),
-    ...jobCalls(options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath),
+    ...jobCalls(picked),
+    ...attachmentCalls(picked),
     emit,
   };
 }

@@ -6,8 +6,10 @@ import type {
   JobId,
   JobSummary,
   MessageDetail,
+  OpenAttachmentOutcome,
   RemotePermissionView,
   RemoteScope,
+  SavedAttachments,
   ThreadId,
   Value,
   ViewHandle,
@@ -28,6 +30,13 @@ export interface PickPathOptions {
   /** Pick a folder instead of a file. */
   directory: boolean;
   title: string;
+}
+
+/** What the save dialog asks for. */
+export interface PickSavePathOptions {
+  title: string;
+  /** The file name the dialog suggests. */
+  defaultName: string;
 }
 
 /** Where a setting lives: `app`, or one account as `account:<id>`. */
@@ -76,5 +85,14 @@ export interface Transport {
   listRemotePermissions(): Promise<RemotePermissionView[]>;
   /** Resolves to whether there was such a permission. */
   removeRemotePermission(pattern: string): Promise<boolean>;
+  /** Where a chip loads an image attachment's thumbnail. */
+  attachmentUrl(id: number): string;
+  /** Opens an attachment in the system app; a program needs `confirmed` first. */
+  openAttachment(id: number, confirmed: boolean): Promise<OpenAttachmentOutcome>;
+  saveAttachment(id: number, path: string): Promise<void>;
+  /** Saves a message's listed attachments into `dir`, never replacing a file. */
+  saveAllAttachments(messageId: number, dir: string): Promise<SavedAttachments>;
+  /** The system's save dialog; `null` if closed. */
+  pickSavePath(options: PickSavePathOptions): Promise<string | null>;
 }
 // ANCHOR_END: transport_interface

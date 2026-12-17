@@ -8,6 +8,7 @@ import type {
 import { CoreRequestError } from "./core-error";
 import type { DemoMailSource } from "./demo/demo-mail-source";
 import { parseAddressList as addresses } from "./email-address";
+import { demoAttachments } from "./mock-attachment-calls";
 import type { Transport } from "./transport";
 
 /** The page Vite serves from `public/` in place of `mrv://` bodies. */
@@ -63,7 +64,7 @@ export function demoDetail(row: MessageRow, allowed = false): MessageDetail {
       organization: null,
     },
     body: { kind: "html", part_id: "" },
-    attachments: [],
+    attachments: demoAttachments(row),
     part_outline: [],
     remote: remoteSummary(row, allowed),
   };

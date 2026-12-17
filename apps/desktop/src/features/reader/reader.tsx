@@ -1,9 +1,10 @@
-// design-ref: thread-view, message-header, empty-state | message-header__reader-open__light__01 and reader-split__selected__light__01 (header over the body column); empty-state (no-message-selected, U2 Notion Club "reviewing")
+// design-ref: thread-view, message-header, attachment-chip, empty-state | message-header__reader-open__light__01 and reader-split__selected__light__01 (header over the body column); empty-state (no-message-selected, U2 Notion Club "reviewing")
 import { useState } from "react";
 
 import { useTransport, type MessageRow } from "@/shared/core-client";
 import { EmptyState } from "@/shared/design-system";
 
+import { AttachmentList } from "./attachment-list/attachment-list";
 import { MessageBody } from "./message-body/message-body";
 import { DetailsPopover } from "./message-header/details-popover";
 import { headerFromRow } from "./message-header/header-from-row.logic";
@@ -58,6 +59,13 @@ function OpenMessage({ message, now }: { message: MessageRow; now?: number | und
         />
       )}
       <MessageBody id={message.id} />
+      {detail.data && (
+        <AttachmentList
+          messageId={message.id}
+          attachments={detail.data.attachments}
+          thumbnailUrl={(id) => transport.attachmentUrl(id)}
+        />
+      )}
     </article>
   );
 }

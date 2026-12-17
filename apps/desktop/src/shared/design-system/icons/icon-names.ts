@@ -56,6 +56,13 @@ export const iconSources = {
   folder: { set: "folder" },
   link: { set: "link" },
   file: { set: "file" },
+  // File types, for attachment chips (5.6.4)
+  "file-text": { set: "file-text" },
+  spreadsheet: { set: "table" },
+  video: { set: "video" },
+  audio: { set: "microphone" },
+  code: { set: "code-slash" },
+  "contact-card": { set: "file-user" },
   upload: { set: "file-upload" },
   print: { set: "print" },
   home: { set: "house" },

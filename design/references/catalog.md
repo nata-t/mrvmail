@@ -901,7 +901,9 @@ Measurements (at 1x, from the 0.48× page screenshot; see `figma-values.md` § W
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+- Built in 5.6.4 (`features/reader/attachment-list/`): images as the embed card (`h-32` thumbnail on `--surface-sunken`, `object-cover`), other files as the bookmark row, both `w-56` with `--border-subtle` and `rounded-sm`; name Medium 14 truncated, size 12 muted; the U1 icon by MIME type (`file-text`, `spreadsheet`, `archive`, `video`, `audio`, `code`, `calendar`, `contact-card`, `mail`, `file`; six added to the icon set from the Notion Icons sample). A `more` button appears on hover or focus with Open, Save as… and Save all. The list's heading row is the U1 `attachment` icon, "2 attachments · 1.4 MB" in muted 14, and a ghost "Save all".
+
+Accepted differences: the footer icon is a U1 type icon in muted ink, not a colored app logo (Notion shows the source app's logo; a mail attachment has none). Dark theme comes from the tokens.
 
 Missing states: dark theme (`missing-reference`)
 
