@@ -9,6 +9,7 @@ import {
   TransportProvider,
   type Transport,
 } from "@/shared/core-client";
+import { ThemeProvider } from "@/shared/design-system";
 
 /**
  * Renders `ui` with the same providers as the app, over a mock transport.
@@ -23,7 +24,7 @@ export function renderWithCore(
     <TransportProvider transport={transport}>
       <QueryClientProvider client={queryClient}>
         <CoreEventBridge />
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </QueryClientProvider>
     </TransportProvider>
   );

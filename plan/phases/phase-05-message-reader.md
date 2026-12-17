@@ -226,7 +226,7 @@ frame that sizes itself to its content.
   `messageBodyUrl(id, opts)`: `mrv` in Tauri, Vite-served fixture HTML in
   MockTransport. Add `frame-src mrv:` to the app CSP. **Check:** component test
   posting fake heights from another source is ignored.
-- [ ] **5.3.6 Show the body in the reader.** Replace the skeleton, which
+- [x] **5.3.6 Show the body in the reader.** Replace the skeleton, which
   resolves `TODO(phase-5.3.6)`. Show `loading-state` until the first height and
   `error-state` if the route fails. **Check:** `just dev` shows real bodies.
   **Design refs:** `loading-state`, `error-state`.

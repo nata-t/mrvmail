@@ -1,0 +1,61 @@
+// design-ref: loading-state, error-state, thread-view | loading: the document-body line skeleton the reader already used (Skeleton primitive, U5 fig:Ml8zBe:1:132 body column); error: ErrorState with the U2 sync-error drawing (illustration-uses.ts); no loading-state or error-state capture (missing-reference)
+import { useState } from "react";
+
+import { useTransport } from "@/shared/core-client";
+import { ErrorState, Skeleton, useTheme } from "@/shared/design-system";
+
+import { MessageFrame } from "../message-frame/message-frame";
+import type { FrameStatus } from "../message-frame/use-frame-height";
+
+export interface MessageBodyProps {
+  id: number;
+}
+
+// ANCHOR: message_body
+/** The body of one message: skeleton lines until the frame reports its height, an error if it never does. */
+export function MessageBody({ id }: MessageBodyProps) {
+  const transport = useTransport();
+  const { resolvedTheme } = useTheme();
+  const src = transport.messageBodyUrl(id, { theme: resolvedTheme });
+  // The status belongs to one body URL; a new message or theme starts over.
+  const [state, setState] = useState<{ src: string; status: FrameStatus }>({
+    src,
+    status: "loading",
+  });
+  const status = state.src === src ? state.status : "loading";
+  return (
+    <div className="px-14 pb-10">
+      {status === "loading" && <BodySkeleton />}
+      {status === "failed" ? (
+        <ErrorState
+          title="This message can't be shown"
+          body="Its body couldn't be read from the store."
+        />
+      ) : (
+        <MessageFrame
+          key={src}
+          src={src}
+          title="Message body"
+          onStatus={(next) => {
+            // Unchanged status keeps the same state, so no render loop.
+            setState((prev) =>
+              prev.src === src && prev.status === next ? prev : { src, status: next },
+            );
+          }}
+        />
+      )}
+    </div>
+  );
+}
+// ANCHOR_END: message_body
+
+function BodySkeleton() {
+  return (
+    <div role="status" aria-label="Loading the message" className="flex flex-col gap-3">
+      <Skeleton className="h-3 w-11/12" />
+      <Skeleton className="h-3 w-4/5" />
+      <Skeleton className="h-3 w-5/6" />
+      <Skeleton className="h-3 w-2/3" />
+    </div>
+  );
+}

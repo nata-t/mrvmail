@@ -817,6 +817,8 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
+Phase 5 body frame (5.3.6): the body renders in a sandboxed `mrv://` frame with `reader_style.rs` (token colors, 16 / 1.5, Page 1's 3 px quote bar, muted signature). `missing-reference`: the frame can't load the app's bundled Inter, so bodies fall back to the system sans until fonts are served through `mrv://`.
+
 Accepted differences: none yet.
 
 Missing states: dark theme (`missing-reference`)

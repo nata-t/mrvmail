@@ -2,8 +2,10 @@
 import { useState } from "react";
 
 import type { MessageRow } from "@/shared/core-client";
-import { EmptyState, Separator, Skeleton } from "@/shared/design-system";
+import { EmptyState, Separator } from "@/shared/design-system";
 import { fullTime, relativeTime } from "@/shared/format";
+
+import { MessageBody } from "./message-body/message-body";
 
 export interface ReaderProps {
   message: MessageRow | null;
@@ -12,7 +14,7 @@ export interface ReaderProps {
 }
 
 // ANCHOR: reader
-/** The selected message's header. The body comes in Phase 5. */
+/** The selected message: its header, then its body in the sandboxed frame. */
 export function Reader({ message, now }: ReaderProps) {
   const [mountedAt] = useState(Date.now);
   if (!message) {
@@ -52,25 +54,8 @@ export function Reader({ message, now }: ReaderProps) {
           {relativeTime(message.date, now ?? mountedAt)}
         </time>
       </div>
-      <BodyPlaceholder />
+      <MessageBody id={message.id} />
     </article>
   );
 }
 // ANCHOR_END: reader
-
-/** Where the body will go. */
-// TODO(phase-5.3.6): render the message body in the sandboxed frame.
-function BodyPlaceholder() {
-  return (
-    <div
-      role="status"
-      aria-label="Message body arrives in Phase 5"
-      className="flex flex-col gap-3 px-14"
-    >
-      <Skeleton className="h-3 w-11/12" />
-      <Skeleton className="h-3 w-4/5" />
-      <Skeleton className="h-3 w-5/6" />
-      <Skeleton className="h-3 w-2/3" />
-    </div>
-  );
-}
