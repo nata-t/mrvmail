@@ -70,3 +70,29 @@ skeletons, so there may be nothing to scroll yet.
 message with its subject, exactly as before.
 
 ![A conversation with a closed card and two open ones](../images/conversation-view.png)
+
+## Folding the quoted history
+
+Every reply carries a copy of the conversation so far under it. In a long
+thread that copy is most of each message, and you read it again in every
+card. So the frame folds it: each earlier message quoted under a reply
+becomes one stub showing who wrote it, when, its first words, and how many
+more messages are stacked inside it. Opening a stub opens that one layer;
+the quote inside it is its own stub.
+
+Mail programs mark quotes differently. Gmail, Thunderbird and Apple Mail use
+a `blockquote` after an "On … wrote:" line. Outlook writes a "From: … Sent:
+… Subject:" block instead, which the script wraps, with everything after it,
+into a quote of its own:
+
+```js
+{{#include ../../../../crates/mrv-core/src/content/frame_quotes.js}}
+```
+
+Two rules keep folding from hiding something new. A forward stays open:
+it is content you have never had. And a quote followed by new text at its
+own level is an inline reply, with the answer written between the quoted
+lines, so it stays open too.
+
+![A reply with its quoted history folded, two layers opened](../images/quote-stubs.png)
+

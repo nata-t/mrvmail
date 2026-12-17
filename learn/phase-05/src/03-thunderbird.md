@@ -188,3 +188,13 @@ reusing one message window (`mail.openMessageBehavior`). **Add:** a reader
 window is granted only the reader's commands (Tauri capabilities), which
 Thunderbird's chrome windows have no need for.
 
+## Quoted history (`mailnews/mime/src/mimetpla.cpp`, `mail.quoted_style`, `mail.citation_color`)
+
+Thunderbird shows quoted text in full, styled by level (`mail.quoted_style`,
+`mail.citation_color`); folding it is left to add-ons.
+
+**Add:** quoted messages fold into stubs (5.9), Gmail-style but one layer at
+a time, with Outlook's From/Sent blocks recognised as quotes. **Copy:** the
+`blockquote type="cite"` and `moz-cite-prefix` markup Thunderbird writes, so
+its replies fold too.
+

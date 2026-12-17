@@ -11,10 +11,12 @@ use super::{Theme, reader_style};
 pub const FRAME_HEIGHT_REPORTER: &str = include_str!("frame_height_reporter.js");
 
 /// The frame's one script: in the dark theme it first lightens text too dark
-/// to read (`frame_dark_colors.js`), then the height reporter. Its exact
+/// to read (`frame_dark_colors.js`), then folds the quoted history into
+/// stubs (`frame_quotes.js`), then the height reporter. Its exact
 /// text is hashed into every body's CSP.
 pub const FRAME_SCRIPT: &str = concat!(
     include_str!("frame_dark_colors.js"),
+    include_str!("frame_quotes.js"),
     include_str!("frame_height_reporter.js")
 );
 

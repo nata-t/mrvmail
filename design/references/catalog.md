@@ -821,6 +821,8 @@ Phase 5 body frame (5.3.6): the body renders in a sandboxed `mrv://` frame with 
 
 - Conversation view (5.7.2–5.7.4, `features/reader/thread-view/`): the root's subject once as the `--text-xl` heading over a divider, then the cards oldest first. Unread, newest and picked cards start open; more than three closed read cards in a row fold into a muted "N older messages" row with a `chevron-down`, like Page 1's "Load more" row. The picked card scrolls to the top once its body has its height.
 
+- Quote stubs (5.9, inside the message frame, styled by `reader_style.rs`): each folded quoted message is one row on `--surface-sunken` behind a 1px `--border-subtle`, radius 6, 8×12 padding, 14px: initials in a 20px `--surface-hover` circle, the name in `--text-primary` medium, the date and first words muted, then an outlined `--border-strong` pill "+N earlier" like the remote-content banner's count pill, and a drawn chevron (the frame can't load the U1 icons). Pattern: Page 2's comment entries (`contact-card__side-panel__light__01`). An open layer keeps its stub as its header, with the chevron turned up.
+
 Accepted differences: none yet.
 
 Missing states: dark theme (`missing-reference`)

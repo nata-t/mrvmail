@@ -385,6 +385,17 @@ side-panel slot, and B6 is measured.
   **Check:** median ≤ 80 ms.
 - [x] **5.8.5 Commit.** `feat(reader): message tab, reader window and side panel slot`.
 
+### 5.9 Quoted history folding
+
+**Outcome:** Each message shows what its sender wrote; the quoted history
+under it folds into one stub per earlier message, which opens one layer at
+a time, so a 31-reply chain reads as 31 short messages instead of 31 copies
+of the whole conversation.
+
+- [x] **5.9.1 Find the quoted history.** `crates/mrv-core/src/content/frame_quotes.js`, run in the frame (it joins the hashed frame script). Quotes are `blockquote` with `type="cite"` or `gmail_quote` (Thunderbird, Apple Mail, Gmail, our plain-text `>`), with the "On … wrote:" line before them (`moz-cite-prefix`, `gmail_attr`, or text); and Outlook's reply header ("From:" … "Sent:"/"Date:" … "Subject:", after an `hr`, a top border or "-----Original Message-----"), which is wrapped with everything after it into a quote, nested headers into nested quotes. Two rules: a forward ("Forwarded message", `FW:`/`Fwd:`) stays open, and a quote with new text after it at its level (an inline reply) is not folded. **Check:** `apps/desktop/src/test/frame-quotes.test.ts` with Gmail, Thunderbird, Apple, Outlook (nested), plain-text, inline-reply and forward samples.
+- [x] **5.9.2 Quote stubs.** A folded quote shows as a stub: the sender's initials, name and date (from the "wrote:" line or the From/Sent block), the first words of what they wrote, and a pill counting the earlier messages stacked inside ("+5 earlier"). Clicking opens that layer only; the quote inside it is its own stub. Colors come from the reader palette (`reader_style.rs`). **Check:** the same tests, plus a look at a long Outlook chain in light and dark. **Design refs:** `thread-view`.
+- [x] **5.9.3 Commit.** `feat(reader): fold quoted history into stubs`.
+
 ## Learning site pages
 
 Site: `learn/phase-05/`. Walkthrough topics:
