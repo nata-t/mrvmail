@@ -79,6 +79,18 @@ export const DEFAULT_KEYMAP: readonly KeymapEntry[] = [
   },
   { commandId: "message.openInTab", keys: ["Enter"], context: "list", source: "mailMessageTab" },
   {
+    commandId: "reader.toggleDetails",
+    keys: ["I"],
+    context: "mail",
+    source: "ours (Thunderbird has no details panel; I for info)",
+  },
+  {
+    commandId: "reader.toggleDetails",
+    keys: ["I"],
+    context: "message",
+    source: "ours, in a message tab too",
+  },
+  {
     commandId: "message.openInWindow",
     keys: ["Ctrl+O"],
     context: "mail",

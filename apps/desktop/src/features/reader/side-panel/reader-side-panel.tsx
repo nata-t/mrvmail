@@ -1,5 +1,5 @@
-// design-ref: reader-split | app-frame__notion-page-2__light__01 and contact-card__side-panel__light__01 (U6: Page 2's right sidebar on the sidebar surface behind a 1px line, 356 wide, a muted 12px section title; the page header keeps its actions top right); ResizableHandle as in the list | reader split
-import type { ReactNode } from "react";
+// design-ref: reader-split | app-frame__notion-page-2__light__01 and contact-card__side-panel__light__01 (U6: Page 2's right sidebar on the sidebar surface behind a 1px line, 356 wide, a muted 12px section title; the page header keeps its actions top right, here floating so hiding one never moves the message); ResizableHandle as in the list | reader split
+import { useCallback, type ReactNode } from "react";
 
 import type { MessageRow } from "@/shared/core-client";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/shared/design-system";
 
 import { useMessageDetail } from "../use-message-detail";
+import { readerPanelToggle } from "./reader-panel.commands";
 import { readerPanels, type ReaderPanel } from "./reader-panels";
 import { usePanelSetting } from "./use-panel-setting";
 
@@ -32,13 +33,19 @@ export function ReaderSidePanel({ message, children }: ReaderSidePanelProps) {
   const resize = useSavedResize((width) => {
     save({ ...setting, width: Math.round(width) });
   });
-  const toggle = (id: string) => {
-    save({ ...setting, open: setting.open === id ? null : id });
-  };
+  const toggle = useCallback(
+    (id: string) => {
+      save({ ...setting, open: setting.open === id ? null : id });
+    },
+    [save, setting],
+  );
+  readerPanelToggle.useProvide(toggle);
+  // The open panel closes with its own X, so only the others keep a button.
+  const closed = panels.filter((panel) => panel.id !== open?.id);
   const main = (
-    <div className="flex h-full min-w-0 flex-col">
-      {panels.length > 0 && <PanelToolbar panels={panels} openId={open?.id} onToggle={toggle} />}
-      <div className="min-h-0 flex-1">{children}</div>
+    <div className="relative h-full min-w-0">
+      {closed.length > 0 && <PanelToolbar panels={closed} onToggle={toggle} />}
+      {children}
     </div>
   );
   if (!open) return main;
@@ -72,24 +79,27 @@ export function ReaderSidePanel({ message, children }: ReaderSidePanelProps) {
 }
 // ANCHOR_END: reader_side_panel
 
+/** The closed panels' buttons, floating in the reader's top right corner. */
 function PanelToolbar({
   panels,
-  openId,
   onToggle,
 }: {
   panels: ReaderPanel[];
-  openId: string | undefined;
   onToggle: (id: string) => void;
 }) {
   return (
-    <div role="toolbar" aria-label="Reader panels" className="flex justify-end gap-1 px-3 pt-2">
+    <div
+      role="toolbar"
+      aria-label="Reader panels"
+      className="absolute top-2 right-3 z-10 flex gap-1"
+    >
       {panels.map((panel) => (
         <IconButton
           key={panel.id}
           icon={panel.icon}
           label={panel.title}
           size="sm"
-          pressed={panel.id === openId}
+          {...(panel.id === "details" ? { commandId: "reader.toggleDetails" } : {})}
           onClick={() => {
             onToggle(panel.id);
           }}

@@ -1,10 +1,13 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createMockTransport, demoMessages } from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
 
+import { createCommandRegistry } from "@/shared/keyboard";
+
 import { detailsPanel } from "./details-panel";
+import { registerReaderCommands } from "./reader-panel.commands";
 import { readerPanels, registerReaderPanel } from "./reader-panels";
 import { ReaderSidePanel } from "./reader-side-panel";
 import { READER_PANEL } from "./use-panel-setting";
@@ -60,6 +63,35 @@ describe("ReaderSidePanel", () => {
       expect(await transport.settingsGet("app", READER_PANEL)).toMatchObject({ open: "fake" });
     });
     fireEvent.click(screen.getByRole("button", { name: "Close Fake panel" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    });
+  });
+
+  it("hides the open panel's button, since its X closes it", async () => {
+    fakePanel();
+    renderWithCore(<ReaderSidePanel message={message}>reader</ReaderSidePanel>);
+    fireEvent.click(screen.getByRole("button", { name: "Fake panel" }));
+    await screen.findByRole("complementary", { name: "Fake panel" });
+    expect(screen.queryByRole("button", { name: "Fake panel" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("toolbar", { name: "Reader panels" })).not.toBeInTheDocument();
+  });
+
+  it("reader.toggleDetails opens and closes Details", async () => {
+    cleanups.push(registerReaderPanel(detailsPanel));
+    const commands = createCommandRegistry();
+    registerReaderCommands(commands);
+    renderWithCore(<ReaderSidePanel message={message}>reader</ReaderSidePanel>);
+    await waitFor(() => {
+      expect(commands.get("reader.toggleDetails")?.isEnabled?.({ contexts: [] })).toBe(true);
+    });
+    act(() => {
+      commands.run("reader.toggleDetails", { contexts: [] });
+    });
+    expect(await screen.findByRole("complementary", { name: "Details" })).toBeInTheDocument();
+    act(() => {
+      commands.run("reader.toggleDetails", { contexts: [] });
+    });
     await waitFor(() => {
       expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     });

@@ -6,6 +6,7 @@ import { registerComposeCommands } from "@/features/composer";
 import { designPreviewTabType } from "@/features/design-preview";
 import { registerImportCommands } from "@/features/import";
 import { registerListCommands } from "@/features/message-list";
+import { registerReaderCommands } from "@/features/reader";
 import { registerSearchCommands } from "@/features/search";
 import { registerSettingsCommands } from "@/features/settings";
 import { registerShortcutsSheetCommands } from "@/features/shortcuts-sheet";
@@ -26,6 +27,7 @@ export function registerAppCommands(
   registerPaletteCommands(commands);
   registerTabCommands(commands);
   registerLayoutCommands(commands);
+  registerReaderCommands(commands);
   registerListCommands(commands);
   registerComposeCommands(commands);
   registerSearchCommands(commands);

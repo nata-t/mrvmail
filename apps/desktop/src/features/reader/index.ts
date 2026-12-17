@@ -8,6 +8,8 @@ export {
   type ReaderPanelContext,
 } from "./side-panel/reader-panels";
 
+export { registerReaderCommands } from "./side-panel/reader-panel.commands";
+
 import { detailsPanel } from "./side-panel/details-panel";
 import { registerReaderPanel } from "./side-panel/reader-panels";
 
