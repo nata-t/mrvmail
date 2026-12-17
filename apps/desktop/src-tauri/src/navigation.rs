@@ -53,13 +53,14 @@ pub fn app_origin<R: Runtime>(app: &tauri::AppHandle<R>) -> Option<Url> {
     dev.or_else(|| Url::parse("tauri://localhost").ok())
 }
 
-/// Set by the desktop e2e tests: external URLs are written to this file, one
-/// per line, instead of opening the tester's browser or mail client.
+/// Set by the desktop e2e tests: external URLs and opened files are written
+/// to this file, one per line, instead of opening the tester's browser, mail
+/// client or file viewer.
 const E2E_OPENED: &str = "MRV_E2E_OPENED";
 
 fn open_outside<R: Runtime>(app: &tauri::AppHandle<R>, url: &Url) {
     if let Some(log) = std::env::var_os(E2E_OPENED) {
-        record_opened(&log, url);
+        record_opened(&log, url.as_str());
         return;
     }
     if let Err(error) = app.opener().open_url(url.as_str(), None::<&str>) {
@@ -67,13 +68,31 @@ fn open_outside<R: Runtime>(app: &tauri::AppHandle<R>, url: &Url) {
     }
 }
 
-fn record_opened(log: &std::ffi::OsStr, url: &Url) {
+/// Opens a file (a cached attachment) in the system's app for its type.
+///
+/// # Errors
+///
+/// The opener's message, if no app could be started.
+pub fn open_path_outside<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    path: &std::path::Path,
+) -> Result<(), String> {
+    if let Some(log) = std::env::var_os(E2E_OPENED) {
+        record_opened(&log, &path.display().to_string());
+        return Ok(());
+    }
+    app.opener()
+        .open_path(path.display().to_string(), None::<&str>)
+        .map_err(|error| error.to_string())
+}
+
+fn record_opened(log: &std::ffi::OsStr, opened: &str) {
     use std::io::Write;
     let file = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(log);
-    if let Err(error) = file.and_then(|mut f| writeln!(f, "{url}")) {
+    if let Err(error) = file.and_then(|mut f| writeln!(f, "{opened}")) {
         tracing::warn!(%error, "could not record an opened link");
     }
 }

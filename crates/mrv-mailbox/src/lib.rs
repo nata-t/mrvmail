@@ -15,7 +15,8 @@ mod threading;
 
 pub use attachments::{
     AttachmentCache, AttachmentContent, CACHE_DIR, FALLBACK_NAME, MAX_AGE, MAX_NAME_BYTES,
-    decode_attachment, display_name, safe_file_name, split_base_and_extension, unique_file_names,
+    decode_attachment, display_name, needs_open_confirmation, safe_file_name,
+    split_base_and_extension, unique_file_names,
 };
 pub use error::MailboxError;
 pub use events::{MailboxEvents, NoEvents};

@@ -3,12 +3,14 @@
 //! and the events that make open bodies reload.
 #![allow(clippy::unwrap_used)]
 
+#[path = "support/core_with.rs"]
+mod support;
+
 use mrv_core::{ContentRoute, Core, CoreEvent};
-use mrv_mailbox::{
-    FolderSpec, IngestBatch, LocationInput, NoEvents, PrepareContext, RawMessage, prepare_all,
-};
-use mrv_testkit::TempDataDir;
-use mrv_types::{FolderFlags, MessageId, RemoteScope};
+use mrv_mailbox::RawMessage;
+use mrv_types::{MessageId, RemoteScope};
+
+use support::core_with;
 
 fn newsletter(from: &str, n: u32) -> RawMessage {
     RawMessage::from(
@@ -18,26 +20,6 @@ fn newsletter(from: &str, n: u32) -> RawMessage {
         )
         .into_bytes(),
     )
-}
-
-async fn core_with(messages: Vec<RawMessage>) -> (TempDataDir, Core) {
-    let dir = TempDataDir::new();
-    let core = Core::open(dir.config()).unwrap();
-    let mailbox = core.mailbox();
-    let account = mailbox.ensure_local_account().await.unwrap();
-    let spec = FolderSpec {
-        parent: None,
-        name: "Inbox".into(),
-        flags: FolderFlags::INBOX,
-        sort_order: Some(0),
-    };
-    let inbox = mailbox.ensure_folder(account, spec).await.unwrap();
-    let mut batch = IngestBatch::new(account);
-    for prepared in prepare_all(&messages, mailbox.blobs(), &PrepareContext::default()) {
-        batch.push(prepared.unwrap(), LocationInput::local(inbox));
-    }
-    batch.commit(mailbox.writer(), &NoEvents).await.unwrap();
-    (dir, core)
 }
 
 /// Whether message `id`'s body may load images from the web.

@@ -318,7 +318,7 @@ Thunderbird's naming and temp-file rules.
   - `cache.rs`: `attachments-cache/<message_id>/<name>` with a 0700 directory and 0600 files (`setupTempFile`). At startup it prunes entries older than 7 days.
 
   **Check:** unit tests.
-- [ ] **5.6.2 Open and save.** Commands:
+- [x] **5.6.2 Open and save.** Commands:
   - `open_attachment(id)`: refuses empty attachments (`open` in `AttachmentInfo`), writes the cache file, and opens it with `tauri-plugin-opener`. Files ending in `.desktop`, `.sh`, `.AppImage` or `.exe` ask first; this check is ours, not Thunderbird's.
   - `save_attachment(id, path)` and `save_all_attachments(message_id, dir)`. The UI picks the target with `dialog:allow-save` / `dialog:allow-open`.
 

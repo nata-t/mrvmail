@@ -2,6 +2,7 @@
 //! `mrv` CLI and tests all drive mail through [`Core`].
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod attachments;
 mod config;
 mod content;
 mod core;
@@ -14,6 +15,7 @@ mod remote;
 mod settings;
 
 pub use crate::core::{Core, DATABASE_FILE};
+pub use attachments::AttachmentOpen;
 pub use config::{CoreConfig, DATA_DIR_ENV};
 pub use content::{
     BASE_HEADERS, Content, ContentResponse, ContentRoute, FRAME_HEIGHT_REPORTER, PART_CSP, Theme,

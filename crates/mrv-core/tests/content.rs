@@ -2,43 +2,18 @@
 //! and the height reporter's hash matching what the document carries.
 #![allow(clippy::unwrap_used)]
 
+#[path = "support/core_with.rs"]
+mod support;
+
 use base64::Engine;
 use mrv_core::{ContentResponse, ContentRoute, Core, FRAME_HEIGHT_REPORTER, reporter_hash};
-use mrv_mailbox::{
-    FolderSpec, IngestBatch, LocationInput, NoEvents, PrepareContext, RawMessage, prepare_all,
-};
 use mrv_testkit::TempDataDir;
-use mrv_types::FolderFlags;
 use sha2::{Digest, Sha256};
-
-const TB_DATA: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../mrv-testkit/fixtures/tb-data"
-);
+use support::tb_message;
 
 /// A core with the named `tb-data` messages imported, IDs from 1.
 async fn core_with(names: &[&str]) -> (TempDataDir, Core) {
-    let dir = TempDataDir::new();
-    let core = Core::open(dir.config()).unwrap();
-    let mailbox = core.mailbox();
-    let account = mailbox.ensure_local_account().await.unwrap();
-    let spec = FolderSpec {
-        parent: None,
-        name: "Inbox".into(),
-        flags: FolderFlags::INBOX,
-        sort_order: Some(0),
-    };
-    let inbox = mailbox.ensure_folder(account, spec).await.unwrap();
-    let raws: Vec<RawMessage> = names
-        .iter()
-        .map(|n| RawMessage::from(std::fs::read(format!("{TB_DATA}/{n}")).unwrap()))
-        .collect();
-    let mut batch = IngestBatch::new(account);
-    for prepared in prepare_all(&raws, mailbox.blobs(), &PrepareContext::default()) {
-        batch.push(prepared.unwrap(), LocationInput::local(inbox));
-    }
-    batch.commit(mailbox.writer(), &NoEvents).await.unwrap();
-    (dir, core)
+    support::core_with(names.iter().map(|n| tb_message(n)).collect()).await
 }
 
 async fn get(core: &Core, path: &str) -> ContentResponse {

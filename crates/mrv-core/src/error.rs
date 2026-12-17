@@ -29,6 +29,20 @@ pub enum CoreError {
     #[error("`{0}` is not a valid setting key")]
     InvalidSettingKey(String),
 
+    /// No attachment has this ID, or its part is gone from the message.
+    #[error("no attachment {0}")]
+    UnknownAttachment(i64),
+
+    /// The attachment has no bytes; Thunderbird refuses to open or save it.
+    #[error("the attachment {0} is empty")]
+    EmptyAttachment(String),
+
+    #[error("could not write {path}: {source}")]
+    AttachmentFile {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+
     #[error("the value for setting `{key}` is {bytes} bytes, over the 256 KiB limit")]
     SettingTooLarge { key: String, bytes: usize },
 }

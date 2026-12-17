@@ -30,6 +30,8 @@ pub struct Core {
     /// Messages whose remote content the user chose to "Show once": this
     /// run only, never saved (OPEN-QUESTIONS, 2026-12-14).
     pub(crate) shown_once: Mutex<HashSet<MessageId>>,
+    /// Where opened attachments are written (`attachments-cache/`).
+    pub(crate) attachment_cache: AttachmentCache,
 }
 
 impl Core {
@@ -67,6 +69,7 @@ impl Core {
             jobs: OnceCell::new(),
             backfill_checked: AtomicBool::new(false),
             shown_once: Mutex::new(HashSet::new()),
+            attachment_cache,
         })
     }
     // ANCHOR_END: core_open

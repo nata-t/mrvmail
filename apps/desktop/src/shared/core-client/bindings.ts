@@ -45,6 +45,19 @@ export const commands = {
 	/**  Forgets a sender or domain permission. */
 	removeRemotePermission: (pattern: string, options?: InvokeOptions) => typedError<boolean, CommandError>(__TAURI_INVOKE("remove_remote_permission", { pattern }, options)),
 	/**
+	 *  Opens an attachment in the system app for its type, from the cache. A
+	 *  file that could run as a program comes back as `needs_confirmation`
+	 *  until the UI asks again with `confirmed`.
+	 */
+	openAttachment: (id: number, confirmed: boolean, options?: InvokeOptions) => typedError<OpenAttachmentOutcome, CommandError>(__TAURI_INVOKE("open_attachment", { id, confirmed }, options)),
+	/**  Saves one attachment at the path the save dialog returned. */
+	saveAttachment: (id: number, path: string, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("save_attachment", { id, path }, options)),
+	/**
+	 *  Saves every listed attachment of a message into the folder the dialog
+	 *  returned, never replacing a file that is there.
+	 */
+	saveAllAttachments: (messageId: MessageId, dir: string, options?: InvokeOptions) => typedError<SavedAttachments, CommandError>(__TAURI_INVOKE("save_all_attachments", { messageId, dir }, options)),
+	/**
 	 *  Queues an import into Local Folders and returns its job. The webview hears
 	 *  `JobProgress` (in bytes) and `JobFinished` for it.
 	 */
@@ -273,6 +286,16 @@ export type MessageRow = {
 	has_attachments: boolean,
 };
 
+/**  What asking to open an attachment did. */
+export type OpenAttachmentOutcome = 
+/**  Handed to the system app. */
+{ kind: "opened" } | 
+/**
+ *  A file that could run as a program (`.desktop`, `.sh`, …): the user
+ *  must confirm, then the UI asks again with `confirmed`.
+ */
+{ kind: "needs_confirmation"; file_name: string };
+
 /**  One line of the part outline: a part and how deep it sits. */
 export type PartOutline = {
 	part_id: string,
@@ -313,6 +336,13 @@ export type RemoteSummary = {
 	sender: string | null,
 	/**  The sender's domain, unless it is a public suffix, for "Always for @…". */
 	domain: string | null,
+};
+
+/**  Where Save all wrote the attachments. */
+export type SavedAttachments = {
+	dir: string,
+	/**  The file names written, renumbered where a file already existed. */
+	files: string[],
 };
 
 /**  `nsILiveView::SortColumn`. */

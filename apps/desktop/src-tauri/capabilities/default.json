@@ -1,13 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window. allow-destroy: the window closes itself after saving the session (onCloseRequested). dialog:allow-open: the import dialog picks a file or folder; no other dialog or file access.",
+  "description": "Capability for the main window. allow-destroy: the window closes itself after saving the session (onCloseRequested). dialog:allow-open: the import dialog picks a file or folder, and Save all picks a folder. dialog:allow-save: Save as… picks where one attachment goes. No other dialog or file access; the core writes the files.",
   "windows": [
     "main"
   ],
   "permissions": [
     "core:default",
     "core:window:allow-destroy",
-    "dialog:allow-open"
+    "dialog:allow-open",
+    "dialog:allow-save"
   ]
 }

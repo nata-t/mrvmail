@@ -26,6 +26,8 @@ impl From<CoreError> for CommandError {
             CoreError::InvalidSettingScope(_)
             | CoreError::InvalidSettingKey(_)
             | CoreError::SettingTooLarge { .. }
+            | CoreError::UnknownAttachment(_)
+            | CoreError::EmptyAttachment(_)
             | CoreError::Mailbox(
                 MailboxError::InvalidView(_)
                 | MailboxError::UnknownView(_)
@@ -37,6 +39,7 @@ impl From<CoreError> for CommandError {
             )
             | CoreError::Store(_)
             | CoreError::DataDir { .. }
+            | CoreError::AttachmentFile { .. }
             | CoreError::Logging(_)
             | CoreError::Payload(_) => CommandErrorKind::Internal,
         };
