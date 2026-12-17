@@ -1,4 +1,3 @@
-use mrv_mailbox::RemoteDecision;
 use mrv_mime::PartId;
 use mrv_types::MessageId;
 
@@ -41,15 +40,18 @@ impl Content<'_> {
     // ANCHOR_END: serve
 
     // ANCHOR: serve_body
-    /// The framed body document with its CSP. Remote content stays blocked
-    /// until the per-message decision of 5.5.3.
+    /// The framed body document with its CSP, which follows the message's
+    /// remote-content decision.
     async fn body(&self, id: MessageId, theme: Theme) -> Result<ContentResponse, CoreError> {
         let part_url = |part: &PartId| part_url(id, part);
         let Some(body) = self.core.mailbox().message_body(id, &part_url).await? else {
             return Ok(ContentResponse::not_found());
         };
-        // TODO(phase-5.5.3): decide per message instead of always blocking.
-        let decision = RemoteDecision::default();
+        let decision = self
+            .core
+            .mailbox()
+            .remote_decision(id, self.core.shown_once(id))
+            .await?;
         let document = body_document(&body, theme);
         Ok(
             ContentResponse::new(200, "text/html; charset=utf-8", document.into_bytes())
@@ -78,4 +80,11 @@ pub fn part_url(id: MessageId, part: &PartId) -> String {
         id.0,
         part.as_str().replace('$', "%24")
     )
+}
+
+impl Core {
+    /// Whether "Show once" was chosen for this message in this run.
+    pub(crate) fn shown_once(&self, id: MessageId) -> bool {
+        self.shown_once.lock().is_ok_and(|set| set.contains(&id))
+    }
 }

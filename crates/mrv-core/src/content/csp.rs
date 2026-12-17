@@ -9,17 +9,10 @@ const LOADING: [&str; 4] = ["img-src", "font-src", "media-src", "style-src"];
 /// nothing loads or runs except the height reporter (by its hash), inline
 /// styles, and `mrv:` or `data:` images, fonts and media. When remote
 /// content is allowed, `https:` and `http:` join the loading directives;
-/// trusted domains add only their own hosts.
+/// trusted domains add only their own hosts and subdomains.
 #[must_use]
 pub fn csp_for(decision: &RemoteDecision, reporter_hash: &str) -> String {
-    let remote: Vec<String> = match decision {
-        RemoteDecision::Allowed => vec!["https:".to_owned(), "http:".to_owned()],
-        RemoteDecision::Blocked { trusted_hosts } => trusted_hosts
-            .iter()
-            .filter(|host| is_host(host))
-            .flat_map(|host| [format!("https://{host}"), format!("http://{host}")])
-            .collect(),
-    };
+    let remote = remote_sources(decision);
     let mut directives = vec![
         "default-src 'none'".to_owned(),
         format!("script-src 'sha256-{reporter_hash}'"),
@@ -49,6 +42,26 @@ pub fn csp_for(decision: &RemoteDecision, reporter_hash: &str) -> String {
     directives.join("; ")
 }
 // ANCHOR_END: csp_for
+
+/// The network sources a decision opens: everything, or only the trusted
+/// hosts and their subdomains (`MsgHostDomainIsTrusted`).
+fn remote_sources(decision: &RemoteDecision) -> Vec<String> {
+    match decision {
+        RemoteDecision::Allowed => vec!["https:".to_owned(), "http:".to_owned()],
+        RemoteDecision::Blocked { trusted_hosts } => trusted_hosts
+            .iter()
+            .filter(|host| is_host(host))
+            .flat_map(|host| {
+                [
+                    format!("https://{host}"),
+                    format!("http://{host}"),
+                    format!("https://*.{host}"),
+                    format!("http://*.{host}"),
+                ]
+            })
+            .collect(),
+    }
+}
 
 /// A host name only: nothing that could end the directive or add a source.
 fn is_host(host: &str) -> bool {
@@ -91,13 +104,15 @@ mod tests {
     }
 
     #[test]
-    fn trusted_domains_add_their_hosts_only() {
+    fn trusted_domains_add_their_hosts_and_subdomains_only() {
         let decision = RemoteDecision::Blocked {
             trusted_hosts: vec!["cdn.example".into(), "bad; script-src *".into()],
         };
         let csp = csp_for(&decision, HASH);
         assert!(
-            csp.contains("img-src mrv: data: https://cdn.example http://cdn.example;"),
+            csp.contains(
+                "img-src mrv: data: https://cdn.example http://cdn.example https://*.cdn.example http://*.cdn.example;"
+            ),
             "{csp}"
         );
         assert!(

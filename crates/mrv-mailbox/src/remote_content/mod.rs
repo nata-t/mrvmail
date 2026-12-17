@@ -3,11 +3,15 @@
 //! message is blocked.
 
 mod normalize;
+mod policy;
+mod service;
 
 pub use normalize::{
     InvalidDomain, is_public_suffix, normalize_sender_address, normalize_sender_domain,
     sender_patterns,
 };
+pub use policy::{POLICY_ALLOW, POLICY_BLOCK, RemoteMeta, decide, records_block};
+pub use service::{TRUSTED_DOMAINS, address_of, set_message_policy};
 
 /// What the frame's CSP lets a message load from the network.
 #[derive(Debug, Clone, PartialEq, Eq)]

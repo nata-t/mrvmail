@@ -25,8 +25,9 @@ pub use live_view::{
 };
 pub use reader::{PartBytes, ReaderPrefs, addresses, header_view};
 pub use remote_content::{
-    InvalidDomain, RemoteDecision, is_public_suffix, normalize_sender_address,
-    normalize_sender_domain, sender_patterns,
+    InvalidDomain, POLICY_ALLOW, POLICY_BLOCK, RemoteDecision, RemoteMeta, TRUSTED_DOMAINS,
+    address_of, decide, is_public_suffix, normalize_sender_address, normalize_sender_domain,
+    records_block, sender_patterns, set_message_policy,
 };
 pub use service::{FolderSpec, LOCAL_FOLDERS, MailboxService, unix_now};
 pub use threading::ThreadingPrefs;

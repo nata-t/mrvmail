@@ -1,10 +1,11 @@
-use std::sync::Arc;
+use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex};
 
 use mrv_jobs::JobRunner;
 use mrv_mailbox::MailboxService;
 use mrv_store::Store;
-use mrv_types::CORE_VERSION;
+use mrv_types::{CORE_VERSION, MessageId};
 use tokio::sync::OnceCell;
 
 use crate::config::create_private_dir;
@@ -26,6 +27,9 @@ pub struct Core {
     pub(crate) jobs: OnceCell<JobRunner>,
     /// Whether this run already looked for messages needing a snippet.
     pub(crate) backfill_checked: AtomicBool,
+    /// Messages whose remote content the user chose to "Show once": this
+    /// run only, never saved (OPEN-QUESTIONS, 2026-12-14).
+    pub(crate) shown_once: Mutex<HashSet<MessageId>>,
 }
 
 impl Core {
@@ -56,6 +60,7 @@ impl Core {
             mailbox,
             jobs: OnceCell::new(),
             backfill_checked: AtomicBool::new(false),
+            shown_once: Mutex::new(HashSet::new()),
         })
     }
     // ANCHOR_END: core_open

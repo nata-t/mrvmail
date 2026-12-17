@@ -282,7 +282,7 @@ once, or always for a sender or domain.
   - a public suffix (`psl` crate) is refused.
 
   **Check:** the domain cases of `browser_senderDomain.js`.
-- [ ] **5.5.3 Decide per message.** `remote_content/policy.rs`:
+- [x] **5.5.3 Decide per message.** `remote_content/policy.rs`:
   `decide(&MessageMeta) -> RemoteDecision` in `ShouldAcceptRemoteContentForMsgHdr`'s order:
   1. `remote_content_policy` = 2 on the message.
   2. The session's allow-once set.
