@@ -7,6 +7,7 @@ mod header_view;
 mod message_detail;
 mod prefs;
 mod remote_summary;
+mod thread_detail;
 
 pub use content::PartBytes;
 pub use header_view::{addresses, header_view};

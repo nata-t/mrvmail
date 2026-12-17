@@ -23,6 +23,8 @@ export interface DemoMailSource {
   closeView(handle: ViewHandle): void;
   /** One message's row, or `undefined` if no message has that ID. */
   message(id: number): MessageRow | undefined;
+  /** A conversation's messages, oldest first; empty if there is no such thread. */
+  thread(id: number): MessageRow[];
 }
 
 let sharedMessages: DemoMessage[] | undefined;
@@ -100,5 +102,10 @@ export function createDemoMailSource(messages: DemoMessage[] = demoMessages()): 
       views.close(handle);
     },
     message: (id) => byId.get(id),
+    thread: (id) =>
+      messages
+        .map((m) => m.row)
+        .filter((row) => row.thread_id === id)
+        .sort((a, b) => a.date - b.date || a.id - b.id),
   };
 }

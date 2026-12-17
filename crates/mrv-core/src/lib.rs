@@ -13,6 +13,7 @@ mod jobs;
 mod logging;
 mod remote;
 mod settings;
+mod thread;
 
 pub use crate::core::{Core, DATABASE_FILE};
 pub use attachments::AttachmentOpen;

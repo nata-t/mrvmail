@@ -62,6 +62,7 @@ export function createTauriTransport(): Transport {
     listJobs: async (activeOnly) => unwrap(await commands.listJobs(activeOnly)),
     pickPath: ({ directory, title }) => open({ directory, multiple: false, title }),
     getMessage: async (id) => unwrap(await commands.getMessage(id)),
+    getThread: async (id) => unwrap(await commands.getThread(id)),
     messageBodyUrl: (id, options) => contentUrl(messageBodyPath(id, options)),
     allowRemoteContent: async (id, scope) => {
       unwrap(await commands.allowRemoteContent(id, scope));

@@ -38,6 +38,8 @@ export const commands = {
 	 *  The body itself loads in the message frame through `mrv://`.
 	 */
 	getMessage: (id: MessageId, options?: InvokeOptions) => typedError<MessageDetail, CommandError>(__TAURI_INVOKE("get_message", { id }, options)),
+	/**  One conversation: its subject and every message, oldest first. */
+	getThread: (id: ThreadId, options?: InvokeOptions) => typedError<ThreadDetail, CommandError>(__TAURI_INVOKE("get_thread", { id }, options)),
 	/**  Lets a message load remote content once, or always for its sender or domain. */
 	allowRemoteContent: (id: MessageId, scope: RemoteScope, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("allow_remote_content", { id, scope }, options)),
 	/**  Every stored sender and domain permission (Settings → Privacy). */
@@ -351,6 +353,17 @@ export type SortColumn = "Date" | "Subject" | "Sender" | "Recipients" |
 "ReadFlag" | 
 /**  Starred first when ascending. */
 "MarkedFlag";
+
+/**
+ *  One conversation for the reader: its subject and every message in it,
+ *  from every folder, oldest first.
+ */
+export type ThreadDetail = {
+	thread_id: ThreadId,
+	/**  The first message's subject, as the conversation is named. */
+	subject: string | null,
+	messages: MessageRow[],
+};
 
 export type ThreadId = number;
 

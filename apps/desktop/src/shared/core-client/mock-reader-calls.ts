@@ -4,6 +4,7 @@ import type {
   MessageRow,
   RemoteScope,
   RemoteSummary,
+  ThreadDetail,
 } from "./bindings";
 import { CoreRequestError } from "./core-error";
 import type { DemoMailSource } from "./demo/demo-mail-source";
@@ -17,6 +18,7 @@ export const DEMO_BODY_PAGE = "/demo-message.html";
 type ReaderCalls = Pick<
   Transport,
   | "getMessage"
+  | "getThread"
   | "messageBodyUrl"
   | "allowRemoteContent"
   | "listRemotePermissions"
@@ -97,6 +99,17 @@ function remoteState() {
   };
 }
 
+/** A demo conversation, named after its first message that isn't a reply. */
+function demoThread(mail: DemoMailSource, id: number): ThreadDetail {
+  const messages = mail.thread(id);
+  const oldest = messages[0];
+  if (!oldest) {
+    throw new CoreRequestError({ kind: "InvalidInput", message: `no thread ${String(id)}` });
+  }
+  const root = messages.find((m) => !/^re:/i.test(m.subject ?? "")) ?? oldest;
+  return { thread_id: id, subject: root.subject, messages };
+}
+
 /** The reader's calls, answered by the demo mailbox, with remote-content state in memory. */
 export function readerCalls(
   mail: DemoMailSource,
@@ -115,6 +128,7 @@ export function readerCalls(
         const row = find(id);
         return demoDetail(row, remote.allowed(row));
       }),
+    getThread: (id) => Promise.resolve().then(() => demoThread(mail, id)),
     messageBodyUrl: (id, options) => {
       const query = new URLSearchParams({ id: String(id), theme: options.theme });
       if (options.version !== undefined) query.set("v", String(options.version));

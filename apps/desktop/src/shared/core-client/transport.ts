@@ -10,6 +10,7 @@ import type {
   RemotePermissionView,
   RemoteScope,
   SavedAttachments,
+  ThreadDetail,
   ThreadId,
   Value,
   ViewHandle,
@@ -78,6 +79,8 @@ export interface Transport {
   pickPath(options: PickPathOptions): Promise<string | null>;
   /** One message's header fields, body choice, attachments and part outline. */
   getMessage(id: number): Promise<MessageDetail>;
+  /** One conversation: its subject and every message, from every folder, oldest first. */
+  getThread(id: ThreadId): Promise<ThreadDetail>;
   /** Where the message frame loads the body: `mrv://` in the app, a fixture page elsewhere. */
   messageBodyUrl(id: number, options: BodyUrlOptions): string;
   /** Lets a message load remote content once, or always for its sender or domain. */

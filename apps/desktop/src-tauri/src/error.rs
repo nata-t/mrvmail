@@ -32,6 +32,7 @@ impl From<CoreError> for CommandError {
                 MailboxError::InvalidView(_)
                 | MailboxError::UnknownView(_)
                 | MailboxError::UnknownMessage(_)
+                | MailboxError::UnknownThread(_)
                 | MailboxError::NoRemoteSender(_),
             ) => CommandErrorKind::InvalidInput,
             CoreError::Mailbox(

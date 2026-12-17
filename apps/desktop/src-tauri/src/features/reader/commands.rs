@@ -1,4 +1,6 @@
-use mrv_types::{MessageDetail, MessageId, RemotePermissionView, RemoteScope};
+use mrv_types::{
+    MessageDetail, MessageId, RemotePermissionView, RemoteScope, ThreadDetail, ThreadId,
+};
 use tauri::State;
 
 use crate::core_state::CoreState;
@@ -13,6 +15,16 @@ pub async fn get_message(
     id: MessageId,
 ) -> Result<MessageDetail, CommandError> {
     Ok(core.0.message_detail(id).await?)
+}
+
+/// One conversation: its subject and every message, oldest first.
+#[tauri::command]
+#[specta::specta]
+pub async fn get_thread(
+    core: State<'_, CoreState>,
+    id: ThreadId,
+) -> Result<ThreadDetail, CommandError> {
+    Ok(core.0.thread_detail(id).await?)
 }
 
 /// Lets a message load remote content once, or always for its sender or domain.

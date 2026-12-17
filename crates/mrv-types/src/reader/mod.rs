@@ -1,6 +1,7 @@
 mod attachments;
 mod message_detail;
 mod remote_content;
+mod thread_detail;
 
 pub use attachments::{OpenAttachmentOutcome, SavedAttachments};
 pub use message_detail::{
@@ -8,3 +9,4 @@ pub use message_detail::{
     RemoteSummary,
 };
 pub use remote_content::{RemotePermissionView, RemoteScope};
+pub use thread_detail::ThreadDetail;

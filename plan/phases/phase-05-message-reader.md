@@ -337,7 +337,7 @@ Thunderbird's naming and temp-file rules.
 
 **Outcome:** A thread reads as a stack of message cards.
 
-- [ ] **5.7.1 Add the thread query.** `crates/mrv-mailbox/src/reader/thread_detail.rs`:
+- [x] **5.7.1 Add the thread query.** `crates/mrv-mailbox/src/reader/thread_detail.rs`:
   `thread_detail(thread_id) -> ThreadDetail { subject, messages }`. It uses
   `ViewSpec::Thread` from 4.6 (`ConversationFilter`), across all folders, oldest
   first. Command `get_thread`. **Check:** integration test on the threads fixture.

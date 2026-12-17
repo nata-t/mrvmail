@@ -21,6 +21,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::mailbox::commands::view_count,
             crate::features::mailbox::commands::close_view,
             crate::features::reader::commands::get_message,
+            crate::features::reader::commands::get_thread,
             crate::features::reader::commands::allow_remote_content,
             crate::features::reader::commands::list_remote_permissions,
             crate::features::reader::commands::remove_remote_permission,

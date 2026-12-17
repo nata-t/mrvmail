@@ -11,6 +11,8 @@ mod registry;
 mod view;
 mod window;
 
+pub(crate) use window::{MESSAGE_COLUMNS, message_row};
+
 pub use changes::{COALESCE, ViewAwareEvents, ViewChanges};
 pub use date_group::{DateGroup, date_group};
 pub use fast_open::PREFIX_ROWS;

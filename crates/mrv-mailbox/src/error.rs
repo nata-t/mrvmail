@@ -24,6 +24,10 @@ pub enum MailboxError {
     #[error("no message {0:?}")]
     UnknownMessage(mrv_types::MessageId),
 
+    /// No message belongs to this thread.
+    #[error("no thread {0:?}")]
+    UnknownThread(mrv_types::ThreadId),
+
     /// Remote content can't be allowed for this message's sender: it has no
     /// usable address, or its domain is a public suffix.
     #[error("no sender to allow remote content for in message {0:?}")]

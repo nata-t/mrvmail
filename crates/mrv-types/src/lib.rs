@@ -16,7 +16,7 @@ pub use jobs::{ImportSource, JobState, JobSummary};
 pub use reader::{
     AttachmentView, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail,
     OpenAttachmentOutcome, PartOutline, RemotePermissionView, RemoteScope, RemoteSummary,
-    SavedAttachments,
+    SavedAttachments, ThreadDetail,
 };
 pub use version::CORE_VERSION;
 pub use views::{

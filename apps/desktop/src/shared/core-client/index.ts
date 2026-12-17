@@ -20,6 +20,7 @@ export type {
   JobSummary,
   MessageRow,
   SortColumn,
+  ThreadDetail,
   ThreadRow,
   ViewHandle,
   ViewOptions,
