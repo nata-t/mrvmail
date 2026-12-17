@@ -8,7 +8,7 @@ mod response;
 mod route;
 mod serve;
 
-pub use body_document::{FRAME_HEIGHT_REPORTER, body_document, reporter_hash};
+pub use body_document::{FRAME_HEIGHT_REPORTER, FRAME_SCRIPT, body_document, reporter_hash};
 pub use csp::csp_for;
 pub use reader_style::reader_style;
 pub use response::{BASE_HEADERS, ContentResponse, PART_CSP};

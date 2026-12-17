@@ -7,17 +7,24 @@ use sha2::{Digest, Sha256};
 use super::{Theme, reader_style};
 
 // ANCHOR: reporter_hash
-/// The height reporter, run inside the frame (decision 0010). Its exact
-/// text is hashed into every body's CSP.
+/// The height reporter, run inside the frame (decision 0010).
 pub const FRAME_HEIGHT_REPORTER: &str = include_str!("frame_height_reporter.js");
 
-/// Base64 SHA-256 of [`FRAME_HEIGHT_REPORTER`], as CSP's `'sha256-…'`
-/// wants it; computed once.
+/// The frame's one script: in the dark theme it first lightens text too dark
+/// to read (`frame_dark_colors.js`), then the height reporter. Its exact
+/// text is hashed into every body's CSP.
+pub const FRAME_SCRIPT: &str = concat!(
+    include_str!("frame_dark_colors.js"),
+    include_str!("frame_height_reporter.js")
+);
+
+/// Base64 SHA-256 of [`FRAME_SCRIPT`], as CSP's `'sha256-…'` wants it;
+/// computed once.
 static REPORTER_HASH: LazyLock<String> = LazyLock::new(|| {
-    base64::engine::general_purpose::STANDARD.encode(Sha256::digest(FRAME_HEIGHT_REPORTER))
+    base64::engine::general_purpose::STANDARD.encode(Sha256::digest(FRAME_SCRIPT))
 });
 
-/// The reporter's hash for the CSP.
+/// The frame script's hash for the CSP.
 #[must_use]
 pub fn reporter_hash() -> &'static str {
     &REPORTER_HASH
@@ -25,17 +32,22 @@ pub fn reporter_hash() -> &'static str {
 // ANCHOR_END: reporter_hash
 
 // ANCHOR: body_document
-/// The document the message frame loads: a doctype, UTF-8, the reader
-/// stylesheet for the theme, the sanitized body, and last the height
-/// reporter, the only script the CSP allows.
+/// The document the message frame loads: a doctype, UTF-8, the theme on
+/// `<html>`, the reader stylesheet, the sanitized body, and last the frame
+/// script, the only script the CSP allows.
 #[must_use]
 pub fn body_document(body: &SanitizedHtml, theme: Theme) -> String {
+    let theme_name = if theme == Theme::Dark {
+        "dark"
+    } else {
+        "light"
+    };
     format!(
-        "<!doctype html>\n<html><head><meta charset=\"utf-8\">\
+        "<!doctype html>\n<html data-theme=\"{theme_name}\"><head><meta charset=\"utf-8\">\
          <style>{style}</style></head>\n<body>{body}<script>{script}</script></body></html>\n",
         style = reader_style(theme),
         body = body.html,
-        script = FRAME_HEIGHT_REPORTER,
+        script = FRAME_SCRIPT,
     )
 }
 // ANCHOR_END: body_document

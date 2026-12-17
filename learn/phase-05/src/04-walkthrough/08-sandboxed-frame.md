@@ -71,3 +71,17 @@ page.
 One gotcha: a script's `element.click()` doesn't count as a user gesture,
 so WebKit's popup blocker drops a `target="_blank"` link silently. The test
 has to click through WebDriver to exercise the popup path at all.
+
+## Dark text on a dark page
+
+Many emails are written for a white page: Outlook sets its text to a dark
+navy, signatures use greys. On the dark theme those become unreadable. The
+frame's script first checks every piece of text against what is behind it
+and lightens any that falls under 4.5:1, keeping its hue, so navy becomes a
+light blue. Text sitting on the email's own light boxes is left alone, since
+it reads there. It runs only when `<html data-theme="dark">`, inside the
+same hashed script as the height reporter:
+
+```js
+{{#include ../../../../crates/mrv-core/src/content/frame_dark_colors.js}}
+```

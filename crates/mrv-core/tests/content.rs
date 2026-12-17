@@ -7,8 +7,7 @@ mod support;
 
 use base64::Engine;
 use mrv_core::{
-    ContentResponse, ContentRoute, Core, FRAME_HEIGHT_REPORTER, PART_CSP, content_disposition,
-    reporter_hash,
+    ContentResponse, ContentRoute, Core, FRAME_SCRIPT, PART_CSP, content_disposition, reporter_hash,
 };
 use mrv_testkit::TempDataDir;
 use sha2::{Digest, Sha256};
@@ -40,8 +39,7 @@ fn header<'a>(response: &'a ContentResponse, name: &str) -> &'a str {
 /// 5.3.4's check: the CSP's hash is the hash of the script the document runs.
 #[tokio::test]
 async fn csp_hash_matches_the_reporter_in_the_document() {
-    let expected =
-        base64::engine::general_purpose::STANDARD.encode(Sha256::digest(FRAME_HEIGHT_REPORTER));
+    let expected = base64::engine::general_purpose::STANDARD.encode(Sha256::digest(FRAME_SCRIPT));
     assert_eq!(reporter_hash(), expected);
     let (_dir, core) = core_with(&["01-plaintext.eml"]).await;
     let body = get(&core, "/message/1/body?theme=light").await;
