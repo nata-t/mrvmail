@@ -1,5 +1,8 @@
-// design-ref: command-palette | command-palette__open__dark__01 (groups with muted headings, icon + label + faint shortcut items, footer hints), command.tsx and palette-demo.tsx (2.4.4); kbd-hint; U1 Notion Icons per group
+// design-ref: command-palette | command-palette__open__dark__01 (a "Recent" group first, then groups with muted headings, icon + label + faint shortcut items, footer hints), command.tsx and palette-demo.tsx (2.4.4); kbd-hint; U1 Notion Icons per group
+import { z } from "zod";
+
 import { useTabsStore } from "@/features/tabs";
+import { useSetting } from "@/shared/core-client";
 import {
   CommandDialog,
   CommandEmpty,
@@ -21,8 +24,11 @@ import {
 } from "@/shared/keyboard";
 
 import { usePaletteStore } from "./command-palette.store";
+import { pushRecent, RECENT_COMMANDS, recentCommands } from "./recent-commands.logic";
 import { FolderGroup, SettingsGroup, TabsGroup, type Choose } from "./palette-groups";
 import { byGroup, groupIcon } from "./palette-items.logic";
+
+const recentSchema = z.array(z.string()).max(20);
 
 function activeContext(): CommandContext {
   const { tabs, activeId } = useTabsStore.getState();
@@ -32,8 +38,8 @@ function activeContext(): CommandContext {
 
 // ANCHOR: command_palette
 /**
- * Ctrl+K. Every enabled command with its keys, every folder, every settings
- * page and every open tab. Choosing closes the palette first, so focus is
+ * Ctrl+K. The commands last run from it on top, then every enabled command
+ * with its keys, every folder, every settings page and every open tab. Choosing closes the palette first, so focus is
  * back where it was when the command runs.
  */
 export function CommandPalette() {
@@ -47,9 +53,16 @@ export function CommandPalette() {
         command.inPalette !== false &&
         command.isEnabled?.(context) !== false,
     );
+  const [recent, setRecent] = useSetting(RECENT_COMMANDS, recentSchema, []);
   const choose: Choose = (action) => {
     setOpen(false);
     action();
+  };
+  const run = (command: Command) => {
+    choose(() => {
+      setRecent(pushRecent(recent, command.id));
+      commandRegistry.run(command.id, context);
+    });
   };
   return (
     <CommandDialog
@@ -63,6 +76,7 @@ export function CommandPalette() {
       <CommandInput placeholder="Search commands, folders and tabs…" />
       <CommandList>
         <CommandEmpty>Nothing matches.</CommandEmpty>
+        <RecentGroup commands={recentCommands(recent, commands)} onRun={run} />
         {byGroup(commands).map(([group, items]) => (
           <CommandGroup key={group} heading={group}>
             {items.map((command) => (
@@ -70,9 +84,7 @@ export function CommandPalette() {
                 key={command.id}
                 command={command}
                 onChoose={() => {
-                  choose(() => {
-                    commandRegistry.run(command.id, context);
-                  });
+                  run(command);
                 }}
               />
             ))}
@@ -91,14 +103,43 @@ export function CommandPalette() {
 }
 // ANCHOR_END: command_palette
 
-function CommandRow({ command, onChoose }: { command: Command; onChoose: () => void }) {
+/** The commands last run from the palette, on top, newest first. */
+function RecentGroup({
+  commands,
+  onRun,
+}: {
+  commands: Command[];
+  onRun: (command: Command) => void;
+}) {
+  if (commands.length === 0) return null;
+  return (
+    <CommandGroup heading="Recent">
+      {commands.map((command) => (
+        <CommandRow
+          key={command.id}
+          command={command}
+          value={`recent ${command.title} ${command.group}`}
+          onChoose={() => {
+            onRun(command);
+          }}
+        />
+      ))}
+    </CommandGroup>
+  );
+}
+
+function CommandRow({
+  command,
+  value = `${command.title} ${command.group}`,
+  onChoose,
+}: {
+  command: Command;
+  value?: string;
+  onChoose: () => void;
+}) {
   const combo = shortcutRegistry.comboFor(command.id);
   return (
-    <CommandItem
-      value={`${command.title} ${command.group}`}
-      keywords={[...(command.keywords ?? [])]}
-      onSelect={onChoose}
-    >
+    <CommandItem value={value} keywords={[...(command.keywords ?? [])]} onSelect={onChoose}>
       <Icon name={groupIcon(command.group)} size="sm" />
       {command.title}
       {combo && <KbdHint shortcut={hintShortcut(combo)} className="ms-auto" />}

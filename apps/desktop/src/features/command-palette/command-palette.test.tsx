@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { emptyTabs, registerTabCommands, tabRegistry, useTabsStore } from "@/features/tabs";
@@ -57,6 +57,28 @@ describe("CommandPalette", () => {
     expect(close).toHaveTextContent("Ctrl W");
     fireEvent.click(close);
     expect(useTabsStore.getState().tabs).toHaveLength(1);
+  });
+
+  it("shows the commands last run from it on top, newest first", async () => {
+    await openPalette();
+    fireEvent.click(await screen.findByRole("option", { name: /^Next tab/ }));
+    act(() => {
+      usePaletteStore.getState().setOpen(true);
+    });
+    fireEvent.click(await screen.findByRole("option", { name: /^Previous tab/ }));
+    act(() => {
+      usePaletteStore.getState().setOpen(true);
+    });
+    const recent = await screen.findByRole("group", { name: "Recent" });
+    await waitFor(() => {
+      expect(
+        within(recent)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual([expect.stringMatching(/^Previous tab/), expect.stringMatching(/^Next tab/)]);
+    });
+    const groups = screen.getAllByRole("group");
+    expect(groups[0]).toBe(recent);
   });
 
   it("leaves key-only commands out, and finds commands by their keywords", async () => {
