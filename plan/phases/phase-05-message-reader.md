@@ -300,11 +300,11 @@ once, or always for a sender or domain.
   `sender`", "Always for `@domain`", and the list of hosts. The Privacy settings
   page lists the allowed senders, each with Remove. **Check:** component tests.
   **Design refs:** `remote-content-banner`, `dropdown-menu`, `settings-row`.
-- [ ] **5.5.6 Prove nothing leaks.** `crates/mrv-testkit/src/http_probe.rs` is a
+- [x] **5.5.6 Prove nothing leaks.** `crates/mrv-testkit/src/http_probe.rs` is a
   local HTTP server that records requests. `e2e-desktop/remote-content.spec.ts`
   opens a message pointing at it and asserts zero requests, then one request
   after "Show once". **Check:** `just e2e-desktop`.
-- [ ] **5.5.7 Commit.** `feat(reader): remote content policy and banner`.
+- [x] **5.5.7 Commit.** `feat(reader): remote content policy and banner`.
 
 ### 5.6 Attachments
 
