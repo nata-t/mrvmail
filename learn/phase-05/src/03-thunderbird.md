@@ -120,3 +120,14 @@ Thunderbird's message list shows a preview only for some accounts and
 computes it lazily. We compute a snippet for every message at ingest instead,
 so the list never parses bodies: first 200 characters, quotes and signature
 removed.
+
+## Rendering (`mail/base/content/aboutMessage.js`, `mailnews/base/src/nsMailChannel.cpp`)
+
+Thunderbird streams a message through libmime into a content docshell with
+JavaScript disabled, and the docshell sizes itself. A webview has no such
+docshell.
+
+**Simplify:** one `mrv://` request per body returns a whole sanitized
+document, and an opaque-origin sandboxed frame with one hashed script
+reports its height (decision 0010). **Skip:** libmime's streaming HTML
+output and its emitters.
