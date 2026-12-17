@@ -383,7 +383,7 @@ side-panel slot, and B6 is measured.
   If the median is over 80 ms, add an LRU of 32 sanitized bodies keyed by
   `(message_id, decision, theme)` in `content/body_cache.rs`, and measure again.
   **Check:** median ≤ 80 ms.
-- [ ] **5.8.5 Commit.** `feat(reader): message tab, reader window and side panel slot`.
+- [x] **5.8.5 Commit.** `feat(reader): message tab, reader window and side panel slot`.
 
 ## Learning site pages
 

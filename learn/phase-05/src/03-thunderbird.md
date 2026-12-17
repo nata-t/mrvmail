@@ -176,3 +176,15 @@ the closed card shows avatar, sender, snippet and date. **Add:** which
 cards start open (unread, newest, picked) and folding long runs of read
 cards, as webmail readers do.
 
+## Message tabs and windows (`mail/base/content/mailCommon.js`, `mainKeySet.inc.xhtml`, `messageWindow.xhtml`)
+
+Thunderbird opens a message in a tab (`mailMessageTab`), its conversation
+in a tab (`cmd_openConversation`, Ctrl+Shift+O) or the message in a window
+(`cmd_openMessage`, Ctrl+O, `openMessageInNewWindow`).
+
+**Copy:** the three commands and their keys. **Simplify:** one window per
+message, focused if it is already open, rather than Thunderbird's choice of
+reusing one message window (`mail.openMessageBehavior`). **Add:** a reader
+window is granted only the reader's commands (Tauri capabilities), which
+Thunderbird's chrome windows have no need for.
+
