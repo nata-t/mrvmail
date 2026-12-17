@@ -27,6 +27,8 @@ for (const scheme of schemes) {
       await openShell(page);
       await page.getByRole("listbox", { name: "Messages" }).getByRole("option").nth(1).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // The body is in its frame once the frame reports its height.
+      await expect(page.getByTitle("Message body")).toHaveAttribute("data-status", "ready");
       await parkPointer(page);
       await expect(page).toHaveScreenshot(`app-shell-mail-${scheme}.png`);
     });
