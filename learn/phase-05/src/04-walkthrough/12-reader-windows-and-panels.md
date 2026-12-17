@@ -85,7 +85,7 @@ B6 times selecting a message to its body on screen. The open card marks the
 moment:
 
 ```tsx
-{{#include ../../../../apps/desktop/src/features/reader/message-card/message-card.tsx:mark_rendered}}
+{{#include ../../../../apps/desktop/src/features/reader/message-card/use-focused-card.ts:mark_rendered}}
 ```
 
 The first measurement on the 500k corpus missed badly: a median of 194 ms.

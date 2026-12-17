@@ -1,5 +1,5 @@
 // design-ref: message-card, message-header | reader-split__default__light__01 (Notion Mail conversation: sender row with avatar, name and date over the body; cards divided by a light rule); TB thread-card.mjs (a compact card shows sender, text and date); message-header__reader-open__light__01 for the open card's header
-import { memo, useEffect, useRef } from "react";
+import { memo } from "react";
 
 import {
   hasFlag,
@@ -18,6 +18,7 @@ import { headerFromRow } from "../message-header/header-from-row.logic";
 import { MessageHeader } from "../message-header/message-header";
 import { RemoteContentBanner } from "../remote-content-banner/remote-content-banner";
 import { useMessageDetail } from "../use-message-detail";
+import { useFocusedCard } from "./use-focused-card";
 
 export interface MessageCardProps {
   message: MessageRow;
@@ -152,47 +153,3 @@ function OpenCardContent({ id, detail, hold, lazy, onReady }: OpenCardContentPro
     </>
   );
 }
-
-/** The mark B6 reads (13-performance-budgets): this message's body is on screen. */
-export const MESSAGE_RENDERED_MARK = "mrv:message-rendered";
-
-// ANCHOR: mark_rendered
-/** Marks a body as rendered on the frame after it reports its height, so the mark lands after the paint. */
-function markRendered(id: number) {
-  requestAnimationFrame(() => {
-    performance.mark(MESSAGE_RENDERED_MARK, { detail: { id } });
-  });
-}
-// ANCHOR_END: mark_rendered
-
-// ANCHOR: use_focused_card
-/**
- * The picked card scrolls to the top and is marked rendered: when it is
- * picked, if its body is already on screen, or else once its body reports
- * its height (before that, the bodies above may be short skeletons).
- */
-function useFocusedCard(focused: boolean, id: number) {
-  const ref = useRef<HTMLElement>(null);
-  const bodyReady = useRef(false);
-  const settled = useRef(false);
-  const scrollNow = () => {
-    // jsdom has no scrollIntoView.
-    const element = ref.current as Partial<HTMLElement> | null;
-    element?.scrollIntoView?.({ block: "start" });
-  };
-  useEffect(() => {
-    settled.current = focused && bodyReady.current;
-    if (!focused) return;
-    scrollNow();
-    if (bodyReady.current) markRendered(id);
-  }, [focused, id]);
-  const onBodyReady = () => {
-    bodyReady.current = true;
-    markRendered(id);
-    if (!focused || settled.current) return;
-    settled.current = true;
-    scrollNow();
-  };
-  return { ref, onBodyReady };
-}
-// ANCHOR_END: use_focused_card
