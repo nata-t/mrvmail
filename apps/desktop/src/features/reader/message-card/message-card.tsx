@@ -8,7 +8,7 @@ import {
   type MessageDetail,
   type MessageRow,
 } from "@/shared/core-client";
-import { cn, IconButton, SenderAvatar } from "@/shared/design-system";
+import { IconButton, SenderAvatar } from "@/shared/design-system";
 import { relativeTime } from "@/shared/format";
 
 import { AttachmentList } from "../attachment-list/attachment-list";
@@ -17,7 +17,6 @@ import { DetailsPopover } from "../message-header/details-popover";
 import { headerFromRow } from "../message-header/header-from-row.logic";
 import { MessageHeader } from "../message-header/message-header";
 import { RemoteContentBanner } from "../remote-content-banner/remote-content-banner";
-import { useInCard } from "../reader-inset";
 import { useMessageDetail } from "../use-message-detail";
 import { useFocusedCard } from "./use-focused-card";
 
@@ -59,7 +58,7 @@ function ClosedCard({ message, now, onToggle }: MessageCardProps) {
       type="button"
       aria-expanded={false}
       onClick={() => onToggle?.(message.id)}
-      className="flex w-full items-center gap-3 rounded-lg border border-border-subtle bg-surface-base px-4 py-3 text-left text-sm outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className="flex w-full items-center gap-3 px-14 py-3 text-left text-sm outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset"
     >
       <SenderAvatar email={message.sender ?? ""} name={name} size="sm" />
       <span
@@ -83,15 +82,8 @@ function OpenCard(props: MessageCardProps) {
   // The row's own fields show at once; the full header replaces them.
   const header = detail.data?.header ?? headerFromRow(message);
   const name = message.sender_name ?? message.sender ?? "(no sender)";
-  // In a conversation each message is a card; the picked one stands out.
-  const card = useInCard()
-    ? cn(
-        "scroll-mt-4 overflow-hidden rounded-lg border bg-surface-base",
-        focused ? "border-border-strong shadow-popover" : "border-border-subtle",
-      )
-    : undefined;
   return (
-    <section ref={ref} aria-label={`Message from ${name}`} className={card}>
+    <section ref={ref} aria-label={`Message from ${name}`}>
       <MessageHeader
         header={header}
         now={now}

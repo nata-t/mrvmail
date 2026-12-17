@@ -842,9 +842,7 @@ Tokens used: filled in 2.2.
 
 - Built in 5.7.3 (`features/reader/message-card/`): closed, one 14px row at `--space-14` sides: `sm` avatar, sender in a 160px column (semibold when unread, medium when read), snippet muted and truncated, date muted right; hover `--surface-hover`. Open: the message header without the subject (the thread shows it once), the remote-content banner, the body frame and the attachment list; a `chevron-up` "Collapse message" icon button sits next to the details button. Cards are divided by `--divider` rules, as Notion Mail separates the reply card in `reader-split__default__light__01`.
 
-- Redesigned after the user's review (2026-12-17): plain divided sections made it hard to see where the opened message ended. Every message is now its own card, after Notion Mail's reply card in `reader-split__default__light__01` and Page 2's comment list: `rounded-lg`, 1px `--border-subtle`, `--surface-base`, 12 px apart, 32 px from the reader's sides with the content 24 px in (so text lines up with the subject's 56). A closed message is a compact one-line card. The picked message gets `--border-strong` and `shadow-popover`, so it stands out in both themes. Older read messages fold into a pill (`rounded-full`, `--border-subtle`, muted 12 with a `chevron-down`) between two `--divider` rules. The subject gets a muted "N messages" line.
-
-Accepted differences: none yet.
+Accepted differences: Notion Mail draws a reply being written as a bordered card; read messages here are plain divided sections, since a bordered card per message would box the body frame twice.
 
 Missing states: dark theme (`missing-reference`)
 

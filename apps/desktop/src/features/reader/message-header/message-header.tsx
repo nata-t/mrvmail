@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import type { EmailAddress, HeaderView } from "@/shared/core-client";
 import {
-  cn,
   LabelPill,
   SenderAvatar,
   Separator,
@@ -13,7 +12,6 @@ import {
 } from "@/shared/design-system";
 import { fullTime, relativeTime } from "@/shared/format";
 
-import { useReaderInset } from "../reader-inset";
 import { summarizeRecipients } from "./recipients.logic";
 
 export interface MessageHeaderProps {
@@ -37,7 +35,6 @@ export function MessageHeader({
   details,
   showSubject = true,
 }: MessageHeaderProps) {
-  const inset = useReaderInset();
   return (
     <>
       {showSubject && (
@@ -46,7 +43,7 @@ export function MessageHeader({
           <Separator />
         </>
       )}
-      <div className={cn("flex items-start gap-2 text-sm", inset.px, inset.headerY)}>
+      <div className="flex items-start gap-2 px-14 py-6 text-sm">
         <SenderLine
           sender={header.from[0]}
           recipients={summarizeRecipients(header.to, header.cc, mine)}
@@ -70,20 +67,10 @@ export function MessageHeader({
 // ANCHOR_END: message_header
 
 /** The subject as the page's heading, with the message's labels under it. */
-export function MessageSubject({
-  subject,
-  tags,
-  meta,
-}: {
-  subject: string | null;
-  tags: string[];
-  /** A muted line under the subject, such as "11 messages". */
-  meta?: string;
-}) {
+export function MessageSubject({ subject, tags }: { subject: string | null; tags: string[] }) {
   return (
     <header className="px-14 pt-10 pb-4">
       <h1 className="text-xl font-semibold text-text-primary">{subject ?? "(no subject)"}</h1>
-      {meta && <p className="mt-1 text-sm text-text-muted">{meta}</p>}
       {tags.length > 0 && (
         <ul aria-label="Labels" className="mt-3 flex flex-wrap gap-2">
           {tags.map((tag) => (
