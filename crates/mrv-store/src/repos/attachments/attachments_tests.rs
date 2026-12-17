@@ -102,3 +102,18 @@ fn missing_snippets_skip_headers_only_and_done_messages() {
         [(todo, "bb".to_owned())]
     );
 }
+
+#[test]
+fn one_attachment_by_id() {
+    let (_dir, conn) = test_db();
+    let id = message(&conn, Some("aa"));
+    let row = BodySummaryRow {
+        snippet: String::new(),
+        has_attachments: true,
+        attachments: vec![pdf("2")],
+    };
+    save_body_summary(&conn, id, &row).unwrap();
+    let stored = attachments_of(&conn, id).unwrap().remove(0);
+    assert_eq!(attachment_by_id(&conn, stored.id).unwrap(), Some(stored));
+    assert_eq!(attachment_by_id(&conn, 9999).unwrap(), None);
+}

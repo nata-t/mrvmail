@@ -311,7 +311,7 @@ once, or always for a sender or domain.
 **Outcome:** Attachments open in the system app or save to disk, using
 Thunderbird's naming and temp-file rules.
 
-- [ ] **5.6.1 Decode and cache.** `crates/mrv-mailbox/src/attachments/`:
+- [x] **5.6.1 Decode and cache.** `crates/mrv-mailbox/src/attachments/`:
   - `decode.rs`: `decode_attachment(blob, part_id) -> Vec<u8>`;
   - `file_name.rs`: removes path separators and control characters, and limits names to 255 bytes;
   - `unique_names.rs`: ports `#uniqueFilenames` (`name(1).ext`, case-insensitive);

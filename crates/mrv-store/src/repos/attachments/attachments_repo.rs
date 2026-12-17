@@ -1,5 +1,5 @@
 use mrv_types::MessageId;
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::StoreError;
 
@@ -78,27 +78,45 @@ pub fn attachments_of(
     conn: &Connection,
     message: MessageId,
 ) -> Result<Vec<StoredAttachment>, StoreError> {
-    let mut stmt = conn.prepare_cached(
-        "SELECT id, part_id, filename, mime_type, size, content_id, is_inline
-         FROM attachments WHERE message_id = ?1 ORDER BY id",
-    )?;
-    let rows = stmt.query_map([message.0], |row| {
-        Ok(StoredAttachment {
-            id: row.get(0)?,
-            message_id: message,
-            fields: NewAttachment {
-                part_id: row.get(1)?,
-                filename: row.get(2)?,
-                mime_type: row.get(3)?,
-                size: row
-                    .get::<_, Option<i64>>(4)?
-                    .map(|s| u64::try_from(s).unwrap_or(0)),
-                content_id: row.get(5)?,
-                is_inline: row.get(6)?,
-            },
-        })
-    })?;
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT {COLUMNS} FROM attachments WHERE message_id = ?1 ORDER BY id"
+    ))?;
+    let rows = stmt.query_map([message.0], stored_attachment)?;
     Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// One attachment by its row ID, if it exists.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the query fails.
+pub fn attachment_by_id(
+    conn: &Connection,
+    id: i64,
+) -> Result<Option<StoredAttachment>, StoreError> {
+    Ok(conn
+        .prepare_cached(&format!("SELECT {COLUMNS} FROM attachments WHERE id = ?1"))?
+        .query_row([id], stored_attachment)
+        .optional()?)
+}
+
+const COLUMNS: &str = "id, message_id, part_id, filename, mime_type, size, content_id, is_inline";
+
+fn stored_attachment(row: &rusqlite::Row<'_>) -> rusqlite::Result<StoredAttachment> {
+    Ok(StoredAttachment {
+        id: row.get(0)?,
+        message_id: MessageId(row.get(1)?),
+        fields: NewAttachment {
+            part_id: row.get(2)?,
+            filename: row.get(3)?,
+            mime_type: row.get(4)?,
+            size: row
+                .get::<_, Option<i64>>(5)?
+                .map(|s| u64::try_from(s).unwrap_or(0)),
+            content_id: row.get(6)?,
+            is_inline: row.get(7)?,
+        },
+    })
 }
 
 /// Up to `limit` messages whose body is stored but whose snippet hasn't

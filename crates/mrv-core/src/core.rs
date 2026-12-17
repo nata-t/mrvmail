@@ -3,7 +3,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use mrv_jobs::JobRunner;
-use mrv_mailbox::MailboxService;
+use mrv_mailbox::{AttachmentCache, MailboxService};
 use mrv_store::Store;
 use mrv_types::{CORE_VERSION, MessageId};
 use tokio::sync::OnceCell;
@@ -50,6 +50,12 @@ impl Core {
         let events = EventBus::new(EVENT_CAPACITY);
         let settings = SettingsService::new(Arc::clone(&store), events.clone());
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
+        let attachment_cache = AttachmentCache::new(&config.data_dir);
+        match attachment_cache.prune(std::time::SystemTime::now()) {
+            Ok(0) => {}
+            Ok(removed) => tracing::info!(removed, "pruned old cached attachments"),
+            Err(error) => tracing::warn!(%error, "couldn't prune cached attachments"),
+        }
         tracing::info!(data_dir = %config.data_dir.display(), "core started");
         events.emit(CoreEvent::Started);
         Ok(Self {

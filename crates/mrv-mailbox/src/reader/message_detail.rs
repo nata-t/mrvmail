@@ -5,7 +5,7 @@ use mrv_types::{AttachmentView, BodyInfo, BodyKind, MessageDetail, MessageId, Pa
 use rusqlite::OptionalExtension;
 
 use super::{ReaderPrefs, header_view};
-use crate::{MailboxError, MailboxService};
+use crate::{MailboxError, MailboxService, display_name};
 
 /// The stored facts `message_detail` starts from.
 struct Row {
@@ -113,10 +113,11 @@ fn body_info(tree: Option<&PartNode>, prefer_plaintext: bool) -> BodyInfo {
 }
 
 fn attachment_view(stored: StoredAttachment) -> AttachmentView {
+    let file_name = display_name(&stored);
     let f = stored.fields;
     AttachmentView {
         id: stored.id,
-        file_name: f.filename.unwrap_or_else(|| format!("part-{}", f.part_id)),
+        file_name,
         part_id: f.part_id,
         content_type: f.mime_type,
         size: f.size,

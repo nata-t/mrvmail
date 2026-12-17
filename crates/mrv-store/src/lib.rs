@@ -17,8 +17,8 @@ pub use repos::accounts::{
     AccountKind, NewAccount, find_local_account, insert_account, list_accounts,
 };
 pub use repos::attachments::{
-    BodySummaryRow, NewAttachment, StoredAttachment, attachments_of, count_missing_snippets,
-    messages_missing_snippet, save_body_summary,
+    BodySummaryRow, NewAttachment, StoredAttachment, attachment_by_id, attachments_of,
+    count_missing_snippets, messages_missing_snippet, save_body_summary,
 };
 pub use repos::folders::{
     NewFolder, find_folder, folder_tree, insert_folder, recount_folder, set_folder_counts,
