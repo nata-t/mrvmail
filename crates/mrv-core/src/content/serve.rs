@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use mrv_mime::PartId;
 use mrv_types::MessageId;
 
@@ -31,10 +33,8 @@ impl Content<'_> {
         match route {
             ContentRoute::MessageBody { id, theme } => self.body(id, theme).await,
             ContentRoute::MessagePart { id, part } => self.part(id, &part).await,
-            // TODO(phase-5.6.3): attachment bytes.
-            ContentRoute::Attachment { .. } | ContentRoute::NotFound => {
-                Ok(ContentResponse::not_found())
-            }
+            ContentRoute::Attachment { id } => self.attachment(id).await,
+            ContentRoute::NotFound => Ok(ContentResponse::not_found()),
         }
     }
     // ANCHOR_END: serve
@@ -70,6 +70,35 @@ impl Content<'_> {
         Ok(ContentResponse::new(200, &found.content_type, found.bytes)
             .with_header("Content-Security-Policy", PART_CSP.to_owned()))
     }
+
+    // ANCHOR: serve_attachment
+    /// An attachment's bytes with its stored type, as a download: the
+    /// chips show image thumbnails from here, and nothing renders it as a
+    /// page.
+    async fn attachment(&self, id: i64) -> Result<ContentResponse, CoreError> {
+        let Some(found) = self.core.mailbox().attachment_content(id).await? else {
+            return Ok(ContentResponse::not_found());
+        };
+        Ok(ContentResponse::new(200, &found.content_type, found.bytes)
+            .with_header("Content-Security-Policy", PART_CSP.to_owned())
+            .with_header("Content-Disposition", content_disposition(&found.file_name)))
+    }
+    // ANCHOR_END: serve_attachment
+}
+
+/// `attachment; filename*=UTF-8''<name>` (RFC 6266, RFC 8187), every byte
+/// outside the attr-chars percent-encoded, so no name can break the header.
+#[must_use]
+pub fn content_disposition(file_name: &str) -> String {
+    let mut encoded = String::with_capacity(file_name.len());
+    for byte in file_name.bytes() {
+        if byte.is_ascii_alphanumeric() || b"!#$&+-.^_`|~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            let _ = write!(encoded, "%{byte:02X}");
+        }
+    }
+    format!("attachment; filename*=UTF-8''{encoded}")
 }
 
 /// Where the frame loads a part from; `$` is escaped as in `content-url.ts`.

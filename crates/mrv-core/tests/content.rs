@@ -6,7 +6,10 @@
 mod support;
 
 use base64::Engine;
-use mrv_core::{ContentResponse, ContentRoute, Core, FRAME_HEIGHT_REPORTER, reporter_hash};
+use mrv_core::{
+    ContentResponse, ContentRoute, Core, FRAME_HEIGHT_REPORTER, PART_CSP, content_disposition,
+    reporter_hash,
+};
 use mrv_testkit::TempDataDir;
 use sha2::{Digest, Sha256};
 use support::tb_message;
@@ -108,4 +111,29 @@ async fn plain_body_and_missing_things() {
     ] {
         assert_eq!(get(&core, path).await.status, 404, "{path}");
     }
+}
+
+#[tokio::test]
+async fn attachments_are_served_as_downloads() {
+    let (_dir, core) = core_with(&["10-plaintext+(HTML+embedded-image)+attachment.eml"]).await;
+    let detail = core.message_detail(mrv_types::MessageId(1)).await.unwrap();
+    let listed = detail.attachments.iter().find(|a| !a.is_inline).unwrap();
+    let response = get(&core, &format!("/attachment/{}", listed.id)).await;
+    assert_eq!(response.status, 200);
+    assert_eq!(response.content_type, "image/png");
+    assert!(response.body.starts_with(b"\x89PNG"));
+    assert_eq!(
+        header(&response, "Content-Disposition"),
+        "attachment; filename*=UTF-8''attach2.png"
+    );
+    assert_eq!(header(&response, "Content-Security-Policy"), PART_CSP);
+    assert_eq!(get(&core, "/attachment/999").await.status, 404);
+}
+
+#[test]
+fn file_names_cannot_break_the_header() {
+    assert_eq!(
+        content_disposition("a \"b\";\r\nX: y é.txt"),
+        "attachment; filename*=UTF-8''a%20%22b%22%3B%0D%0AX%3A%20y%20%C3%A9.txt"
+    );
 }

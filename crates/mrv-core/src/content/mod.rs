@@ -13,4 +13,4 @@ pub use csp::csp_for;
 pub use reader_style::reader_style;
 pub use response::{BASE_HEADERS, ContentResponse, PART_CSP};
 pub use route::{ContentRoute, Theme};
-pub use serve::{Content, part_url};
+pub use serve::{Content, content_disposition, part_url};

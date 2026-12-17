@@ -19,7 +19,7 @@ pub use attachments::AttachmentOpen;
 pub use config::{CoreConfig, DATA_DIR_ENV};
 pub use content::{
     BASE_HEADERS, Content, ContentResponse, ContentRoute, FRAME_HEIGHT_REPORTER, PART_CSP, Theme,
-    body_document, csp_for, part_url, reader_style, reporter_hash,
+    body_document, content_disposition, csp_for, part_url, reader_style, reporter_hash,
 };
 pub use error::CoreError;
 pub use events::{CoreEvent, EventBus};

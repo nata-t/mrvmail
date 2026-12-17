@@ -323,7 +323,7 @@ Thunderbird's naming and temp-file rules.
   - `save_attachment(id, path)` and `save_all_attachments(message_id, dir)`. The UI picks the target with `dialog:allow-save` / `dialog:allow-open`.
 
   **Check:** `crates/mrv-core/tests/attachments.rs`.
-- [ ] **5.6.3 Serve attachment bytes.** `mrv://attachment/<id>` sends the stored
+- [x] **5.6.3 Serve attachment bytes.** `mrv://attachment/<id>` sends the stored
   MIME type and `Content-Disposition: attachment`. Chips use it for image
   thumbnails. **Check:** route test.
 - [ ] **5.6.4 Build `features/reader/attachment-list/`.** The header shows the
