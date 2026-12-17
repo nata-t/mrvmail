@@ -53,6 +53,9 @@ export function useListActions(
       openSelected: (background, conversation = false) => {
         if (selected) onOpen?.(selected.message, { background, conversation });
       },
+      openSelectedInWindow: () => {
+        if (selected) onOpen?.(selected.message, { background: false, window: true });
+      },
       setAllThreadsExpanded: (expanded) => {
         onSetAllThreads?.(expanded);
       },

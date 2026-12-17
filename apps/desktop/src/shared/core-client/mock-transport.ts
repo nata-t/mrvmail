@@ -5,6 +5,7 @@ import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-sour
 import { defaultMockFixtures, type MockFixtures } from "./mock-fixtures";
 import { attachmentCalls, type MockAttachments } from "./mock-attachment-calls";
 import { readerCalls } from "./mock-reader-calls";
+import { windowCalls } from "./mock-window-calls";
 import { createMockSettings } from "./mock-settings";
 import { checkSetting } from "./setting-rules";
 import type { Transport } from "./transport";
@@ -16,6 +17,8 @@ export interface MockTransport extends Transport {
   jobs: MockJobs;
   /** The attachments opened and the paths saved to so far. */
   attachments: MockAttachments;
+  /** The messages opened in reader windows so far. */
+  windows: number[];
 }
 
 export interface MockTransportOptions extends Partial<MockFixtures> {
@@ -98,6 +101,8 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
     ...readerCalls(mail, emit),
     ...jobCalls(picked),
     ...attachmentCalls(picked),
+    // Browser mode opens real tabs; tests only record.
+    ...windowCalls(options.persistSettings ?? false),
     emit,
   };
 }

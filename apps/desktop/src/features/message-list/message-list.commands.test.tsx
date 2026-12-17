@@ -92,6 +92,16 @@ describe("list commands", () => {
     });
   });
 
+  it("message.openInWindow opens the selected message in a window", () => {
+    const onOpen = vi.fn();
+    const { run } = setup(true, onOpen);
+    run("message.openInWindow");
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), {
+      background: false,
+      window: true,
+    });
+  });
+
   it("message.openConversation opens the selected message's conversation", () => {
     const onOpen = vi.fn();
     const { run } = setup(true, onOpen);

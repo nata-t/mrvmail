@@ -1,0 +1,20 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "reader-window",
+  "description": "A message in its own window (5.8.2): only what the reader needs. get_message, open and save attachments, allow remote content, and the settings it reads (theme, reading.*) or toggles (Show all headers). dialog:allow-open picks the Save all folder, dialog:allow-save the Save as… path. No folders, views, imports or jobs.",
+  "windows": [
+    "reader-*"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "allow-get-message",
+    "allow-settings-get",
+    "allow-settings-set",
+    "allow-allow-remote-content",
+    "allow-open-attachment",
+    "allow-save-attachment",
+    "allow-save-all-attachments"
+  ]
+}

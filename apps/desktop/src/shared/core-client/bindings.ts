@@ -60,6 +60,13 @@ export const commands = {
 	 */
 	saveAllAttachments: (messageId: MessageId, dir: string, options?: InvokeOptions) => typedError<SavedAttachments, CommandError>(__TAURI_INVOKE("save_all_attachments", { messageId, dir }, options)),
 	/**
+	 *  Opens message `message_id` in its own window, titled with its subject
+	 *  (`openMessageInNewWindow`), or focuses the window it already has. The
+	 *  window loads the app with `?window=reader`, which shows only the reader,
+	 *  and its capability (`reader-window.json`) grants only the reader's commands.
+	 */
+	openReaderWindow: (messageId: MessageId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("open_reader_window", { messageId }, options)),
+	/**
 	 *  Queues an import into Local Folders and returns its job. The webview hears
 	 *  `JobProgress` (in bytes) and `JobFinished` for it.
 	 */

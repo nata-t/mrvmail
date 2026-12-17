@@ -28,6 +28,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::reader::attachments::open_attachment,
             crate::features::reader::attachments::save_attachment,
             crate::features::reader::attachments::save_all_attachments,
+            crate::features::windows::commands::open_reader_window,
             crate::features::import::commands::start_import,
             crate::features::jobs::commands::cancel_job,
             crate::features::jobs::commands::list_jobs,

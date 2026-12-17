@@ -2,6 +2,10 @@
 //! No mail logic lives here (02-architecture).
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+#[cfg(test)]
+mod app_commands;
+#[cfg(test)]
+mod app_commands_tests;
 mod bindings;
 mod core_state;
 mod error;

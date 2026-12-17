@@ -97,5 +97,7 @@ export interface Transport {
   saveAllAttachments(messageId: number, dir: string): Promise<SavedAttachments>;
   /** The system's save dialog; `null` if closed. */
   pickSavePath(options: PickSavePathOptions): Promise<string | null>;
+  /** Opens a message in its own window, or focuses the one it has. */
+  openReaderWindow(messageId: number): Promise<void>;
 }
 // ANCHOR_END: transport_interface

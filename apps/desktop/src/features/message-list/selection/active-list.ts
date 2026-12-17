@@ -8,6 +8,8 @@ export interface ListActions {
   previousUnread: () => void;
   /** Opens the selected message in a tab, or its whole conversation. */
   openSelected: (background: boolean, conversation?: boolean) => void;
+  /** Opens the selected message in a window of its own. */
+  openSelectedInWindow: () => void;
   /** Opens or closes every thread of a threaded view. */
   setAllThreadsExpanded: (expanded: boolean) => void;
 }

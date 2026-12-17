@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window. allow-destroy: the window closes itself after saving the session (onCloseRequested). dialog:allow-open: the import dialog picks a file or folder, and Save all picks a folder. dialog:allow-save: Save as… picks where one attachment goes. No other dialog or file access; the core writes the files.",
+  "description": "Capability for the main window. allow-destroy: the window closes itself after saving the session (onCloseRequested). dialog:allow-open: the import dialog picks a file or folder, and Save all picks a folder. dialog:allow-save: Save as… picks where one attachment goes. No other dialog or file access; the core writes the files. Every app command is granted here (allow-*); reader windows get theirs from reader-window.json.",
   "windows": [
     "main"
   ],
@@ -9,6 +9,29 @@
     "core:default",
     "core:window:allow-destroy",
     "dialog:allow-open",
-    "dialog:allow-save"
+    "dialog:allow-save",
+    "allow-core-info",
+    "allow-settings-get",
+    "allow-settings-set",
+    "allow-list-folders",
+    "allow-open-view",
+    "allow-update-view",
+    "allow-set-thread-expanded",
+    "allow-set-all-threads-expanded",
+    "allow-view-window",
+    "allow-view-count",
+    "allow-close-view",
+    "allow-get-message",
+    "allow-get-thread",
+    "allow-allow-remote-content",
+    "allow-list-remote-permissions",
+    "allow-remove-remote-permission",
+    "allow-open-attachment",
+    "allow-save-attachment",
+    "allow-save-all-attachments",
+    "allow-open-reader-window",
+    "allow-start-import",
+    "allow-cancel-job",
+    "allow-list-jobs"
   ]
 }

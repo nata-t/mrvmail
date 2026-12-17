@@ -37,10 +37,12 @@ export interface MessageRowsProps {
 
 const UNTHREADED = { sort: "Date", grouping: "Unthreaded" } as const;
 
-/** How to open a message in a tab: behind the current one, and as its whole conversation. */
+/** How to open a message: in a tab (behind the current one or not, as its whole conversation or not) or a window. */
 export interface OpenOptions {
   background: boolean;
   conversation?: boolean;
+  /** A window of its own instead of a tab (Ctrl+O). */
+  window?: boolean;
 }
 
 /** Opens a message in a tab. */

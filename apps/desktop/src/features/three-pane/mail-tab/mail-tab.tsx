@@ -13,7 +13,8 @@ import { MessagePane, type MessageOpener } from "@/features/message-list";
 import { messageTabType, Reader } from "@/features/reader";
 import { Sidebar, type SidebarSectionData } from "@/features/sidebar";
 import { useTabsStore, type TabRenderProps } from "@/features/tabs";
-import { toCoreError, type FolderNode, type MessageRow } from "@/shared/core-client";
+import { toCoreError, useTransport, type FolderNode, type MessageRow } from "@/shared/core-client";
+import { toast } from "@/shared/design-system";
 
 import { defaultPaneLayout, paneLayoutOf } from "../three-pane.logic";
 import { ThreePane } from "../three-pane";
@@ -23,6 +24,7 @@ import type { MailTabState } from "../three-pane.types";
 /** A mail tab: sidebar, the folder's messages and the reader, kept in the tab's state. */
 export function MailTab({ state, updateState, active }: TabRenderProps<MailTabState>) {
   const folders = useFolderTree();
+  const transport = useTransport();
   const roots = folders.data ?? [];
   const [message, setMessage] = useState<MessageRow | null>(null);
   const folder = findFolder(roots, state.folderId) ?? firstInbox(roots);
@@ -46,10 +48,19 @@ export function MailTab({ state, updateState, active }: TabRenderProps<MailTabSt
     },
     [updateState],
   );
-  const openMessage = useCallback<MessageOpener>((picked, { background, conversation }) => {
-    const state = { message: picked, conversation: conversation ?? false };
-    useTabsStore.getState().open({ type: messageTabType.type, state }, { background });
-  }, []);
+  const openMessage = useCallback<MessageOpener>(
+    (picked, { background, conversation, window }) => {
+      if (window) {
+        transport.openReaderWindow(picked.id).catch((error: unknown) => {
+          toast(toCoreError(error).message);
+        });
+        return;
+      }
+      const state = { message: picked, conversation: conversation ?? false };
+      useTabsStore.getState().open({ type: messageTabType.type, state }, { background });
+    },
+    [transport],
+  );
   const sections: SidebarSectionData[] = roots.map((account) => ({
     id: `account:${String(account.account_id)}`,
     title: account.name,

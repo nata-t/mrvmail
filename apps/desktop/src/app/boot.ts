@@ -11,6 +11,7 @@ import {
 import type { ThemeSettings } from "@/shared/design-system";
 
 import { themeFromSetting } from "./theme-setting";
+import type { WindowRoute } from "./window-route";
 
 export interface Boot {
   transport: Transport;
@@ -33,13 +34,16 @@ const FIRST_SCREEN_SETTINGS = ["ui.theme", "ui.tabs", "ui.panes"] as const;
  * read from, so the Inbox can open without waiting on a chain of round trips
  * (B1, B2).
  */
-export async function boot(): Promise<Boot> {
+export async function boot(window: WindowRoute["kind"] = "main"): Promise<Boot> {
   const transport = createTransport();
   const queryClient = createQueryClient();
-  // A failure here is left for the component's own query to show.
-  queryClient
-    .query({ queryKey: folderKeys.tree(), queryFn: () => transport.listFolders() })
-    .catch(() => undefined);
+  // A reader window shows no folders, and may not ask for them (reader-window.json).
+  if (window === "main") {
+    // A failure here is left for the component's own query to show.
+    queryClient
+      .query({ queryKey: folderKeys.tree(), queryFn: () => transport.listFolders() })
+      .catch(() => undefined);
+  }
   const [theme] = FIRST_SCREEN_SETTINGS.map((key) =>
     queryClient
       .query({

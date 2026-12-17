@@ -79,6 +79,12 @@ export const DEFAULT_KEYMAP: readonly KeymapEntry[] = [
   },
   { commandId: "message.openInTab", keys: ["Enter"], context: "list", source: "mailMessageTab" },
   {
+    commandId: "message.openInWindow",
+    keys: ["Ctrl+O"],
+    context: "mail",
+    source: "key_openMessage",
+  },
+  {
     commandId: "message.openConversation",
     keys: ["Ctrl+Shift+O"],
     context: "mail",
