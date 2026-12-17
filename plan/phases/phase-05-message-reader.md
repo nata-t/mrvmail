@@ -291,7 +291,7 @@ once, or always for a sender or domain.
   5. The sender: the exact address, then `@domain` and each parent domain down to the public suffix (`GetRemoteContentPermissionForSender`).
 
   A first "blocked" decision writes `remote_content_policy` = 1, as Thunderbird does. **Check:** table tests per branch.
-- [ ] **5.5.4 Add the commands.** `allow_remote_content(message_id, scope: Once
+- [x] **5.5.4 Add the commands.** `allow_remote_content(message_id, scope: Once
   | Sender | Domain)` and `list_remote_permissions` / `remove_remote_permission`.
   They emit `CoreEvent::RemoteContentChanged { message_ids }`. The frame reloads
   with a new `?v=` value. **Check:** `crates/mrv-core/tests/remote_content.rs`.

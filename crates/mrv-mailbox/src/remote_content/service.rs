@@ -1,9 +1,10 @@
-use mrv_store::{SettingScope, StoreError, get_setting, permission};
+use mrv_store::{RemoteAction, SettingScope, StoreError, get_setting, permission, set_permission};
 use mrv_types::MessageId;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
-    POLICY_BLOCK, RemoteDecision, RemoteMeta, decide, normalize_sender_domain, records_block,
+    POLICY_BLOCK, RemoteDecision, RemoteMeta, decide, normalize_sender_address,
+    normalize_sender_domain, records_block,
 };
 use crate::{MailboxError, MailboxService};
 
@@ -38,6 +39,59 @@ impl MailboxService {
         Ok(decision)
     }
     // ANCHOR_END: remote_decision
+
+    /// Allows remote content for the sender of message `id`, by address or by
+    /// domain, and returns the pattern stored (`ana@x.example` or
+    /// `@x.example`).
+    ///
+    /// # Errors
+    ///
+    /// [`MailboxError::NoRemoteSender`] if the message has no usable sender
+    /// or its domain is a public suffix; [`MailboxError::Store`] on a
+    /// database failure.
+    pub async fn allow_sender(
+        &self,
+        id: MessageId,
+        whole_domain: bool,
+        now: i64,
+    ) -> Result<String, MailboxError> {
+        let stored = self
+            .writer()
+            .write(move |tx| {
+                let Some(pattern) = sender_pattern(tx, id, whole_domain)? else {
+                    return Ok(None);
+                };
+                set_permission(tx, &pattern, RemoteAction::Allow, now)?;
+                Ok(Some(pattern))
+            })
+            .await?;
+        stored.ok_or(MailboxError::NoRemoteSender(id))
+    }
+}
+
+/// The pattern for a message's sender: its normalized address, or
+/// `@domain` when `whole_domain` (refused for a public suffix).
+fn sender_pattern(
+    conn: &Connection,
+    id: MessageId,
+    whole_domain: bool,
+) -> Result<Option<String>, StoreError> {
+    let sender: Option<String> = conn
+        .query_row("SELECT sender FROM messages WHERE id = ?1", [id.0], |r| {
+            r.get(0)
+        })
+        .optional()?
+        .flatten();
+    let Some(address) = sender.as_deref().and_then(address_of) else {
+        return Ok(None);
+    };
+    if !whole_domain {
+        return Ok(Some(normalize_sender_address(&address)));
+    }
+    let domain = address.rsplit_once('@').map_or_default(|(_, d)| d);
+    Ok(normalize_sender_domain(domain)
+        .ok()
+        .map(|d| format!("@{d}")))
 }
 
 fn remote_meta(

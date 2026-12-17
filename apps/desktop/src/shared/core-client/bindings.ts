@@ -38,6 +38,12 @@ export const commands = {
 	 *  The body itself loads in the message frame through `mrv://`.
 	 */
 	getMessage: (id: MessageId, options?: InvokeOptions) => typedError<MessageDetail, CommandError>(__TAURI_INVOKE("get_message", { id }, options)),
+	/**  Lets a message load remote content once, or always for its sender or domain. */
+	allowRemoteContent: (id: MessageId, scope: RemoteScope, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("allow_remote_content", { id, scope }, options)),
+	/**  Every stored sender and domain permission (Settings → Privacy). */
+	listRemotePermissions: (options?: InvokeOptions) => typedError<RemotePermissionView[], CommandError>(__TAURI_INVOKE("list_remote_permissions", undefined, options)),
+	/**  Forgets a sender or domain permission. */
+	removeRemotePermission: (pattern: string, options?: InvokeOptions) => typedError<boolean, CommandError>(__TAURI_INVOKE("remove_remote_permission", { pattern }, options)),
 	/**
 	 *  Queues an import into Local Folders and returns its job. The webview hears
 	 *  `JobProgress` (in bytes) and `JobFinished` for it.
@@ -109,7 +115,9 @@ export type CommandErrorKind =
  */
 export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; scope: string; key: string } | { kind: "MessagesChanged"; view_ids: ViewHandle[] } | { kind: "FolderCountsChanged"; folder_ids: FolderId[] } | 
 /**  `job_kind` is the core's `kind`: here `kind` already names the event. */
-{ kind: "JobProgress"; job_id: JobId; job_kind: string; done: number; total: number } | { kind: "JobFinished"; job_id: JobId; job_kind: string; ok: boolean; error: string | null };
+{ kind: "JobProgress"; job_id: JobId; job_kind: string; done: number; total: number } | { kind: "JobFinished"; job_id: JobId; job_kind: string; ok: boolean; error: string | null } | 
+/**  Empty `message_ids` means every open body. */
+{ kind: "RemoteContentChanged"; message_ids: MessageId[] };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {
@@ -272,6 +280,25 @@ export type PartOutline = {
 	size: number,
 	file_name: string | null,
 };
+
+/**  One stored remote-content permission, for Settings → Privacy. */
+export type RemotePermissionView = {
+	/**  `user@example.com` or `@example.com`. */
+	pattern: string,
+	/**  Allowed, or denied. */
+	allowed: boolean,
+	/**  Unix milliseconds. */
+	created_at: number,
+};
+
+/**  How far "allow remote content" reaches. */
+export type RemoteScope = 
+/**  This message, until the app quits. */
+"once" | 
+/**  Every message from this sender's address. */
+"sender" | 
+/**  Every message from this sender's domain. */
+"domain";
 
 /**  `nsILiveView::SortColumn`. */
 export type SortColumn = "Date" | "Subject" | "Sender" | "Recipients" | 

@@ -44,6 +44,11 @@ pub enum CoreEvent {
     FolderCountsChanged {
         folder_ids: Vec<FolderId>,
     },
+    /// What these messages may load from the network changed: their open
+    /// bodies reload. Empty means every message (a sender or domain rule).
+    RemoteContentChanged {
+        message_ids: Vec<MessageId>,
+    },
 }
 
 /// Fan-out of [`CoreEvent`]s to any number of listeners. A listener that

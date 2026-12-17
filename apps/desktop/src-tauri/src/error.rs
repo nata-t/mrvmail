@@ -29,7 +29,8 @@ impl From<CoreError> for CommandError {
             | CoreError::Mailbox(
                 MailboxError::InvalidView(_)
                 | MailboxError::UnknownView(_)
-                | MailboxError::UnknownMessage(_),
+                | MailboxError::UnknownMessage(_)
+                | MailboxError::NoRemoteSender(_),
             ) => CommandErrorKind::InvalidInput,
             CoreError::Mailbox(
                 MailboxError::Store(_) | MailboxError::BlobsNotSaved(_) | MailboxError::Task(_),

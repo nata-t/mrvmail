@@ -1,5 +1,5 @@
 use mrv_core::CoreEvent;
-use mrv_types::{FolderId, JobId, ViewHandle};
+use mrv_types::{FolderId, JobId, MessageId, ViewHandle};
 use serde::Serialize;
 use tauri::AppHandle;
 use tauri_specta::Event;
@@ -34,6 +34,10 @@ pub enum CoreEventPayload {
         job_kind: String,
         ok: bool,
         error: Option<String>,
+    },
+    /// Empty `message_ids` means every open body.
+    RemoteContentChanged {
+        message_ids: Vec<MessageId>,
     },
 }
 
@@ -73,6 +77,9 @@ impl CoreEventPayload {
                 ok,
                 error,
             },
+            CoreEvent::RemoteContentChanged { message_ids } => {
+                Self::RemoteContentChanged { message_ids }
+            }
             CoreEvent::MessagesIngested { .. } => return None,
         })
     }

@@ -10,6 +10,7 @@ mod events;
 mod info;
 mod jobs;
 mod logging;
+mod remote;
 mod settings;
 
 pub use crate::core::{Core, DATABASE_FILE};

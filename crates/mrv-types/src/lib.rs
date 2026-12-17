@@ -15,6 +15,7 @@ pub use ids::{AccountId, FolderId, JobId, MessageId, TagId, ThreadId};
 pub use jobs::{ImportSource, JobState, JobSummary};
 pub use reader::{
     AttachmentView, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail, PartOutline,
+    RemotePermissionView, RemoteScope,
 };
 pub use version::CORE_VERSION;
 pub use views::{
