@@ -27,6 +27,9 @@ pub use repos::messages::{
     BodyState, Location, NewMessage, insert_location, insert_message, insert_references,
     message_ids_in_folder_with_blob,
 };
+pub use repos::remote_content::{
+    RemoteAction, RemotePermission, list_permissions, permission, remove_permission, set_permission,
+};
 pub use repos::settings::{SettingScope, delete_setting, get_setting, set_setting};
 pub use repos::tags::{default_tag_label, ensure_tag, tag_message};
 pub use repos::threads::{NewThread, delete_thread, insert_thread, update_thread_stats};

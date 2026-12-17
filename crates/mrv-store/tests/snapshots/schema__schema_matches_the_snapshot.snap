@@ -103,6 +103,12 @@ CREATE TABLE messages (
   body_state INTEGER NOT NULL DEFAULT 0,               -- 0 none, 1 headers, 2 partial, 3 full
   blob_hash TEXT, thread_parent_id INTEGER REFERENCES messages(id) ON DELETE SET NULL)
 
+table remote_content_senders ON remote_content_senders
+CREATE TABLE remote_content_senders (
+  pattern TEXT PRIMARY KEY,        -- 'user@example.com' or '@example.com' (domain lowercase ACE)
+  action INTEGER NOT NULL,         -- 1 allow, 2 deny (nsIPermissionManager values)
+  created_at INTEGER NOT NULL)
+
 table settings ON settings
 CREATE TABLE settings (scope TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
   PRIMARY KEY(scope, key))

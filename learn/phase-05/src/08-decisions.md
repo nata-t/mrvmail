@@ -7,4 +7,7 @@
   would put raw hostile HTML in the app's process, and a custom html5ever
   walker because it would be ours alone to maintain. The user approved the
   frame on 2026-12-14.
-- **0019 — Remote-content permissions** (5.5.1).
+- **0019 — Remote-content permissions.** A table keyed by pattern
+  (`user@example.com` or `@example.com`) with Thunderbird's allow/deny
+  values, rather than a JSON list in settings. The reader looks a sender up
+  on every message, and a table makes that one indexed read per pattern.

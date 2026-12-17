@@ -2,6 +2,7 @@ pub mod accounts;
 pub mod attachments;
 pub mod folders;
 pub mod messages;
+pub mod remote_content;
 pub mod settings;
 pub mod tags;
 pub mod threads;

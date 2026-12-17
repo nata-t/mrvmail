@@ -270,7 +270,7 @@ frame that sizes itself to its content.
 **Outcome:** Remote content is blocked by default, with a banner to allow it
 once, or always for a sender or domain.
 
-- [ ] **5.5.1 Add the table and repository.** Migration `0502_remote_content.sql`.
+- [x] **5.5.1 Add the table and repository.** Migration `0502_remote_content.sql`.
   `crates/mrv-store/src/repos/remote_content/`: `set_permission(pattern, action)`,
   `permission(pattern)`, `remove_permission`, `list_permissions`. Write
   `plan/decisions/0019-remote-content-permissions.md` (a table versus a JSON list

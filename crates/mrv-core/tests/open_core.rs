@@ -12,7 +12,7 @@ async fn opens_a_fresh_data_dir() {
     let info = core.info().await.unwrap();
     assert_eq!(info.version, env!("CARGO_PKG_VERSION"));
     assert_eq!(info.data_dir, dir.path().display().to_string());
-    assert_eq!(info.schema_version, 6);
+    assert_eq!(info.schema_version, 7);
     assert!(info.db_size_bytes > 0);
     assert!(dir.path().join("mrvmail.sqlite").exists());
     core.shutdown().unwrap();
@@ -39,7 +39,7 @@ async fn reopening_keeps_the_schema() {
     let dir = TempDataDir::new();
     Core::open(dir.config()).unwrap().shutdown().unwrap();
     let core = Core::open(dir.config()).unwrap();
-    assert_eq!(core.info().await.unwrap().schema_version, 6);
+    assert_eq!(core.info().await.unwrap().schema_version, 7);
 }
 
 #[cfg(unix)]
