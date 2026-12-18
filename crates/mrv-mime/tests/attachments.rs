@@ -1,7 +1,7 @@
 //! Ports of Thunderbird's attachment tests: `mailnews/mime/test/unit/`
 //! `test_hidden_attachments.js`, `test_text_attachment.js`,
-//! `test_message_attachment.js`, `test_attachment_size.js` and
-//! `test_badContentType.js`, and `mail/test/browser/attachment/`
+//! `test_message_attachment.js`, `test_attachment_size.js`,
+//! `test_badContentType.js` and `test_rfc822_body.js`, and `mail/test/browser/attachment/`
 //! `browser_attachmentInAltPart.js` and `browser_unreferencedRelatedPart.js`.
 #![allow(clippy::unwrap_used)]
 
@@ -254,4 +254,26 @@ fn tb_data_attachments() {
 
     let unnamed = with_attachments(&[part("application/pdf", "attachment", "", "%PDF")]);
     assert_eq!(names(&listed(&unnamed)), ["part-2.pdf"]);
+}
+
+/// `test_rfc822_body.js` with `mail.inline_attachments` on (the default):
+/// a message whose whole body is a message lists that message, plus the
+/// inner message's own attachment when it has one.
+#[test]
+fn rfc822_body() {
+    let outer = |inner: &str| {
+        format!("Subject: outer\r\nContent-Type: message/rfc822\r\n\r\n{inner}").into_bytes()
+    };
+    let plain = "Subject: inner\r\nContent-Type: text/plain\r\n\r\nHi\r\n";
+    assert_eq!(listed(&outer(plain)).len(), 1);
+    let inner = String::from_utf8(with_attachments(&[part(
+        "text/plain",
+        "attachment",
+        "attachment.txt",
+        "I'm an attachment!",
+    )]))
+    .unwrap();
+    let both = listed(&outer(&inner));
+    assert_eq!(both.len(), 2, "{both:?}");
+    assert!(names(&both).contains(&"attachment.txt"), "{both:?}");
 }

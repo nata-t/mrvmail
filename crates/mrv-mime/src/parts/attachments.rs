@@ -22,8 +22,14 @@ pub struct AttachmentInfo {
 /// `TB/mailnews/mime/src/mimemoz2.cpp`.
 #[must_use]
 pub fn attachment_list(root: &PartNode, refs: &CidRefs) -> Vec<AttachmentInfo> {
-    let root = read_through_message(root);
     let mut out = Vec::new();
+    // A message whose whole body is a message (`test_rfc822_body.js`): with
+    // `mail.inline_attachments` on, the default, it is shown as the body and
+    // listed too, and its own attachments follow.
+    if is_message(&root.content_type) && !root.children.is_empty() {
+        out.push(info(root, refs));
+    }
+    let root = read_through_message(root);
     if root.children.is_empty() {
         // `ProcessBodyAsAttachment`: a message that is one non-body part.
         if !is_body_type(&root.content_type) {
