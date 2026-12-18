@@ -27,9 +27,9 @@
 - [x] Phase 4 is marked done in `plan/README.md`.
 - [x] **User decision (decision 0010, made in 5.2.1):** the message frame is an opaque-origin sandbox (`allow-scripts` without `allow-same-origin`). Message scripts are stripped and blocked by CSP. Only one script, our CSP-hashed height reporter, may run, and it can only `postMessage` the height. This changes the line "with no scripts" in [02-architecture.md](../foundations/02-architecture.md#security-boundaries). The alternative (same-origin `srcdoc`, no scripts) is described in the decision. Get the user's OK before 5.3. **Approved 2026-12-14;** the record is written.
 - [x] Copy `TB/mailnews/test/data/` files `01-plaintext.eml` … `30-plaintext+(HTML+embedded-image)+attachment.eml` into `crates/mrv-testkit/fixtures/tb-data/` with a `README.md` noting MPL-2.0 and the source path.
-- [ ] Read every file in "Thunderbird reference files" below.
-- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
-- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 5` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
+- [x] Read every file in "Thunderbird reference files" below.
+- [x] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [x] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 5` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -447,24 +447,24 @@ Command: `just test && just e2e && just e2e-desktop`
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
-- [ ] B6 median ≤ 80 ms on the 500k corpus, recorded in `bench/baseline.json`; B7 is still ≤ 5 min after 5.1.6.
-- [ ] The isolation and no-leak tests (5.3.8, 5.5.6) pass.
-- [ ] Every listed Thunderbird test has a ported test.
-- [ ] Decisions 0010 and 0019 are recorded, and the 02-architecture change is logged.
-- [ ] The learning site `learn/phase-05/` builds with `just learn-phase 05`, all 12 walkthrough pages exist, and all includes resolve.
-- [ ] The hub lists Phase 5.
+- [x] The visible result works as described, checked by hand.
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh).
+- [x] B6 median ≤ 80 ms on the 500k corpus, recorded in `bench/baseline.json`; B7 is still ≤ 5 min after 5.1.6.
+- [x] The isolation and no-leak tests (5.3.8, 5.5.6) pass.
+- [x] Every listed Thunderbird test has a ported test.
+- [x] Decisions 0010 and 0019 are recorded, and the 02-architecture change is logged.
+- [x] The learning site `learn/phase-05/` builds with `just learn-phase 05`, all 12 walkthrough pages exist, and all includes resolve.
+- [x] The hub lists Phase 5.
 
 ## Post-phase checklist
 
-- [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
-- [ ] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0502 table, sandbox wording, `mrv://localhost` form).
-- [ ] Update `design/references/catalog.md` for `message-header`, `remote-content-banner`, `attachment-chip`, `thread-view`, `message-card`.
-- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
-- [ ] Take screenshots (HTML message with banner, after allowing, conversation, attachments, reader window with panel) into `learn/phase-05/src/images/` and fill `00-overview.md`.
-- [ ] Build the learning site (`just learn`), add the Phase 5 row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark Phase 5 done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 5`.
-- [ ] Demo to the user: plain, flowed and HTML messages, the banner and its choices, cid images, attachments, conversation view, the reader window and B6.
+- [x] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
+- [x] Record decisions in `plan/decisions/` and plan changes in `plan/PLAN-CHANGES.md` (0502 table, sandbox wording, `mrv://localhost` form).
+- [x] Update `design/references/catalog.md` for `message-header`, `remote-content-banner`, `attachment-chip`, `thread-view`, `message-card`.
+- [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
+- [x] Take screenshots (HTML message with banner, after allowing, conversation, attachments, reader window with panel) into `learn/phase-05/src/images/` and fill `00-overview.md`.
+- [x] Build the learning site (`just learn`), add the Phase 5 row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Mark Phase 5 done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 5`.
+- [x] Demo to the user: plain, flowed and HTML messages, the banner and its choices, cid images, attachments, conversation view, the reader window and B6.
