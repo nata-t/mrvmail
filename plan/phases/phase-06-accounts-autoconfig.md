@@ -141,7 +141,7 @@ self-signed certificate is stored as `account:<id>` key
   `crates/mrv-core/src/core.rs` and add `CoreEvent::AccountsChanged`.
   Expose `accounts_list` in `src-tauri/src/features/accounts/commands.rs` and
   `Transport.accountsList()`. **Check:** `cargo nextest run -p mrv-core accounts`, then `just bindings && just test-web`.
-- [ ] **6.1.6 Commit.** `feat(accounts): add account, identity and server model`.
+- [x] **6.1.6 Commit.** `feat(accounts): add account, identity and server model`.
 
 ### 6.2 Credential storage
 
