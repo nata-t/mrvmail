@@ -1,7 +1,6 @@
-use mrv_types::AccountId;
+use mrv_types::{AccountId, AccountKind};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::AccountKind;
 use crate::StoreError;
 
 /// The fields needed to create an account.

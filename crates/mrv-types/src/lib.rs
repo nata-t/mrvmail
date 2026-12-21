@@ -6,6 +6,7 @@ mod flags;
 mod ids;
 mod jobs;
 mod reader;
+mod server;
 mod version;
 mod views;
 
@@ -18,6 +19,7 @@ pub use reader::{
     OpenAttachmentOutcome, PartOutline, RemotePermissionView, RemoteScope, RemoteSummary,
     SavedAttachments, ThreadDetail,
 };
+pub use server::{AccountKind, AuthMethod, Protocol, Security};
 pub use version::CORE_VERSION;
 pub use views::{
     FolderNode, GroupHeaderRow, Grouping, MessageRow, SortColumn, ThreadRow, ViewHandle,

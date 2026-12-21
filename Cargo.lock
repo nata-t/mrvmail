@@ -2488,6 +2488,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mrv-accounts"
+version = "0.1.0"
+dependencies = [
+ "mrv-types",
+ "serde",
+ "serde_json",
+ "specta",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "mrv-bench"
 version = "0.1.0"
 dependencies = [

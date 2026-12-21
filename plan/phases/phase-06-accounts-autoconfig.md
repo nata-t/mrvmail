@@ -115,7 +115,7 @@ self-signed certificate is stored as `account:<id>` key
 
 - [x] **6.1.1 Add migration `0601_accounts.sql`** (DDL above) to the list in
   `crates/mrv-store/src/db/migrate.rs`. **Check:** `cargo nextest run -p mrv-store migrate` (idempotent, version bumped).
-- [ ] **6.1.2 Create `crates/mrv-accounts` with the config model.**
+- [x] **6.1.2 Create `crates/mrv-accounts` with the config model.**
   `src/model/account_config.rs`: `AccountConfig { incoming: ServerConfig,
   incoming_alternatives: Vec<ServerConfig>, outgoing: ServerConfig,
   outgoing_alternatives: Vec<ServerConfig>, identity: IdentityDraft, source: ConfigSource, display_name: String, domains: Vec<String> }`.
