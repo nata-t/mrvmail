@@ -166,7 +166,7 @@ a `credential_ref` name.
   the `credential_ref`; `password_for(server_id)` reads it. Add a test that opens
   the SQLite file and the log file as bytes and asserts the test password is in
   neither. **Check:** `cargo nextest run -p mrv-accounts no_secret_on_disk`.
-- [ ] **6.2.4 Add `mrv account set-password <id> --role incoming|outgoing`.**
+- [x] **6.2.4 Add `mrv account set-password <id> --role incoming|outgoing`.**
   `crates/mrv-cli/src/commands/account/set_password.rs` reads the password with
   `rpassword` (no echo). Agents never type a real password. **Check:** `cargo nextest run -p mrv-cli set_password` with piped input.
 - [ ] **6.2.5 Commit.** `feat(accounts): store credentials in the system keychain`.

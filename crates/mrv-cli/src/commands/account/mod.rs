@@ -1,0 +1,43 @@
+mod set_password;
+
+use clap::{Subcommand, ValueEnum};
+use mrv_core::CoreConfig;
+use mrv_types::ServerRole;
+
+/// `mrv account …`
+#[derive(Subcommand)]
+pub enum AccountCommand {
+    /// Save a server's password in the system keychain (read without echo, or
+    /// one line from piped input)
+    SetPassword {
+        /// The account's ID
+        id: i64,
+        /// Which of the account's servers the password is for
+        #[arg(long, value_enum)]
+        role: Role,
+    },
+}
+
+/// `--role`: the incoming (IMAP) or outgoing (SMTP) server.
+#[derive(Clone, Copy, ValueEnum)]
+pub enum Role {
+    Incoming,
+    Outgoing,
+}
+
+impl From<Role> for ServerRole {
+    fn from(role: Role) -> Self {
+        match role {
+            Role::Incoming => Self::Incoming,
+            Role::Outgoing => Self::Outgoing,
+        }
+    }
+}
+
+pub async fn run(config: CoreConfig, command: AccountCommand) -> anyhow::Result<()> {
+    match command {
+        AccountCommand::SetPassword { id, role } => {
+            set_password::run(config, id, role.into()).await
+        }
+    }
+}

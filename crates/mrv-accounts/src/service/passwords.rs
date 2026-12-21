@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use mrv_store::{ServerRow, get_server, set_credential_ref};
-use mrv_types::ServerId;
+use mrv_store::{ServerRow, get_server, list_servers, set_credential_ref};
+use mrv_types::{AccountId, ServerId, ServerRole};
 
 use super::AccountService;
 use crate::{AccountsError, CredentialError, CredentialKey, Secret};
@@ -55,6 +55,30 @@ impl AccountService {
         let key = CredentialKey::from_ref(&credential_ref);
         let credentials = Arc::clone(&self.credentials);
         Ok(keychain(move || credentials.get(&key)).await?)
+    }
+
+    /// The account's server in `role`, for callers that know the account
+    /// but not the server, such as `mrv account set-password`.
+    ///
+    /// # Errors
+    ///
+    /// [`AccountsError::NoServer`] if the account doesn't exist or has no
+    /// server in that role, or [`AccountsError::Store`].
+    pub async fn server_id(
+        &self,
+        account: AccountId,
+        role: ServerRole,
+    ) -> Result<ServerId, AccountsError> {
+        let servers = self
+            .store
+            .readers()
+            .read(move |conn| list_servers(conn, account))
+            .await?;
+        servers
+            .into_iter()
+            .find(|server| server.role == role)
+            .map(|server| server.id)
+            .ok_or(AccountsError::NoServer(account, role))
     }
 
     async fn server(&self, id: ServerId) -> Result<ServerRow, AccountsError> {

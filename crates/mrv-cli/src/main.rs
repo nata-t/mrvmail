@@ -52,6 +52,11 @@ enum Command {
         #[command(subcommand)]
         command: commands::threads::ThreadsCommand,
     },
+    /// Work with accounts
+    Account {
+        #[command(subcommand)]
+        command: commands::account::AccountCommand,
+    },
     /// Generate the benchmark corpus
     Corpus {
         #[command(subcommand)]
@@ -69,6 +74,7 @@ async fn main() -> anyhow::Result<()> {
         Command::Import { path, kind } => commands::import::run(config()?, path, kind).await,
         Command::Show { id, tree } => commands::show::run(config()?, id, tree).await,
         Command::Threads { command } => commands::threads::run(config()?, command).await,
+        Command::Account { command } => commands::account::run(config()?, command).await,
         Command::Corpus { command } => commands::corpus::run(command),
     }
 }

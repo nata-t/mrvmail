@@ -1,5 +1,5 @@
 use mrv_store::StoreError;
-use mrv_types::ServerId;
+use mrv_types::{AccountId, ServerId, ServerRole};
 
 use crate::CredentialError;
 
@@ -29,4 +29,8 @@ pub enum AccountsError {
     /// No server has this ID.
     #[error("no server {0:?}")]
     UnknownServer(ServerId),
+
+    /// The account doesn't exist or has no server in this role.
+    #[error("account {0:?} has no {1:?} server")]
+    NoServer(AccountId, ServerRole),
 }

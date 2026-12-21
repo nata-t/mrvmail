@@ -40,7 +40,8 @@ impl From<CoreError> for CommandError {
                 AccountsError::InvalidAddress(_)
                 | AccountsError::EmptyName
                 | AccountsError::IncompleteConfig
-                | AccountsError::UnknownServer(_),
+                | AccountsError::UnknownServer(_)
+                | AccountsError::NoServer(..),
             ) => CommandErrorKind::InvalidInput,
             CoreError::Mailbox(
                 MailboxError::Store(_) | MailboxError::BlobsNotSaved(_) | MailboxError::Task(_),

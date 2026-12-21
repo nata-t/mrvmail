@@ -11,7 +11,7 @@ use mrv_accounts::{
     Secret, ServerConfig,
 };
 use mrv_store::{Store, list_servers};
-use mrv_types::{AuthMethod, Protocol, Security};
+use mrv_types::{AuthMethod, Protocol, Security, ServerRole};
 
 const PASSWORD: &str = "s3cret-that-must-never-touch-disk";
 
@@ -131,4 +131,16 @@ async fn a_server_without_a_saved_password_has_none() {
         .await
         .unwrap();
     assert!(service.password_for(servers[0].id).await.unwrap().is_none());
+    let outgoing = service
+        .server_id(account, ServerRole::Outgoing)
+        .await
+        .unwrap();
+    assert_eq!(outgoing, servers[1].id);
+    let missing = service
+        .server_id(mrv_types::AccountId(99), ServerRole::Incoming)
+        .await;
+    assert!(matches!(
+        missing,
+        Err(mrv_accounts::AccountsError::NoServer(..))
+    ));
 }
