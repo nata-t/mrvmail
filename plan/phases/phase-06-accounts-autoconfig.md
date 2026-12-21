@@ -242,11 +242,13 @@ MX host, using Thunderbird's priority rules.
 **Outcome:** When no config is published, the app probes likely hosts and ports
 and picks the best working one, exactly in Thunderbird's order.
 
-- [ ] **6.4.1 Build the auth-only fake servers.** `crates/mrv-testkit/src/fake_imap/`:
-  `server.rs` (tokio listener; `TlsMode::{Plain, Implicit, StartTls}` with an
-  `rcgen` self-signed cert), `auth_handler.rs` (`CAPABILITY`, `STARTTLS`, `LOGIN`,
+- [x] **6.4.1 Build the auth-only fake servers.** `crates/mrv-testkit/src/fake_server/`
+  (shared: tokio listener on 127.0.0.1:0, `TlsMode::{Plain, Implicit, StartTls}`,
+  `FakeCert` from `rcgen`, self-signed or expired, with its DER and SHA-256; line I/O;
+  the SASL exchange; accepted `Credentials`; a command log), `crates/mrv-testkit/src/fake_imap/`:
+  `server.rs` (`FakeImap` options and `start`), `auth_handler.rs` (`CAPABILITY`, `STARTTLS`, `LOGIN`,
   `AUTHENTICATE PLAIN|LOGIN|CRAM-MD5`, `NOOP`, `LOGOUT`; options for
-  `LOGINDISABLED` and a tagged `NO` to CRAM-MD5 without a challenge).
+  `LOGINDISABLED`, the advertised mechanisms and a tagged `NO` to CRAM-MD5 without a challenge).
   `crates/mrv-testkit/src/fake_smtp/` (`EHLO`, `STARTTLS`, `AUTH`, `QUIT`) and
   `src/sasl_decode.rs` (`AuthPLAIN`, `AuthLOGIN`, `AuthCRAM` from `Auth.sys.mjs`).
   The module doc says Phase 8.1a turns `fake_imap` into the full server and 8.7

@@ -8,15 +8,25 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+base64.workspace = true
 encoding_rs.workspace = true
+hmac.workspace = true
 jiff.workspace = true
 mail-builder.workspace = true
+md-5.workspace = true
 mrv-core.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
+rcgen.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
+sha2.workspace = true
 tempfile.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "time"] }
+tokio-rustls.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
 
 [lints]
 workspace = true
