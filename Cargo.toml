@@ -39,6 +39,7 @@ mrv-import = { path = "crates/mrv-import" }
 mrv-jobs = { path = "crates/mrv-jobs" }
 mrv-mailbox = { path = "crates/mrv-mailbox" }
 mrv-mime = { path = "crates/mrv-mime" }
+mrv-net = { path = "crates/mrv-net" }
 mrv-store = { path = "crates/mrv-store" }
 mrv-testkit = { path = "crates/mrv-testkit" }
 mrv-types = { path = "crates/mrv-types" }

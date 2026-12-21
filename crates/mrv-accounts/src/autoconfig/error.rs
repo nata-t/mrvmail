@@ -1,3 +1,5 @@
+use mrv_net::{DnsError, HttpError};
+
 /// Why a config couldn't be read or found.
 #[derive(Debug, thiserror::Error)]
 pub enum AutoconfigError {
@@ -52,4 +54,29 @@ pub enum AutoconfigError {
     /// No usable `<outgoingServer>`.
     #[error("the config has no usable outgoing server")]
     NoOutgoingServer,
+
+    /// A config file couldn't be fetched.
+    #[error(transparent)]
+    Http(#[from] HttpError),
+
+    /// The MX lookup failed or found no host.
+    #[error(transparent)]
+    Dns(#[from] DnsError),
+
+    /// `autoconfig.use_ispdb` is off.
+    #[error("the ISPDB lookup is turned off")]
+    IspdbDisabled,
+
+    /// The MX host is in the address's own domain, so asking again would
+    /// find nothing new ("MX lookup would be no different from domain").
+    #[error("the MX host of {domain} is in the same domain")]
+    MxSameDomain { domain: String },
+
+    /// Every lookup failed; their errors, in priority order.
+    #[error("no config found ({} lookups failed)", .0.len())]
+    NotFound(Vec<AutoconfigError>),
+
+    /// The caller stopped the search.
+    #[error("the search was cancelled")]
+    Cancelled,
 }

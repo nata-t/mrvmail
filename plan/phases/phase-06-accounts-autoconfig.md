@@ -212,14 +212,17 @@ MX host, using Thunderbird's priority rules.
   `async fn first_successful<T>(ordered: Vec<BoxFuture<Result<T, E>>>) -> Result<(usize, T), Vec<E>>`
   runs all futures at once and returns the highest-priority success once every
   higher one has failed, dropping the rest (`promiseFirstSuccessful`). **Check:** `cargo nextest run -p mrv-accounts first_successful` with `tokio::time::pause`.
-- [ ] **6.3.6 Add the three sources.** `autoconfig/sources.rs`:
-  `from_isp(domain, email, IspOptions { https_only, use_well_known })` with the
+- [x] **6.3.6 Add the three sources.** `autoconfig/sources.rs`, each taking
+  `cx: &Autoconfig<R: MxResolver>` (an `HttpClient`, an `MxResolver` and
+  `AutoconfigOptions`, so tests use `MockSite` and `FakeMxResolver`):
+  `from_isp(cx, domain, email, IspOptions { https_only, use_well_known })` with the
   `fetchConfigFromISP` URL order and the `emailaddress` argument when
-  `autoconfig.send_email_address` is true; `from_ispdb(domain)` using
+  `autoconfig.send_email_address` is true (each URL's file is parsed as it
+  arrives, so a broken file falls through to the next URL); `from_ispdb(cx, domain)` using
   `autoconfig.ispdb_url` (default `https://live.thunderbird.net/autoconfig/v1.1/`),
-  10 s timeout and `Accept: application/xml`; `for_mx(domain, email)` per
+  10 s timeout and `Accept: application/xml,text/xml,*/*`; `for_mx(cx, domain, email)` per
   `fetchConfigForMX` (error when the MX base domain equals the domain; try the
-  next sub-domain before the base domain; https only; no well-known).
+  next sub-domain before the base domain; https only; no well-known; source `Mx`).
   `autoconfig.use_ispdb` and `autoconfig.send_email_address` default to true
   (decision 0022, recorded 2026-12-21). Port
   `test_fetchConfig.js` (`FromISP`, `FromDB`, `ForMX`, `FromProviderViaMX`).

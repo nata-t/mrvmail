@@ -36,15 +36,34 @@ pub struct MockSite {
 }
 
 impl MockSite {
-    /// Starts the mock and its front for `hosts`.
+    /// Starts the mock and its front for `hosts`, over http and https.
     ///
     /// # Errors
     ///
     /// When the certificate can't be made or no local port is free.
     pub async fn start(hosts: &[&str]) -> io::Result<Self> {
-        let hosts: Vec<String> = hosts.iter().map(|&host| host.to_owned()).collect();
+        Self::start_split(hosts, &[]).await
+    }
+
+    /// Like [`MockSite::start`], but `http_only` hosts get no certificate:
+    /// https requests to them fail as they would against a server without
+    /// TLS, while plain http works.
+    ///
+    /// # Errors
+    ///
+    /// When the certificate can't be made or no local port is free.
+    pub async fn start_split(https: &[&str], http_only: &[&str]) -> io::Result<Self> {
+        let mut names: Vec<String> = https.iter().map(|&host| host.to_owned()).collect();
+        if names.is_empty() {
+            names.push("localhost".to_owned());
+        }
+        let hosts = https
+            .iter()
+            .chain(http_only)
+            .map(|&host| host.to_owned())
+            .collect();
         let CertifiedKey { cert, signing_key } =
-            rcgen::generate_simple_self_signed(hosts.clone()).map_err(io::Error::other)?;
+            rcgen::generate_simple_self_signed(names).map_err(io::Error::other)?;
         let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(signing_key.serialize_der()));
         let provider = Arc::new(aws_lc_rs::default_provider());
         let config = ServerConfig::builder_with_provider(provider)

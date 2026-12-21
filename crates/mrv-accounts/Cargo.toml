@@ -14,6 +14,7 @@ test-support = []
 [dependencies]
 futures-util.workspace = true
 keyring-core.workspace = true
+mrv-net.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true
 quick-xml.workspace = true
@@ -28,10 +29,12 @@ zeroize.workspace = true
 
 [dev-dependencies]
 mrv-accounts = { workspace = true, features = ["test-support"] }
+mrv-net = { workspace = true, features = ["test-support"] }
 serde_json.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "test-util", "time"] }
 tracing-subscriber.workspace = true
+wiremock.workspace = true
 
 [lints]
 workspace = true

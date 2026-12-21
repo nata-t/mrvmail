@@ -11,7 +11,8 @@ mod model;
 mod service;
 
 pub use autoconfig::{
-    AutoconfigError, first_successful, oauth_provider_for_host, parse_client_config,
+    Autoconfig, AutoconfigError, AutoconfigOptions, DEFAULT_ISPDB_URL, IspOptions,
+    first_successful, for_mx, from_isp, from_ispdb, oauth_provider_for_host, parse_client_config,
 };
 #[cfg(any(test, feature = "test-support"))]
 pub use credentials::MemoryStore;

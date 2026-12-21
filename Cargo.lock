@@ -2966,6 +2966,7 @@ dependencies = [
  "futures-util",
  "keyring-core",
  "mrv-accounts",
+ "mrv-net",
  "mrv-store",
  "mrv-types",
  "quick-xml",
@@ -2978,6 +2979,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "wiremock",
  "zbus-secret-service-keyring-store",
  "zeroize",
 ]

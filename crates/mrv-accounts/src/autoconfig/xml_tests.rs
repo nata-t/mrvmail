@@ -2,12 +2,6 @@ use mrv_types::{AuthMethod, Protocol, Security};
 
 use super::*;
 
-macro_rules! fixture {
-    ($name:literal) => {
-        include_str!(concat!("../../../mrv-testkit/fixtures/autoconfig/", $name))
-    };
-}
-
 fn parse(xml: &str) -> Result<AccountConfig, AutoconfigError> {
     parse_client_config(xml, ConfigSource::Ispdb)
 }

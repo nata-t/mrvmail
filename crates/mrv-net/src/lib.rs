@@ -10,3 +10,4 @@ pub mod testing;
 
 pub use dns::{DnsError, HickoryMxResolver, MxRecord, MxResolver};
 pub use http::{BasicAuth, FetchOptions, HttpBody, HttpClient, HttpClientBuilder, HttpError};
+pub use url::Url;
