@@ -58,6 +58,16 @@ text_enum! {
 }
 
 text_enum! {
+    /// Which side of an account a server is (`servers.role`).
+    ServerRole {
+        /// Where mail is read from (IMAP; POP3 from Phase 20).
+        Incoming => "incoming",
+        /// Where mail is sent through (SMTP).
+        Outgoing => "outgoing",
+    }
+}
+
+text_enum! {
     /// How the connection is encrypted (`servers.security`), Thunderbird's
     /// `socketType`.
     Security {

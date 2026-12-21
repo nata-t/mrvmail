@@ -1,6 +1,7 @@
 use mrv_types::{AccountId, AccountKind};
 use rusqlite::{Connection, OptionalExtension, params};
 
+use super::text_column::text_column;
 use crate::StoreError;
 
 /// The fields needed to create an account.
@@ -51,16 +52,51 @@ pub fn find_local_account(conn: &Connection) -> Result<Option<AccountId>, StoreE
     Ok(id.map(AccountId))
 }
 
-/// Every account as `(id, display name)`, in sidebar order.
+/// One `accounts` row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountRow {
+    pub id: AccountId,
+    pub kind: AccountKind,
+    pub display_name: String,
+    pub email: Option<String>,
+    pub color: Option<String>,
+    pub sort_order: i64,
+    /// Unix seconds.
+    pub created_at: i64,
+}
+
+/// Every account, in sidebar order.
 ///
 /// # Errors
 ///
-/// [`StoreError::Sqlite`] if the query fails.
-pub fn list_accounts(conn: &Connection) -> Result<Vec<(AccountId, String)>, StoreError> {
-    let mut stmt =
-        conn.prepare_cached("SELECT id, display_name FROM accounts ORDER BY sort_order, id")?;
-    let rows = stmt.query_map([], |r| Ok((AccountId(r.get(0)?), r.get(1)?)))?;
+/// [`StoreError::Sqlite`] if the query fails or a row holds an unknown kind.
+pub fn list_accounts(conn: &Connection) -> Result<Vec<AccountRow>, StoreError> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT id, kind, display_name, email, color, sort_order, created_at
+         FROM accounts ORDER BY sort_order, id",
+    )?;
+    let rows = stmt.query_map([], |r| {
+        Ok(AccountRow {
+            id: AccountId(r.get(0)?),
+            kind: text_column(r, 1, AccountKind::from_db_str)?,
+            display_name: r.get(2)?,
+            email: r.get(3)?,
+            color: r.get(4)?,
+            sort_order: r.get(5)?,
+            created_at: r.get(6)?,
+        })
+    })?;
     Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// Deletes an account; its identities, servers, folders and messages go with
+/// it (`ON DELETE CASCADE`). Returns whether a row was deleted.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the delete fails.
+pub fn delete_account(conn: &Connection, id: AccountId) -> Result<bool, StoreError> {
+    Ok(conn.execute("DELETE FROM accounts WHERE id = ?1", [id.0])? > 0)
 }
 
 #[cfg(test)]
@@ -92,7 +128,7 @@ mod tests {
         let names: Vec<String> = list_accounts(&conn)
             .unwrap()
             .into_iter()
-            .map(|(_, n)| n)
+            .map(|row| row.display_name)
             .collect();
         assert_eq!(names, ["Work", "Local Folders"]);
     }

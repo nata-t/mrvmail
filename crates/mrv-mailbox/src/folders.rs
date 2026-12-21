@@ -12,7 +12,8 @@ use rusqlite::Connection;
 /// [`StoreError::Sqlite`] if a query fails.
 pub fn account_trees(conn: &Connection) -> Result<Vec<FolderNode>, StoreError> {
     let mut roots = Vec::new();
-    for (account, name) in list_accounts(conn)? {
+    for row in list_accounts(conn)? {
+        let (account, name) = (row.id, row.display_name);
         let root = FolderId(-account.0);
         let mut children = folder_tree(conn, account)?;
         for top in &mut children {

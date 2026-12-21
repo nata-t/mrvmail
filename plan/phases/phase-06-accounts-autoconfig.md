@@ -129,7 +129,7 @@ self-signed certificate is stored as `account:<id>` key
   `%EMAILADDRESS%`, `%EMAILLOCALPART%`, `%EMAILDOMAIN%`, `%REALNAME%` in usernames,
   hosts and identity fields; rejects an address without exactly one `@`
   (`AccountConfig.replaceVariables`). Port `test_replaceVariables`. **Check:** `cargo nextest run -p mrv-accounts placeholders`.
-- [ ] **6.1.4 Add the repositories.** `crates/mrv-store/src/repos/accounts/`
+- [x] **6.1.4 Add the repositories.** `crates/mrv-store/src/repos/accounts/`
   `accounts_repo.rs` (`insert_account`, `list_accounts`, `delete_account`),
   `identities_repo.rs`, `servers_repo.rs`, all writes through the writer actor,
   rows typed as `AccountRow`, `IdentityRow`, `ServerRow`. **Check:** `cargo nextest run -p mrv-store repos::accounts` (insert, list, cascade delete).

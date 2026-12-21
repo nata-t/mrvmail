@@ -14,7 +14,9 @@ pub use db::open_database;
 pub use error::StoreError;
 pub use read_pool::{READERS, ReadPool, compare_locale, register_locale_collation};
 pub use repos::accounts::{
-    AccountKind, NewAccount, find_local_account, insert_account, list_accounts,
+    AccountKind, AccountRow, IdentityRow, NewAccount, NewIdentity, NewServer, ServerRow,
+    delete_account, find_local_account, insert_account, insert_identity, insert_server,
+    list_accounts, list_identities, list_servers,
 };
 pub use repos::attachments::{
     BodySummaryRow, NewAttachment, StoredAttachment, attachment_by_id, attachments_of,

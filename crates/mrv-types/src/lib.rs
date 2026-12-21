@@ -19,7 +19,7 @@ pub use reader::{
     OpenAttachmentOutcome, PartOutline, RemotePermissionView, RemoteScope, RemoteSummary,
     SavedAttachments, ThreadDetail,
 };
-pub use server::{AccountKind, AuthMethod, Protocol, Security};
+pub use server::{AccountKind, AuthMethod, Protocol, Security, ServerRole};
 pub use version::CORE_VERSION;
 pub use views::{
     FolderNode, GroupHeaderRow, Grouping, MessageRow, SortColumn, ThreadRow, ViewHandle,
