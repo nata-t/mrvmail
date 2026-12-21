@@ -78,6 +78,11 @@ export const commands = {
 	cancelJob: (id: JobId, options?: InvokeOptions) => typedError<boolean, CommandError>(__TAURI_INVOKE("cancel_job", { id }, options)),
 	/**  Every job, newest first, or only the queued and running ones. */
 	listJobs: (activeOnly: boolean, options?: InvokeOptions) => typedError<JobSummary[], CommandError>(__TAURI_INVOKE("list_jobs", { activeOnly }, options)),
+	/**
+	 *  Every account, Local Folders included, in sidebar order. The list
+	 *  changes when the core emits `AccountsChanged`.
+	 */
+	accountsList: (options?: InvokeOptions) => typedError<AccountSummary[], CommandError>(__TAURI_INVOKE("accounts_list", undefined, options)),
 };
 
 /** Events */
@@ -87,6 +92,20 @@ export const events = {
 
 /* Types */
 export type AccountId = number;
+
+/**  What kind of account a row is (`accounts.kind`). */
+export type AccountKind = 
+/**  "Local Folders": mail that lives only on this machine. */
+"local" | "imap" | "pop3" | "ews" | "graph" | "nntp" | "feeds";
+
+/**  One account as the sidebar and the welcome screen list it. */
+export type AccountSummary = {
+	id: AccountId,
+	kind: AccountKind,
+	display_name: string,
+	/**  The default identity's address; `None` for Local Folders. */
+	email: string | null,
+};
 
 /**  One attachment row, for the attachment list. */
 export type AttachmentView = {
@@ -139,7 +158,7 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 /**  `job_kind` is the core's `kind`: here `kind` already names the event. */
 { kind: "JobProgress"; job_id: JobId; job_kind: string; done: number; total: number } | { kind: "JobFinished"; job_id: JobId; job_kind: string; ok: boolean; error: string | null } | 
 /**  Empty `message_ids` means every open body. */
-{ kind: "RemoteContentChanged"; message_ids: MessageId[] };
+{ kind: "RemoteContentChanged"; message_ids: MessageId[] } | { kind: "AccountsChanged" };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {

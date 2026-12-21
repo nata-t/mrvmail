@@ -144,6 +144,16 @@ function transportContract(name: string, make: () => MockTransport) {
     });
   });
 
+  describe(`${name}: accounts`, () => {
+    it("lists each account with its kind and address, in sidebar order", async () => {
+      const accounts = await make().accountsList();
+      expect(accounts.map((a) => [a.kind, a.email])).toEqual([
+        ["imap", "me@larkspur.example"],
+        ["imap", "me@meadow.example"],
+      ]);
+    });
+  });
+
   describe(`${name}: events`, () => {
     it("delivers emitted events to every listener", () => {
       const transport = make();
@@ -158,6 +168,12 @@ function transportContract(name: string, make: () => MockTransport) {
 }
 
 transportContract("MockTransport", () => createMockTransport());
+
+describe("MockTransport fixtures", () => {
+  it("lists no accounts on a first run", async () => {
+    await expect(createMockTransport({ accounts: [] }).accountsList()).resolves.toEqual([]);
+  });
+});
 
 describe("MockTransport in browser mode", () => {
   it("keeps settings across a reload through localStorage", async () => {

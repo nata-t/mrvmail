@@ -29,4 +29,5 @@ pub const APP_COMMANDS: &[&str] = &[
     "start_import",
     "cancel_job",
     "list_jobs",
+    "accounts_list",
 ];

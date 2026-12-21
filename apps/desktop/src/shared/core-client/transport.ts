@@ -1,4 +1,5 @@
 import type {
+  AccountSummary,
   CoreEventPayload,
   CoreInfo,
   FolderNode,
@@ -55,6 +56,8 @@ export interface Transport {
   settingsGet(scope: SettingScope, key: string): Promise<JsonValue | null>;
   /** Stores a value; the core then emits `SettingChanged`. */
   settingsSet(scope: SettingScope, key: string, value: JsonValue): Promise<void>;
+  /** Every account, Local Folders included, in sidebar order; refetch on `AccountsChanged`. */
+  accountsList(): Promise<AccountSummary[]>;
   /** Hears every core event until the returned function is called. */
   onEvent(listener: (event: CoreEventPayload) => void): Unsubscribe;
   /** One root node per account, named after it, with its folders as children. */

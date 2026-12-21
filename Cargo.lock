@@ -2491,11 +2491,15 @@ dependencies = [
 name = "mrv-accounts"
 version = "0.1.0"
 dependencies = [
+ "mrv-store",
  "mrv-types",
+ "rusqlite",
  "serde",
  "serde_json",
  "specta",
+ "tempfile",
  "thiserror 2.0.21",
+ "tokio",
 ]
 
 [[package]]
@@ -2539,6 +2543,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "insta",
+ "mrv-accounts",
  "mrv-import",
  "mrv-jobs",
  "mrv-mailbox",
@@ -2675,6 +2680,7 @@ dependencies = [
 name = "mrvmail-desktop"
 version = "0.1.0"
 dependencies = [
+ "mrv-accounts",
  "mrv-core",
  "mrv-mailbox",
  "mrv-types",

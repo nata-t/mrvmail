@@ -19,6 +19,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+mrv-accounts.workspace = true
 mrv-core.workspace = true
 mrv-mailbox.workspace = true
 mrv-types.workspace = true

@@ -11,6 +11,9 @@ pub enum CoreError {
     #[error(transparent)]
     Mailbox(#[from] mrv_mailbox::MailboxError),
 
+    #[error(transparent)]
+    Accounts(#[from] mrv_accounts::AccountsError),
+
     #[error("could not create the data folder {path}: {source}")]
     DataDir {
         path: PathBuf,

@@ -32,6 +32,7 @@
     "allow-open-reader-window",
     "allow-start-import",
     "allow-cancel-job",
-    "allow-list-jobs"
+    "allow-list-jobs",
+    "allow-accounts-list"
   ]
 }

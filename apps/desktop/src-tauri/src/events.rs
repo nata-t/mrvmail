@@ -39,6 +39,7 @@ pub enum CoreEventPayload {
     RemoteContentChanged {
         message_ids: Vec<MessageId>,
     },
+    AccountsChanged,
 }
 
 impl CoreEventPayload {
@@ -80,6 +81,7 @@ impl CoreEventPayload {
             CoreEvent::RemoteContentChanged { message_ids } => {
                 Self::RemoteContentChanged { message_ids }
             }
+            CoreEvent::AccountsChanged => Self::AccountsChanged,
             CoreEvent::MessagesIngested { .. } => return None,
         })
     }

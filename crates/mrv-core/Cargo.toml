@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 base64.workspace = true
+mrv-accounts.workspace = true
 mrv-import.workspace = true
 mrv-jobs.workspace = true
 mrv-mailbox.workspace = true

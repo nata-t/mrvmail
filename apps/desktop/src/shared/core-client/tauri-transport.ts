@@ -34,15 +34,25 @@ function listenToCoreEvents(listener: (event: CoreEventPayload) => void): Unsubs
   };
 }
 
-// ANCHOR: tauri_transport
-/** Calls the generated Tauri commands: every folder, view and job call goes to mrv-core. */
-export function createTauriTransport(): Transport {
+type AppCalls = Pick<Transport, "coreInfo" | "settingsGet" | "settingsSet" | "accountsList">;
+
+/** The app-wide calls: core info, settings and the account list. */
+function appCommands(): AppCalls {
   return {
     coreInfo: async () => unwrap(await commands.coreInfo()),
     settingsGet: async (scope, key) => unwrap(await commands.settingsGet(scope, key)),
     settingsSet: async (scope, key, value) => {
       unwrap(await commands.settingsSet(scope, key, value));
     },
+    accountsList: async () => unwrap(await commands.accountsList()),
+  };
+}
+
+// ANCHOR: tauri_transport
+/** Calls the generated Tauri commands: every folder, view and job call goes to mrv-core. */
+export function createTauriTransport(): Transport {
+  return {
+    ...appCommands(),
     onEvent: listenToCoreEvents,
     listFolders: async () => unwrap(await commands.listFolders()),
     openView: async (spec, options) => unwrap(await commands.openView(spec, options)),

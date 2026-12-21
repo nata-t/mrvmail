@@ -93,6 +93,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
         settings.set(scope, key, value);
         emit({ kind: "SettingChanged", scope, key });
       }),
+    accountsList: () => later(() => fixtures.accounts.map((account) => ({ ...account }))),
     onEvent: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

@@ -1,3 +1,4 @@
+pub mod accounts;
 pub mod app_info;
 pub mod import;
 pub mod jobs;

@@ -32,6 +32,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::import::commands::start_import,
             crate::features::jobs::commands::cancel_job,
             crate::features::jobs::commands::list_jobs,
+            crate::features::accounts::commands::accounts_list,
         ])
         .events(collect_events![crate::events::CoreEventPayload])
         // The view contract (3.1.4). The mailbox commands use these types; they

@@ -30,6 +30,7 @@ linkify = "0.10"
 mail-builder = "2.0.1"
 mail-parser = "1.0"
 mime_guess = "2"
+mrv-accounts = { path = "crates/mrv-accounts" }
 mrv-core = { path = "crates/mrv-core" }
 mrv-import = { path = "crates/mrv-import" }
 mrv-jobs = { path = "crates/mrv-jobs" }

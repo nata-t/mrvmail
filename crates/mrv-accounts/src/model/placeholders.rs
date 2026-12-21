@@ -59,12 +59,26 @@ fn placeholder_pairs(
     if values.real_name.is_empty() {
         return Err(AccountsError::EmptyName);
     }
+    let [address, local_part, domain_name, real_name] = PLACEHOLDERS;
     Ok([
-        ("%EMAILADDRESS%", values.email.clone()),
-        ("%EMAILLOCALPART%", local.to_owned()),
-        ("%EMAILDOMAIN%", domain.to_lowercase()),
-        ("%REALNAME%", values.real_name.clone()),
+        (address, values.email.clone()),
+        (local_part, local.to_owned()),
+        (domain_name, domain.to_lowercase()),
+        (real_name, values.real_name.clone()),
     ])
+}
+
+/// The placeholders an autoconfig file may use (`AccountConfig.replaceVariables`).
+const PLACEHOLDERS: [&str; 4] = [
+    "%EMAILADDRESS%",
+    "%EMAILLOCALPART%",
+    "%EMAILDOMAIN%",
+    "%REALNAME%",
+];
+
+/// Whether `text` still holds a placeholder that was never filled in.
+pub(crate) fn contains_placeholder(text: &str) -> bool {
+    PLACEHOLDERS.iter().any(|name| text.contains(name))
 }
 
 fn replace_in_server(server: &mut ServerConfig, pairs: &[(&str, String)]) {

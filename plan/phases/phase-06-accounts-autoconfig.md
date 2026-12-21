@@ -133,10 +133,11 @@ self-signed certificate is stored as `account:<id>` key
   `accounts_repo.rs` (`insert_account`, `list_accounts`, `delete_account`),
   `identities_repo.rs`, `servers_repo.rs`, all writes through the writer actor,
   rows typed as `AccountRow`, `IdentityRow`, `ServerRow`. **Check:** `cargo nextest run -p mrv-store repos::accounts` (insert, list, cascade delete).
-- [ ] **6.1.5 Add `AccountService`.** `crates/mrv-accounts/src/service/account_service.rs`:
+- [x] **6.1.5 Add `AccountService`.** `crates/mrv-accounts/src/service/account_service.rs`:
   `list_accounts() -> Vec<AccountSummary>` and `create_account(NewAccount) -> AccountId`
   (one transaction: `accounts` row with `kind='imap'`, default identity, incoming
-  and outgoing `servers` rows, default `settings`). Wire `Core::accounts()` in
+  and outgoing `servers` rows; no `settings` rows, because the defaults come from
+  the typed keys of 6.7.1 and `settings` keeps only changed values). Wire `Core::accounts()` in
   `crates/mrv-core/src/core.rs` and add `CoreEvent::AccountsChanged`.
   Expose `accounts_list` in `src-tauri/src/features/accounts/commands.rs` and
   `Transport.accountsList()`. **Check:** `cargo nextest run -p mrv-core accounts`, then `just bindings && just test-web`.

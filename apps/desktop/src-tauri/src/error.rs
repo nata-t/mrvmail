@@ -1,3 +1,4 @@
+use mrv_accounts::AccountsError;
 use mrv_core::CoreError;
 use mrv_mailbox::MailboxError;
 use serde::Serialize;
@@ -34,10 +35,16 @@ impl From<CoreError> for CommandError {
                 | MailboxError::UnknownMessage(_)
                 | MailboxError::UnknownThread(_)
                 | MailboxError::NoRemoteSender(_),
+            )
+            | CoreError::Accounts(
+                AccountsError::InvalidAddress(_)
+                | AccountsError::EmptyName
+                | AccountsError::IncompleteConfig,
             ) => CommandErrorKind::InvalidInput,
             CoreError::Mailbox(
                 MailboxError::Store(_) | MailboxError::BlobsNotSaved(_) | MailboxError::Task(_),
             )
+            | CoreError::Accounts(AccountsError::Store(_))
             | CoreError::Store(_)
             | CoreError::DataDir { .. }
             | CoreError::AttachmentFile { .. }

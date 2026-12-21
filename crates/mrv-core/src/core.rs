@@ -2,6 +2,7 @@ use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
+use mrv_accounts::AccountService;
 use mrv_jobs::JobRunner;
 use mrv_mailbox::{AttachmentCache, MailboxService};
 use mrv_store::Store;
@@ -22,6 +23,7 @@ pub struct Core {
     pub(crate) store: Arc<Store>,
     pub(crate) events: EventBus,
     settings: SettingsService,
+    accounts: AccountService,
     pub(crate) mailbox: MailboxService,
     /// Started on first use (see `jobs.rs`).
     pub(crate) jobs: OnceCell<JobRunner>,
@@ -51,6 +53,7 @@ impl Core {
         )?);
         let events = EventBus::new(EVENT_CAPACITY);
         let settings = SettingsService::new(Arc::clone(&store), events.clone());
+        let accounts = AccountService::new(Arc::clone(&store), Arc::new(events.clone()));
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
         let attachment_cache = AttachmentCache::new(&config.data_dir);
         match attachment_cache.prune(std::time::SystemTime::now()) {
@@ -65,6 +68,7 @@ impl Core {
             store,
             events,
             settings,
+            accounts,
             mailbox,
             jobs: OnceCell::new(),
             backfill_checked: AtomicBool::new(false),
@@ -100,6 +104,12 @@ impl Core {
         &self.settings
     }
 
+    /// Accounts, their identities and servers.
+    #[must_use]
+    pub fn accounts(&self) -> &AccountService {
+        &self.accounts
+    }
+
     /// Mail in the local store: import, and from 4.6 live views.
     #[must_use]
     pub fn mailbox(&self) -> &MailboxService {
@@ -127,12 +137,13 @@ impl Core {
         let Self {
             store,
             settings,
+            accounts,
             mailbox,
             jobs,
             ..
         } = self;
         // Stops the workers; a job they were running resumes after the next start.
-        drop((jobs, settings, mailbox));
+        drop((jobs, settings, accounts, mailbox));
         match Arc::try_unwrap(store) {
             Ok(store) => Ok(store.close()?),
             // Only the services share the store. A job still finishing holds
