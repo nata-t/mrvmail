@@ -56,7 +56,7 @@ the user has to choose before that step can be done.
 | 0018 | Live-view windowing with an in-memory key list | 4.6 | Accepted |
 | 0019 | Remote-content permissions table | 5.5 | Accepted |
 | 0020 | Credential storage (keyring, no plaintext fallback) | 6.2 | Accepted |
-| 0021 | Network stack (reqwest, rustls, hickory, psl) | 6.3 | To write |
+| 0021 | Network stack (reqwest, rustls, hickory, psl) | 6.3 | Accepted |
 | 0022 | Autoconfig privacy (Thunderbird ISPDB, provider autoconfig hosts) | 6.3 | Accepted |
 | 0023 | OAuth app registration and verification level | 7.1 | Accepted |
 | 0024 | OAuth implementation | 7.2 | To write |

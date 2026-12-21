@@ -42,6 +42,7 @@ mrv-testkit = { path = "crates/mrv-testkit" }
 mrv-types = { path = "crates/mrv-types" }
 proptest = "1"
 psl = "2"
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 rusqlite = { version = "0.43", features = ["array", "bundled", "collation"] }
 rusqlite_migration = "2.9"
 rustix = { version = "1", features = ["fs"] }
@@ -61,6 +62,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 rayon = "1"
 rpassword = "7.5"
 unicode-normalization = "0.1"
+url = "2"
+wiremock = "0.6"
 zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-async-io-crypto-rust"] }
 zeroize = "1.9"
 zstd = "0.13"

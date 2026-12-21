@@ -176,7 +176,7 @@ a `credential_ref` name.
 **Outcome:** `discover(email)` returns a config from the provider, the ISPDB or the
 MX host, using Thunderbird's priority rules.
 
-- [ ] **6.3.1 Create `crates/mrv-net` with the HTTP client.** `src/http/client.rs`:
+- [x] **6.3.1 Create `crates/mrv-net` with the HTTP client.** `src/http/client.rs`:
   `HttpClient::fetch(url, FetchOptions { timeout (default 5 s), basic_auth, headers, query }) -> Result<HttpBody, HttpError>`
   on `reqwest` with rustls and no default features. Write decision
   `plan/decisions/0021-network-stack.md` (reqwest, rustls, hickory-resolver, psl).
