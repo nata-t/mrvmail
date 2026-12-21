@@ -3,6 +3,7 @@ use url::{Host, Url};
 
 use super::HttpError;
 use super::client::{FetchOptions, HttpBody, HttpClient, read_body, usable_auth};
+use crate::dns::registrable_domain;
 
 /// The longest redirect chain [`HttpClient::fetch`] follows.
 pub const MAX_REDIRECTS: usize = 5;
@@ -23,7 +24,7 @@ pub fn can_forward_credentials(from: &Url, to: &Url) -> bool {
 /// domain of a name, or an IP address as it is.
 fn site(url: &Url) -> Option<String> {
     match url.host()? {
-        Host::Domain(name) => psl::domain_str(name).map(str::to_owned),
+        Host::Domain(name) => registrable_domain(name),
         Host::Ipv4(ip) => Some(ip.to_string()),
         Host::Ipv6(ip) => Some(ip.to_string()),
     }

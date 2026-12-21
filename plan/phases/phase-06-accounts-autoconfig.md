@@ -192,7 +192,7 @@ MX host, using Thunderbird's priority rules.
   local HTTP + HTTPS front with an `rcgen` certificate. Port `test_get_redirect`,
   `_sameSite`, `_crossSite`, `_downgrade`, `_downgradeUnauthenticated`.
   **Check:** `cargo nextest run -p mrv-net redirect`.
-- [ ] **6.3.3 Add MX lookup.** `src/dns/mx.rs`: `trait MxResolver` with a
+- [x] **6.3.3 Add MX lookup.** `src/dns/mx.rs`: `trait MxResolver` with a
   hickory-resolver implementation; `best_mx_host(domain)` picks the lowest
   preference. `src/dns/base_domain.rs`: `registrable_domain(host)` and
   `next_subdomain(host)` (`getBaseDomainFromHost`, `getNextSubDomain`). **Check:** `cargo nextest run -p mrv-net dns` (fake resolver, `bbc.co.uk` case).
