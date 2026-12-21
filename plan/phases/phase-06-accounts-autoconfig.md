@@ -26,12 +26,12 @@ password in the system keychain, and lets the user edit or remove the account.
 
 ## Pre-phase checklist
 
-- [ ] Phase 5 is marked done in `plan/README.md`.
+- [x] Phase 5 is marked done in `plan/README.md`.
 - [x] **User action:** Docker (or Podman with `docker` alias) is installed, for the local Dovecot test server.
 - [ ] **User action:** a Secret Service provider runs in the desktop session (GNOME Keyring or KWallet). `secret-tool --version` works.
 - [x] **User decision (decision 0022):** may the app query `https://live.thunderbird.net/autoconfig/v1.1/` (Thunderbird's public ISPDB), and may it send the email address to the provider's own autoconfig host as Thunderbird does (`mailnews.auto_config.fetchFromISP.sendEmailAddress`)? Default proposal: yes to both, both switchable in settings. **Answered 2026-12-21:** yes to both, each switchable (decision 0022).
-- [ ] The Phase 3.7 settings shell, the Phase 3.5 tab system and the Phase 4.1 writer actor exist.
-- [ ] Read every file in "Thunderbird reference files" below.
+- [x] The Phase 3.7 settings shell, the Phase 3.5 tab system and the Phase 4.1 writer actor exist.
+- [x] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 6` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
@@ -113,7 +113,7 @@ self-signed certificate is stored as `account:<id>` key
 **Outcome:** Accounts, identities and servers can be created and listed through
 `Core::accounts()`, and the UI can list them.
 
-- [ ] **6.1.1 Add migration `0601_accounts.sql`** (DDL above) to the list in
+- [x] **6.1.1 Add migration `0601_accounts.sql`** (DDL above) to the list in
   `crates/mrv-store/src/db/migrate.rs`. **Check:** `cargo nextest run -p mrv-store migrate` (idempotent, version bumped).
 - [ ] **6.1.2 Create `crates/mrv-accounts` with the config model.**
   `src/model/account_config.rs`: `AccountConfig { incoming: ServerConfig,

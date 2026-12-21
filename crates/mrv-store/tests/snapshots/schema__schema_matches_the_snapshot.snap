@@ -8,6 +8,9 @@ CREATE INDEX attachments_message ON attachments(message_id)
 index folders_top_level_name ON folders
 CREATE UNIQUE INDEX folders_top_level_name ON folders(account_id, name) WHERE parent_id IS NULL
 
+index identities_account ON identities
+CREATE INDEX identities_account ON identities(account_id)
+
 index jobs_claim ON jobs
 CREATE INDEX jobs_claim ON jobs(state, priority, run_after)
 
@@ -38,6 +41,9 @@ CREATE INDEX messages_thread ON messages(thread_id)
 index messages_thread_parent ON messages
 CREATE INDEX messages_thread_parent ON messages(thread_parent_id)
 
+index servers_account ON servers
+CREATE INDEX servers_account ON servers(account_id, role)
+
 table accounts ON accounts
 CREATE TABLE accounts (
   id INTEGER PRIMARY KEY, kind TEXT NOT NULL,          -- 'local'|'imap'|'pop3'|'ews'|'graph'|'nntp'|'feeds'
@@ -64,6 +70,11 @@ CREATE TABLE folders (
   flags INTEGER NOT NULL DEFAULT 0,                    -- nsMsgFolderFlags bits
   sort_order INTEGER, total_count INTEGER NOT NULL DEFAULT 0, unread_count INTEGER NOT NULL DEFAULT 0,
   UNIQUE(account_id, parent_id, name))
+
+table identities ON identities
+CREATE TABLE identities (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  name TEXT, email TEXT NOT NULL, reply_to TEXT, organization TEXT,
+  signature_html TEXT, is_default INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL DEFAULT 0)
 
 table jobs ON jobs
 CREATE TABLE jobs (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, payload TEXT NOT NULL,   -- JSON
@@ -108,6 +119,14 @@ CREATE TABLE remote_content_senders (
   pattern TEXT PRIMARY KEY,        -- 'user@example.com' or '@example.com' (domain lowercase ACE)
   action INTEGER NOT NULL,         -- 1 allow, 2 deny (nsIPermissionManager values)
   created_at INTEGER NOT NULL)
+
+table servers ON servers
+CREATE TABLE servers (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  role TEXT NOT NULL,                                  -- 'incoming'|'outgoing'
+  protocol TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL,
+  security TEXT NOT NULL,                              -- 'tls'|'starttls'|'none'
+  auth TEXT NOT NULL,                                  -- 'password'|'cram-md5'|'oauth2'|'none'
+  username TEXT, credential_ref TEXT)
 
 table settings ON settings
 CREATE TABLE settings (scope TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,

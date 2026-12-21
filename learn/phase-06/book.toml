@@ -1,0 +1,12 @@
+[book]
+title = "Phase 06 — Accounts, autoconfig and password sign-in"
+authors = ["natnael tadele"]
+language = "en"
+src = "src"
+
+[output.html]
+theme = "../theme"
+
+# Snippets are excerpts, not runnable examples: no playground wrapper.
+[output.html.playground]
+runnable = false
