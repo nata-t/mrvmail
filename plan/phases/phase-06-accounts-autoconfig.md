@@ -279,13 +279,17 @@ and picks the best working one, exactly in Thunderbird's order.
   (default false, as `mailnews.auto_config.guess.sslOnly`; `all_tries` crosses hosts and entries).
   Port `test_autoconfigUtils.js` (`test_getHostEntry`, the IMAP and SMTP try orders).
   `TODO(phase-20.5.1): POP3 tries`. **Check:** `cargo nextest run -p mrv-accounts try_order`.
-- [ ] **6.4.6 Add the host detector.** `guess/host_detector.rs`:
-  `HostDetector::run(tries, cancel) -> Result<Detected { best: HostTry, alternatives, cert_problem }, GuessError>`
+- [x] **6.4.6 Add the host detector.** `guess/host_detector.rs`:
+  `HostDetector::new(dialer, timeout).run(tries, cancel) -> Result<Detected { best: Found, alternatives: Vec<Found> }, GuessError>`
+  (`Found { try_, auth_methods, cert_problem }`, `Detected::cert_problem()`)
   starts try *n* after *n* × 100 ms, returns as soon as the best-ranked success
-  has no unfinished higher-ranked try (`_checkFinished`), and keeps a
-  `CertProblem` for the UI instead of failing. Port the HostDetector tasks of
+  has no unfinished higher-ranked try (`_checkFinished` in `guess/check_finished.rs`, ported as is:
+  incoming also waits for a different-protocol alternative or for every try to end), and keeps a
+  `CertProblem` for the UI instead of failing (an untrusted or expired certificate is probed again
+  pinned to its own fingerprint, as `_processResult` retries with an override). Port the HostDetector tasks of
   `test_guessConfig.js` (GivenValues, Auto, AlternateHostname, KnownSubdomains,
-  ExpiredCert) against the 6.4.1 fakes. **Check:** `cargo nextest run -p mrv-accounts host_detector`.
+  ExpiredCert; IMAP and SMTP, the POP3 variants join in Phase 20) against the 6.4.1 fakes, through
+  `MapDialer`; guessing against them must finish in under 2 s. **Check:** `cargo nextest run -p mrv-accounts host_detector`.
 - [ ] **6.4.7 Add `guess_config`.** `guess/guess_config.rs`:
   `guess_config(domain, partial: Option<AccountConfig>, which: Which) -> Result<AccountConfig, GuessError>`;
   returns `partial` unchanged when its incoming auth is OAuth2 (`guessConfig`).

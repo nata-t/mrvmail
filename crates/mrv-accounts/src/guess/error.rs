@@ -36,3 +36,15 @@ impl From<TlsError> for ProbeError {
         }
     }
 }
+
+/// Why guessing found no server.
+#[derive(Debug, thiserror::Error)]
+pub enum GuessError {
+    /// Every try failed (`cannot-find-server-error`).
+    #[error("no server answered on the usual host names and ports")]
+    NotFound,
+
+    /// The caller cancelled guessing.
+    #[error("guessing was cancelled")]
+    Cancelled,
+}

@@ -78,7 +78,7 @@ fn address_domain(email: &str) -> Result<String, AutoconfigError> {
 
 /// Resolves once `token` is cancelled. `CancelToken` is a plain flag, so it
 /// is checked every [`CANCEL_POLL`].
-async fn cancelled(token: &CancelToken) {
+pub(crate) async fn cancelled(token: &CancelToken) {
     while !token.is_cancelled() {
         tokio::time::sleep(CANCEL_POLL).await;
     }

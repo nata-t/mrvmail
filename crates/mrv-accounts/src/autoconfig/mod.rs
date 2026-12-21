@@ -21,6 +21,7 @@ mod xml;
 mod xml_servers;
 mod xml_tree;
 
+pub(crate) use discover::cancelled;
 pub use discover::discover;
 pub use error::AutoconfigError;
 pub use first_successful::first_successful;
