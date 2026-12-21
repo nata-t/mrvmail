@@ -148,7 +148,7 @@ self-signed certificate is stored as `account:<id>` key
 **Outcome:** Passwords are stored only in the system keychain; the database holds
 a `credential_ref` name.
 
-- [ ] **6.2.1 Define the credential store.** `crates/mrv-accounts/src/credentials/store.rs`:
+- [x] **6.2.1 Define the credential store.** `crates/mrv-accounts/src/credentials/store.rs`:
   `trait CredentialStore: Send + Sync { fn get(&self, key: &CredentialKey) -> Result<Option<Secret>, CredentialError>; fn set(...); fn delete(...); }`.
   `CredentialKey { service: "mrvmail", user: "<protocol>://<username>@<host>:<port>" }`
   (the same idea as Thunderbird's login origin). `secret.rs`: `Secret(Zeroizing<String>)`
