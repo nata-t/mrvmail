@@ -235,7 +235,7 @@ MX host, using Thunderbird's priority rules.
   Port `testFindConfigFound`, `testFindConfigNotFound`, `test_findConfigAbort`.
   Add `mrv account discover <email> [--json] [--ispdb-url]`
   (`crates/mrv-cli/src/commands/account/discover.rs`). **Check:** `cargo nextest run -p mrv-accounts discover` and `-p mrv-cli discover`.
-- [ ] **6.3.8 Commit.** `feat(accounts): discover settings from autoconfig, ispdb and mx`.
+- [x] **6.3.8 Commit.** `feat(accounts): discover settings from autoconfig, ispdb and mx`.
 
 ### 6.4 Guessing server settings
 

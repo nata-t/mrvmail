@@ -109,9 +109,85 @@ Ported tests (`crates/mrv-accounts/src/autoconfig/xml_tests.rs`, fixtures in
 OAuth provider table lands (7.2.1). Not ported: `test_ews_exchange_config`
 and `test_graph_exchange_config` (Exchange, Phase 21).
 
+## Fetching over HTTP (`modules/FetchHTTP.sys.mjs`)
+
+- `fetchHTTP(url, args)` runs an `XMLHttpRequest` with a 5-second default
+  timeout, appends `urlArgs` to the query, and sends Basic credentials only
+  when both a username and a password are given.
+- The browser follows redirects and drops the credentials on the way. If an
+  authenticated request then fails after a redirect, `retryRedirectWithAuth`
+  repeats it once at the new URL with credentials, but only when
+  `canForwardCredentials` allows it: https and the same schemeless site
+  (`Services.eTLD.getSchemelessSite`). Otherwise it fails, setting
+  `redirectURL` when the target is https so the caller can ask the user.
+- An authenticated https request whose answer came from plain http is
+  refused (code -2).
+
+**Copy:** the timeout, the credential rule, the retry and the downgrade
+guard, in `crates/mrv-net/src/http/`. **Change:** redirects are followed by
+hand (at most 5), sending credentials only to the requested origin, and the
+error cases are separate `HttpError` variants (`RedirectNeedsConsent`,
+`Downgraded`, `Status`, `Timeout`) instead of one numeric code. **Skip:**
+POST bodies and JSON/XML response decoding (callers parse the text).
+
+Ported tests (`crates/mrv-net/src/http/client_tests.rs`, `redirect_tests.rs`):
+`test_get`, `test_get_urlArgs`, `test_get_headers`, `test_get_authenticated`,
+`test_get_serverError`, `test_get_timeout`, `test_get_redirect`,
+`test_get_redirect_sameSite`, `_crossSite`, `_downgrade` and
+`_downgradeUnauthenticated`. Thunderbird's `HttpsProxy` becomes
+`mrv_net::testing::MockSite`.
+
+## Where configs come from (`modules/FetchConfig.sys.mjs`, `modules/DNS.sys.mjs`)
+
+- `fetchConfigFromISP` races `https://autoconfig.<d>/mail/config-v1.1.xml`,
+  `https://<d>/.well-known/autoconfig/mail/config-v1.1.xml` and the same two
+  over http (unless `fetchFromISP.sslOnly`), with `?emailaddress=` unless
+  `fetchFromISP.sendEmailAddress` is off.
+- `fetchConfigFromDB` asks `mailnews.auto_config_url`, replacing
+  `{{domain}}` or appending the domain, with a 10-second timeout and
+  `Accept: application/xml,text/xml,*/*`; it sends no address.
+- `fetchConfigForMX` looks up the MX host (`getMX`, lowest preference),
+  gives up when its base domain is the address's own, then races the
+  provider (https only, no well-known) and the ISPDB for the MX host's parent
+  domain (`getNextSubDomain`) and then its base domain.
+- `fetchConfigFromDisk` reads `<install dir>/isp/<domain>.xml`.
+
+**Copy:** all three network sources and their order, in
+`crates/mrv-accounts/src/autoconfig/sources.rs`; the MX choice and the
+domain helpers in `crates/mrv-net/src/dns/`. **Change:** each provider URL's
+file is parsed as it arrives, so a parked domain's HTML page doesn't hide a
+valid well-known file; configs found through MX are labelled `Mx`.
+**Skip:** `fetchConfigFromDisk` (we ship no `isp/` folder).
+
+Ported tests (`sources_tests.rs`, `sources_mx_tests.rs`, fixtures with the
+POP3 servers changed to IMAP): `testFetchConfigFromISP`,
+`testFetchConfigFromDB`, `testFetchConfigForMX`,
+`testFetchConfigFromProviderViaMX`. Not ported: `testFetchConfigFromDisk`.
+
+## Racing the lookups (`modules/FindConfig.sys.mjs`, `modules/AccountCreationUtils.sys.mjs`)
+
+- `parallelAutoDiscovery` starts `fromDisk`, `fromISP`, `fromDB` and
+  `forMX` together; `promiseFirstSuccessful` waits in list order, so the
+  highest-priority success wins even if a lower one was faster, and then
+  aborts the rest. When everything fails, or the user aborts, the result is
+  `null`.
+- Exchange Autodiscover runs beside them, outside the order, and can add an
+  Exchange alternative or ask before sending credentials to another host.
+
+**Copy:** the order, the waiting rule and the cancellation, as
+`first_successful` (dropping a future cancels it) and `discover`.
+**Change:** the abort signal is `mrv_types::CancelToken`, checked every
+20 ms. **Skip:** `fromDisk`, and Exchange Autodiscover until Phase 21.4.1.
+
+Ported tests: `test_promiseFirstSuccessful_success`, `_allFailed`,
+`_cleanupRemainingFailures` (`first_successful_tests.rs`, on paused tokio
+time); `testFindConfigFound`, `testFindConfigNotFound`,
+`test_findConfigAbort` (`discover_tests.rs`). Not ported (Exchange, Phase 21):
+`testFindConfigExchange`, `testFindConfigExchangeAuthRequired` and the other
+Exchange cases in `test_findConfig.js`, and `testEWSifyConfig`.
+
 ## Still to come in this phase
 
-Discovery (`FindConfig.sys.mjs`, `FetchConfig.sys.mjs`, `FetchHTTP.sys.mjs`),
-guessing (`GuessConfig.sys.mjs`), login verification (`ConfigVerifier.sys.mjs`)
+Guessing (`GuessConfig.sys.mjs`), login verification (`ConfigVerifier.sys.mjs`)
 and account removal (`mailnews/base/prefs/content/removeAccount.js`) get their
 sections as their steps land.
