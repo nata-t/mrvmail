@@ -6,4 +6,7 @@ mod error;
 mod model;
 
 pub use error::AccountsError;
-pub use model::{AccountConfig, ConfigSource, IdentityDraft, ServerConfig};
+pub use model::{
+    AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
+    replace_placeholders,
+};

@@ -124,7 +124,7 @@ self-signed certificate is stored as `account:<id>` key
   `AccountConfig.sys.mjs`). The enums `Protocol { Imap, Smtp }`,
   `Security { Tls, StartTls, None }`, `AuthMethod { Password, CramMd5, OAuth2, None }` and
   `AccountKind { Local, Imap, Pop3, Ews, Graph, Nntp, Feeds }` (the `accounts.kind` values, used by 14.4.3, 20, 21 and 33) go in `crates/mrv-types/src/server.rs`, because `mrv-net` and `mrv-imap` use them too. Add `src/error.rs` (`AccountsError`, thiserror). **Check:** `cargo nextest run -p mrv-accounts model`.
-- [ ] **6.1.3 Replace placeholders.** `src/model/placeholders.rs`:
+- [x] **6.1.3 Replace placeholders.** `src/model/placeholders.rs`:
   `fn replace_placeholders(config: &mut AccountConfig, values: &PlaceholderValues)` for
   `%EMAILADDRESS%`, `%EMAILLOCALPART%`, `%EMAILDOMAIN%`, `%REALNAME%` in usernames,
   hosts and identity fields; rejects an address without exactly one `@`
