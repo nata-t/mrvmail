@@ -208,7 +208,7 @@ MX host, using Thunderbird's priority rules.
   `TODO(phase-7.2.1)`. Copy the XML fixtures into
   `crates/mrv-testkit/fixtures/autoconfig/` with a source note, and port
   `test_autoconfigXML.js`. **Check:** `cargo nextest run -p mrv-accounts autoconfig::xml`.
-- [ ] **6.3.5 Add the first-success helper.** `autoconfig/first_successful.rs`:
+- [x] **6.3.5 Add the first-success helper.** `autoconfig/first_successful.rs`:
   `async fn first_successful<T>(ordered: Vec<BoxFuture<Result<T, E>>>) -> Result<(usize, T), Vec<E>>`
   runs all futures at once and returns the highest-priority success once every
   higher one has failed, dropping the rest (`promiseFirstSuccessful`). **Check:** `cargo nextest run -p mrv-accounts first_successful` with `tokio::time::pause`.

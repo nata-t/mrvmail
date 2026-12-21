@@ -2963,6 +2963,7 @@ dependencies = [
 name = "mrv-accounts"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "keyring-core",
  "mrv-accounts",
  "mrv-store",

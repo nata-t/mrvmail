@@ -12,6 +12,7 @@ publish.workspace = true
 test-support = []
 
 [dependencies]
+futures-util.workspace = true
 keyring-core.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true
@@ -29,7 +30,7 @@ zeroize.workspace = true
 mrv-accounts = { workspace = true, features = ["test-support"] }
 serde_json.workspace = true
 tempfile.workspace = true
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "test-util", "time"] }
 tracing-subscriber.workspace = true
 
 [lints]

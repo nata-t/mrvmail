@@ -10,7 +10,9 @@ mod events;
 mod model;
 mod service;
 
-pub use autoconfig::{AutoconfigError, oauth_provider_for_host, parse_client_config};
+pub use autoconfig::{
+    AutoconfigError, first_successful, oauth_provider_for_host, parse_client_config,
+};
 #[cfg(any(test, feature = "test-support"))]
 pub use credentials::MemoryStore;
 pub use credentials::{
