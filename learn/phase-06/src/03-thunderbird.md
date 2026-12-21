@@ -49,6 +49,25 @@ Ported test: `test_replaceVariables` (`test_autoconfigXML.js`), in
 both servers; nothing is shared between accounts yet, so there is no outgoing
 server reuse. The duplicate check comes in 6.5.5.
 
+## Saved passwords (`modules/CreateInBackend.sys.mjs`, `rememberPassword`)
+
+- Thunderbird saves each password in its login manager under an origin:
+  `<localStoreType>://<host>` for the incoming server (`imap://`,
+  `mailbox://` for POP3) and `<type>://<host>` for the outgoing one
+  (`smtp://`), with the username as the login's user.
+- It only saves when `enforcePrimaryPassword()` allows it, and a login that
+  already exists is left unchanged (a `TODO modify` in the source).
+- The login manager is Thunderbird's own store (`logins.json`, key in
+  `key4.db`); without a primary password, anyone who copies the profile can
+  read the passwords.
+
+**Copy:** the origin idea, one entry per server. **Change:** the entry name
+also holds the username and port (`imap://ann@host:993`), so two accounts on
+one host, or IMAP and SMTP on one host, never share an entry; saving again
+replaces the password instead of keeping the old one. **Skip:** Thunderbird's
+login manager and primary password; secrets go to the desktop keychain
+(decision 0020).
+
 ## Still to come in this phase
 
 Discovery (`FindConfig.sys.mjs`, `FetchConfig.sys.mjs`, `readFromXML.sys.mjs`),
