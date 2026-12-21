@@ -7,13 +7,19 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# MemoryStore, for other crates' tests.
+test-support = []
+
 [dependencies]
+keyring-core.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
 specta.workspace = true
 thiserror.workspace = true
+zbus-secret-service-keyring-store.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]

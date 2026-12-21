@@ -153,8 +153,9 @@ a `credential_ref` name.
   `CredentialKey { service: "mrvmail", user: "<protocol>://<username>@<host>:<port>" }`
   (the same idea as Thunderbird's login origin). `secret.rs`: `Secret(Zeroizing<String>)`
   whose `Debug` prints `Secret(***)`. **Check:** `cargo nextest run -p mrv-accounts credentials::store`.
-- [ ] **6.2.2 Add the keyring backend.** `credentials/keyring_store.rs`:
-  `KeyringStore` on the `keyring` crate with the Linux Secret Service backend.
+- [x] **6.2.2 Add the keyring backend.** `credentials/keyring_store.rs`:
+  `KeyringStore` on `keyring-core` with `zbus-secret-service-keyring-store`
+  (what the `keyring` 4 crate bundles for Linux), connecting on first use.
   Map `NoEntry` to `None`, and `PlatformFailure`/`NoStorageAccess` to
   `CredentialError::Unavailable` (no plaintext fallback). Write decision
   `plan/decisions/0020-credential-storage.md`. Add `MemoryStore`

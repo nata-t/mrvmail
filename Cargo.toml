@@ -26,6 +26,7 @@ idna = "1"
 indicatif = "0.18"
 insta = { version = "1", features = ["json"] }
 jiff = "1"
+keyring-core = "1.1"
 linkify = "0.10"
 mail-builder = "2.0.1"
 mail-parser = "1.0"
@@ -59,6 +60,7 @@ tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 rayon = "1"
 unicode-normalization = "0.1"
+zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-async-io-crypto-rust"] }
 zeroize = "1.9"
 zstd = "0.13"
 

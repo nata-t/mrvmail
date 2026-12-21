@@ -9,8 +9,10 @@ mod events;
 mod model;
 mod service;
 
+#[cfg(any(test, feature = "test-support"))]
+pub use credentials::MemoryStore;
 pub use credentials::{
-    CREDENTIAL_SERVICE, CredentialError, CredentialKey, CredentialStore, Secret,
+    CREDENTIAL_SERVICE, CredentialError, CredentialKey, CredentialStore, KeyringStore, Secret,
 };
 pub use error::AccountsError;
 pub use events::{AccountEvents, NoEvents};
