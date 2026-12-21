@@ -9,7 +9,9 @@ pub use accounts_repo::{
 pub use identities_repo::{IdentityRow, NewIdentity, insert_identity, list_identities};
 /// Moved to `mrv-types` in Phase 6; re-exported so callers keep one import.
 pub use mrv_types::AccountKind;
-pub use servers_repo::{NewServer, ServerRow, insert_server, list_servers};
+pub use servers_repo::{
+    NewServer, ServerRow, get_server, insert_server, list_servers, set_credential_ref,
+};
 
 #[cfg(test)]
 mod accounts_tests;

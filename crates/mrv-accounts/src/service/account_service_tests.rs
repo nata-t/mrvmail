@@ -52,7 +52,11 @@ fn service() -> (
     let dir = tempfile::tempdir().unwrap();
     let store = Arc::new(Store::open(&dir.path().join("db.sqlite"), "test").unwrap());
     let events = Arc::new(CountingEvents::default());
-    let service = AccountService::new(Arc::clone(&store), events.clone());
+    let service = AccountService::new(
+        Arc::clone(&store),
+        Arc::new(crate::MemoryStore::new()),
+        events.clone(),
+    );
     (dir, store, events, service)
 }
 

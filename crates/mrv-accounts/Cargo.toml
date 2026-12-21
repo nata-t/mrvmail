@@ -19,13 +19,17 @@ rusqlite.workspace = true
 serde.workspace = true
 specta.workspace = true
 thiserror.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+tracing.workspace = true
 zbus-secret-service-keyring-store.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]
+mrv-accounts = { workspace = true, features = ["test-support"] }
 serde_json.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true

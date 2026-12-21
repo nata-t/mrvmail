@@ -2590,6 +2590,7 @@ name = "mrv-accounts"
 version = "0.1.0"
 dependencies = [
  "keyring-core",
+ "mrv-accounts",
  "mrv-store",
  "mrv-types",
  "rusqlite",
@@ -2599,6 +2600,8 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
+ "tracing",
+ "tracing-subscriber",
  "zbus-secret-service-keyring-store",
  "zeroize",
 ]

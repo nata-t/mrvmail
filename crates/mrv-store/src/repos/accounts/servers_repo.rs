@@ -1,5 +1,5 @@
-use mrv_types::{AccountId, AuthMethod, Protocol, Security, ServerRole};
-use rusqlite::{Connection, params};
+use mrv_types::{AccountId, AuthMethod, Protocol, Security, ServerId, ServerRole};
+use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::text_column::text_column;
 use crate::StoreError;
@@ -22,7 +22,7 @@ pub struct NewServer<'a> {
 /// One `servers` row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ServerRow {
-    pub id: i64,
+    pub id: ServerId,
     pub account_id: AccountId,
     pub role: ServerRole,
     pub protocol: Protocol,
@@ -40,7 +40,7 @@ pub struct ServerRow {
 ///
 /// [`StoreError::Sqlite`] if the insert fails, for example for an unknown
 /// account.
-pub fn insert_server(conn: &Connection, server: &NewServer<'_>) -> Result<i64, StoreError> {
+pub fn insert_server(conn: &Connection, server: &NewServer<'_>) -> Result<ServerId, StoreError> {
     conn.execute(
         "INSERT INTO servers (account_id, role, protocol, host, port, security, auth, username, credential_ref)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
@@ -56,8 +56,11 @@ pub fn insert_server(conn: &Connection, server: &NewServer<'_>) -> Result<i64, S
             server.credential_ref,
         ],
     )?;
-    Ok(conn.last_insert_rowid())
+    Ok(ServerId(conn.last_insert_rowid()))
 }
+
+const SERVER_COLUMNS: &str =
+    "id, account_id, role, protocol, host, port, security, auth, username, credential_ref";
 
 /// An account's servers, incoming first.
 ///
@@ -69,23 +72,53 @@ pub fn list_servers(
     conn: &Connection,
     account_id: AccountId,
 ) -> Result<Vec<ServerRow>, StoreError> {
-    let mut stmt = conn.prepare_cached(
-        "SELECT id, account_id, role, protocol, host, port, security, auth, username, credential_ref
-         FROM servers WHERE account_id = ?1 ORDER BY role = 'outgoing', id",
-    )?;
-    let rows = stmt.query_map([account_id.0], |r| {
-        Ok(ServerRow {
-            id: r.get(0)?,
-            account_id: AccountId(r.get(1)?),
-            role: text_column(r, 2, ServerRole::from_db_str)?,
-            protocol: text_column(r, 3, Protocol::from_db_str)?,
-            host: r.get(4)?,
-            port: r.get(5)?,
-            security: text_column(r, 6, Security::from_db_str)?,
-            auth: text_column(r, 7, AuthMethod::from_db_str)?,
-            username: r.get(8)?,
-            credential_ref: r.get(9)?,
-        })
-    })?;
+    let sql = format!(
+        "SELECT {SERVER_COLUMNS} FROM servers WHERE account_id = ?1 ORDER BY role = 'outgoing', id"
+    );
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let rows = stmt.query_map([account_id.0], server_from_row)?;
     Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// One server, or `None` if no row has this ID.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the query fails or the row holds an unknown value.
+pub fn get_server(conn: &Connection, id: ServerId) -> Result<Option<ServerRow>, StoreError> {
+    let sql = format!("SELECT {SERVER_COLUMNS} FROM servers WHERE id = ?1");
+    Ok(conn.query_row(&sql, [id.0], server_from_row).optional()?)
+}
+
+/// Points a server at its keychain entry, or clears it with `None`. Returns
+/// whether the server exists.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the update fails.
+pub fn set_credential_ref(
+    conn: &Connection,
+    id: ServerId,
+    credential_ref: Option<&str>,
+) -> Result<bool, StoreError> {
+    let changed = conn.execute(
+        "UPDATE servers SET credential_ref = ?2 WHERE id = ?1",
+        params![id.0, credential_ref],
+    )?;
+    Ok(changed > 0)
+}
+
+fn server_from_row(r: &Row<'_>) -> rusqlite::Result<ServerRow> {
+    Ok(ServerRow {
+        id: ServerId(r.get(0)?),
+        account_id: AccountId(r.get(1)?),
+        role: text_column(r, 2, ServerRole::from_db_str)?,
+        protocol: text_column(r, 3, Protocol::from_db_str)?,
+        host: r.get(4)?,
+        port: r.get(5)?,
+        security: text_column(r, 6, Security::from_db_str)?,
+        auth: text_column(r, 7, AuthMethod::from_db_str)?,
+        username: r.get(8)?,
+        credential_ref: r.get(9)?,
+    })
 }

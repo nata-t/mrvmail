@@ -161,7 +161,7 @@ a `credential_ref` name.
   `plan/decisions/0020-credential-storage.md`. Add `MemoryStore`
   (`credentials/memory_store.rs`, behind `cfg(any(test, feature = "test-support"))`)
   for tests. **Check:** `cargo nextest run -p mrv-accounts memory_store`, and `keyring_live --run-ignored only` on the desktop.
-- [ ] **6.2.3 Store and read passwords through the service.**
+- [x] **6.2.3 Store and read passwords through the service.**
   `AccountService::set_password(server_id, Secret)` writes the keyring entry and
   the `credential_ref`; `password_for(server_id)` reads it. Add a test that opens
   the SQLite file and the log file as bytes and asserts the test password is in

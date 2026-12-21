@@ -1,4 +1,7 @@
 use mrv_store::StoreError;
+use mrv_types::ServerId;
+
+use crate::CredentialError;
 
 /// Errors from account operations.
 #[derive(Debug, thiserror::Error)]
@@ -18,4 +21,12 @@ pub enum AccountsError {
     /// username.
     #[error("the server settings are incomplete")]
     IncompleteConfig,
+
+    /// The system keychain couldn't store or read a secret.
+    #[error(transparent)]
+    Credentials(#[from] CredentialError),
+
+    /// No server has this ID.
+    #[error("no server {0:?}")]
+    UnknownServer(ServerId),
 }

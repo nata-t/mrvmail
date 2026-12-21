@@ -124,6 +124,24 @@ fn deleting_an_account_cascades_to_identities_and_servers() {
 }
 
 #[test]
+fn a_server_reads_by_id_and_takes_a_credential_ref() {
+    let (_dir, conn) = test_db();
+    let account = imap_account(&conn);
+    let mut new = server(account, ServerRole::Incoming);
+    new.credential_ref = None;
+    let id = insert_server(&conn, &new).unwrap();
+    assert_eq!(get_server(&conn, id).unwrap().unwrap().credential_ref, None);
+    assert!(set_credential_ref(&conn, id, Some("imap://ann@imap.example.com:993")).unwrap());
+    let row = get_server(&conn, id).unwrap().unwrap();
+    assert_eq!(
+        row.credential_ref.as_deref(),
+        Some("imap://ann@imap.example.com:993")
+    );
+    assert_eq!(get_server(&conn, mrv_types::ServerId(99)).unwrap(), None);
+    assert!(!set_credential_ref(&conn, mrv_types::ServerId(99), None).unwrap());
+}
+
+#[test]
 fn a_server_needs_an_existing_account() {
     let (_dir, conn) = test_db();
     let result = insert_server(&conn, &server(AccountId(99), ServerRole::Incoming));

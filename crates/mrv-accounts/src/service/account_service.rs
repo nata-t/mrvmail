@@ -6,7 +6,7 @@ use mrv_types::{AccountId, AccountSummary, Protocol};
 
 use super::account_rows::insert_account_rows;
 use crate::model::contains_placeholder;
-use crate::{AccountConfig, AccountEvents, AccountsError, ServerConfig};
+use crate::{AccountConfig, AccountEvents, AccountsError, CredentialStore, ServerConfig};
 
 /// What `create_account` needs: a config whose placeholders are filled in.
 #[derive(Debug, Clone)]
@@ -17,14 +17,25 @@ pub struct NewAccount {
 /// Accounts in the local store: list, create, and from 6.2 credentials, from
 /// 6.7 edit and remove.
 pub struct AccountService {
-    store: Arc<Store>,
+    pub(super) store: Arc<Store>,
+    pub(super) credentials: Arc<dyn CredentialStore>,
     events: Arc<dyn AccountEvents>,
 }
 
 impl AccountService {
+    /// `credentials` is the system keychain in the app (`KeyringStore`) and a
+    /// `MemoryStore` in tests.
     #[must_use]
-    pub fn new(store: Arc<Store>, events: Arc<dyn AccountEvents>) -> Self {
-        Self { store, events }
+    pub fn new(
+        store: Arc<Store>,
+        credentials: Arc<dyn CredentialStore>,
+        events: Arc<dyn AccountEvents>,
+    ) -> Self {
+        Self {
+            store,
+            credentials,
+            events,
+        }
     }
 
     /// Every account, Local Folders included, in sidebar order.

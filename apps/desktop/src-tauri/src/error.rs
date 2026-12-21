@@ -39,12 +39,13 @@ impl From<CoreError> for CommandError {
             | CoreError::Accounts(
                 AccountsError::InvalidAddress(_)
                 | AccountsError::EmptyName
-                | AccountsError::IncompleteConfig,
+                | AccountsError::IncompleteConfig
+                | AccountsError::UnknownServer(_),
             ) => CommandErrorKind::InvalidInput,
             CoreError::Mailbox(
                 MailboxError::Store(_) | MailboxError::BlobsNotSaved(_) | MailboxError::Task(_),
             )
-            | CoreError::Accounts(AccountsError::Store(_))
+            | CoreError::Accounts(AccountsError::Store(_) | AccountsError::Credentials(_))
             | CoreError::Store(_)
             | CoreError::DataDir { .. }
             | CoreError::AttachmentFile { .. }

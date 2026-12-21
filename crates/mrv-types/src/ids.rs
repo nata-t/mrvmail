@@ -27,6 +27,7 @@ id_type!(MessageId);
 id_type!(ThreadId);
 id_type!(JobId);
 id_type!(TagId);
+id_type!(ServerId);
 
 #[cfg(test)]
 mod tests {

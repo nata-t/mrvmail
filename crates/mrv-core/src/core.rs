@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-use mrv_accounts::AccountService;
+use mrv_accounts::{AccountService, KeyringStore};
 use mrv_jobs::JobRunner;
 use mrv_mailbox::{AttachmentCache, MailboxService};
 use mrv_store::Store;
@@ -53,7 +53,11 @@ impl Core {
         )?);
         let events = EventBus::new(EVENT_CAPACITY);
         let settings = SettingsService::new(Arc::clone(&store), events.clone());
-        let accounts = AccountService::new(Arc::clone(&store), Arc::new(events.clone()));
+        let accounts = AccountService::new(
+            Arc::clone(&store),
+            Arc::new(KeyringStore::new()),
+            Arc::new(events.clone()),
+        );
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
         let attachment_cache = AttachmentCache::new(&config.data_dir);
         match attachment_cache.prune(std::time::SystemTime::now()) {
