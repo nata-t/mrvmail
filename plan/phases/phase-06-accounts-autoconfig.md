@@ -253,11 +253,12 @@ and picks the best working one, exactly in Thunderbird's order.
   `src/sasl_decode.rs` (`AuthPLAIN`, `AuthLOGIN`, `AuthCRAM` from `Auth.sys.mjs`).
   The module doc says Phase 8.1a turns `fake_imap` into the full server and 8.7
   adds profiles and faults. **Check:** `cargo nextest run -p mrv-testkit fake_imap fake_smtp`.
-- [ ] **6.4.2 Add TLS with certificate pinning.** `crates/mrv-net/src/tls/connector.rs`:
+- [x] **6.4.2 Add TLS with certificate pinning.** `crates/mrv-net/src/tls/connector.rs`:
   `connect_tls(host, port, TlsPolicy)` and `upgrade_starttls(stream, host, TlsPolicy)`
-  with `rustls-platform-verifier`. `TlsPolicy::Pinned { sha256 }` accepts an
+  (also used for implicit TLS on a stream the caller dialed)
+  with `rustls-platform-verifier`. `TlsPolicy::{Verify, Pinned { sha256: Fingerprint }}`; `Pinned` accepts an
   untrusted or expired leaf only if its fingerprint matches. Failures return
-  `CertProblem { kind: Untrusted|Expired|HostMismatch, sha256 }`; HostMismatch is
+  `TlsError::Cert(CertProblem { kind: Untrusted|Expired|HostMismatch, sha256 })`; HostMismatch is
   never overridable (`_processResult` `ERROR_MISMATCH`). Write decision
   `plan/decisions/0025-self-signed-certificates.md`. **Check:** `cargo nextest run -p mrv-net tls`.
 - [ ] **6.4.3 Add the probe.** `crates/mrv-accounts/src/guess/probe.rs`:

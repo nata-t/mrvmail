@@ -60,7 +60,7 @@ the user has to choose before that step can be done.
 | 0022 | Autoconfig privacy (Thunderbird ISPDB, provider autoconfig hosts) | 6.3 | Accepted |
 | 0023 | OAuth app registration and verification level | 7.1 | Accepted |
 | 0024 | OAuth implementation | 7.2 | To write |
-| 0025 | Self-signed certificates: per-server pinning | 6.4 | To write |
+| 0025 | Self-signed certificates: per-server pinning | 6.4 | Accepted |
 | 0026 | Folder reconciliation: the server is the source of truth | 8.6 | To write |
 | 0027 | Sync strategy order; CONDSTORE/QRESYNC on by default | 9.1 | To write |
 | 0028 | Prefetch default limits | 9.8 | Accepted |

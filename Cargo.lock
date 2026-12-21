@@ -3134,9 +3134,12 @@ name = "mrv-net"
 version = "0.1.0"
 dependencies = [
  "hickory-resolver",
+ "mrv-testkit",
  "psl",
  "rcgen",
  "reqwest",
+ "rustls-platform-verifier",
+ "sha2",
  "thiserror 2.0.21",
  "tokio",
  "tokio-rustls",
