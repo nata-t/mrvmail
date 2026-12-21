@@ -2978,6 +2978,7 @@ dependencies = [
  "mrv-accounts",
  "mrv-net",
  "mrv-store",
+ "mrv-testkit",
  "mrv-types",
  "quick-xml",
  "rusqlite",

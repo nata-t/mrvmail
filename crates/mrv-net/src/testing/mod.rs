@@ -1,8 +1,11 @@
 //! Stand-ins for the network, for tests that must never leave the machine:
-//! [`MockSite`] for web servers and [`FakeMxResolver`] for DNS.
+//! [`MockSite`] for web servers, [`FakeMxResolver`] for DNS and
+//! [`MapDialer`] for mail server connections.
 
 mod fake_mx;
+mod map_dialer;
 mod mock_site;
 
 pub use fake_mx::FakeMxResolver;
+pub use map_dialer::MapDialer;
 pub use mock_site::MockSite;

@@ -7,6 +7,7 @@ mod autoconfig;
 mod credentials;
 mod error;
 mod events;
+mod guess;
 mod model;
 mod service;
 
@@ -21,6 +22,7 @@ pub use credentials::{
 };
 pub use error::AccountsError;
 pub use events::{AccountEvents, NoEvents};
+pub use guess::{EHLO_NAME, HostTry, ProbeError, has_starttls, probe};
 pub use model::{
     AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
     replace_placeholders,

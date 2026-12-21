@@ -261,10 +261,11 @@ and picks the best working one, exactly in Thunderbird's order.
   `TlsError::Cert(CertProblem { kind: Untrusted|Expired|HostMismatch, sha256 })`; HostMismatch is
   never overridable (`_processResult` `ERROR_MISMATCH`). Write decision
   `plan/decisions/0025-self-signed-certificates.md`. **Check:** `cargo nextest run -p mrv-net tls`.
-- [ ] **6.4.3 Add the probe.** `crates/mrv-accounts/src/guess/probe.rs`:
-  `probe(try_: &HostTry, timeout) -> Result<Vec<String>, ProbeError>` sends
+- [x] **6.4.3 Add the probe.** `crates/mrv-accounts/src/guess/probe.rs`:
+  `probe(dialer: &impl Dialer, try_: &HostTry, tls: TlsPolicy, timeout) -> Result<Vec<String>, ProbeError>` sends
   `1 CAPABILITY`/`2 LOGOUT` or `EHLO <name>`/`QUIT` (`CMDS`); for StartTls it
-  fails if `STARTTLS` isn't advertised (`_hasSTARTTLS`). **Check:** `cargo nextest run -p mrv-accounts guess::probe`.
+  fails if `STARTTLS` isn't advertised (`_hasSTARTTLS`). `mrv_net::Dialer` (`TcpDialer` in production,
+  `testing::MapDialer` sending made-up `host:port` pairs to local fakes) opens the connection. **Check:** `cargo nextest run -p mrv-accounts guess::probe`.
 - [ ] **6.4.4 Parse advertised auth methods.** `guess/auth_methods.rs`:
   `advertised_auth_methods(protocol, lines) -> Vec<AuthMethod>` in
   `_advertisesAuthMethods` order (CRAM-MD5, then PLAIN/LOGIN; cleartext always
