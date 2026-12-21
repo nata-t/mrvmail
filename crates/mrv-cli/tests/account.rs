@@ -35,3 +35,14 @@ fn set_password_needs_a_role() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("--role"));
 }
+
+#[test]
+fn discover_rejects_a_bad_address_before_any_lookup() {
+    let output = Command::new(env!("CARGO_BIN_EXE_mrv"))
+        .args(["account", "discover", "not-an-address", "--json"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("not an email address"), "{stderr}");
+}

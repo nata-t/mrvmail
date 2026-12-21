@@ -10,6 +10,7 @@ macro_rules! fixture {
     };
 }
 
+mod discover;
 mod error;
 mod first_successful;
 mod oauth;
@@ -20,6 +21,7 @@ mod xml;
 mod xml_servers;
 mod xml_tree;
 
+pub use discover::discover;
 pub use error::AutoconfigError;
 pub use first_successful::first_successful;
 pub use oauth::oauth_provider_for_host;

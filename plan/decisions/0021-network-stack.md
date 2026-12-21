@@ -27,8 +27,11 @@ without system libraries (decision 0008: Linux first, other platforms later).
 
 ## Decision
 - Option 1. `reqwest` 0.13 with `default-features = false` and only the
-  `rustls` feature: aws-lc-rs and `rustls-platform-verifier`, no HTTP/2, no
-  cookies, no proxy lookup, no OpenSSL.
+  `rustls` and `hickory-dns` features: aws-lc-rs and
+  `rustls-platform-verifier`, no HTTP/2, no cookies, no proxy lookup, no
+  OpenSSL. Host names resolve through `hickory-resolver` too, so a lookup
+  that times out is dropped instead of holding a blocking `getaddrinfo`
+  thread (which kept `mrv account discover` alive 10 s after it printed).
 - `mrv-net` owns the client. Redirects are followed by hand (at most 5), so
   credentials are only forwarded to https targets on the same registrable
   domain (`FetchHTTP.sys.mjs` `canForwardCredentials`).

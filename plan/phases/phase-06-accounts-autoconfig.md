@@ -227,8 +227,9 @@ MX host, using Thunderbird's priority rules.
   (decision 0022, recorded 2026-12-21). Port
   `test_fetchConfig.js` (`FromISP`, `FromDB`, `ForMX`, `FromProviderViaMX`).
   **Check:** `cargo nextest run -p mrv-accounts autoconfig::sources`.
-- [ ] **6.3.7 Add `discover`.** `autoconfig/discover.rs`:
-  `discover(email, cancel: CancellationToken) -> Result<Option<AccountConfig>, AutoconfigError>`
+- [x] **6.3.7 Add `discover`.** `autoconfig/discover.rs`:
+  `discover(cx, email, cancel: &CancelToken) -> Result<Option<AccountConfig>, AutoconfigError>`
+  (`mrv_types::CancelToken`, checked every 20 ms; `None` when cancelled or nothing is found)
   running `from_isp`, `from_ispdb`, `for_mx` through `first_successful`
   (`parallelAutoDiscovery`). Leave `TODO(phase-21.4.1): Exchange autodiscover`.
   Port `testFindConfigFound`, `testFindConfigNotFound`, `test_findConfigAbort`.

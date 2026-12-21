@@ -19,6 +19,7 @@ dirs.workspace = true
 indicatif.workspace = true
 mrv-core.workspace = true
 mrv-import.workspace = true
+mrv-net.workspace = true
 mrv-testkit.workspace = true
 mrv-types.workspace = true
 rpassword.workspace = true
@@ -27,8 +28,10 @@ tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal"] }
 
 [dev-dependencies]
 mrv-accounts = { workspace = true, features = ["test-support"] }
+mrv-net = { workspace = true, features = ["test-support"] }
 mrv-store.workspace = true
 tempfile.workspace = true
+wiremock.workspace = true
 
 [lints]
 workspace = true

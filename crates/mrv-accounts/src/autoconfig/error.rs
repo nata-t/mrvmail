@@ -76,7 +76,7 @@ pub enum AutoconfigError {
     #[error("no config found ({} lookups failed)", .0.len())]
     NotFound(Vec<AutoconfigError>),
 
-    /// The caller stopped the search.
-    #[error("the search was cancelled")]
-    Cancelled,
+    /// Not an email address with exactly one `@` and text on both sides.
+    #[error("not an email address: {0:?}")]
+    InvalidAddress(String),
 }

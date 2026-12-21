@@ -1,3 +1,4 @@
+mod discover;
 mod set_password;
 
 use clap::{Subcommand, ValueEnum};
@@ -15,6 +16,19 @@ pub enum AccountCommand {
         /// Which of the account's servers the password is for
         #[arg(long, value_enum)]
         role: Role,
+    },
+    /// Look up an address's server settings: its provider's autoconfig file,
+    /// Thunderbird's ISPDB, then its MX host's provider
+    Discover {
+        /// The email address
+        email: String,
+        /// Print the config as JSON (`null` when nothing is found)
+        #[arg(long)]
+        json: bool,
+        /// Ask this ISPDB instead of Thunderbird's; `{{domain}}` is replaced
+        /// by the domain, or the domain is appended
+        #[arg(long)]
+        ispdb_url: Option<String>,
     },
 }
 
@@ -39,5 +53,10 @@ pub async fn run(config: CoreConfig, command: AccountCommand) -> anyhow::Result<
         AccountCommand::SetPassword { id, role } => {
             set_password::run(config, id, role.into()).await
         }
+        AccountCommand::Discover {
+            email,
+            json,
+            ispdb_url,
+        } => discover::run(email, json, ispdb_url).await,
     }
 }

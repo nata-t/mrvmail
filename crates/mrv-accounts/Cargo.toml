@@ -22,7 +22,7 @@ rusqlite.workspace = true
 serde.workspace = true
 specta.workspace = true
 thiserror.workspace = true
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
 tracing.workspace = true
 zbus-secret-service-keyring-store.workspace = true
 zeroize.workspace = true

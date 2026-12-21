@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-21 | 6.3.7: `discover(cx, email, &CancelToken)` reuses `mrv_types::CancelToken` (polled every 20 ms) instead of a `CancellationToken`; `reqwest` also gets its `hickory-dns` feature (decision 0021) | One cancel type across the core; with the system resolver, a hanging DNS lookup kept the CLI alive after its answer |
 | 2026-12-21 | 6.3.6: the sources are free functions taking `cx: &Autoconfig<R>` (HTTP client, MX resolver, `AutoconfigOptions`); `from_isp` parses each URL's file as it arrives; the ISPDB `Accept` header is Thunderbird's full `application/xml,text/xml,*/*`; `for_mx` configs get source `Mx` | Tests inject `MockSite` and `FakeMxResolver`; a parked domain's HTML page at `autoconfig.<d>` shouldn't hide a valid well-known file; matches `fetchConfigFromDB` |
 | 2026-12-21 | 6.3.2: `RedirectNeedsConsent` only for https targets (an http target keeps the status error); new `HttpError::Downgraded` and `TooManyRedirects`; tests use `mrv_net::testing::MockSite` (wiremock behind a local HTTP + HTTPS front) | Thunderbird's `test_get_redirect_downgrade` and `_downgradeUnauthenticated` expect exactly this; wiremock has no TLS |
 | 2026-12-21 | 6.2.2: `KeyringStore` depends on `keyring-core` and `zbus-secret-service-keyring-store` (feature `rt-async-io-crypto-rust`) instead of the `keyring` crate, and connects on first use | `keyring` 4 became a facade over these crates; the zbus store needs no system libraries; the app must start without a keychain |
