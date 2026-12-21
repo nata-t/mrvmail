@@ -2,11 +2,10 @@ use std::fmt;
 use std::time::Duration;
 
 use reqwest::header::CONTENT_TYPE;
-use reqwest::redirect::Policy;
 use url::Url;
 use zeroize::Zeroizing;
 
-use super::HttpError;
+use super::{HttpClientBuilder, HttpError, redirect};
 
 /// Thunderbird's default (`fetchHTTP`: `args.timeout || 5000`).
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(5);
@@ -58,11 +57,12 @@ pub struct HttpBody {
     pub text: String,
 }
 
-/// A shared HTTP client: rustls with the system's roots, no cookies, no
-/// automatic redirects. Clones share one connection pool.
+/// A shared HTTP client: rustls with the system's roots, no cookies, and
+/// redirects checked before credentials follow them. Clones share one
+/// connection pool.
 #[derive(Debug, Clone)]
 pub struct HttpClient {
-    inner: reqwest::Client,
+    pub(super) inner: reqwest::Client,
 }
 
 impl HttpClient {
@@ -72,44 +72,56 @@ impl HttpClient {
     ///
     /// [`HttpError::Setup`] when the TLS settings can't be built.
     pub fn new() -> Result<Self, HttpError> {
-        let inner = reqwest::Client::builder()
-            .user_agent(concat!("mrvmail/", env!("CARGO_PKG_VERSION")))
-            .redirect(Policy::none())
-            .build()
-            .map_err(HttpError::Setup)?;
-        Ok(Self { inner })
+        Self::builder().build()
+    }
+
+    /// Starts a client with extra roots or fixed addresses.
+    #[must_use]
+    pub fn builder() -> HttpClientBuilder {
+        HttpClientBuilder::default()
     }
 
     // ANCHOR: fetch
-    /// GETs `url` and returns its text (`fetchHTTP`).
+    /// GETs `url` and returns its text (`fetchHTTP`), following up to
+    /// [`MAX_REDIRECTS`](super::MAX_REDIRECTS) redirects. Credentials go only
+    /// to the requested origin; when an authenticated request fails after a
+    /// redirect, it is repeated with credentials if
+    /// [`can_forward_credentials`](super::can_forward_credentials) allows it.
     ///
     /// # Errors
     ///
-    /// [`HttpError::Network`], [`HttpError::Timeout`] or, for a status
-    /// outside 200–299, [`HttpError::Status`].
+    /// [`HttpError::Network`], [`HttpError::Timeout`], [`HttpError::Status`]
+    /// for a final status outside 200–299, and the redirect errors
+    /// [`HttpError::RedirectNeedsConsent`], [`HttpError::Downgraded`] and
+    /// [`HttpError::TooManyRedirects`].
     pub async fn fetch(&self, url: &Url, options: &FetchOptions) -> Result<HttpBody, HttpError> {
         let mut url = url.clone();
         append_query(&mut url, &options.query);
         tracing::debug!(%url, "fetching");
-        let response = self.send(&url, options).await?;
-        let status = response.status().as_u16();
-        if !(200..300).contains(&status) {
-            return Err(HttpError::Status { status, url });
+        match redirect::follow(self, &url, options).await {
+            Err(HttpError::Status { status, url: end })
+                if usable_auth(options).is_some() && end != url =>
+            {
+                redirect::retry_with_auth(self, (&url, end), status, options).await
+            }
+            other => other,
         }
-        read_body(url, response).await
     }
     // ANCHOR_END: fetch
 
-    async fn send(
+    /// One request, with no redirects followed; credentials only when
+    /// `with_auth`.
+    pub(super) async fn send(
         &self,
         url: &Url,
         options: &FetchOptions,
+        with_auth: bool,
     ) -> Result<reqwest::Response, HttpError> {
         let mut request = self.inner.get(url.clone()).timeout(options.timeout);
         for (name, value) in &options.headers {
             request = request.header(name, value);
         }
-        if let Some(auth) = usable_auth(options) {
+        if let Some(auth) = usable_auth(options).filter(|_| with_auth) {
             request = request.basic_auth(&auth.username, Some(auth.password.as_str()));
         }
         request.send().await.map_err(|error| failed(url, error))
@@ -118,7 +130,7 @@ impl HttpClient {
 
 /// Thunderbird only authenticates when both the username and the password
 /// are set.
-fn usable_auth(options: &FetchOptions) -> Option<&BasicAuth> {
+pub(super) fn usable_auth(options: &FetchOptions) -> Option<&BasicAuth> {
     options
         .basic_auth
         .as_ref()
@@ -135,7 +147,10 @@ fn append_query(url: &mut Url, query: &[(String, String)]) {
     }
 }
 
-async fn read_body(url: Url, response: reqwest::Response) -> Result<HttpBody, HttpError> {
+pub(super) async fn read_body(
+    url: Url,
+    response: reqwest::Response,
+) -> Result<HttpBody, HttpError> {
     let content_type = response
         .headers()
         .get(CONTENT_TYPE)

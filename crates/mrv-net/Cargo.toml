@@ -7,15 +7,26 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# `MockSite`: wiremock behind a local HTTP + HTTPS front, for other crates' tests.
+test-support = ["dep:rcgen", "dep:tokio", "dep:tokio-rustls", "dep:wiremock"]
+
 [dependencies]
+psl.workspace = true
+rcgen = { workspace = true, optional = true }
 reqwest.workspace = true
 thiserror.workspace = true
+tokio = { workspace = true, optional = true, features = ["net", "io-util", "rt"] }
+tokio-rustls = { workspace = true, optional = true }
 tracing.workspace = true
 url.workspace = true
+wiremock = { workspace = true, optional = true }
 zeroize.workspace = true
 
 [dev-dependencies]
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+rcgen.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util"] }
+tokio-rustls.workspace = true
 wiremock.workspace = true
 
 [lints]

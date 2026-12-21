@@ -24,4 +24,19 @@ pub enum HttpError {
     /// The server answered with a status outside 200–299.
     #[error("{url} answered {status}")]
     Status { status: u16, url: Url },
+
+    /// An authenticated request was redirected to an https URL on another
+    /// site, which the credentials weren't sent to. The caller may ask the
+    /// user and fetch `url` itself (`ServerException.redirectURL`).
+    #[error("{url} asks for the credentials; it's on another site")]
+    RedirectNeedsConsent { url: Url },
+
+    /// An authenticated https request ended at a plain http URL, so the
+    /// answer can't be trusted.
+    #[error("{url} isn't encrypted")]
+    Downgraded { url: Url },
+
+    /// More than [`MAX_REDIRECTS`](super::MAX_REDIRECTS) redirects in a row.
+    #[error("too many redirects, the last to {url}")]
+    TooManyRedirects { url: Url },
 }

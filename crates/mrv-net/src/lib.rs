@@ -4,5 +4,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 pub mod http;
+#[cfg(any(test, feature = "test-support"))]
+pub mod testing;
 
-pub use http::{BasicAuth, FetchOptions, HttpBody, HttpClient, HttpError};
+pub use http::{BasicAuth, FetchOptions, HttpBody, HttpClient, HttpClientBuilder, HttpError};

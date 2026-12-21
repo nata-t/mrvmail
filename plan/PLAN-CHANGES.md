@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-21 | 6.3.2: `RedirectNeedsConsent` only for https targets (an http target keeps the status error); new `HttpError::Downgraded` and `TooManyRedirects`; tests use `mrv_net::testing::MockSite` (wiremock behind a local HTTP + HTTPS front) | Thunderbird's `test_get_redirect_downgrade` and `_downgradeUnauthenticated` expect exactly this; wiremock has no TLS |
 | 2026-12-21 | 6.2.2: `KeyringStore` depends on `keyring-core` and `zbus-secret-service-keyring-store` (feature `rt-async-io-crypto-rust`) instead of the `keyring` crate, and connects on first use | `keyring` 4 became a facade over these crates; the zbus store needs no system libraries; the app must start without a keychain |
 | 2026-12-21 | Phase 6 pre-phase: the Secret Service check runs `secret-tool search service mrvmail` and names the `libsecret-tools` package | `secret-tool` has no `--version` flag; it prints its usage instead |
 | 2026-12-21 | 6.1: `AccountKind` moves from `mrv-store` to `mrv-types` (re-exported) with the new `ServerRole`; the enums keep the `as_db_str`/`from_db_str` names of `JobState`; `list_accounts` returns `AccountRow`. 6.1.5 writes no default `settings` rows; `AccountsChanged` reaches the webview as `CoreEventPayload::AccountsChanged` | 6.1.2 already put the shared enums in `mrv-types`; settings defaults belong to the typed keys (6.7.1), and the table keeps only changed values (06-data-model) |

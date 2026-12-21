@@ -181,11 +181,15 @@ MX host, using Thunderbird's priority rules.
   on `reqwest` with rustls and no default features. Write decision
   `plan/decisions/0021-network-stack.md` (reqwest, rustls, hickory-resolver, psl).
   **Check:** `cargo nextest run -p mrv-net http::client` against `wiremock`.
-- [ ] **6.3.2 Add redirect safety.** `src/http/redirect.rs`: follow at most 5
+- [x] **6.3.2 Add redirect safety.** `src/http/redirect.rs`: follow at most 5
   redirects; `fn can_forward_credentials(from: &Url, to: &Url) -> bool` is true only
   for https targets with the same registrable domain (`psl`); otherwise return
-  `HttpError::RedirectNeedsConsent { url }` (`FetchHTTP.sys.mjs`
-  `canForwardCredentials`, `retryRedirectWithAuth`). Port `test_get_redirect`,
+  `HttpError::RedirectNeedsConsent { url }` for an https target and keep the
+  status error for an http one, and an authenticated https request that ends on
+  http fails with `HttpError::Downgraded` (`FetchHTTP.sys.mjs`
+  `canForwardCredentials`, `retryRedirectWithAuth`). Tests run against
+  `mrv_net::testing::MockSite` (feature `test-support`): wiremock behind a
+  local HTTP + HTTPS front with an `rcgen` certificate. Port `test_get_redirect`,
   `_sameSite`, `_crossSite`, `_downgrade`, `_downgradeUnauthenticated`.
   **Check:** `cargo nextest run -p mrv-net redirect`.
 - [ ] **6.3.3 Add MX lookup.** `src/dns/mx.rs`: `trait MxResolver` with a
