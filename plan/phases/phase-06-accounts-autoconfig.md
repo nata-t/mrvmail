@@ -271,12 +271,13 @@ and picks the best working one, exactly in Thunderbird's order.
   `_advertisesAuthMethods` order (CRAM-MD5, then PLAIN/LOGIN; cleartext always
   added unless IMAP says `LOGINDISABLED`; GSSAPI and NTLM ignored), and
   `choose_best_auth_method(methods) -> (best, rest)` (`chooseBestAuthMethod`). **Check:** `cargo nextest run -p mrv-accounts auth_methods`.
-- [ ] **6.4.5 Build the try order.** `guess/try_order.rs`: `incoming_try_order`
-  and `outgoing_try_order` (`getIncomingTryOrder`, `getOutgoingTryOrder`); host
+- [x] **6.4.5 Build the try order.** `guess/try_order.rs`: `incoming_try_order(security, port)`
+  and `outgoing_try_order(security, port)` (`Option`s for "detect"; `getIncomingTryOrder`, `getOutgoingTryOrder`); host
   lists `imap.<d>`, `mail.<d>`, `<d>` and `smtp.<d>`, `mail.<d>`, `<d>`; ports
   IMAP 143/993, SMTP 587, 25, 465; `sort_tries_by_preference` (encrypted first, TLS
   before STARTTLS); plain tries dropped when `autoconfig.guess_ssl_only` is true
-  (default false, as `mailnews.auto_config.guess.sslOnly`).
+  (default false, as `mailnews.auto_config.guess.sslOnly`; `all_tries` crosses hosts and entries).
+  Port `test_autoconfigUtils.js` (`test_getHostEntry`, the IMAP and SMTP try orders).
   `TODO(phase-20.5.1): POP3 tries`. **Check:** `cargo nextest run -p mrv-accounts try_order`.
 - [ ] **6.4.6 Add the host detector.** `guess/host_detector.rs`:
   `HostDetector::run(tries, cancel) -> Result<Detected { best: HostTry, alternatives, cert_problem }, GuessError>`

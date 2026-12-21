@@ -23,8 +23,9 @@ pub use credentials::{
 pub use error::AccountsError;
 pub use events::{AccountEvents, NoEvents};
 pub use guess::{
-    EHLO_NAME, HostTry, ProbeError, advertised_auth_methods, choose_best_auth_method, has_starttls,
-    probe,
+    EHLO_NAME, HostTry, ProbeError, advertised_auth_methods, all_tries, choose_best_auth_method,
+    default_port, has_starttls, host_entry, incoming_hostnames, incoming_try_order,
+    outgoing_hostnames, outgoing_try_order, probe, sort_tries_by_preference,
 };
 pub use model::{
     AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
