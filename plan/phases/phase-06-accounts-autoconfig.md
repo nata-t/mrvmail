@@ -266,11 +266,11 @@ and picks the best working one, exactly in Thunderbird's order.
   `1 CAPABILITY`/`2 LOGOUT` or `EHLO <name>`/`QUIT` (`CMDS`); for StartTls it
   fails if `STARTTLS` isn't advertised (`_hasSTARTTLS`). `mrv_net::Dialer` (`TcpDialer` in production,
   `testing::MapDialer` sending made-up `host:port` pairs to local fakes) opens the connection. **Check:** `cargo nextest run -p mrv-accounts guess::probe`.
-- [ ] **6.4.4 Parse advertised auth methods.** `guess/auth_methods.rs`:
+- [x] **6.4.4 Parse advertised auth methods.** `guess/auth_methods.rs`:
   `advertised_auth_methods(protocol, lines) -> Vec<AuthMethod>` in
   `_advertisesAuthMethods` order (CRAM-MD5, then PLAIN/LOGIN; cleartext always
   added unless IMAP says `LOGINDISABLED`; GSSAPI and NTLM ignored), and
-  `choose_best_auth_method` (`chooseBestAuthMethod`). **Check:** `cargo nextest run -p mrv-accounts auth_methods`.
+  `choose_best_auth_method(methods) -> (best, rest)` (`chooseBestAuthMethod`). **Check:** `cargo nextest run -p mrv-accounts auth_methods`.
 - [ ] **6.4.5 Build the try order.** `guess/try_order.rs`: `incoming_try_order`
   and `outgoing_try_order` (`getIncomingTryOrder`, `getOutgoingTryOrder`); host
   lists `imap.<d>`, `mail.<d>`, `<d>` and `smtp.<d>`, `mail.<d>`, `<d>`; ports

@@ -22,7 +22,10 @@ pub use credentials::{
 };
 pub use error::AccountsError;
 pub use events::{AccountEvents, NoEvents};
-pub use guess::{EHLO_NAME, HostTry, ProbeError, has_starttls, probe};
+pub use guess::{
+    EHLO_NAME, HostTry, ProbeError, advertised_auth_methods, choose_best_auth_method, has_starttls,
+    probe,
+};
 pub use model::{
     AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
     replace_placeholders,
