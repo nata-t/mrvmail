@@ -1,0 +1,42 @@
+<clientConfig>
+  <emailProvider id="domain.example">
+    <domain>domain.example</domain>
+
+    <incomingServer type="imap">
+      <hostname>imap.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- supported -->
+      <authentication>password-cleartext</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>mochi.test</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- supported -->
+      <authentication>OAuth2</authentication>
+    </incomingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>smtp.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- supported -->
+      <authentication>password-cleartext</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>mochi.test</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- supported -->
+      <authentication>OAuth2</authentication>
+    </outgoingServer>
+
+  </emailProvider>
+</clientConfig>

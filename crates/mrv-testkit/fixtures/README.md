@@ -13,3 +13,4 @@ Small, made-up mailboxes for import tests. Addresses use the reserved
   body-choice, attachment and charset tests; see its README.
 - `jsmime/`: the jsmime parser test messages (MPL-2.0) for the part-number tests; see its README.
 - `tb-browser/`: messages from Thunderbird's attachment browser tests (MPL-2.0); see its README.
+- `autoconfig/`: autoconfig XML files from Thunderbird's account setup tests (MPL-2.0); see its README.

@@ -1,0 +1,21 @@
+<clientConfig>
+  <emailProvider id="domain.example">
+    <domain>domain.example</domain>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>password-cleartext</authentication>
+    </incomingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>invalid.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+    </outgoingServer>
+
+  </emailProvider>
+</clientConfig>

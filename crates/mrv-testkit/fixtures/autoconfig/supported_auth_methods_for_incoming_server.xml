@@ -1,0 +1,93 @@
+<clientConfig>
+  <emailProvider id="domain.example">
+    <domain>domain.example</domain>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>password-cleartext</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- deprecated, but still supported -->
+      <authentication>plain</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>password-encrypted</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- deprecated, but still supported -->
+      <authentication>secure</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>GSSAPI</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>NTLM</authentication>
+    </incomingServer>
+
+    <!-- OAuth2 support is checked in separate tests -->
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- unsupported for incoming server -->
+      <authentication>none</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- unsupported for incoming server -->
+      <authentication>client-IP-address</authentication>
+    </incomingServer>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- unsupported for incoming server -->
+      <authentication>smtp-after-pop</authentication>
+    </incomingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>password-cleartext</authentication>
+    </outgoingServer>
+
+  </emailProvider>
+</clientConfig>

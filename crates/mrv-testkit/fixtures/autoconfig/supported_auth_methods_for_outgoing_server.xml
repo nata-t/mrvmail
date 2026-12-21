@@ -1,0 +1,90 @@
+<clientConfig>
+  <emailProvider id="domain.example">
+    <domain>domain.example</domain>
+
+    <incomingServer type="imap">
+      <hostname>incoming.domain.example</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>password-cleartext</authentication>
+    </incomingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>none</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>client-IP-address</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>smtp-after-pop</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>password-cleartext</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- deprecated, but still supported -->
+      <authentication>plain</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>password-encrypted</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <!-- deprecated, but still supported -->
+      <authentication>secure</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>GSSAPI</authentication>
+    </outgoingServer>
+
+    <outgoingServer type="smtp">
+      <hostname>outgoing.domain.example</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+      <authentication>NTLM</authentication>
+    </outgoingServer>
+
+    <!-- OAuth2 support is checked in separate tests -->
+
+  </emailProvider>
+</clientConfig>

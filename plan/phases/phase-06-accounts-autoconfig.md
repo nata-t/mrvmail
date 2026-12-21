@@ -196,7 +196,7 @@ MX host, using Thunderbird's priority rules.
   hickory-resolver implementation; `best_mx_host(domain)` picks the lowest
   preference. `src/dns/base_domain.rs`: `registrable_domain(host)` and
   `next_subdomain(host)` (`getBaseDomainFromHost`, `getNextSubDomain`). **Check:** `cargo nextest run -p mrv-net dns` (fake resolver, `bbc.co.uk` case).
-- [ ] **6.3.4 Parse autoconfig XML.** `crates/mrv-accounts/src/autoconfig/xml.rs`:
+- [x] **6.3.4 Parse autoconfig XML.** `crates/mrv-accounts/src/autoconfig/xml.rs`:
   `parse_client_config(xml: &str, source: ConfigSource) -> Result<AccountConfig, AutoconfigError>`
   with `quick-xml`, following `readFromXML`: first valid `incomingServer` of type
   `imap` wins, other supported ones become alternatives; first supported

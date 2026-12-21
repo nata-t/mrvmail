@@ -3,12 +3,14 @@
 //! login verification.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod autoconfig;
 mod credentials;
 mod error;
 mod events;
 mod model;
 mod service;
 
+pub use autoconfig::{AutoconfigError, oauth_provider_for_host, parse_client_config};
 #[cfg(any(test, feature = "test-support"))]
 pub use credentials::MemoryStore;
 pub use credentials::{
