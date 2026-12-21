@@ -28,7 +28,7 @@ password in the system keychain, and lets the user edit or remove the account.
 
 - [x] Phase 5 is marked done in `plan/README.md`.
 - [x] **User action:** Docker (or Podman with `docker` alias) is installed, for the local Dovecot test server.
-- [ ] **User action:** a Secret Service provider runs in the desktop session (GNOME Keyring or KWallet). `secret-tool --version` works.
+- [x] **User action:** a Secret Service provider runs in the desktop session (GNOME Keyring or KWallet), and `secret-tool search service mrvmail` (package `libsecret-tools`) exits 0. **Checked 2026-12-21:** GNOME Keyring runs; `libsecret-tools` 0.21.7 is installed.
 - [x] **User decision (decision 0022):** may the app query `https://live.thunderbird.net/autoconfig/v1.1/` (Thunderbird's public ISPDB), and may it send the email address to the provider's own autoconfig host as Thunderbird does (`mailnews.auto_config.fetchFromISP.sendEmailAddress`)? Default proposal: yes to both, both switchable in settings. **Answered 2026-12-21:** yes to both, each switchable (decision 0022).
 - [x] The Phase 3.7 settings shell, the Phase 3.5 tab system and the Phase 4.1 writer actor exist.
 - [x] Read every file in "Thunderbird reference files" below.
