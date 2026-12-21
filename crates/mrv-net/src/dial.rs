@@ -14,6 +14,13 @@ pub trait Dialer: Send + Sync {
 }
 // ANCHOR_END: dialer
 
+/// A borrowed dialer dials the same way, so callers can lend theirs.
+impl<T: Dialer> Dialer for &T {
+    fn dial(&self, host: &str, port: u16) -> impl Future<Output = io::Result<TcpStream>> + Send {
+        (**self).dial(host, port)
+    }
+}
+
 /// [`Dialer`] through the system's resolver.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TcpDialer;

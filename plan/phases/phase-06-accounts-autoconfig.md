@@ -290,9 +290,12 @@ and picks the best working one, exactly in Thunderbird's order.
   `test_guessConfig.js` (GivenValues, Auto, AlternateHostname, KnownSubdomains,
   ExpiredCert; IMAP and SMTP, the POP3 variants join in Phase 20) against the 6.4.1 fakes, through
   `MapDialer`; guessing against them must finish in under 2 s. **Check:** `cargo nextest run -p mrv-accounts host_detector`.
-- [ ] **6.4.7 Add `guess_config`.** `guess/guess_config.rs`:
-  `guess_config(domain, partial: Option<AccountConfig>, which: Which) -> Result<AccountConfig, GuessError>`;
-  returns `partial` unchanged when its incoming auth is OAuth2 (`guessConfig`).
+- [x] **6.4.7 Add `guess_config`.** `guess/guess_config.rs`:
+  `guess_config(cx: &Guesser<D>, domain, partial: Option<AccountConfig>, which: Which) -> Result<AccountConfig, GuessError>`
+  (`Guesser { dialer, options: GuessOptions, cancel }`);
+  returns `partial` unchanged when its incoming auth is OAuth2 (`guessConfig`). In `partial`, a side's
+  non-empty host is the only host tried, and its port, security and auth count as given when its port
+  is non-zero. Port `testGuessConfig`, `testGuessConfigKnownSubdomains`, `testGuessConfigExpiredCert`.
   **Check:** `cargo nextest run -p mrv-accounts guess_config`.
 - [ ] **6.4.8 Commit.** `feat(accounts): guess server settings by probing`.
 

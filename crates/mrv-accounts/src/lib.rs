@@ -23,10 +23,11 @@ pub use credentials::{
 pub use error::AccountsError;
 pub use events::{AccountEvents, NoEvents};
 pub use guess::{
-    DEFAULT_GUESS_TIMEOUT, Detected, EHLO_NAME, Found, GuessError, GuessOptions, HostDetector,
-    HostTry, ProbeError, STAGGER, advertised_auth_methods, all_tries, choose_best_auth_method,
-    default_port, has_starttls, host_entry, incoming_hostnames, incoming_try_order,
-    outgoing_hostnames, outgoing_try_order, probe, sort_tries_by_preference,
+    DEFAULT_GUESS_TIMEOUT, Detected, EHLO_NAME, Found, GuessError, GuessOptions, Guesser,
+    HostDetector, HostTry, ProbeError, STAGGER, Which, advertised_auth_methods, all_tries,
+    choose_best_auth_method, default_port, guess_config, has_starttls, host_entry,
+    incoming_hostnames, incoming_try_order, outgoing_hostnames, outgoing_try_order, probe,
+    sort_tries_by_preference,
 };
 pub use model::{
     AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
