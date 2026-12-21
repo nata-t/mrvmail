@@ -297,7 +297,7 @@ and picks the best working one, exactly in Thunderbird's order.
   non-empty host is the only host tried, and its port, security and auth count as given when its port
   is non-zero. Port `testGuessConfig`, `testGuessConfigKnownSubdomains`, `testGuessConfigExpiredCert`.
   **Check:** `cargo nextest run -p mrv-accounts guess_config`.
-- [ ] **6.4.8 Commit.** `feat(accounts): guess server settings by probing`.
+- [x] **6.4.8 Commit.** `feat(accounts): guess server settings by probing`.
 
 ### 6.5 Verifying the login
 

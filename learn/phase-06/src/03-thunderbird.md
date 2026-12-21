@@ -186,8 +186,97 @@ time); `testFindConfigFound`, `testFindConfigNotFound`,
 `testFindConfigExchange`, `testFindConfigExchangeAuthRequired` and the other
 Exchange cases in `test_findConfig.js`, and `testEWSifyConfig`.
 
+## Guessing (`modules/GuessConfig.sys.mjs`)
+
+- `guessConfig(domain, progress, resultConfig, which, signal)` returns the
+  config untouched when its incoming auth is OAuth2, sets `source = guess`,
+  and runs an `IncomingHostDetector` and an `OutgoingHostDetector` side by
+  side; when one throws, both are cancelled. A host the user typed
+  (`hostIsPrecise`) is the only host tried.
+- Host names: incoming `imap.<d>`, `pop3.<d>`, `pop.<d>`, `mail.<d>`, `<d>`;
+  outgoing `smtp.<d>`, `mail.<d>`, `<d>`. Ports: IMAP 143/993, POP3
+  110/995, SMTP 587/465 (`*_PORTS`). `getIncomingTryOrder` tries STARTTLS,
+  SSL, then plain; `getOutgoingTryOrder` tries STARTTLS on 587 and 25, SSL
+  on 465, then plain on 587 and 25, fewer when the port or socket type is
+  known. `sortTriesByPreference` is a stable sort: encrypted first, IMAP
+  before POP3, SSL before STARTTLS. `guess.sslOnly` drops plain tries.
+- `HostDetector._tryAll` starts every try, try *n* after *n* × 100 ms, each
+  limited by `guess.timeout` (10 s), and asks `_checkFinished` after each
+  success: a success counts only when every better try has failed; SMTP
+  stops at the first, incoming waits for a success of the other protocol
+  (POP3 versus IMAP) or for every try to end. The rest are then cancelled.
+- `socketUtil` sends `CMDS` (`1 CAPABILITY`/`2 LOGOUT`, `CAPA`/`QUIT`,
+  `EHLO we-guess.mozilla.org`/`QUIT`). A STARTTLS try never upgrades: it
+  only checks that `STARTTLS` appears in the reply (`_hasSTARTTLS`).
+- `_processResult`: a host-name mismatch fails the try; an untrusted or
+  expired certificate (`ERROR_UNTRUSTED`, `ERROR_TIME`) is retried once with
+  a temporary override and marks the result `selfSignedCert`, but only when
+  `guess.requireGoodCert` is off (it is on by default, so such servers are
+  simply skipped).
+- `_advertisesAuthMethods` reads `AUTH=` (IMAP) or `AUTH.*` (SMTP) for
+  GSSAPI, CRAM-MD5, NTLM, LOGIN and PLAIN, and adds a cleartext password at
+  the end unless IMAP says `LOGINDISABLED`. `chooseBestAuthMethod` takes the
+  first, or a cleartext password when there is none.
+
+**Copy:** all of the above for IMAP and SMTP, in
+`crates/mrv-accounts/src/guess/`: `try_order.rs`, `probe.rs`,
+`auth_methods.rs`, `check_finished.rs`, `host_detector.rs` and
+`guess_config.rs`. **Change:** an untrusted or expired certificate is always
+retried with its own fingerprint pinned and kept as a `CertProblem` for the
+user to judge (decision 0025), instead of being skipped by default; `EHLO`
+names `[127.0.0.1]` instead of a Mozilla host; connections go through a
+`Dialer` so tests can map host names to local fakes. A partial config marks
+"detect" with an empty host and port 0, since `ServerConfig` has no `-1`
+socket type. **Skip:** POP3 tries and the POP3 alternative (Phase 20.5.1),
+the SOCKS proxy lookup (`doProxy`), the offline shortcut and the progress
+callback (the setup session reports progress in 6.5.6).
+
+Ported tests: `test_getHostEntry`, `test_getIncomingTryOrder` (IMAP cases),
+`test_getOutgoingTryOrder` (`try_order_tests.rs`); `testSocketUtilIMAP`,
+`…IMAPStartTLS`, `…IMAPSecure`, `…SMTP` and `…SMTPStartTLS`
+(`probe_tests.rs`); `testSocketUtilIMAPExpiredCert1`/`2` and
+`…MistmatchedCert1`/`2` (`crates/mrv-net/src/tls/connector_tests.rs` and
+`host_detector_tests.rs`); `testHostDetectorGivenValues*`, `…Auto*` and
+`…AlternateHostname*` for IMAP and SMTP (`host_detector_tests.rs`);
+`testGuessConfig`, `testGuessConfigKnownSubdomains` and
+`testGuessConfigExpiredCert` (`guess_config_tests.rs`, and at the detector).
+Not ported until Phase 20: the POP3 variants and `testSocketUtilPOP3*`.
+
+## Certificate exceptions (`modules/GuessConfig.sys.mjs` `SSLErrorHandler`)
+
+- On a bad certificate, Thunderbird classifies the error as
+  `ERROR_UNTRUSTED`, `ERROR_TIME` or `ERROR_MISMATCH` and, for the first
+  two, adds an override in `nsICertOverrideService` for that host and port.
+  The account setup clears the temporary override once the guess is done.
+
+**Change:** rustls has no override list, so `mrv_net::tls` pins a
+certificate by its SHA-256 per server (`TlsPolicy::Pinned`), stored as the
+account setting `tls.<role>.pinned_sha256` once the user agrees; a mismatch
+can never be pinned (decision 0025).
+
+## The fake servers (`mailnews/test/fakeserver/`)
+
+- `Maild.sys.mjs` runs a line-based daemon; `Imapd.sys.mjs`
+  (`IMAP_RFC3501_handler` with `IMAP_RFC2195_extension`) answers
+  `CAPABILITY`, `STARTTLS`, `LOGIN`, `AUTHENTICATE` with `kAuthSchemes`, and
+  refuses `LOGIN` under `LOGINDISABLED`; `Smtpd.sys.mjs`
+  (`SMTP_RFC2821_handler`) answers `EHLO` with an `AUTH` line, `STARTTLS`,
+  `AUTH` with an initial response, and `QUIT`.
+- `Auth.sys.mjs` decodes PLAIN (`authzid NUL user NUL password`), LOGIN
+  (one base64 line at a time) and CRAM-MD5 (`user SP hex-digest`, checked
+  against HMAC-MD5 of a `<timestamp@domain>` challenge).
+
+**Copy:** the replies the probe and the login code see, and the three SASL
+decoders (`crates/mrv-testkit/src/sasl_decode.rs`). **Simplify:** an
+auth-only `FakeImap` and `FakeSmtp` with plain, implicit-TLS and STARTTLS
+modes, a self-signed or expired certificate, one accepted user, the
+advertised mechanisms, and an option to answer `AUTHENTICATE CRAM-MD5` with
+a tagged `NO` (`test_imapCramMD5NoChallenge.js`). Failed logins get a
+tagged `NO`, as RFC 9051 says, where Thunderbird's fake answers `BAD`.
+Phase 8.1a grows them into full servers.
+
 ## Still to come in this phase
 
-Guessing (`GuessConfig.sys.mjs`), login verification (`ConfigVerifier.sys.mjs`)
-and account removal (`mailnews/base/prefs/content/removeAccount.js`) get their
-sections as their steps land.
+Login verification (`ConfigVerifier.sys.mjs`) and account removal
+(`mailnews/base/prefs/content/removeAccount.js`) get their sections as their
+steps land.
