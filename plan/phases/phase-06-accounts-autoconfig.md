@@ -27,9 +27,9 @@ password in the system keychain, and lets the user edit or remove the account.
 ## Pre-phase checklist
 
 - [ ] Phase 5 is marked done in `plan/README.md`.
-- [ ] **User action:** Docker (or Podman with `docker` alias) is installed, for the local Dovecot test server.
+- [x] **User action:** Docker (or Podman with `docker` alias) is installed, for the local Dovecot test server.
 - [ ] **User action:** a Secret Service provider runs in the desktop session (GNOME Keyring or KWallet). `secret-tool --version` works.
-- [ ] **User decision (decision 0022):** may the app query `https://live.thunderbird.net/autoconfig/v1.1/` (Thunderbird's public ISPDB), and may it send the email address to the provider's own autoconfig host as Thunderbird does (`mailnews.auto_config.fetchFromISP.sendEmailAddress`)? Default proposal: yes to both, both switchable in settings.
+- [x] **User decision (decision 0022):** may the app query `https://live.thunderbird.net/autoconfig/v1.1/` (Thunderbird's public ISPDB), and may it send the email address to the provider's own autoconfig host as Thunderbird does (`mailnews.auto_config.fetchFromISP.sendEmailAddress`)? Default proposal: yes to both, both switchable in settings. **Answered 2026-12-21:** yes to both, each switchable (decision 0022).
 - [ ] The Phase 3.7 settings shell, the Phase 3.5 tab system and the Phase 4.1 writer actor exist.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
@@ -213,8 +213,9 @@ MX host, using Thunderbird's priority rules.
   `autoconfig.ispdb_url` (default `https://live.thunderbird.net/autoconfig/v1.1/`),
   10 s timeout and `Accept: application/xml`; `for_mx(domain, email)` per
   `fetchConfigForMX` (error when the MX base domain equals the domain; try the
-  next sub-domain before the base domain; https only; no well-known). Write
-  `plan/decisions/0022-autoconfig-privacy.md` with the user's answer. Port
+  next sub-domain before the base domain; https only; no well-known).
+  `autoconfig.use_ispdb` and `autoconfig.send_email_address` default to true
+  (decision 0022, recorded 2026-12-21). Port
   `test_fetchConfig.js` (`FromISP`, `FromDB`, `ForMX`, `FromProviderViaMX`).
   **Check:** `cargo nextest run -p mrv-accounts autoconfig::sources`.
 - [ ] **6.3.7 Add `discover`.** `autoconfig/discover.rs`:

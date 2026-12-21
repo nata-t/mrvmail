@@ -29,7 +29,7 @@ available.
 
 - [ ] Phase 6 is marked done in `plan/README.md`.
 - [ ] **User action:** the user has a Google account that can create a Google Cloud project, and a Microsoft account that can register an app in Microsoft Entra. Sub-phase 7.1 walks through both. Agents never create these registrations and never type the IDs or secrets.
-- [ ] **User decision (decision 0023, made in 7.1.1):** how far to take Google verification and Microsoft publisher verification.
+- [x] **User decision (decision 0023, made in 7.1.1):** how far to take Google verification and Microsoft publisher verification. **Answered 2026-12-21:** Google stays in Testing, no Microsoft publisher verification, all scope groups registered now.
 - [ ] Test accounts for `just smoke-live` exist and their addresses are in `.env.local` (`MRV_SMOKE_GOOGLE_EMAIL`, `MRV_SMOKE_MS_EMAIL`).
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
@@ -108,7 +108,11 @@ and decision 0023 records how far verification goes.
   **Mobile and desktop applications** with redirect `http://localhost` (add
   `http://127.0.0.1` as well if the portal allows it), **Allow public client
   flows** on, delegated permissions `IMAP.AccessAsUser.All`, `SMTP.Send`,
-  `offline_access`. **Check:** the user reads it and confirms it matches the portals.
+  `offline_access`. Per decision 0023 it also lists the scopes registered now
+  for later phases: Google `https://www.googleapis.com/auth/carddav` and
+  `https://www.googleapis.com/auth/calendar`; Microsoft Office 365 Exchange
+  Online `EWS.AccessAsUser.All` and Graph `User.Read`, `MailboxFolder.ReadWrite`,
+  `Mail.ReadWrite`, `Mail.Send`. **Check:** the user reads it and confirms it matches the portals.
 - [ ] **7.1.3 User action: register and fill `.env.local`.** The user creates both
   registrations and writes `MRV_GOOGLE_CLIENT_ID`, `MRV_GOOGLE_CLIENT_SECRET`
   (Google issues a non-confidential secret for desktop clients) and

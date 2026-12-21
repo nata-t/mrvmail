@@ -23,15 +23,15 @@ record and ticks it here.
 - [x] **Confirm before opening executable attachments** (`.desktop`, `.sh`, `.AppImage`, `.exe`). *Keep it.* Thunderbird doesn't ask. **Answered 2026-12-14:** keep the confirm.
 
 ## Phase 6–9 (accounts and sync)
-- [ ] **Docker or Podman installed?** The local Dovecot, Stalwart and GreenMail test servers need one.
-- [ ] **Autoconfig privacy** (0022). Query Thunderbird's ISPDB and the provider's autoconfig host, *yes to both, each switchable in settings*.
-- [ ] **OAuth registration** (0023).
+- [x] **Docker or Podman installed?** The local Dovecot, Stalwart and GreenMail test servers need one. **Checked 2026-12-21:** Docker 29.7.1 is installed and the daemon answers.
+- [x] **Autoconfig privacy** (0022). Query Thunderbird's ISPDB and the provider's autoconfig host, *yes to both, each switchable in settings*. **Answered 2026-12-21:** yes to both, each switchable (decision 0022).
+- [x] **OAuth registration** (0023). **Answered 2026-12-21:** Google stays in Testing, no Microsoft publisher verification for now, and every scope group below is registered now (decision 0023).
   - **Google.** Stay in "Testing" (up to 100 named test users, sign-in again every 7 days), or pay for verification with a yearly CASA security assessment?
   - **Microsoft.** Publisher verification: yes or no?
   - **Scopes you'll add:** Gmail, CardDAV, Calendar, EWS, Graph.
-- [ ] **OAUTHBEARER.** Prefer it over XOAUTH2 when a server offers both? *Yes.*
-- [ ] **Connection limits.** Gmail *10*, Microsoft *4*.
-- [ ] **Body prefetch defaults** (0028). *365 days, 5 MB per message.*
+- [x] **OAUTHBEARER.** Prefer it over XOAUTH2 when a server offers both? *Yes.* **Answered 2026-12-21:** yes (7.4.1 already orders `[OAUTHBEARER, XOAUTH2]`).
+- [x] **Connection limits.** Gmail *10*, Microsoft *4*. **Answered 2026-12-21:** Gmail 10 (8.3.2), Microsoft 4 (19.5.1), as planned.
+- [x] **Body prefetch defaults** (0028). *365 days, 5 MB per message.* **Answered 2026-12-21:** all mail, no size limit, as Thunderbird does (decision 0028).
 
 ## Phase 10–14 (live updates, actions, compose)
 - [ ] **Close to tray** *off*, **new-mail sound** *on* (Thunderbird's Linux defaults).

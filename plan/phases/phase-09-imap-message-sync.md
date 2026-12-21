@@ -32,7 +32,7 @@ property test proves that local state converges to the server's.
 - [ ] Decision 0009 (IMAP library) is Accepted.
 - [ ] The fake IMAP server has the CONDSTORE, QRESYNC, BINARY and fault extensions (8.7).
 - [ ] The Phase 4.4 ingest entry points (`PreparedMessage::from_headers`, `IngestBatch::push` and `IngestBatch::commit`, 4.4.4 and 4.4.4a), the Phase 4.2 blob store, the Phase 4.7 job queue and the Phase 4.9 corpus generator exist.
-- [ ] **User decision (decision 0028, made in 9.8.5):** the default prefetch limits (age and size).
+- [x] **User decision (decision 0028, made in 9.8.5):** the default prefetch limits (age and size). **Answered 2026-12-21:** all mail, no size limit (decision 0028).
 - [ ] Read every file in "Thunderbird reference files" below, and RFC 7162 §3.1 and §3.2.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 9` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
@@ -89,8 +89,8 @@ CREATE TABLE folder_sync_state (folder_id INTEGER PRIMARY KEY REFERENCES folders
 ```
 
 New `settings` keys, scope `account:<id>`: `sync.prefetch_enabled` (true),
-`sync.prefetch_max_age_days`, `sync.prefetch_max_message_kb` (defaults from
-decision 0028), `sync.full_fetch_max_kb` (2048). New `folder_properties` key:
+`sync.prefetch_max_age_days` (0), `sync.prefetch_max_message_kb` (0), where 0
+means no limit (decision 0028), `sync.full_fetch_max_kb` (2048). New `folder_properties` key:
 `imap.condstore_broken` (set when the server rejects `CHANGEDSINCE`).
 
 ## Sub-phases and steps
@@ -285,7 +285,7 @@ order, inside the user's age and size limits.
   (≤ 60 KB before larger ones; small ones newest first, then smaller; large ones
   smaller first) and `is_excluded(&Candidate, &PrefetchSettings)` (older than
   `sync.prefetch_max_age_days`, as `IsExcluded`, or larger than
-  `sync.prefetch_max_message_kb`). Folder order: Inbox, Drafts, Sent, other
+  `sync.prefetch_max_message_kb`; a limit of 0 is skipped). Folder order: Inbox, Drafts, Sent, other
   folders, then Junk and Trash. Port `test_autosync_date_constraints.js`.
   **Check:** `cargo nextest run -p mrv-sync prefetch::strategy`.
 - [ ] **9.8.2 Group downloads.** `prefetch/groups.rs`: `next_group(&mut Queue, 2 MiB)`
@@ -304,7 +304,8 @@ order, inside the user's age and size limits.
   older than N days, or larger than N KB. **Design refs:** `settings-row`.
   **Check:** component test.
 - [ ] **9.8.5 Record decision 0028 and commit.** `plan/decisions/0028-prefetch-defaults.md`
-  with the user's chosen defaults (proposal: 365 days, 5 MB). Commit
+  is already Accepted (2026-12-21: no age or size limit); check the shipped
+  defaults match it. Commit
   `feat(sync): prefetch bodies in the background`. **Check:** decision is Accepted.
 
 ### 9.9 Sync status UI
