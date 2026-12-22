@@ -1,4 +1,4 @@
-use mrv_types::AccountId;
+use mrv_types::{AccountId, IdentityId};
 use rusqlite::{Connection, params};
 
 use crate::StoreError;
@@ -17,7 +17,7 @@ pub struct NewIdentity<'a> {
 /// One `identities` row: a From name and address an account sends as.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IdentityRow {
-    pub id: i64,
+    pub id: IdentityId,
     pub account_id: AccountId,
     pub name: Option<String>,
     pub email: String,
@@ -34,7 +34,10 @@ pub struct IdentityRow {
 ///
 /// [`StoreError::Sqlite`] if the insert fails, for example for an unknown
 /// account.
-pub fn insert_identity(conn: &Connection, identity: &NewIdentity<'_>) -> Result<i64, StoreError> {
+pub fn insert_identity(
+    conn: &Connection,
+    identity: &NewIdentity<'_>,
+) -> Result<IdentityId, StoreError> {
     conn.execute(
         "INSERT INTO identities (account_id, name, email, reply_to, organization, is_default, sort_order)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6,
@@ -48,7 +51,7 @@ pub fn insert_identity(conn: &Connection, identity: &NewIdentity<'_>) -> Result<
             identity.is_default,
         ],
     )?;
-    Ok(conn.last_insert_rowid())
+    Ok(IdentityId(conn.last_insert_rowid()))
 }
 
 /// An account's identities, in their order.
@@ -67,7 +70,7 @@ pub fn list_identities(
     )?;
     let rows = stmt.query_map([account_id.0], |r| {
         Ok(IdentityRow {
-            id: r.get(0)?,
+            id: IdentityId(r.get(0)?),
             account_id: AccountId(r.get(1)?),
             name: r.get(2)?,
             email: r.get(3)?,

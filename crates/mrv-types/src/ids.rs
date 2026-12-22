@@ -28,6 +28,7 @@ id_type!(ThreadId);
 id_type!(JobId);
 id_type!(TagId);
 id_type!(ServerId);
+id_type!(IdentityId);
 // SetupId names an account setup in progress; it is not a row, setups live in memory.
 id_type!(SetupId);
 

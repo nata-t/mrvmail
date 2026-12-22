@@ -44,8 +44,8 @@ export interface PickSavePathOptions {
   defaultName: string;
 }
 
-/** Where a setting lives: `app`, or one account as `account:<id>`. */
-export type SettingScope = "app" | `account:${number}`;
+/** Where a setting lives: `app`, one account as `account:<id>`, or one identity as `identity:<id>`. */
+export type SettingScope = "app" | `account:${number}` | `identity:${number}`;
 
 // ANCHOR: transport_interface
 /**

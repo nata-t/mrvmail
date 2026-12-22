@@ -5,8 +5,8 @@ use tauri::State;
 use crate::core_state::CoreState;
 use crate::error::CommandError;
 
-/// One setting's JSON value, or `null` if it was never set. `scope` is `app`
-/// or `account:<id>`; `key` is dotted lowercase, such as `ui.tabs`.
+/// One setting's JSON value, or `null` if it was never set. `scope` is `app`,
+/// `account:<id>` or `identity:<id>`; `key` is dotted lowercase, such as `ui.tabs`.
 #[tauri::command]
 #[specta::specta]
 #[allow(clippy::needless_pass_by_value)] // Tauri hands commands their arguments by value

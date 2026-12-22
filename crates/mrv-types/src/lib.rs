@@ -15,7 +15,9 @@ mod views;
 pub use accounts::AccountSummary;
 pub use cancel::CancelToken;
 pub use flags::{FolderFlags, MessageFlags};
-pub use ids::{AccountId, FolderId, JobId, MessageId, ServerId, SetupId, TagId, ThreadId};
+pub use ids::{
+    AccountId, FolderId, IdentityId, JobId, MessageId, ServerId, SetupId, TagId, ThreadId,
+};
 pub use jobs::{ImportSource, JobState, JobSummary};
 pub use reader::{
     AttachmentView, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail, MessageInfo,

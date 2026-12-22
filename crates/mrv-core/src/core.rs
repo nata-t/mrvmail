@@ -60,7 +60,7 @@ impl Core {
             Arc::new(KeyringStore::new()),
             Arc::new(events.clone()),
         );
-        let account_setup = open_account_setup(accounts.clone())?;
+        let account_setup = open_account_setup(accounts.clone(), &store)?;
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
         let attachment_cache = AttachmentCache::new(&config.data_dir);
         match attachment_cache.prune(std::time::SystemTime::now()) {

@@ -420,19 +420,19 @@ with Notion Mail visuals.
 **Outcome:** Every server, identity and copies setting from Thunderbird's account
 manager can be edited, and an account can be removed cleanly.
 
-- [ ] **6.7.1 Add typed account settings.** `crates/mrv-accounts/src/settings/keys.rs`:
+- [x] **6.7.1 Add typed account settings.** `crates/mrv-accounts/src/settings/keys.rs`:
   `enum AccountSettingKey` with defaults from `am-server.xhtml` and `mailnews.js`:
   `server.check_on_startup` (true), `server.check_every_minutes` (10),
   `imap.use_idle` (true), `imap.delete_model` (`move_to_trash`),
   `imap.trash_folder`, `imap.use_subscription` (true), `imap.max_connections` (5),
-  `imap.cleanup_inbox_on_exit`, `server.empty_trash_on_exit`; and
-  `enum IdentitySettingKey` from `am-copies.inc.xhtml`: `copies.fcc_enabled`,
+  `imap.cleanup_inbox_on_exit`, `server.empty_trash_on_exit`, `smtp.description` (the outgoing page's description); and
+  `enum IdentitySettingKey` (`identity_keys.rs`) from `am-copies.inc.xhtml`: `copies.fcc_enabled`,
   `copies.fcc_folder`, `copies.fcc_reply_follows_parent`, `copies.drafts_folder`,
   `copies.templates_folder`, `copies.archive_enabled`, `copies.archives_folder`,
   `copies.bcc_self`, `copies.bcc_list`, `copies.cc_list`. Also read the app-scope
   `autoconfig.use_ispdb`, `autoconfig.send_email_address`, `autoconfig.ispdb_url`,
   `autoconfig.guess_timeout_s` and `autoconfig.guess_ssl_only` into `AutoconfigOptions` and
-  `GuessOptions` where `Core::open` builds the account setup (`crates/mrv-core/src/account_setup.rs`). **Check:** `cargo nextest run -p mrv-accounts settings::keys`.
+  `GuessOptions` where `Core::open` builds the account setup (`crates/mrv-core/src/account_setup.rs`; read once at start, a bad value keeps the default, the ISPDB URL must be https). `values.rs` resolves stored values into `AccountSettings` and `IdentitySettings` (fields named by their keys); `SettingScope` gains `Identity(IdentityId)`, the settings repo `list_settings` and `delete_scope`. **Check:** `cargo nextest run -p mrv-accounts settings::keys`.
 - [ ] **6.7.2 Add edit and remove.** `service/edit.rs`: `update_server(ServerPatch)`
   re-verifies before saving when host, port, security, auth or username changes;
   `update_identity(IdentityPatch)`; `set_setting`. `service/remove.rs`:

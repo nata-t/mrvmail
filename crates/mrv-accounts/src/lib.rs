@@ -10,6 +10,7 @@ mod events;
 mod guess;
 mod model;
 mod service;
+mod settings;
 mod verify;
 
 pub use autoconfig::{
@@ -35,6 +36,11 @@ pub use model::{
     replace_placeholders,
 };
 pub use service::{AccountService, AccountSetup, NewAccount, SetupEnv};
+pub use settings::{
+    AccountSettingKey, AccountSettings, DELETE_MODELS, DeleteModel, GUESS_SSL_ONLY,
+    GUESS_TIMEOUT_S, ISPDB_URL, IdentitySettingKey, IdentitySettings, SEND_EMAIL_ADDRESS,
+    USE_ISPDB, ValueKind, setup_options,
+};
 pub use verify::{
     ConfigVerifier, LOGIN_TIMEOUT, Pins, VerifyError, VerifyFailure, verify_imap, verify_smtp,
 };
