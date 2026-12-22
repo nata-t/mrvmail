@@ -169,3 +169,22 @@ async fn an_account_and_its_rows_are_written_in_one_writer_job() {
         .unwrap();
     assert_eq!(servers.len(), 1);
 }
+
+#[test]
+fn servers_are_found_by_address_without_case() {
+    let (_dir, conn) = test_db();
+    let id = imap_account(&conn);
+    insert_server(&conn, &server(id, ServerRole::Incoming)).unwrap();
+    insert_server(&conn, &server(id, ServerRole::Outgoing)).unwrap();
+    let mut address = ServerAddress {
+        role: ServerRole::Incoming,
+        protocol: Protocol::Imap,
+        host: "IMAP.Example.com",
+        port: 993,
+    };
+    let found = find_servers_at(&conn, &address).unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].role, ServerRole::Incoming);
+    address.port = 143;
+    assert_eq!(find_servers_at(&conn, &address).unwrap(), []);
+}

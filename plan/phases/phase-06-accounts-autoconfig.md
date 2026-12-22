@@ -331,7 +331,7 @@ SMTP AUTH succeed.
   once. SMTP is verified with the winning username, then its own
   `auth_alternatives`. Port both `test_configVerifier.js` order tests against
   the fakes (their command log plus `FakeServer::usernames()`). **Check:** `cargo nextest run -p mrv-accounts config_verifier`.
-- [ ] **6.5.5 Check for duplicates.** `service/duplicates.rs`:
+- [x] **6.5.5 Check for duplicates.** `service/duplicates.rs`:
   `find_existing_incoming(config)` matches (username, host, protocol, port) and the
   address form of the username (`checkIncomingServerAlreadyExists`); a match
   returns `AccountsError::AlreadyExists`. Port

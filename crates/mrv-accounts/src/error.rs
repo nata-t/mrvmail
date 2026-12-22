@@ -26,6 +26,11 @@ pub enum AccountsError {
     #[error(transparent)]
     Credentials(#[from] CredentialError),
 
+    /// An account already signs in to this incoming server as this user
+    /// (`checkIncomingServerAlreadyExists`).
+    #[error("this account already exists")]
+    AlreadyExists,
+
     /// No server has this ID.
     #[error("no server {0:?}")]
     UnknownServer(ServerId),

@@ -40,6 +40,7 @@ impl From<CoreError> for CommandError {
                 AccountsError::InvalidAddress(_)
                 | AccountsError::EmptyName
                 | AccountsError::IncompleteConfig
+                | AccountsError::AlreadyExists
                 | AccountsError::UnknownServer(_)
                 | AccountsError::NoServer(..),
             ) => CommandErrorKind::InvalidInput,
@@ -77,6 +78,13 @@ mod tests {
         let error = CommandError::from(CoreError::from(MailboxError::UnknownView(7)));
         assert_eq!(error.kind, CommandErrorKind::InvalidInput);
         assert_eq!(error.message, "no open view 7");
+    }
+
+    #[test]
+    fn an_existing_account_is_invalid_input() {
+        let error = CommandError::from(CoreError::Accounts(AccountsError::AlreadyExists));
+        assert_eq!(error.kind, CommandErrorKind::InvalidInput);
+        assert_eq!(error.message, "this account already exists");
     }
 
     #[test]

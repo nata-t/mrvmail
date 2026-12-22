@@ -80,6 +80,40 @@ pub fn list_servers(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
+/// Where a server listens, for finding servers an account already uses.
+#[derive(Debug, Clone, Copy)]
+pub struct ServerAddress<'a> {
+    pub role: ServerRole,
+    pub protocol: Protocol,
+    pub host: &'a str,
+    pub port: u16,
+}
+
+/// Every server at `address`, of any account; host names compare without
+/// case. Duplicate checks then compare usernames.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the query fails or a row holds an unknown value.
+pub fn find_servers_at(
+    conn: &Connection,
+    address: &ServerAddress<'_>,
+) -> Result<Vec<ServerRow>, StoreError> {
+    let sql = format!(
+        "SELECT {SERVER_COLUMNS} FROM servers
+         WHERE role = ?1 AND protocol = ?2 AND host = ?3 COLLATE NOCASE AND port = ?4 ORDER BY id"
+    );
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let params = params![
+        address.role.as_db_str(),
+        address.protocol.as_db_str(),
+        address.host,
+        address.port
+    ];
+    let rows = stmt.query_map(params, server_from_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
 /// One server, or `None` if no row has this ID.
 ///
 /// # Errors
