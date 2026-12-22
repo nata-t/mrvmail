@@ -318,7 +318,7 @@ SMTP AUTH succeed.
   (`MarkAuthMethodAsFailed`); a tagged `NO` to CRAM-MD5 moves on
   (`test_imapCramMD5NoChallenge.js`). `VerifyError::{AuthFailed, StartTlsMissing, Cert(CertProblem), Network, Timeout}`.
   **Check:** `cargo nextest run -p mrv-accounts verify::imap`.
-- [ ] **6.5.3 Verify SMTP.** `verify/smtp_login.rs`: `verify_smtp(...)`: `220`
+- [x] **6.5.3 Verify SMTP.** `verify/smtp_login.rs`: `verify_smtp(...)`: `220`
   greeting, `EHLO`, `STARTTLS` when required (missing → `StartTlsMissing`), `EHLO`
   again, then `AUTH` with an inline initial response when it fits 512 bytes;
   `AuthMethod::None` succeeds after EHLO (`SmtpClient.sys.mjs`). **Check:** `cargo nextest run -p mrv-accounts verify::smtp`.

@@ -5,12 +5,15 @@
 mod error;
 mod imap_login;
 mod imap_session;
+mod smtp_login;
+mod smtp_session;
 mod wire;
 
 use std::time::Duration;
 
 pub use error::VerifyError;
 pub use imap_login::verify_imap;
+pub use smtp_login::verify_smtp;
 
 /// How long one login may take, connection included.
 pub const LOGIN_TIMEOUT: Duration = Duration::from_secs(30);
