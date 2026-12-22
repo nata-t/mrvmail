@@ -363,7 +363,7 @@ SMTP AUTH succeed.
 with Notion Mail visuals.
 
 - [x] **6.6.1 Expose the setup commands.** Wire `Core::account_setup()` (an
-  `Arc<AppAccountSetup>` = `AccountSetup<TcpDialer, HickoryMxResolver>`, built in `Core::open` in
+  `Arc<AppAccountSetup>` = `AccountSetup<TcpDialer, LazyMxResolver>`, the system resolver built on the first MX lookup, built in `Core::open` in
   `crates/mrv-core/src/account_setup.rs` with the default `autoconfig.*` options until 6.7.1; new
   `CoreError::NetworkSetup`). `accounts/commands.rs`:
   `account_setup_start`, `_cancel`, `_config` (what the lookup found), `_verify` (the password

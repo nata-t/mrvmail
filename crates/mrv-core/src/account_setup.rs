@@ -3,14 +3,15 @@ use std::sync::Arc;
 use mrv_accounts::{
     AccountService, AccountSetup, Autoconfig, AutoconfigOptions, GuessOptions, SetupEnv,
 };
-use mrv_net::{HickoryMxResolver, HttpClient, TcpDialer};
+use mrv_net::{HttpClient, LazyMxResolver, TcpDialer};
 
 use crate::{Core, CoreError};
 
 /// The Add Account setups, reaching the real network: TCP for guessing and
-/// logins, the system's DNS for MX lookups, and the HTTP client for
-/// autoconfig files.
-pub type AppAccountSetup = AccountSetup<TcpDialer, HickoryMxResolver>;
+/// logins, the system's DNS for MX lookups (read on the first lookup, so an
+/// unreadable resolver configuration never stops the app from opening), and
+/// the HTTP client for autoconfig files.
+pub type AppAccountSetup = AccountSetup<TcpDialer, LazyMxResolver>;
 
 // ANCHOR: open_account_setup
 /// Builds the setup service on `accounts` with the production network
@@ -19,14 +20,13 @@ pub type AppAccountSetup = AccountSetup<TcpDialer, HickoryMxResolver>;
 ///
 /// # Errors
 ///
-/// [`CoreError::NetworkSetup`] when the HTTP client or the system's DNS
-/// settings can't be set up.
+/// [`CoreError::NetworkSetup`] when the HTTP client can't be set up. The
+/// system's DNS settings are read only when the first MX lookup runs.
 pub(crate) fn open_account_setup(
     accounts: AccountService,
 ) -> Result<Arc<AppAccountSetup>, CoreError> {
     let http = HttpClient::new().map_err(|e| CoreError::NetworkSetup(e.to_string()))?;
-    let dns =
-        HickoryMxResolver::from_system().map_err(|e| CoreError::NetworkSetup(e.to_string()))?;
+    let dns = LazyMxResolver::system();
     // TODO(phase-6.7.1): read the app-scope `autoconfig.*` keys instead of the defaults.
     let env = SetupEnv {
         autoconfig: Autoconfig::new(http, dns, AutoconfigOptions::default()),

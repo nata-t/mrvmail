@@ -23,7 +23,7 @@ pub enum CoreError {
     #[error("could not encode a job payload: {0}")]
     Payload(serde_json::Error),
 
-    /// The HTTP client or the system's DNS settings couldn't be set up.
+    /// The HTTP client couldn't be set up.
     #[error("could not set up networking: {0}")]
     NetworkSetup(String),
 
