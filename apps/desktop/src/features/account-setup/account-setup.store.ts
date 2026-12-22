@@ -1,12 +1,6 @@
 import { create } from "zustand";
 
-import type {
-  AccountConfig,
-  AccountId,
-  SetupFailure,
-  SetupId,
-  SetupStage,
-} from "@/shared/core-client";
+import type { AccountConfig, AccountId, SetupId, SetupStage } from "@/shared/core-client";
 
 import {
   applyStage,
@@ -16,6 +10,7 @@ import {
   configLoaded,
   continueToPassword,
   editManually,
+  editServerSettings,
   finished,
   initialSetup,
   lookupStarted,
@@ -23,7 +18,7 @@ import {
   verifyStarted,
 } from "./account-setup.logic";
 import { callFailed, retestStarted } from "./account-setup-requests.logic";
-import type { AccountSetupState } from "./account-setup.types";
+import type { AccountSetupState, FailedLogin } from "./account-setup.types";
 
 export interface AccountSetupActions {
   lookupStarted: (input: { email: string; realName: string; setupId: SetupId }) => void;
@@ -34,8 +29,10 @@ export interface AccountSetupActions {
   continueToPassword: () => void;
   retestStarted: (partial: AccountConfig) => void;
   verifyStarted: () => void;
-  verifyFailed: (failure: SetupFailure) => void;
+  verifyFailed: (failed: FailedLogin) => void;
   certificateDeclined: () => void;
+  /** "Edit server settings" after a failed sign-in: back to the manual form. */
+  editServerSettings: () => void;
   finished: (accountId: AccountId) => void;
   back: () => void;
   /** A core call failed with this message and no stage (see `callFailed`). */
@@ -92,11 +89,14 @@ function loginActions(step: Step): LoginActions {
     verifyStarted: () => {
       step(verifyStarted);
     },
-    verifyFailed: (failure) => {
-      step((s) => verifyFailed(s, failure));
+    verifyFailed: (failed) => {
+      step((s) => verifyFailed(s, failed));
     },
     certificateDeclined: () => {
       step(certificateDeclined);
+    },
+    editServerSettings: () => {
+      step(editServerSettings);
     },
     finished: (accountId) => {
       step((s) => finished(s, accountId));

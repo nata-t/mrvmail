@@ -51,6 +51,8 @@ describe("account setup: a self-signed certificate", () => {
     await toPassword("selfsigned@mrv.test");
     await signIn("secret");
     fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
-    expect(await screen.findByText("The server's certificate isn't trusted")).toBeVisible();
+    expect(
+      await screen.findByText("Incoming server (IMAP): the certificate isn't trusted"),
+    ).toBeVisible();
   });
 });

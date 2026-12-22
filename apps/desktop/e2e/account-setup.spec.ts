@@ -65,7 +65,12 @@ test("nothing found leads to the manual form", async ({ page }) => {
 test("a wrong password is explained and can be typed again", async ({ page }) => {
   await lookUp(page, "ada@mrv.test");
   await signInFromFound(page, "wrong");
-  await expect(page.getByRole("alert")).toContainText("The username or password wasn't accepted");
+  await expect(page.getByRole("alert")).toContainText(
+    "Incoming server (IMAP): the username or password wasn't accepted",
+  );
+  await page.getByRole("button", { name: "Edit server settings" }).click();
+  await expect(page.locator("#setup-incoming-host")).toHaveValue("mail.mrv.test");
+  await page.getByRole("button", { name: "Continue" }).click();
   await signIn(page, "secret");
   await expectAdded(page, "ada@mrv.test");
 });

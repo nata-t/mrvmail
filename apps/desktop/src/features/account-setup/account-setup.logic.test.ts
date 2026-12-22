@@ -11,6 +11,7 @@ import {
   configLoaded,
   continueToPassword,
   editManually,
+  editServerSettings,
   finished,
   initialSetup,
   lookupStarted,
@@ -108,30 +109,45 @@ describe("account setup: config and password", () => {
   });
 
   it("continues to the password only with a config", () => {
-    expect(atPassword.step).toEqual({ kind: "password", failure: null });
+    expect(atPassword.step).toEqual({ kind: "password", failed: null });
     expect(continueToPassword(notFound)).toBe(notFound);
     expect(continueToPassword(configEdited(notFound, config)).step.kind).toBe("password");
   });
 });
 
 describe("account setup: verifying", () => {
-  it("returns to the password with the failure when the login is refused", () => {
-    const failure: SetupFailure = { kind: "authFailed" };
-    const refused = stages(verifying, { kind: "failed", role: "incoming", failure });
-    expect(refused.step).toEqual({ kind: "password", failure });
+  it("returns to the password with the failure and its server when the login is refused", () => {
+    const failure: SetupFailure = { kind: "noTlsOnPort", port: 10587 };
+    const refused = stages(verifying, { kind: "failed", role: "outgoing", failure });
+    expect(refused.step).toEqual({ kind: "password", failed: { role: "outgoing", failure } });
     expect(verifyStarted(refused).step.kind).toBe("verifying");
   });
 
   it("asks about an overridable certificate, then verifies again once trusted", () => {
     const asked = stages(verifying, { kind: "failed", role: "incoming", failure: certificate });
-    expect(asked.step).toEqual({ kind: "certificate", failure: certificate });
+    const failed = { role: "incoming", failure: certificate };
+    expect(asked.step).toEqual({ kind: "certificate", failed });
     expect(verifyStarted(asked).step.kind).toBe("verifying");
-    expect(certificateDeclined(asked).step).toEqual({ kind: "password", failure: certificate });
+    expect(certificateDeclined(asked).step).toEqual({ kind: "password", failed });
   });
 
   it("shows a certificate that can't be trusted as a password-step error", () => {
     const failure: SetupFailure = { ...certificate, issue: "hostMismatch", overridable: false };
-    expect(verifyFailed(verifying, failure).step).toEqual({ kind: "password", failure });
+    const failed = { role: "outgoing", failure } as const;
+    expect(verifyFailed(verifying, failed).step).toEqual({ kind: "password", failed });
+  });
+
+  it("goes back to the manual form with the tried config to edit the servers", () => {
+    const failure: SetupFailure = { kind: "noTlsOnPort", port: 465 };
+    const refused = stages(verifying, { kind: "failed", role: "outgoing", failure });
+    const editing = editServerSettings({ ...refused, error: "stale" });
+    expect(editing).toMatchObject({ step: { kind: "manual-config" }, config, error: null });
+    expect(back(editing).step.kind).toBe("config-found");
+    expect(continueToPassword(editing).step).toEqual({ kind: "password", failed: null });
+    expect(editServerSettings(verifying)).toBe(verifying);
+    expect(editServerSettings({ ...atPassword, config: null })).toMatchObject({
+      step: { kind: "password" },
+    });
   });
 
   it("ends in success with the saved account and no setup", () => {

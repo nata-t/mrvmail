@@ -30,7 +30,7 @@ describe("account setup: failed calls", () => {
   it("returns a failed save to the password step with the message", () => {
     const failed = callFailed(verifying, "this account already exists");
     expect(failed).toMatchObject({
-      step: { kind: "password", failure: null },
+      step: { kind: "password", failed: null },
       error: "this account already exists",
     });
     expect(verifyStarted(failed).error).toBeNull();
@@ -40,7 +40,10 @@ describe("account setup: failed calls", () => {
     const failure: SetupFailure = { kind: "authFailed" };
     const failed = callFailed(verifying, "Incoming server: authFailed");
     const late = applyStage(failed, 3, { kind: "failed", role: "incoming", failure });
-    expect(late).toMatchObject({ step: { kind: "password", failure }, error: null });
+    expect(late).toMatchObject({
+      step: { kind: "password", failed: { role: "incoming", failure } },
+      error: null,
+    });
   });
 
   it("keeps the step and shows the message elsewhere", () => {

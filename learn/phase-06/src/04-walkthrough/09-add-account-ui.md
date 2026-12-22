@@ -168,7 +168,15 @@ same screens show the probes and the result.
 
 **What it does:** every way the core's verifier can fail (`VerifyError`,
 sent as `SetupFailure`) has a title that says what happened and a line that
-says what to try, without blaming anyone.
+says what to try, without blaming anyone. The title starts with the server
+the login failed on, from the `failed` stage's `role`, so "couldn't connect"
+never leaves the user guessing which of the two servers to fix. The error
+box also links back to the manual form with the settings as they were
+tried:
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/account-setup.logic.ts:edit_server_settings}}
+```
 
 ![A refused password](../images/add-account-password-error.png)
 

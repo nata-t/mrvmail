@@ -1,12 +1,11 @@
-import type {
-  AccountConfig,
-  AccountId,
-  SetupFailure,
-  SetupId,
-  SetupStage,
-} from "@/shared/core-client";
+import type { AccountConfig, AccountId, SetupId, SetupStage } from "@/shared/core-client";
 
-import type { AccountSetupState, CertificateFailure, SetupStep } from "./account-setup.types";
+import type {
+  AccountSetupState,
+  CertificateFailure,
+  FailedLogin,
+  SetupStep,
+} from "./account-setup.types";
 
 // The Add Account step machine, after Thunderbird's Account Hub
 // (`views/email.mjs`, `#states`, `#handleForwardAction`, `#handleBackAction`):
@@ -39,14 +38,14 @@ export function lookupStarted(
   };
 }
 
-function isOverridableCertificate(failure: SetupFailure): failure is CertificateFailure {
-  return failure.kind === "certificate" && failure.overridable;
+function isOverridableCertificate(failed: FailedLogin): failed is FailedLogin<CertificateFailure> {
+  return failed.failure.kind === "certificate" && failed.failure.overridable;
 }
 
 /** The step a failed login leads to: the certificate prompt, or the password with an error. */
-function afterFailure(failure: SetupFailure): SetupStep {
-  if (isOverridableCertificate(failure)) return { kind: "certificate", failure };
-  return { kind: "password", failure };
+function afterFailure(failed: FailedLogin): SetupStep {
+  if (isOverridableCertificate(failed)) return { kind: "certificate", failed };
+  return { kind: "password", failed };
 }
 
 /** Lookup stages only move a running lookup; login stages only a running login. */
@@ -82,7 +81,8 @@ export function applyStage(
   if (fromLookup) return { ...state, step: fromLookup, found: stage.kind === "found" };
   if (stage.kind !== "failed") return state;
   if (state.step.kind === "verifying" || isLateFailure(state)) {
-    return { ...state, error: null, step: afterFailure(stage.failure) };
+    const { role, failure } = stage;
+    return { ...state, error: null, step: afterFailure({ role, failure }) };
   }
   return state;
 }
@@ -94,7 +94,7 @@ export function applyStage(
  * command replies.
  */
 function isLateFailure(state: AccountSetupState): boolean {
-  return state.step.kind === "password" && state.step.failure === null && state.error !== null;
+  return state.step.kind === "password" && state.step.failed === null && state.error !== null;
 }
 
 /** What the lookup found (or `null`), read once `found` or `notFound` arrived. */
@@ -120,7 +120,7 @@ export function configEdited(state: AccountSetupState, config: AccountConfig): A
 export function continueToPassword(state: AccountSetupState): AccountSetupState {
   const { kind } = state.step;
   if ((kind !== "config-found" && kind !== "manual-config") || !state.config) return state;
-  return { ...state, step: { kind: "password", failure: null } };
+  return { ...state, step: { kind: "password", failed: null } };
 }
 
 /** The password was submitted, or a certificate trusted: the core signs in again. */
@@ -131,16 +131,28 @@ export function verifyStarted(state: AccountSetupState): AccountSetupState {
 }
 
 /** The login call itself failed without a stage (e.g. the transport broke). */
-export function verifyFailed(state: AccountSetupState, failure: SetupFailure): AccountSetupState {
+export function verifyFailed(state: AccountSetupState, failed: FailedLogin): AccountSetupState {
   if (state.step.kind !== "verifying") return state;
-  return { ...state, step: afterFailure(failure) };
+  return { ...state, step: afterFailure(failed) };
 }
 
 /** The certificate was not trusted: back to the password step, still failing. */
 export function certificateDeclined(state: AccountSetupState): AccountSetupState {
   if (state.step.kind !== "certificate") return state;
-  return { ...state, step: { kind: "password", failure: state.step.failure } };
+  return { ...state, step: { kind: "password", failed: state.step.failed } };
 }
+
+// ANCHOR: edit_server_settings
+/**
+ * "Edit server settings" in a failed sign-in's error box: the manual form
+ * with the config as it was tried, so the user changes only what's wrong.
+ * Back from there returns as usual (to the found card, if one was found).
+ */
+export function editServerSettings(state: AccountSetupState): AccountSetupState {
+  if (state.step.kind !== "password" || !state.config) return state;
+  return { ...state, error: null, step: { kind: "manual-config" } };
+}
+// ANCHOR_END: edit_server_settings
 
 /** The account was saved (`finish_setup`). The setup is over. */
 export function finished(state: AccountSetupState, accountId: AccountId): AccountSetupState {

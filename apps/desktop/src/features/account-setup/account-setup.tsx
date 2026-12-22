@@ -64,15 +64,16 @@ function LoginSteps({ state, flow }: StepProps) {
     <>
       <PasswordStep
         email={state.email}
-        failure={step.kind === "password" ? step.failure : null}
+        failed={step.kind === "password" ? step.failed : null}
         error={state.error}
         busy={step.kind !== "password"}
         onSubmit={flow.verify}
+        onEditServers={state.editServerSettings}
         onBack={flow.back}
       />
       {step.kind === "certificate" && (
         <CertDialog
-          failure={step.failure}
+          failure={step.failed.failure}
           onTrust={() => void flow.trustCertificate()}
           onCancel={state.certificateDeclined}
         />

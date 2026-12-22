@@ -1,4 +1,6 @@
-import type { CertIssue, SetupFailure } from "@/shared/core-client";
+import type { CertIssue, ServerRole, SetupFailure } from "@/shared/core-client";
+
+import type { FailedLogin } from "../account-setup.types";
 
 /** What the password step says about a failed sign-in. */
 export interface FailureCopy {
@@ -7,13 +9,21 @@ export interface FailureCopy {
 }
 
 // Thunderbird's account hub strings (`accountHub.ftl`, `accountSetup.ftl`)
-// say what went wrong; these also say what to do, without blaming anyone.
+// say what went wrong; these also say which server and what to do, without
+// blaming anyone.
+
+const SERVER_NAMES: Record<ServerRole, string> = {
+  incoming: "Incoming server (IMAP)",
+  outgoing: "Outgoing server (SMTP)",
+};
 
 const CERTIFICATE_TITLES: Record<CertIssue, string> = {
-  untrusted: "The server's certificate isn't trusted",
-  expired: "The server's certificate has expired",
-  hostMismatch: "The certificate is for a different server",
+  untrusted: "the certificate isn't trusted",
+  expired: "the certificate has expired",
+  hostMismatch: "the certificate is for a different server",
 };
+
+const FIX_SECURITY = "Change Connection security in the server settings and try again.";
 
 function certificateBody(host: string, issue: CertIssue): string {
   switch (issue) {
@@ -26,29 +36,39 @@ function certificateBody(host: string, issue: CertIssue): string {
   }
 }
 
-// ANCHOR: failure_copy
-/** The title and advice for each way a sign-in can fail (`VerifyError` in the core). */
-export function failureCopy(failure: SetupFailure): FailureCopy {
+type SecurityFailure = Extract<
+  SetupFailure,
+  { kind: "startTlsMissing" | "noTlsOnPort" | "noGreeting" }
+>;
+
+/** A "Connection security" that doesn't fit the server or its port. */
+function securityCopy(failure: SecurityFailure): FailureCopy {
   switch (failure.kind) {
-    case "authFailed":
-      return {
-        title: "The username or password wasn't accepted",
-        body: "Check the password. Some providers ask for an app password instead of your usual one.",
-      };
     case "startTlsMissing":
       return {
-        title: "The server doesn't offer STARTTLS",
+        title: "STARTTLS isn't offered",
         body: "The settings ask for STARTTLS, which this server doesn't support. Choose SSL/TLS or another port in the server settings.",
       };
     case "noTlsOnPort":
       return {
-        title: "This port doesn't use SSL/TLS",
-        body: `Port ${String(failure.port)} expects STARTTLS or no encryption. Change Connection security in the server settings and try again.`,
+        title: "this port doesn't use SSL/TLS",
+        body: `Port ${String(failure.port)} expects STARTTLS or no encryption. ${FIX_SECURITY}`,
       };
     case "noGreeting":
       return {
-        title: "The server didn't answer on this port",
-        body: `Nothing came back on port ${String(failure.port)}, which usually means it expects SSL/TLS. Change Connection security in the server settings and try again.`,
+        title: "no answer on this port",
+        body: `Port ${String(failure.port)} didn't greet, which usually means it expects SSL/TLS. ${FIX_SECURITY}`,
+      };
+  }
+}
+
+/** What went wrong and what to do, before the server's name is added. */
+function baseCopy(failure: SetupFailure): FailureCopy {
+  switch (failure.kind) {
+    case "authFailed":
+      return {
+        title: "the username or password wasn't accepted",
+        body: "Check the password. Some providers ask for an app password instead of your usual one.",
       };
     case "certificate":
       return {
@@ -57,14 +77,27 @@ export function failureCopy(failure: SetupFailure): FailureCopy {
       };
     case "network":
       return {
-        title: "Couldn't reach the server",
+        title: "couldn't connect",
         body: "Check your connection, then the host name and port in the server settings.",
       };
     case "timeout":
       return {
-        title: "The server took too long to answer",
+        title: "no answer in time",
         body: "It may be busy, or a firewall may be in the way. Try again in a moment.",
       };
+    default:
+      return securityCopy(failure);
   }
+}
+
+// ANCHOR: failure_copy
+/**
+ * The title and advice for each way a sign-in can fail (`VerifyError` in
+ * the core), led by the server it failed on: "Outgoing server (SMTP): this
+ * port doesn't use SSL/TLS".
+ */
+export function failureCopy({ role, failure }: FailedLogin): FailureCopy {
+  const { title, body } = baseCopy(failure);
+  return { title: `${SERVER_NAMES[role]}: ${title}`, body };
 }
 // ANCHOR_END: failure_copy

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MOCK_WRONG_PASSWORD } from "@/shared/core-client";
@@ -15,10 +15,11 @@ afterEach(() => {
 function show(props: Partial<PasswordStepProps>) {
   const all: PasswordStepProps = {
     email: "bo@mrv.test",
-    failure: null,
+    failed: null,
     error: null,
     busy: false,
     onSubmit: vi.fn(() => Promise.resolve()),
+    onEditServers: vi.fn(),
     onBack: vi.fn(),
     ...props,
   };
@@ -37,18 +38,25 @@ describe("PasswordStep", () => {
     });
   });
 
-  it("explains a refused login, or the core's message", () => {
-    show({ failure: { kind: "timeout" } });
-    expect(screen.getByRole("alert")).toHaveTextContent("The server took too long to answer");
+  it("explains a refused login on its server, with a way to the settings", () => {
+    const props = show({
+      failed: { role: "outgoing", failure: { kind: "noTlsOnPort", port: 10587 } },
+    });
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Outgoing server (SMTP): this port doesn't use SSL/TLS");
+    expect(alert).toHaveTextContent("Port 10587 expects STARTTLS or no encryption.");
+    fireEvent.click(screen.getByRole("button", { name: "Edit server settings" }));
+    expect(props.onEditServers).toHaveBeenCalledOnce();
   });
 
   it("shows a failure without a stage as it came", () => {
     show({ error: "this account already exists" });
     expect(screen.getByRole("alert")).toHaveTextContent("this account already exists");
+    expect(screen.queryByRole("button", { name: "Edit server settings" })).toBeNull();
   });
 
   it("waits while signing in", () => {
-    show({ busy: true, failure: { kind: "network" } });
+    show({ busy: true, failed: { role: "incoming", failure: { kind: "network" } } });
     expect(screen.getByRole("button", { name: "Signing in…" })).toBeDisabled();
     expect(screen.getByLabelText("Password")).toBeDisabled();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -60,10 +68,20 @@ describe("account setup: signing in", () => {
   it("shows the refusal of a wrong password and lets the user try again", async () => {
     await toPassword("found@mrv.test");
     await signIn(MOCK_WRONG_PASSWORD);
-    expect(await screen.findByText("The username or password wasn't accepted")).toBeVisible();
+    expect(
+      await screen.findByText("Incoming server (IMAP): the username or password wasn't accepted"),
+    ).toBeVisible();
     await signIn("right");
     await waitFor(() => {
       expect(useAccountSetupStore.getState().step.kind).toBe("success");
     });
+  });
+
+  it("goes back to the manual form with the tried settings", async () => {
+    await toPassword("found@mrv.test");
+    await signIn(MOCK_WRONG_PASSWORD);
+    fireEvent.click(await screen.findByRole("button", { name: "Edit server settings" }));
+    const hosts = await screen.findAllByLabelText("Hostname");
+    expect(hosts[0]).toHaveValue("mail.mrv.test");
   });
 });

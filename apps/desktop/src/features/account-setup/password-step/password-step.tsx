@@ -1,11 +1,11 @@
-// design-ref: account-connect, error-state | U7 screenshots/onboarding-welcome__sign-in__light__01 (column: heading, "Email"-style labelled field, full-width accent button); inline Alert (danger) for a failed sign-in; U1 warning, lock
+// design-ref: account-connect, error-state | U7 screenshots/onboarding-welcome__sign-in__light__01 (column: heading, "Email"-style labelled field, full-width accent button); inline Alert (danger) for a failed sign-in, with the notice card's accent link ("Edit server settings"); U1 warning, lock
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import type { SetupFailure } from "@/shared/core-client";
 import { Alert, AlertDescription, AlertTitle, Button, Icon, Input } from "@/shared/design-system";
 
+import type { FailedLogin } from "../account-setup.types";
 import { FormField } from "../form-field";
 import { SetupColumn } from "../setup-column";
 import { failureCopy } from "./verify-error.logic";
@@ -15,23 +15,40 @@ type PasswordValues = z.infer<typeof passwordSchema>;
 
 export interface PasswordStepProps {
   email: string;
-  failure: SetupFailure | null;
+  /** Why and on which server the last sign-in failed. */
+  failed: FailedLogin | null;
   /** A core call failed without a stage, e.g. "this account already exists". */
   error: string | null;
   /** Signing in: the field and button wait. */
   busy: boolean;
   onSubmit: (password: string) => Promise<void>;
+  /** Back to the manual form with the settings as they were tried. */
+  onEditServers: () => void;
   onBack: () => void;
 }
 
-function FailureAlert({ failure, error }: Pick<PasswordStepProps, "failure" | "error">) {
-  const copy = failure ? failureCopy(failure) : null;
+type FailureAlertProps = Pick<PasswordStepProps, "failed" | "error" | "onEditServers">;
+
+/** The failed sign-in, with a way to the server settings when they may be at fault. */
+function FailureAlert({ failed, error, onEditServers }: FailureAlertProps) {
+  const copy = failed ? failureCopy(failed) : null;
   if (!copy && !error) return null;
   return (
     <Alert variant="danger">
       <Icon name="warning" size="sm" />
       <AlertTitle>{copy?.title ?? "Couldn't add the account"}</AlertTitle>
       <AlertDescription>{copy?.body ?? error}</AlertDescription>
+      {failed && (
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className="justify-self-start px-0"
+          onClick={onEditServers}
+        >
+          Edit server settings
+        </Button>
+      )}
     </Alert>
   );
 }

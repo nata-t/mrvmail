@@ -81,7 +81,7 @@ async function trust(store: Store, transport: Transport, password: string) {
   const { setupId, step } = store.getState();
   if (setupId === null || step.kind !== "certificate") return;
   try {
-    await transport.accountSetupTrustCertificate(setupId, step.failure.sha256);
+    await transport.accountSetupTrustCertificate(setupId, step.failed.failure.sha256);
   } catch (thrown) {
     store.getState().certificateDeclined();
     failed(store, thrown);

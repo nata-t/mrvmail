@@ -14,7 +14,7 @@ import type { AccountSetupState } from "./account-setup.types";
 export function callFailed(state: AccountSetupState, message: string): AccountSetupState {
   switch (state.step.kind) {
     case "verifying":
-      return { ...state, error: message, step: { kind: "password", failure: null } };
+      return { ...state, error: message, step: { kind: "password", failed: null } };
     case "looking-up":
       if (state.config) return { ...state, error: message, step: { kind: "manual-config" } };
       return { ...state, error: message, setupId: null, step: { kind: "email" } };
