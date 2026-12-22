@@ -58,6 +58,8 @@ pub(crate) struct Session {
     pub acceptor: TlsAcceptor,
     pub mode: TlsMode,
     pub log: CommandLog,
+    /// The user names clients tried to sign in as.
+    pub users: CommandLog,
 }
 
 /// A connection that was just accepted, before any TLS handshake.
@@ -65,6 +67,7 @@ struct SessionStart {
     acceptor: TlsAcceptor,
     mode: TlsMode,
     log: CommandLog,
+    users: CommandLog,
 }
 
 impl SessionStart {
@@ -76,6 +79,7 @@ impl SessionStart {
             acceptor: self.acceptor,
             mode: self.mode,
             log: self.log,
+            users: self.users,
         })
     }
 }
@@ -85,6 +89,7 @@ pub struct FakeServer {
     addr: SocketAddr,
     cert: FakeCert,
     log: CommandLog,
+    users: CommandLog,
     task: JoinHandle<()>,
 }
 
@@ -106,6 +111,14 @@ impl FakeServer {
     #[must_use]
     pub fn commands(&self) -> Vec<String> {
         self.log.snapshot()
+    }
+
+    /// The user names of every sign-in attempt so far, in order: one per
+    /// `LOGIN`, and one per `AUTHENTICATE` / `AUTH` that got as far as
+    /// sending a name. Passwords are never kept.
+    #[must_use]
+    pub fn usernames(&self) -> Vec<String> {
+        self.users.snapshot()
     }
 }
 
@@ -129,7 +142,8 @@ where
     let addr = listener.local_addr()?;
     let acceptor = cert.acceptor()?;
     let log = CommandLog::default();
-    let task_log = log.clone();
+    let users = CommandLog::default();
+    let (task_log, task_users) = (log.clone(), users.clone());
     let handler = Arc::new(handler);
     let task = tokio::spawn(async move {
         while let Ok((stream, _)) = listener.accept().await {
@@ -137,6 +151,7 @@ where
                 acceptor: acceptor.clone(),
                 mode,
                 log: task_log.clone(),
+                users: task_users.clone(),
             };
             let handler = Arc::clone(&handler);
             tokio::spawn(async move {
@@ -149,6 +164,7 @@ where
         addr,
         cert,
         log,
+        users,
         task,
     })
 }

@@ -322,12 +322,15 @@ SMTP AUTH succeed.
   greeting, `EHLO`, `STARTTLS` when required (missing → `StartTlsMissing`), `EHLO`
   again, then `AUTH` with an inline initial response when it fits 512 bytes;
   `AuthMethod::None` succeeds after EHLO (`SmtpClient.sys.mjs`). **Check:** `cargo nextest run -p mrv-accounts verify::smtp`.
-- [ ] **6.5.4 Add the verifier loop.** `verify/config_verifier.rs`:
-  `ConfigVerifier::verify(config, secret) -> Result<AccountConfig, VerifyError>`
+- [x] **6.5.4 Add the verifier loop.** `verify/config_verifier.rs`:
+  `ConfigVerifier::new(dialer, Pins { incoming, outgoing })` and
+  `ConfigVerifier::verify(config, secret) -> Result<AccountConfig, VerifyFailure { role, error: VerifyError }>`
   follows `tryNextLogon`: configured username, then the full address, then the
   next entry of `auth_alternatives` (outgoing switches too if it used the broken
-  method), then give up. SMTP is verified with the winning username. Port both
-  `test_configVerifier.js` order tests. **Check:** `cargo nextest run -p mrv-accounts config_verifier`.
+  method), then give up (`verify/logon_order.rs`); a non-auth error stops at
+  once. SMTP is verified with the winning username, then its own
+  `auth_alternatives`. Port both `test_configVerifier.js` order tests against
+  the fakes (their command log plus `FakeServer::usernames()`). **Check:** `cargo nextest run -p mrv-accounts config_verifier`.
 - [ ] **6.5.5 Check for duplicates.** `service/duplicates.rs`:
   `find_existing_incoming(config)` matches (username, host, protocol, port) and the
   address form of the username (`checkIncomingServerAlreadyExists`); a match

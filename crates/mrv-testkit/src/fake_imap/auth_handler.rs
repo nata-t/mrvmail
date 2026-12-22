@@ -97,6 +97,9 @@ impl ImapSession {
             return self.send(&reply).await;
         }
         let args = imap_args(rest);
+        if let Some(user) = args.first() {
+            self.session.users.push(user.clone());
+        }
         let accepted = &self.options.accepted;
         let reply = match args.as_slice() {
             [user, pass] if *user == accepted.username && *pass == accepted.password => {
@@ -163,7 +166,12 @@ impl ImapSession {
     ) -> io::Result<Option<bool>> {
         loop {
             let challenge = match step {
-                SaslStep::Done(accepted) => return Ok(Some(accepted)),
+                SaslStep::Done(accepted) => {
+                    if let Some(name) = exchange.username() {
+                        self.session.users.push(name.to_owned());
+                    }
+                    return Ok(Some(accepted));
+                }
                 SaslStep::Challenge(challenge) => challenge,
             };
             self.send(format!("+ {challenge}").trim_end()).await?;

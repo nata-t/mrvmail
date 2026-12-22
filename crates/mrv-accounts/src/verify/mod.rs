@@ -2,15 +2,18 @@
 //! SMTP `AUTH`, then trying other usernames and sign-in methods as
 //! Thunderbird does (`mail/components/accountcreation/modules/ConfigVerifier.sys.mjs`).
 
+mod config_verifier;
 mod error;
 mod imap_login;
 mod imap_session;
+mod logon_order;
 mod smtp_login;
 mod smtp_session;
 mod wire;
 
 use std::time::Duration;
 
+pub use config_verifier::{ConfigVerifier, Pins, VerifyFailure};
 pub use error::VerifyError;
 pub use imap_login::verify_imap;
 pub use smtp_login::verify_smtp;

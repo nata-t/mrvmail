@@ -35,4 +35,6 @@ pub use model::{
     replace_placeholders,
 };
 pub use service::{AccountService, NewAccount};
-pub use verify::{LOGIN_TIMEOUT, VerifyError, verify_imap, verify_smtp};
+pub use verify::{
+    ConfigVerifier, LOGIN_TIMEOUT, Pins, VerifyError, VerifyFailure, verify_imap, verify_smtp,
+};

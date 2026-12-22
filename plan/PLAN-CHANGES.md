@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-22 | 6.5.4: `ConfigVerifier::new(dialer, Pins)`; `verify` fails with `VerifyFailure { role, error }`; non-auth errors stop the retries; SMTP also tries its own `auth_alternatives`; the fakes record tried user names (`FakeServer::usernames()`, never passwords) and can answer CRAM-MD5 with a bare `OK` | The setup session must know which server's certificate to pin; retrying four usernames can't fix a network or certificate error; the order test needs the usernames each attempt used |
 | 2026-12-22 | 6.5.2: `verify_imap` takes the `Dialer` first, and a login is limited by `LOGIN_TIMEOUT` (30 s) | Tests must reach the fakes under made-up names through `MapDialer`, as guessing does |
 | 2026-12-21 | 6.4.7: `guess_config` takes `cx: &Guesser<D>` (dialer, `GuessOptions`, cancel token) first; in `partial`, port 0 means "detect port, security and auth" and an empty host means "guess host names" | `ServerConfig` has no "unknown" security or auth, unlike Thunderbird's `-1`/`0`; the 6.6.6 Re-test form must send port 0 for Autodetect |
 | 2026-12-21 | 6.4.6: `Detected` holds `Found { try_, auth_methods, cert_problem }` for the best try and alternatives, with `cert_problem()`; `HostDetector::new(dialer, timeout)`; `GuessOptions { timeout, ssl_only }` carries `autoconfig.guess_timeout_s` (10 s) and `autoconfig.guess_ssl_only` | `guess_config` needs each winner's advertised auth methods; tests inject the dialer and production passes the timeout setting |

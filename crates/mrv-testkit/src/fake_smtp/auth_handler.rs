@@ -128,7 +128,12 @@ impl SmtpSession {
     ) -> io::Result<Option<bool>> {
         loop {
             let challenge = match step {
-                SaslStep::Done(accepted) => return Ok(Some(accepted)),
+                SaslStep::Done(accepted) => {
+                    if let Some(name) = exchange.username() {
+                        self.session.users.push(name.to_owned());
+                    }
+                    return Ok(Some(accepted));
+                }
                 SaslStep::Challenge(challenge) => challenge,
             };
             self.send(&format!("334 {challenge}")).await?;

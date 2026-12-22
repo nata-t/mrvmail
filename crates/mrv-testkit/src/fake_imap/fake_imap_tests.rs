@@ -162,3 +162,14 @@ async fn cram_md5_can_be_answered_ok_without_a_challenge() {
     greeted(&mut client).await;
     assert_eq!(client.ask("1 AUTHENTICATE CRAM-MD5", "1 ").await, ["1 OK"]);
 }
+
+#[tokio::test]
+async fn sign_in_attempts_record_the_user_name_only() {
+    let server = FakeImap::default().start().await.unwrap();
+    let mut client = TestClient::plain(&server).await;
+    greeted(&mut client).await;
+    client.ask("1 LOGIN alice secret", "1 ").await;
+    client.ask("2 AUTHENTICATE PLAIN", "+").await;
+    client.ask(&b64("\0bob\0secret"), "2 ").await;
+    assert_eq!(server.usernames(), ["alice", "bob"]);
+}

@@ -43,6 +43,8 @@ enum State {
 pub(crate) struct SaslExchange<'a> {
     state: State,
     accepted: &'a Credentials,
+    /// The user name the client sent, once it did.
+    username: Option<String>,
 }
 
 impl<'a> SaslExchange<'a> {
@@ -61,7 +63,11 @@ impl<'a> SaslExchange<'a> {
             },
             _ => return None,
         };
-        let mut exchange = Self { state, accepted };
+        let mut exchange = Self {
+            state,
+            accepted,
+            username: None,
+        };
         let step = match (initial, &exchange.state) {
             (Some(line), State::Plain | State::LoginUsername) => exchange.next(line),
             _ => exchange.first_challenge(),
@@ -78,31 +84,44 @@ impl<'a> SaslExchange<'a> {
         }
     }
 
+    /// The user name the client tried, once it was sent.
+    pub(crate) fn username(&self) -> Option<&str> {
+        self.username.as_deref()
+    }
+
     /// Takes the client's next line.
     pub(crate) fn next(&mut self, line: &str) -> SaslStep {
         match &self.state {
-            State::Plain => SaslStep::Done(decode_plain(line).is_ok_and(|creds| {
-                creds.username == self.accepted.username && creds.password == self.accepted.password
-            })),
+            State::Plain => {
+                let creds = decode_plain(line).ok();
+                self.username = creds.as_ref().map(|c| c.username.clone());
+                SaslStep::Done(creds.is_some_and(|c| {
+                    c.username == self.accepted.username && c.password == self.accepted.password
+                }))
+            }
             State::LoginUsername => {
                 // A wrong name is only reported after the password, so valid
                 // names aren't revealed (`authLOGINUsername`).
-                let username_ok =
-                    decode_login(line).is_ok_and(|name| name == self.accepted.username);
+                self.username = decode_login(line).ok();
+                let username_ok = self.username.as_ref() == Some(&self.accepted.username);
                 self.state = State::LoginPassword { username_ok };
                 self.first_challenge()
             }
             State::LoginPassword { username_ok } => SaslStep::Done(
                 *username_ok && decode_login(line).is_ok_and(|pass| pass == self.accepted.password),
             ),
-            State::Cram { challenge } => SaslStep::Done(self.cram_matches(challenge, line)),
+            State::Cram { challenge } => {
+                let challenge = challenge.clone();
+                SaslStep::Done(self.cram_matches(&challenge, line))
+            }
         }
     }
 
-    fn cram_matches(&self, challenge: &str, line: &str) -> bool {
+    fn cram_matches(&mut self, challenge: &str, line: &str) -> bool {
         let Ok(response) = decode_cram(line) else {
             return false;
         };
+        self.username = Some(response.username.clone());
         let expected = cram_md5_digest(challenge, &self.accepted.password);
         response.username == self.accepted.username && expected.is_ok_and(|d| d == response.digest)
     }
