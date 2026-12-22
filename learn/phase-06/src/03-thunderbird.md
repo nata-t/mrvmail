@@ -47,7 +47,8 @@ Ported test: `test_replaceVariables` (`test_autoconfigXML.js`), in
 
 **Simplify:** one transaction writes the account, its default identity and
 both servers; nothing is shared between accounts yet, so there is no outgoing
-server reuse. The duplicate check comes in 6.5.5.
+server reuse. The duplicate check is described under "Duplicate accounts"
+below.
 
 ## Saved passwords (`modules/CreateInBackend.sys.mjs`, `rememberPassword`)
 
@@ -228,8 +229,9 @@ names `[127.0.0.1]` instead of a Mozilla host; connections go through a
 `Dialer` so tests can map host names to local fakes. A partial config marks
 "detect" with an empty host and port 0, since `ServerConfig` has no `-1`
 socket type. **Skip:** POP3 tries and the POP3 alternative (Phase 20.5.1),
-the SOCKS proxy lookup (`doProxy`), the offline shortcut and the progress
-callback (the setup session reports progress in 6.5.6).
+the SOCKS proxy lookup (`doProxy`) and the offline shortcut. The progress
+callback became `Guesser::with_progress`, which the setup session turns into
+`Guessing { host, port }` stages (6.5.6).
 
 Ported tests: `test_getHostEntry`, `test_getIncomingTryOrder` (IMAP cases),
 `test_getOutgoingTryOrder` (`try_order_tests.rs`); `testSocketUtilIMAP`,
@@ -271,12 +273,95 @@ decoders (`crates/mrv-testkit/src/sasl_decode.rs`). **Simplify:** an
 auth-only `FakeImap` and `FakeSmtp` with plain, implicit-TLS and STARTTLS
 modes, a self-signed or expired certificate, one accepted user, the
 advertised mechanisms, and an option to answer `AUTHENTICATE CRAM-MD5` with
-a tagged `NO` (`test_imapCramMD5NoChallenge.js`). Failed logins get a
-tagged `NO`, as RFC 9051 says, where Thunderbird's fake answers `BAD`.
-Phase 8.1a grows them into full servers.
+a bare tagged `OK` (exactly `test_imapCramMD5NoChallenge.js`) or a tagged
+`NO`. Failed logins get a tagged `NO`, as RFC 9051 says, where Thunderbird's
+fake answers `BAD`. Like `playTransaction`, they log the commands they
+received; they also log the user name of each sign-in attempt (never the
+password), which the ported `test_configVerifier.js` reads. Phase 8.1a grows
+them into full servers.
+
+## Signing in (`mailnews/base/src/MailAuthenticator.sys.mjs`, `mailnews/compose/src/SmtpClient.sys.mjs`, `mailnews/imap/src/nsImapProtocol.cpp`)
+
+- `MailAuthenticator` builds the tokens: `getPlainToken` is base64 of
+  `NUL user NUL password` as UTF-8 byte strings (RFC 4616);
+  `getCramMd5Token` is base64 of `user SP hex(HMAC-MD5(password, challenge))`;
+  `getLoginUsernameToken` and `getLoginPasswordToken` send Latin-1 when the
+  text fits it (`mail.smtp_login_pop3_user_pass_auth_is_latin1`), else UTF-8.
+- `SmtpClient._preferredAuthMethods` maps the method to mechanisms: a
+  cleartext password to PLAIN then LOGIN, an encrypted one to CRAM-MD5. They
+  are filtered by the EHLO `AUTH` line and tried in turn on one connection.
+  With no preferred mechanism or no `AUTH` line, `_authenticateUser` doesn't
+  authenticate at all. STARTTLS required but not advertised, or `EHLO`
+  refused under STARTTLS, is `smtp-starttls-failed`. An initial response
+  goes inline only when the `AUTH` line fits 512 bytes with its CRLF.
+- `nsImapProtocol::InitPrefAuthMethods` turns the method into capability
+  flags (a cleartext password allows PLAIN, LOGIN and the old `LOGIN`
+  command; an encrypted one CRAM-MD5); `ChooseAuthMethod` picks the best
+  flag the server has and that hasn't failed, in the order EXTERNAL,
+  GSSAPI, CRAM-MD5, NTLM, MSN, XOAUTH2, PLAIN, LOGIN, old LOGIN;
+  `MarkAuthMethodAsFailed` drops a refused one and the loop tries the next.
+- `test_imapCramMD5NoChallenge.js`: a server that answers `AUTHENTICATE
+  CRAM-MD5` with `OK` and no challenge must not count as a login; the client
+  gives up after `CAPABILITY` and `AUTHENTICATE CRAM-MD5`.
+
+**Copy:** the token formats (`crates/mrv-net/src/sasl/`), both mechanism
+orders (`mechanisms_for`), the mark-failed loop, the 512-byte rule, the
+no-`AUTH`-line rule and the STARTTLS failures
+(`crates/mrv-accounts/src/verify/`). **Change:** STARTTLS servers are asked
+for their capabilities again after the upgrade (RFC 9051 §6.2.1), and SMTP is
+verified for real. **Skip:** GSSAPI, NTLM, MSN and EXTERNAL; XOAUTH2 and
+OAUTHBEARER come in Phase 7.4; the password prompts (`promptAuthFailed`),
+since the setup asks again itself; IMAP `CLIENTID`.
+
+Ported test: `test_imapCramMD5NoChallenge.js`
+(`verify/imap_login_tests.rs`).
+
+## Verifying a config (`modules/ConfigVerifier.sys.mjs`)
+
+- `verifyConfig` refuses a config whose incoming server already exists,
+  creates a temporary incoming server and calls `verifyLogon`, a real IMAP
+  or POP3 login. Any failure other than a certificate error calls
+  `tryNextLogon` when `alter` is set.
+- `tryNextLogon`: if the username isn't the address and both forms weren't
+  tried, switch to the address and keep the old name in `usernameSaved`;
+  else go back to `usernameSaved`, and try it now if the guess put it there
+  (`guessConfigFromEmail` saves the local part); else take the next entry of
+  `authAlternatives`, and move the outgoing server to it too when it used
+  the broken method; else give up.
+- A certificate error opens the exception dialog and, once the user adds
+  an exception, logs in again.
+
+**Copy:** `tryNextLogon` as a pure state machine (`verify/logon_order.rs`)
+and its use in `ConfigVerifier::verify`. **Change:** only a refused login is
+retried, since another username can't fix a certificate, STARTTLS or
+network error; the outgoing server is then verified for real with the
+username that worked, trying its own `auth_alternatives`; a certificate
+error goes back to the UI with the server it happened on, which pins the
+fingerprint (`trust_certificate`) instead of adding an override. **Skip:**
+OAuth2 (Phase 7.4.3) and the Exchange fields.
+
+Ported tests: `test_guessConfigLogonOrder` and
+`test_localPartConfigLogonOrder` (`verify/config_verifier_tests.rs`, against
+the fake servers; the order alone in `logon_order.rs`).
+
+## Duplicate accounts (`modules/CreateInBackend.sys.mjs`)
+
+- `checkIncomingServerAlreadyExists` asks `findServer(username, hostname,
+  type, port)` and, when the username has no `@`, again with the address.
+- `checkOutgoingServerAlreadyExists` looks for an SMTP server with the same
+  host, port and username, skipping servers without a host (a fix tested by
+  `test_checkOutgoingServerAlreadyExistsSkipsUnconfigured`). Thunderbird
+  reuses such a server for the new account.
+
+**Copy:** both checks (`service/duplicates.rs`, on `find_servers_at`); a
+duplicate incoming server is `AccountsError::AlreadyExists`, which the app
+reports as invalid input. **Simplify:** outgoing servers belong to one
+account, so a matching outgoing server is found but not shared, and every
+outgoing row has a host, so there is nothing unconfigured to skip; the
+ported test checks that the matching row is found past another account's
+and that a host matching nothing finds nothing.
 
 ## Still to come in this phase
 
-Login verification (`ConfigVerifier.sys.mjs`) and account removal
-(`mailnews/base/prefs/content/removeAccount.js`) get their sections as their
-steps land.
+Account removal (`mailnews/base/prefs/content/removeAccount.js`) gets its
+section as its step lands.

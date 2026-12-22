@@ -355,7 +355,7 @@ SMTP AUTH succeed.
   `just dovecot-up` and `just dovecot-down`. Test
   `crates/mrv-accounts/tests/real_dovecot_login.rs` in the `integration` nextest
   profile (`.config/nextest.toml`: `integration` runs only `real_*` binaries, and the default profile filters them out, so `just test` needs no Docker). **Check:** `just dovecot-up && cargo nextest run --profile integration -p mrv-accounts`.
-- [ ] **6.5.8 Commit.** `feat(accounts): verify imap and smtp logins`.
+- [x] **6.5.8 Commit.** `feat(accounts): verify imap and smtp logins`.
 
 ### 6.6 Add Account UI
 

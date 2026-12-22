@@ -103,6 +103,7 @@ async fn verify(fakes: &Fakes, config: AccountConfig) -> Result<AccountConfig, V
         .await
 }
 
+// ANCHOR: guess_config_logon_order
 // Ported from test_configVerifier.js test_guessConfigLogonOrder
 #[tokio::test]
 async fn test_guess_config_logon_order() {
@@ -123,6 +124,7 @@ async fn test_guess_config_logon_order() {
     );
     assert_eq!(fakes.smtp.commands(), Vec::<String>::new());
 }
+// ANCHOR_END: guess_config_logon_order
 
 // Ported from test_configVerifier.js test_localPartConfigLogonOrder
 #[tokio::test]
