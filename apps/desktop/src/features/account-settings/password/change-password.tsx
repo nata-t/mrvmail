@@ -42,7 +42,7 @@ export function ChangePassword({ account }: { account: AccountDetails }) {
   };
   const saved = account.incoming.has_password;
   return (
-    <div>
+    <>
       <SettingsRow
         label="Password"
         description={saved ? "Saved in your system keychain." : "No password is saved."}
@@ -81,7 +81,7 @@ export function ChangePassword({ account }: { account: AccountDetails }) {
           {`Couldn't save the password: ${toCoreError(save.error).message}`}
         </p>
       )}
-    </div>
+    </>
   );
 }
 // ANCHOR_END: change_password

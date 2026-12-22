@@ -1,4 +1,4 @@
-// design-ref: settings-modal, settings-row, tab-bar | U5 fig:Ml8zBe:1:174 document column (back link, a 20px semibold account title, then the page); tabs.tsx segmented tabs for Thunderbird's account sub-pages (am-server, am-identity-edit, SmtpServerEdit, am-copies); settings-row.tsx rows
+// design-ref: settings-modal, settings-row, tab-bar | U5 fig:Ml8zBe:1:174 document column (back link, a 20px semibold account title, then the page); tabs.tsx segmented tabs for Thunderbird's account sub-pages (am-server, am-identity-edit, SmtpServerEdit, am-copies); settings-row.tsx rows; remove-dialog.tsx
 import type { AccountDetails } from "@/shared/core-client";
 import { Button, Icon, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/design-system";
 
@@ -6,6 +6,7 @@ import { CopiesPage } from "../copies-page/copies-page";
 import { IdentityPage } from "../identity-page/identity-page";
 import { OutgoingPage } from "../outgoing-page/outgoing-page";
 import { ChangePassword } from "../password/change-password";
+import { RemoveDialog } from "../remove-dialog/remove-dialog";
 import { ServerPage } from "../server-page/server-page";
 
 export interface AccountPageProps {
@@ -14,7 +15,7 @@ export interface AccountPageProps {
 }
 
 // ANCHOR: account_page
-/** One account's settings: Thunderbird's account manager pages as tabs, then its password. */
+/** One account's settings: Thunderbird's account manager pages as tabs, then its password and removal. */
 export function AccountPage({ account, onBack }: AccountPageProps) {
   const identity = account.identities.find((i) => i.is_default) ?? account.identities[0];
   const title = account.email ?? account.display_name;
@@ -47,9 +48,12 @@ export function AccountPage({ account, onBack }: AccountPageProps) {
           {identity && <CopiesPage identity={identity} />}
         </TabsContent>
       </Tabs>
-      <section aria-label="Sign-in" className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold text-text-primary">Sign-in</h2>
-        <ChangePassword account={account} />
+      <section aria-label="Password and removal" className="flex flex-col gap-2">
+        <h2 className="text-base font-semibold text-text-primary">Password and removal</h2>
+        <div>
+          <ChangePassword account={account} />
+          <RemoveDialog account={account} onRemoved={onBack} />
+        </div>
       </section>
     </section>
   );

@@ -449,9 +449,9 @@ manager can be edited, and an account can be removed cleanly.
   security, auth, username from `SmtpServerEdit.xhtml`), `copies-page/` (folder
   pickers disabled with `TODO(phase-8.8.6)`), and **Change password** (`password/`, read from the form on submit, sent to both servers through `set_password`). Switches and selects save at once; the server and identity forms save with **Save** (`server-form/`, react-hook-form + zod). **Design refs:**
   `settings-modal`, `settings-row`. **Check:** component tests per page.
-- [ ] **6.7.4 Remove-account dialog.** `remove-dialog/remove-dialog.tsx` with
+- [x] **6.7.4 Remove-account dialog.** `remove-dialog/remove-dialog.tsx` with
   "Also remove the saved password" (checked) and a confirm button; a toast on
-  success. **Design refs:** `dialog`, `toast`. **Check:** component test and `apps/desktop/e2e/account-settings.spec.ts`.
+  success ("Account removed"), then the page goes back to the list. **Design refs:** `dialog`, `toast`. **Check:** component test and `apps/desktop/e2e/account-settings.spec.ts`.
 - [ ] **6.7.5 Commit.** `feat(account-settings): edit and remove accounts`.
 
 ## Learning site pages
