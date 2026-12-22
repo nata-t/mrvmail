@@ -22,6 +22,11 @@ describe("Badge", () => {
     expect(screen.getByText("3")).toHaveClass("rounded-full", "bg-primary");
   });
 
+  it("has a red pill for warnings", () => {
+    render(<Badge variant="danger">Not encrypted</Badge>);
+    expect(screen.getByText("Not encrypted")).toHaveClass("bg-tag-red", "text-tag-red-text");
+  });
+
   it("renders its child with the badge look (asChild)", () => {
     render(
       <Badge asChild>

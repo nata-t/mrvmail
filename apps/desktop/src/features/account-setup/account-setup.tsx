@@ -2,6 +2,8 @@
 import { EmptyState } from "@/shared/design-system";
 
 import { useAccountSetupStore } from "./account-setup.store";
+import { ConfigFound } from "./config-found/config-found";
+import { LookingUp } from "./config-found/looking-up";
 import { EmailStep } from "./email-step/email-step";
 import { useSetupFlow } from "./use-setup-flow";
 
@@ -10,7 +12,8 @@ import { useSetupFlow } from "./use-setup-flow";
 export function AccountSetupView() {
   const flow = useSetupFlow();
   const state = useAccountSetupStore();
-  switch (state.step.kind) {
+  const { step } = state;
+  switch (step.kind) {
     case "email":
       return (
         <EmailStep
@@ -19,8 +22,20 @@ export function AccountSetupView() {
           onSubmit={flow.start}
         />
       );
+    case "looking-up":
+      return <LookingUp email={state.email} probe={step.probe} onBack={flow.back} />;
+    case "config-found":
+      return (
+        <ConfigFound
+          config={state.config}
+          onChange={state.configLoaded}
+          onContinue={state.continueToPassword}
+          onEditManually={state.editManually}
+          onBack={flow.back}
+        />
+      );
     default:
-      // TODO(phase-6.6.5): the looking-up and later step screens.
+      // TODO(phase-6.6.6): the manual form, password and success screens.
       return <EmptyState moment="first-run" title="Looking up your settings" />;
   }
 }

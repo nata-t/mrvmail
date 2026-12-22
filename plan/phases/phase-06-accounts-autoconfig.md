@@ -388,8 +388,8 @@ with Notion Mail visuals.
 - [x] **6.6.4 Email step.** `email-step/email-step.tsx`: name and address fields
   (react-hook-form + zod, `email-step.schema.ts`), **Continue** disabled until valid; `use-setup-flow.ts` starts the setup. **Design refs:** `account-connect`.
   **Check:** component test.
-- [ ] **6.6.5 Looking up and config found.** `config-found/config-found.tsx`:
-  progress while looking up; then incoming and outgoing host, port, security
+- [x] **6.6.5 Looking up and config found.** `config-found/config-found.tsx`:
+  progress while looking up (`config-found/looking-up.tsx`); then incoming and outgoing host, port, security
   badge, source label, a red "Not encrypted" warning for `Security::None`, and an
   alternatives selector (`email-config-found.mjs`). OAuth-only configs show
   "Browser sign-in required" with `TODO(phase-7.5.1)`. **Design refs:**

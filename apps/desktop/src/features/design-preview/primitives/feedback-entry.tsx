@@ -63,6 +63,7 @@ export function FeedbackEntry() {
         <Badge>Receipts</Badge>
         <Badge variant="count">99+</Badge>
         <Badge variant="accent">3</Badge>
+        <Badge variant="danger">Not encrypted</Badge>
       </PreviewRow>
       <PreviewRow label="progress">
         <Progress value={40} aria-label="Syncing" className="w-60" />
