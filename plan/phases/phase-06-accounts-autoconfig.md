@@ -410,7 +410,7 @@ with Notion Mail visuals.
   (invalidated on `AccountsChanged`) and an **Add account** footer item that
   opens the `account-setup` tab. **Design refs:** `sidebar`, `sidebar-item`,
   `account-connect`. **Check:** component test.
-- [ ] **6.6.9 Add the e2e flow.** `apps/desktop/e2e/account-setup.spec.ts`:
+- [x] **6.6.9 Add the e2e flow.** `apps/desktop/e2e/account-setup.spec.ts`:
   found → verified; not found → manual; wrong password; certificate prompt.
   **Check:** `just e2e`.
 - [ ] **6.6.10 Commit.** `feat(account-setup): add the add-account flow`.
