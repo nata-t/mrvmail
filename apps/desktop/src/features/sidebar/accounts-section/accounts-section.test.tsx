@@ -23,8 +23,12 @@ describe("AccountsSection", () => {
   it("lists the mail accounts, not Local Folders", async () => {
     renderWithCore(<Sidebar sections={[]} />, createMockTransport({ accounts: [local, work] }));
     const section = await screen.findByRole("region", { name: "Accounts" });
-    expect(section).toHaveTextContent("me@work.example");
+    expect(section).toHaveTextContent("Work");
     expect(section).not.toHaveTextContent("Local Folders");
+    expect(screen.getByRole("button", { name: "Work" })).toHaveAttribute(
+      "title",
+      "me@work.example",
+    );
   });
 
   it("shows only Add account without mail accounts", async () => {
@@ -49,8 +53,20 @@ describe("AccountsSection", () => {
       transport.emit({ kind: "AccountsChanged" });
     });
     await waitFor(() => {
-      expect(screen.getByRole("region", { name: "Accounts" })).toHaveTextContent("me@work.example");
+      expect(screen.getByRole("region", { name: "Accounts" })).toHaveTextContent("Work");
     });
+  });
+
+  it("shows a renamed account under its new name", async () => {
+    const transport = createMockTransport();
+    renderWithCore(<Sidebar sections={[]} />, transport);
+    await screen.findByRole("button", { name: "me@larkspur.example" });
+    await act(() => transport.accountRename(1, "Day job"));
+    expect(await screen.findByRole("button", { name: "Day job" })).toHaveAttribute(
+      "title",
+      "me@larkspur.example",
+    );
+    expect(screen.queryByRole("button", { name: "me@larkspur.example" })).toBeNull();
   });
 });
 
@@ -62,7 +78,7 @@ describe("AccountsSection account rows", () => {
 
   it("open the account's settings page", async () => {
     renderWithCore(<Sidebar sections={[]} />, createMockTransport({ accounts: [local, work] }));
-    fireEvent.click(await screen.findByRole("button", { name: "me@work.example" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Work" }));
     expect(useTabsStore.getState().tabs).toMatchObject([
       { type: "settings", state: { pageId: "accounts" } },
     ]);

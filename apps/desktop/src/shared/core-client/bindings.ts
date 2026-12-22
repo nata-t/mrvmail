@@ -142,6 +142,8 @@ export const commands = {
 	 *  `options.remove_credentials` is set.
 	 */
 	accountRemove: (accountId: AccountId, options: RemoveOptions, _options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_remove", { accountId, options }, _options)),
+	/**  Renames an account; an empty name goes back to its address. */
+	accountRename: (accountId: AccountId, name: string, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_rename", { accountId, name }, options)),
 };
 
 /** Events */

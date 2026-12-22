@@ -53,10 +53,19 @@ type MailCalls = Pick<
 >;
 
 /** The folder and view calls, answered by the demo mailbox; removed accounts lose their root. */
-function mailCalls(mail: DemoMailSource, removed: ReadonlySet<number>): MailCalls {
+function mailCalls(
+  mail: DemoMailSource,
+  removed: ReadonlySet<number>,
+  renamed: ReadonlyMap<number, string>,
+): MailCalls {
   return {
     listFolders: () =>
-      later(() => mail.listFolders().filter((root) => !removed.has(root.account_id))),
+      later(() =>
+        mail
+          .listFolders()
+          .filter((root) => !removed.has(root.account_id))
+          .map((root) => ({ ...root, name: renamed.get(root.account_id) ?? root.name })),
+      ),
     openView: (spec, viewOptions) => later(() => mail.openView(spec, viewOptions)),
     updateView: (handle, viewOptions) => later(() => mail.updateView(handle, viewOptions)),
     setThreadExpanded: (handle, thread, expanded) =>
@@ -102,6 +111,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
   const picked = options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath;
   const accounts = fixtures.accounts.map((account) => ({ ...account }));
   const removed = new Set<number>();
+  const renamed = new Map<number, string>();
   const savedPasswords: number[] = [];
   const listeners = new Set<(event: CoreEventPayload) => void>();
   const emit = (event: CoreEventPayload) => {
@@ -113,12 +123,12 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
     coreInfo: () => Promise.resolve(fixtures.coreInfo),
     ...settingCalls(createMockSettings(options.persistSettings ?? false), emit),
     ...accountCalls({ accounts, emit, stepMs: options.setupStepMs ?? 0 }),
-    ...accountSettingsCalls({ accounts, emit, removed, savedPasswords }),
+    ...accountSettingsCalls({ accounts, emit, removed, renamed, savedPasswords }),
     onEvent: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    ...mailCalls(mail, removed),
+    ...mailCalls(mail, removed, renamed),
     ...readerCalls(mail, emit),
     ...jobCalls(picked),
     ...attachmentCalls(picked),

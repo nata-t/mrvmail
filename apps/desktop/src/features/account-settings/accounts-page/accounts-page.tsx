@@ -1,10 +1,11 @@
-// design-ref: settings-modal, settings-row, loading-state, error-state | U5 fig:Ml8zBe:1:174 document column; settings-row.tsx rows (the address over "IMAP · host", an Edit button on the right); list-skeleton.tsx while loading; error-state.tsx when the account can't be read
+// design-ref: settings-modal, settings-row, loading-state, error-state | U5 fig:Ml8zBe:1:174 document column; settings-row.tsx rows (the account name over its address and "IMAP account" in --text-muted, an Edit button on the right); list-skeleton.tsx while loading; error-state.tsx when the account can't be read
 import { openAccountSetup, useAccounts } from "@/features/account-setup";
 import { SettingsRow } from "@/features/settings";
 import { toCoreError, type AccountId } from "@/shared/core-client";
 import { Button, ErrorState, Icon, ListSkeleton } from "@/shared/design-system";
 
 import { AccountPage } from "../account-page/account-page";
+import { accountTitle } from "../account-name/account-name.logic";
 import { useAccountDetails } from "../account-settings.queries";
 import { useSelectedAccount } from "../selected-account.store";
 
@@ -18,12 +19,12 @@ function AccountList({ onOpen }: { onOpen: (id: AccountId) => void }) {
       </p>
       <div>
         {mail.map((account) => {
-          const name = account.email ?? account.display_name;
+          const { name, address } = accountTitle(account);
           return (
             <SettingsRow
               key={account.id}
               label={name}
-              description="IMAP account"
+              description={address ? `${address} · IMAP account` : "IMAP account"}
               control={() => (
                 <Button
                   variant="secondary"

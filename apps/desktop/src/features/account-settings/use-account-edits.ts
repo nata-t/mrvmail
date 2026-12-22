@@ -43,3 +43,15 @@ export function useIdentitySetting(identityId: IdentityId) {
     mutation.mutate({ key, value });
   };
 }
+
+/** Renames the account as its name field is left; an empty name goes back to the address. */
+export function useRenameAccount(accountId: AccountId) {
+  const transport = useTransport();
+  const mutation = useMutation({
+    mutationFn: (name: string) => transport.accountRename(accountId, name),
+    onError: failed,
+  });
+  return (name: string) => {
+    mutation.mutate(name);
+  };
+}

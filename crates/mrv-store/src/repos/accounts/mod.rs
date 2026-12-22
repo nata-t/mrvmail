@@ -6,6 +6,7 @@ mod text_column;
 
 pub use accounts_repo::{
     AccountRow, NewAccount, delete_account, find_local_account, insert_account, list_accounts,
+    rename_account,
 };
 pub use identities_repo::{
     IdentityRow, IdentityUpdate, NewIdentity, get_identity, insert_identity, list_identities,

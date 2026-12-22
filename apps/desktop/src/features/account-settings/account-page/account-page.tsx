@@ -1,7 +1,9 @@
-// design-ref: settings-modal, settings-row, tab-bar | U5 fig:Ml8zBe:1:174 document column (back link, a 20px semibold account title, then the page); tabs.tsx segmented tabs for Thunderbird's account sub-pages (am-server, am-identity-edit, SmtpServerEdit, am-copies); settings-row.tsx rows; remove-dialog.tsx
+// design-ref: settings-modal, settings-row, tab-bar | U5 fig:Ml8zBe:1:174 document column (back link, a 20px semibold account title, then the page); the account name and, once renamed, its address in --text-muted below; account-name-row.tsx; tabs.tsx segmented tabs for Thunderbird's account sub-pages (am-server, am-identity-edit, SmtpServerEdit, am-copies); settings-row.tsx rows; remove-dialog.tsx
 import type { AccountDetails } from "@/shared/core-client";
 import { Button, Icon, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/design-system";
 
+import { AccountNameRow } from "../account-name/account-name-row";
+import { accountTitle } from "../account-name/account-name.logic";
 import { CopiesPage } from "../copies-page/copies-page";
 import { IdentityPage } from "../identity-page/identity-page";
 import { OutgoingPage } from "../outgoing-page/outgoing-page";
@@ -18,16 +20,20 @@ export interface AccountPageProps {
 /** One account's settings: Thunderbird's account manager pages as tabs, then its password and removal. */
 export function AccountPage({ account, onBack }: AccountPageProps) {
   const identity = account.identities.find((i) => i.is_default) ?? account.identities[0];
-  const title = account.email ?? account.display_name;
+  const { name, address } = accountTitle(account);
   return (
-    <section aria-label={title} className="flex flex-col gap-6">
+    <section aria-label={name} className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-2">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <Icon name="arrow-left" size="sm" />
           All accounts
         </Button>
-        <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
+        <div className="flex w-full min-w-0 flex-col gap-0.5">
+          <h2 className="truncate text-xl font-semibold text-text-primary">{name}</h2>
+          {address && <p className="truncate text-sm text-text-muted">{address}</p>}
+        </div>
       </div>
+      <AccountNameRow account={account} />
       <Tabs defaultValue="server">
         <TabsList aria-label="Account settings">
           <TabsTrigger value="server">Server</TabsTrigger>

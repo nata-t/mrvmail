@@ -412,6 +412,13 @@ and that a host matching nothing finds nothing.
   `AccountConfig` (`loginAtStartup: true`).
 - `am-server.js` saves what was typed when the dialog closes; nothing
   checks that the new server answers.
+- The account's own page (`am-main.xhtml`) starts with **Account Name**,
+  the server's `prettyName` (pref `mail.server.<key>.name`). New mail
+  accounts get the address; `SetPrettyName` also renames the folder
+  pane's root folder, and `GetPrettyName` falls back to a name built from
+  the user and host when the pref is empty. The dialog itself
+  (`checkAccountNameIsValid` in `AccountManager.js`) refuses an empty name
+  and adds `_2` to a name another account already has.
 
 **Copy:** the list of settings and their defaults, as typed keys
 (`settings/keys.rs`, `settings/identity_keys.rs`); like prefs, only a value
@@ -422,7 +429,10 @@ and the pinned certificate (`update_server`); a failure keeps the old
 values and says why, as the Add Account flow does. **Simplify:** one
 outgoing server per account (no shared SMTP list), so the outgoing server
 is a page of its account, with the description kept as `smtp.description`;
-one identity per account for now. **Skip (for now):** folder pickers
+one identity per account for now. The account name is
+`accounts.display_name` (`rename_account`); an empty name goes back to the
+address instead of being refused, and two accounts may share a name, since
+the address shows beside it. **Skip (for now):** folder pickers
 (they need the synced folder tree, Phase 8.8.6), POP3 options, junk,
 offline and return-receipt pages.
 

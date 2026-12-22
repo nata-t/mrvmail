@@ -1,4 +1,4 @@
-// design-ref: sidebar, sidebar-section, sidebar-item | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows (an account row opens its settings page); U1 user, plus
+// design-ref: sidebar, sidebar-section, sidebar-item | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows (an account row shows its name, its address on hover, and opens its settings page); U1 user, plus
 import { openAccountSetup, useAccounts } from "@/features/account-setup";
 import { openAccountSettings } from "@/features/account-settings";
 
@@ -28,7 +28,8 @@ export function AccountsSection({ collapsed, onToggle }: AccountsSectionProps) {
               <li key={account.id}>
                 <SidebarItem
                   icon="user"
-                  label={account.email ?? account.display_name}
+                  label={account.display_name}
+                  {...(account.email ? { title: account.email } : {})}
                   onClick={() => {
                     openAccountSettings(account.id);
                   }}

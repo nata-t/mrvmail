@@ -240,6 +240,23 @@ effect:
 {{#include ../../../../crates/mrv-accounts/src/settings/autoconfig_keys.rs:setup_options}}
 ```
 
+**An account name.** An account is called by its address until it is
+renamed. The **Account name** row at the top of its page saves when the
+field is left or Enter is pressed; the sidebar's folder heading and the
+Accounts list then show the new name, with the address in muted text or
+on hover. Clearing the field brings the address back.
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-settings/account-name/account-name-row.tsx:account_name_row}}
+```
+
+The core trims the name, refuses one over 100 characters, and swaps an
+empty name for the address (Local Folders go back to "Local Folders"):
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/service/rename.rs:rename_account}}
+```
+
 **A server edit signs in first.** Thunderbird saves what was typed; here a
 changed login is proven with the saved password, the pinned certificate
 (kept only while the host stays the same) and the same login code the

@@ -36,8 +36,8 @@ pub use model::{
     replace_placeholders,
 };
 pub use service::{
-    AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, NewAccount,
-    RemoveOptions, ServerPatch, ServerView, SetupEnv,
+    AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, MAX_ACCOUNT_NAME,
+    NewAccount, RemoveOptions, ServerPatch, ServerView, SetupEnv,
 };
 pub use settings::{
     AccountSettingKey, AccountSettings, DELETE_MODELS, DeleteModel, GUESS_SSL_ONLY,

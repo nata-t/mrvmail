@@ -78,4 +78,8 @@ pub enum AccountsError {
     /// A setting value of the wrong kind or out of range.
     #[error("{0} doesn't take this value")]
     InvalidSetting(&'static str),
+
+    /// An account name longer than the limit (in characters).
+    #[error("the account name is longer than {0} characters")]
+    NameTooLong(usize),
 }

@@ -47,6 +47,7 @@
     "allow-account-setting-set",
     "allow-identity-setting-set",
     "allow-account-set-password",
-    "allow-account-remove"
+    "allow-account-remove",
+    "allow-account-rename"
   ]
 }

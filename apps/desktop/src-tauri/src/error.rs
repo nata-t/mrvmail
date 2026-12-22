@@ -87,7 +87,8 @@ fn accounts_kind(error: &AccountsError) -> CommandErrorKind {
         | AccountsError::UnknownIdentity(_)
         | AccountsError::LocalFoldersStay
         | AccountsError::NoPassword(_)
-        | AccountsError::InvalidSetting(_) => CommandErrorKind::InvalidInput,
+        | AccountsError::InvalidSetting(_)
+        | AccountsError::NameTooLong(_) => CommandErrorKind::InvalidInput,
         AccountsError::Store(_) | AccountsError::Credentials(_) => CommandErrorKind::Internal,
     }
 }

@@ -44,4 +44,5 @@ pub const APP_COMMANDS: &[&str] = &[
     "identity_setting_set",
     "account_set_password",
     "account_remove",
+    "account_rename",
 ];

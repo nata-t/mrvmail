@@ -61,3 +61,30 @@ test("removing an account takes it out of the sidebar", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Accounts" })).not.toContainText(ACCOUNT);
   await expect(page.getByRole("tree").getByText("Work", { exact: true })).toHaveCount(0);
 });
+
+test("renaming an account shows the new name in the sidebar, and clearing it brings the address back", async ({
+  page,
+}) => {
+  const name = "Larkspur engineering and the long-running launch project";
+  await openAccount(page);
+  const field = page.getByRole("group", { name: "Account name" }).getByRole("textbox");
+  await expect(field).toHaveValue(ACCOUNT);
+  await field.fill(name);
+  await field.press("Enter");
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page.getByRole("tab", { name: "Inbox" }).click();
+  const heading = page.getByRole("button", { name, expanded: true });
+  await expect(heading).toBeVisible();
+  // The long name ends in "…" inside the sidebar instead of widening it.
+  const label = heading.locator("span");
+  expect(await label.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  const row = page.getByRole("region", { name: "Accounts" }).getByRole("button", { name });
+  await expect(row).toHaveAttribute("title", ACCOUNT);
+  await row.click();
+  await field.fill("");
+  await field.press("Enter");
+  await expect(page.getByRole("heading", { name: ACCOUNT })).toBeVisible();
+  await page.getByRole("tab", { name: "Inbox" }).click();
+  await expect(page.getByRole("region", { name: "Accounts" })).toContainText(ACCOUNT);
+  await expect(page.getByRole("button", { name, expanded: true })).toHaveCount(0);
+});

@@ -49,6 +49,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::accounts::settings_commands::identity_setting_set,
             crate::features::accounts::settings_commands::account_set_password,
             crate::features::accounts::settings_commands::account_remove,
+            crate::features::accounts::settings_commands::account_rename,
         ])
         .events(collect_events![crate::events::CoreEventPayload]);
     with_options(with_view_contract(builder))

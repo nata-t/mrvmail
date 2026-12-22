@@ -148,6 +148,7 @@ type AccountSettingsCalls = Pick<
   | "identitySettingSet"
   | "accountSetPassword"
   | "accountRemove"
+  | "accountRename"
 >;
 
 /** Account settings and removal; a new password goes straight to the core's keychain. */
@@ -171,6 +172,9 @@ function accountSettingsCommands(): AccountSettingsCalls {
     },
     accountRemove: async (id, options) => {
       unwrap(await commands.accountRemove(id, options));
+    },
+    accountRename: async (id, name) => {
+      unwrap(await commands.accountRename(id, name));
     },
   };
 }

@@ -1,6 +1,6 @@
 //! Account settings (`am-server.xhtml`, `am-identity-edit.xhtml`,
 //! `SmtpServerEdit.xhtml`, `am-copies.inc.xhtml`) and removal
-//! (`removeAccount.js`). Every change emits `AccountsChanged`.
+//! (`removeAccount.js`), and the account name (`am-main.xhtml`). Every change emits `AccountsChanged`.
 
 use mrv_accounts::{
     AccountDetails, AccountSettingKey, IdentityPatch, IdentitySettingKey, RemoveOptions, Secret,
@@ -121,6 +121,21 @@ pub async fn account_remove(
     let accounts = core.0.accounts();
     Ok(accounts
         .remove_account(account_id, options)
+        .await
+        .map_err(CoreError::from)?)
+}
+
+/// Renames an account; an empty name goes back to its address.
+#[tauri::command]
+#[specta::specta]
+pub async fn account_rename(
+    core: State<'_, CoreState>,
+    account_id: AccountId,
+    name: String,
+) -> Result<(), CommandError> {
+    let accounts = core.0.accounts();
+    Ok(accounts
+        .rename_account(account_id, &name)
         .await
         .map_err(CoreError::from)?)
 }

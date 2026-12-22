@@ -99,6 +99,20 @@ pub fn delete_account(conn: &Connection, id: AccountId) -> Result<bool, StoreErr
     Ok(conn.execute("DELETE FROM accounts WHERE id = ?1", [id.0])? > 0)
 }
 
+/// Sets the name the sidebar shows for an account (`SetPrettyName`).
+/// Returns whether the account exists.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the update fails.
+pub fn rename_account(conn: &Connection, id: AccountId, name: &str) -> Result<bool, StoreError> {
+    let changed = conn.execute(
+        "UPDATE accounts SET display_name = ?2 WHERE id = ?1",
+        params![id.0, name],
+    )?;
+    Ok(changed > 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -125,6 +139,21 @@ mod tests {
         insert_account(&conn, &account(AccountKind::Imap, "Work")).unwrap();
         let local = insert_account(&conn, &account(AccountKind::Local, "Local Folders")).unwrap();
         assert_eq!(find_local_account(&conn).unwrap(), Some(local));
+        let names: Vec<String> = list_accounts(&conn)
+            .unwrap()
+            .into_iter()
+            .map(|row| row.display_name)
+            .collect();
+        assert_eq!(names, ["Work", "Local Folders"]);
+    }
+
+    #[test]
+    fn renames_one_account() {
+        let (_dir, conn) = test_db();
+        let work = insert_account(&conn, &account(AccountKind::Imap, "ann@example.com")).unwrap();
+        insert_account(&conn, &account(AccountKind::Local, "Local Folders")).unwrap();
+        assert!(rename_account(&conn, work, "Work").unwrap());
+        assert!(!rename_account(&conn, AccountId(99), "Gone").unwrap());
         let names: Vec<String> = list_accounts(&conn)
             .unwrap()
             .into_iter()

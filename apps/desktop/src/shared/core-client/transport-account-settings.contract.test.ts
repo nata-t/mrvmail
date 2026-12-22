@@ -70,6 +70,23 @@ function accountSettingsContract(name: string, make: () => MockTransport) {
       expect(await transport.listFolders()).toHaveLength(before - 1);
       await expect(transport.accountDetails(id)).rejects.toThrow(/no account/);
     });
+
+    it("renames an account and its folder-tree root, and resets an empty name", async () => {
+      const transport = make();
+      const kinds: string[] = [];
+      transport.onEvent((event) => kinds.push(event.kind));
+      const { id, email } = await firstAccount(transport);
+      await transport.accountRename(id, "  Day job  ");
+      const named = (await transport.accountsList()).find((a) => a.id === id);
+      expect(named?.display_name).toBe("Day job");
+      expect((await transport.accountDetails(id)).display_name).toBe("Day job");
+      const root = (await transport.listFolders()).find((r) => r.account_id === id);
+      expect(root?.name).toBe("Day job");
+      await transport.accountRename(id, "");
+      expect((await transport.accountDetails(id)).display_name).toBe(email);
+      await expect(transport.accountRename(id, "x".repeat(101))).rejects.toThrow(/longer than/);
+      expect(kinds.filter((kind) => kind === "AccountsChanged")).toHaveLength(2);
+    });
   });
 }
 

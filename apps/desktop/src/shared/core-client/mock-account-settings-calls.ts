@@ -24,7 +24,11 @@ type AccountSettingsCalls = Pick<
   | "identitySettingSet"
   | "accountSetPassword"
   | "accountRemove"
+  | "accountRename"
 >;
+
+/** The longest account name the core takes (`MAX_ACCOUNT_NAME`). */
+const MAX_ACCOUNT_NAME = 100;
 
 export interface MockAccountSettingsOptions {
   /** The account list `accountsList` answers from; a removal takes the account out. */
@@ -32,6 +36,8 @@ export interface MockAccountSettingsOptions {
   emit: (event: CoreEventPayload) => void;
   /** Accounts removed so far, so the folder tree drops their roots as the core's cascade does. */
   removed: Set<number>;
+  /** Accounts renamed so far, so the folder tree's roots carry the new names. */
+  renamed: Map<number, string>;
   /** The servers whose password was changed; the passwords themselves are never kept. */
   savedPasswords: number[];
 }
@@ -166,6 +172,21 @@ export function accountSettingsCalls(options: MockAccountSettingsOptions): Accou
         );
         book.details.delete(id);
         options.removed.add(id);
+        book.changed();
+      }),
+    accountRename: (id, name) =>
+      later(() => {
+        const summary = options.accounts.find((a) => a.id === id);
+        if (!summary) invalid(`no account AccountId(${String(id)})`);
+        const trimmed = name.trim();
+        if (Array.from(trimmed).length > MAX_ACCOUNT_NAME) {
+          invalid(`the account name is longer than ${String(MAX_ACCOUNT_NAME)} characters`);
+        }
+        const next = trimmed || (summary.email ?? "Local Folders");
+        summary.display_name = next;
+        const known = book.details.get(id);
+        if (known) known.display_name = next;
+        options.renamed.set(id, next);
         book.changed();
       }),
   };

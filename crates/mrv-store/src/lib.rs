@@ -17,8 +17,8 @@ pub use repos::accounts::{
     AccountKind, AccountRow, IdentityRow, IdentityUpdate, NewAccount, NewIdentity, NewServer,
     ServerAddress, ServerRow, ServerUpdate, count_credential_users, delete_account,
     find_local_account, find_servers_at, get_identity, get_server, insert_account, insert_identity,
-    insert_server, list_accounts, list_identities, list_servers, set_credential_ref,
-    update_identity, update_server,
+    insert_server, list_accounts, list_identities, list_servers, rename_account,
+    set_credential_ref, update_identity, update_server,
 };
 pub use repos::attachments::{
     BodySummaryRow, NewAttachment, StoredAttachment, attachment_by_id, attachments_of,

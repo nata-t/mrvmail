@@ -102,6 +102,8 @@ export interface Transport {
   accountSetPassword(serverId: ServerId, password: string): Promise<void>;
   /** Removes an account, and its unshared saved passwords when asked; `AccountsChanged` follows. */
   accountRemove(accountId: AccountId, options: RemoveOptions): Promise<void>;
+  /** Renames an account (an empty name goes back to its address); `AccountsChanged` follows. */
+  accountRename(accountId: AccountId, name: string): Promise<void>;
   /** Hears every core event until the returned function is called. */
   onEvent(listener: (event: CoreEventPayload) => void): Unsubscribe;
   /** One root node per account, named after it, with its folders as children. */

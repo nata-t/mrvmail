@@ -449,6 +449,20 @@ manager can be edited, and an account can be removed cleanly.
   security, auth, username from `SmtpServerEdit.xhtml`), `copies-page/` (folder
   pickers disabled with `TODO(phase-8.8.6)`), and **Change password** (`password/`, read from the form on submit, sent to both servers through `set_password`). Switches and selects save at once; the server and identity forms save with **Save** (`server-form/`, react-hook-form + zod). **Design refs:**
   `settings-modal`, `settings-row`. **Check:** component tests per page.
+- [x] **6.7.3a Account name.** The "Account Name" field of Thunderbird's account page
+  (`am-main.xhtml` `server.prettyName`, pref `mail.server.<key>.name`), missed by 6.7.3: the store's
+  `rename_account(conn, id, name)` sets `accounts.display_name`; `AccountService::rename_account(id, name)`
+  (`service/rename.rs`) trims it, puts the address back for an empty name (Local Folders: "Local Folders";
+  `GetPrettyName` falls back the same way), refuses more than `MAX_ACCOUNT_NAME` (100) characters with
+  `AccountsError::NameTooLong`, renames Local Folders too, and emits `AccountsChanged`. Command
+  `account_rename`, `Transport.accountRename`, the mock (renames the account and its folder-tree root) and a
+  contract test. UI: `account-name/account-name-row.tsx`, an "Account name" `TextRow` at the top of the
+  account's page ("Shown in the sidebar. Leave empty to use the email address.", saved on blur or Enter); the
+  page title and the Settings → Accounts list show the name with the address as muted text when they differ
+  (`accountTitle`); the sidebar's account rows show the name with the address as their tooltip; the folder
+  tree's headings follow through its `AccountsChanged` refetch. **Design refs:** `settings-modal`,
+  `settings-row`. **Check:** `cargo nextest run -p mrv-accounts rename`, component tests in
+  `account-name/` and `accounts-section/`, and the rename case in `apps/desktop/e2e/account-settings.spec.ts`.
 - [x] **6.7.4 Remove-account dialog.** `remove-dialog/remove-dialog.tsx` with
   "Also remove the saved password" (checked) and a confirm button; a toast on
   success ("Account removed"), then the page goes back to the list. **Design refs:** `dialog`, `toast`. **Check:** component test and `apps/desktop/e2e/account-settings.spec.ts`.

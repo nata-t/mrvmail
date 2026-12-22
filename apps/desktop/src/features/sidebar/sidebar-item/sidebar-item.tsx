@@ -4,6 +4,8 @@ import { cn, Icon, type IconName } from "@/shared/design-system";
 export interface SidebarItemProps {
   icon: IconName;
   label: string;
+  /** Shown on hover, such as an account's address under its name. */
+  title?: string;
   /** Makes the row a button; without it the row only shows. */
   onClick?: () => void;
 }
@@ -13,7 +15,7 @@ const rowClasses =
 
 // ANCHOR: sidebar_item
 /** One plain sidebar row: an icon and a label, as the reference's footer rows. */
-export function SidebarItem({ icon, label, onClick }: SidebarItemProps) {
+export function SidebarItem({ icon, label, title, onClick }: SidebarItemProps) {
   const content = (
     <>
       <Icon name={icon} size="md" />
@@ -21,11 +23,16 @@ export function SidebarItem({ icon, label, onClick }: SidebarItemProps) {
     </>
   );
   if (!onClick) {
-    return <div className={rowClasses}>{content}</div>;
+    return (
+      <div className={rowClasses} title={title}>
+        {content}
+      </div>
+    );
   }
   return (
     <button
       type="button"
+      title={title}
       onClick={onClick}
       className={cn(
         rowClasses,
