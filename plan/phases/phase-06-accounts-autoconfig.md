@@ -413,7 +413,7 @@ with Notion Mail visuals.
 - [x] **6.6.9 Add the e2e flow.** `apps/desktop/e2e/account-setup.spec.ts`:
   found → verified; not found → manual; wrong password; certificate prompt.
   **Check:** `just e2e`.
-- [ ] **6.6.10 Commit.** `feat(account-setup): add the add-account flow`.
+- [x] **6.6.10 Commit.** `feat(account-setup): add the add-account flow`.
 
 ### 6.7 Account settings and removal
 

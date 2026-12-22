@@ -1,7 +1,10 @@
 # The Add Account UI
 
-_The screens are filled in as steps 6.6.3–6.6.10 land. This page starts with
-the commands they call._
+Adding an account follows Thunderbird's Account Hub (`views/email.mjs`):
+the address, a lookup, the found settings or a manual form, the password,
+then the saved account. This page goes from the commands the screens call
+to the screens themselves, and ends with the tests that run them without a
+network.
 
 ## The core builds the real setup
 
@@ -14,6 +17,15 @@ the commands they call._
 **What it does:** `Core::open` builds one `AccountSetup` with the pieces
 that reach the network for real: `TcpDialer` for guessing and logins, the
 system's DNS for MX lookups, and the HTTP client for autoconfig files.
+
+```rust,ignore
+{{#include ../../../../crates/mrv-net/src/dns/lazy.rs:lazy_mx_resolver}}
+```
+
+The resolver is built on the first MX lookup, not in `Core::open`: a
+machine whose `/etc/resolv.conf` can't be read still opens the app, and
+only that lookup fails (with a warning in the log), which discovery treats
+like any other failed source.
 **Why it's written this way:** the setup session (6.5.6) is generic over the
 dialer and the resolver so its tests can use fakes. Only the core names the
 production types, so the Tauri commands stay one line each.
@@ -67,3 +79,132 @@ moves, and a stage for another setup, or one that no longer fits (a late
 **Why it's written this way:** Back follows each state's `previousStep`.
 Pure functions make every path testable without React or a transport;
 the Zustand store only holds the result.
+
+## The welcome screen
+
+**Files:** `apps/desktop/src/features/account-setup/welcome/`
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/welcome/welcome.logic.ts:shows_welcome}}
+```
+
+**What it does:** while there is no account but Local Folders (the core
+always lists that one), `app/app.tsx` shows the welcome screen instead of
+the tabs. **Add email account** opens the `account-setup` tab, which hides
+the welcome while it is open; **Use local folders only** saves
+`ui.welcome` so the welcome never comes back.
+
+![The welcome screen](../images/welcome.png)
+
+## One hook drives the core
+
+**File:** `apps/desktop/src/features/account-setup/use-setup-flow.ts`
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/use-setup-flow.ts:use_setup_flow}}
+```
+
+**What it does:** the screens call `start`, `back`, `retest`, `verify` and
+`trustCertificate`; each one calls the transport and moves the store
+through the pure functions above. Stages of the current setup go to
+`applyStage`, and a `found` stage fetches the config at once.
+**Why it's written this way:** Tauri doesn't promise that an event arrives
+before the reply of the command that caused it, so stages that come before
+`accountSetupStart` resolves are kept and replayed, and a login's rejection
+only shows its own message when no `failed` stage explains it
+(`callFailed`). The password stays in the hook, never in the store, so it
+can sign in again after a certificate is trusted.
+
+## Email, lookup and the found settings
+
+![The email step](../images/add-account-email.png)
+
+The email step is a react-hook-form form over a zod schema
+(`email-step.schema.ts`); **Continue** waits until both fields are valid.
+While the core looks the domain up, the screen says where it is asking, then
+which host it is trying once guessing starts:
+
+![Looking up settings](../images/add-account-looking-up.png)
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/config-found/config-found.logic.ts:source_label}}
+```
+
+The found card names where the settings came from, and marks a server
+without encryption with a red "Not encrypted" badge
+(`email-config-found.mjs`). An OAuth-only provider can't continue yet:
+browser sign-in arrives in Phase 7.
+
+![Configuration found](../images/add-account-found.png)
+
+## The manual form and Re-test
+
+When nothing is found the screen says so first, then offers the form:
+
+![Nothing found](../images/add-account-not-found.png)
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/manual-config/manual-config.logic.ts:config_of}}
+```
+
+**Re-test** sends what was typed to the core, which guesses again from it:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/service/setup_session/lookup.rs:retest_setup}}
+```
+
+**What it does:** a host that is filled in is the only one tried, and an
+empty port (sent as 0) is detected, exactly as `guess_config` treats a
+partial config (6.4.7). The stages that follow are the lookup's, so the
+same screens show the probes and the result.
+
+![Manual configuration](../images/add-account-manual.png)
+
+## Signing in
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/password-step/verify-error.logic.ts:failure_copy}}
+```
+
+**What it does:** every way the core's verifier can fail (`VerifyError`,
+sent as `SetupFailure`) has a title that says what happened and a line that
+says what to try, without blaming anyone.
+
+![A refused password](../images/add-account-password-error.png)
+
+A self-signed or expired certificate stops the login and asks first. The
+dialog shows the server and the SHA-256 fingerprint to compare; trusting it
+pins that fingerprint for this account (decision 0025) and signs in again.
+A certificate for another host name is never offered: it shows as an error.
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/cert-dialog/cert-dialog.tsx:cert_dialog}}
+```
+
+![The certificate dialog](../images/add-account-certificate.png)
+
+## Saved, and in the sidebar
+
+![The account is ready](../images/add-account-success.png)
+
+```ts
+{{#include ../../../../apps/desktop/src/features/sidebar/accounts-section/accounts-section.tsx:accounts_section}}
+```
+
+**What it does:** the sidebar lists the mail accounts at the bottom, with
+an **Add account** row under them that opens the same tab. The list is a
+query that `AccountsChanged` invalidates (`accounts.queries.ts`), so a
+saved account appears without a reload.
+
+![The accounts in the sidebar](../images/sidebar-accounts.png)
+
+## What the tests run on
+
+The screens are tested with Vitest and Testing Library over
+`MockTransport`, one file per step, and end to end by
+`apps/desktop/e2e/account-setup.spec.ts` (found, not found, wrong
+password, certificate) in browser mode. Under them, the core's setup is
+tested in `crates/mrv-accounts/tests/setup_flow.rs` against a wiremock
+ISPDB and the auth-only fake servers of 6.4.1 (`FakeImap`, `FakeSmtp`):
+real sockets, real SASL, a real self-signed certificate, reached through a
+`MapDialer`, including a re-test that finds the servers from typed hosts.

@@ -45,7 +45,9 @@ describe("LookingUp", () => {
     const { rerender } = renderWithCore(
       <LookingUp email="bo@mrv.test" probe={null} onBack={vi.fn()} />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Looking up settings for mrv.test…");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Asking your provider and the Thunderbird ISPDB about mrv.test…",
+    );
     rerender(
       <LookingUp
         email="bo@mrv.test"

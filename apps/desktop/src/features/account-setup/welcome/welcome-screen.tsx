@@ -15,7 +15,7 @@ export function WelcomeScreen({ onAddAccount, onUseLocalFolders }: WelcomeScreen
     <SetupColumn
       art={<Illustration name="first-run" size="sm" />}
       title="Welcome to mrvmail"
-      subtitle="Add an email account to get started"
+      subtitle="Add an account to begin"
     >
       {/* TODO(phase-7.5.1): "Continue with Google" and "Continue with Microsoft" go here. */}
       <div className="flex flex-col gap-2.5">

@@ -35,7 +35,7 @@ describe("WelcomeScreen", () => {
   it("shows when there is no mail account, with both choices", async () => {
     renderWithCore(<Gate />, noAccounts());
     expect(await screen.findByRole("heading", { name: "Welcome to mrvmail" })).toBeVisible();
-    expect(screen.getByText("Add an email account to get started")).toBeVisible();
+    expect(screen.getByText("Add an account to begin")).toBeVisible();
     expect(screen.getByRole("button", { name: "Add email account" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Use local folders only" })).toBeEnabled();
   });

@@ -14,7 +14,7 @@ export interface SuccessProps {
 export function Success({ email, onOpenInbox, onAddAnother }: SuccessProps) {
   return (
     <SetupColumn
-      art={<Illustration name="send-success" size="sm" />}
+      art={<Illustration name="send-success" size="md" />}
       title={`${email} is ready`}
       subtitle="It's in the sidebar now"
     >

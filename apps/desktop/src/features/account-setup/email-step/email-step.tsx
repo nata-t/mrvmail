@@ -28,7 +28,7 @@ export function EmailStep({ defaults, error, onSubmit }: EmailStepProps) {
   const shown = (field: keyof EmailStepValues) =>
     touchedFields[field] ? errors[field]?.message : undefined;
   return (
-    <SetupColumn title="Add your email account" subtitle="Use the address you already have">
+    <SetupColumn title="Add your email account" subtitle="The address you already use">
       <form
         className="flex flex-col gap-4"
         noValidate

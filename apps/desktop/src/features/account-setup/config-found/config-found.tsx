@@ -79,7 +79,7 @@ export function ConfigFound({
       onBack={onBack}
     >
       {config ? (
-        <ul className="flex flex-col divide-y divide-divider rounded-md bg-surface-sunken px-4">
+        <ul className="flex flex-col divide-y divide-border-subtle rounded-md bg-surface-sunken px-4">
           <ServerRow side="Incoming" server={config.incoming} />
           <ServerRow side="Outgoing" server={config.outgoing} />
         </ul>

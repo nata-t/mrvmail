@@ -351,6 +351,7 @@ Accepted differences (3.3, pixel pass at 1x against `sidebar__default__light__01
 - Width 244, not the Figma page's 256: Notion Mail's sidebar is the closer reference (2.2.5).
 - Row pitch 32 against the page's 36 (see `sidebar-item`).
 - No search, home or footer rows: the sidebar holds accounts and folders until Search (Phase 17) and Settings move in.
+- (6.6.8, `features/sidebar/accounts-section/`) The bottom of the sidebar holds an "Accounts" section (one `sidebar-item` row per mail account, `user` icon) and an "Add account" row (`plus`), pinned to the bottom like the capture's Settings, Help and Trash rows.
 
 Missing states: none known
 
@@ -1330,12 +1331,22 @@ References:
 
 Measurements (at 1x):
 - Colors: provider buttons L-base (`#fffdfc`) with L-divider border, L-text-secondary label.
+- Contact Sales (`figma-export/contact-sales-page.png`, 993 px for the 1440 page): form column 303 → `--form-width` 440; labels ≈ 11 file px above 34 px fields; card on a warm gray with hairline dividers.
 
-Tokens used: filled in 2.2.
+Tokens used: `--onboarding-width` (sign-in column) and `--form-width` (Contact Sales column); `text-xl` bold heading over a `text-xl` semibold `--text-faint` subtitle; `Label` (`text-xs` `--text-muted`) above 32 px `Input`s and `Select`s; `text-xs` `--text-faint` helper text; the card is `--surface-sunken`, `--radius-md`, `--border-subtle` dividers; security as `Badge` pills, "Not encrypted" as the new `danger` pill (`--tag-red` / `--tag-red-text`); errors as the danger `Alert`; skeleton blocks on `--surface-selected-nav` inside the card.
 
-Accepted differences: none yet.
+Accepted differences (6.6.4–6.6.8, `features/account-setup/`):
+- References used: the sign-in screen for the email, password and success steps (one 330 column, full-width accent button); the Contact Sales page for the looking-up, found and manual screens (440 column, left-aligned buttons, the check-marked card).
+- No provider buttons until Phase 7 (OAuth); no legal notice line, since nothing is sent to us.
+- The heading/subtitle pair stays at `text-xl` (24) where the capture's is ≈ 24–25; the address on the success screen may wrap.
+- The Contact Sales page puts the card and the form side by side; the add-account flow shows one at a time in a single column, since each step has one of them.
+- Hostname and Port share a row (port 96 wide), and Security and Authentication share a row, as First and Last name do in the reference.
+- The looking-up state shows the card's shape as still skeleton blocks and a status line instead of a progress bar (no measurable progress; no pulse, `loading-state`).
+- "Couldn't find settings" uses the shared `ErrorState` (U2 `sync-error`, inline size) before the manual form.
+- Every step after the email has a ghost "Back" button above the heading (`previousStep`); the references have none (they are single pages).
+- The certificate prompt is the design system's dialog (no capture: `dialog` is `missing-reference`).
 
-Missing states: dark theme (`missing-reference`)
+Missing states: dark theme (`missing-reference`): built from the dark tokens, checked in the 6.6.10 screenshots (`learn/phase-06/src/images/*-dark.png`).
 
 ## oauth-waiting
 

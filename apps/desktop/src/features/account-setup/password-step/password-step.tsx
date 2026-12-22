@@ -49,11 +49,7 @@ export function PasswordStep(props: PasswordStepProps) {
   return (
     <SetupColumn title={email} subtitle="Enter your password" onBack={busy ? undefined : onBack}>
       <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void submit(event)}>
-        <FormField
-          id="setup-password"
-          label="Password"
-          helper="It is saved in your system's keychain, never in mrvmail's files."
-        >
+        <FormField id="setup-password" label="Password" helper="Kept in your system's keychain.">
           <Input
             id="setup-password"
             type="password"

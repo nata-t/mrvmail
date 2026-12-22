@@ -14,8 +14,8 @@ export interface LookingUpProps {
 export function LookingUp({ email, probe, onBack }: LookingUpProps) {
   const domain = email.split("@")[1] ?? email;
   const status = probe
-    ? `Trying ${probe.host}:${String(probe.port)}…`
-    : `Looking up settings for ${domain}…`;
+    ? `Nothing published. Trying ${probe.host}:${String(probe.port)}…`
+    : `Asking your provider and the Thunderbird ISPDB about ${domain}…`;
   return (
     <SetupColumn title="Looking up settings" subtitle={domain} width="form" onBack={onBack}>
       <p role="status" className="text-sm text-text-muted">
@@ -24,10 +24,10 @@ export function LookingUp({ email, probe, onBack }: LookingUpProps) {
       <div className="flex flex-col gap-3 rounded-md bg-surface-sunken px-4 py-4">
         {[0, 1].map((row) => (
           <div key={row} className="flex items-center gap-3">
-            <Skeleton className="size-4" />
+            <Skeleton className="size-4 bg-surface-selected-nav" />
             <div className="flex flex-1 flex-col gap-1.5">
-              <Skeleton className="h-3 w-1/4" />
-              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3 w-1/4 bg-surface-selected-nav" />
+              <Skeleton className="h-4 w-2/3 bg-surface-selected-nav" />
             </div>
           </div>
         ))}
