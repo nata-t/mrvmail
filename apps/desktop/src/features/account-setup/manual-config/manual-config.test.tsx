@@ -67,10 +67,29 @@ describe("ManualConfig", () => {
     await waitFor(() => {
       expect(useAccountSetupStore.getState().step.kind).toBe("password");
     });
+    // 587 can't be SSL/TLS, so the default SSL/TLS became STARTTLS.
     expect(useAccountSetupStore.getState().config?.outgoing).toMatchObject({
       host: "smtp.example.invalid",
       port: 587,
+      security: "starttls",
     });
+  });
+
+  it("keeps Connection security as chosen on a port that isn't standard", async () => {
+    await notFound();
+    fireEvent.click(screen.getByRole("button", { name: "Configure manually" }));
+    typeIn(OUTGOING, "port", "587");
+    const security = () =>
+      screen.getByRole("group", { name: OUTGOING }).querySelector("#setup-outgoing-security");
+    await waitFor(() => {
+      expect(security()).toHaveTextContent("STARTTLS");
+    });
+    typeIn(OUTGOING, "port", "465");
+    await waitFor(() => {
+      expect(security()).toHaveTextContent("SSL/TLS");
+    });
+    typeIn(OUTGOING, "port", "10587");
+    expect(security()).toHaveTextContent("SSL/TLS");
   });
 
   it("re-tests typed hosts with an empty port as 0, then shows what answered", async () => {

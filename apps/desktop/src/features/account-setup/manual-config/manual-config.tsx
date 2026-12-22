@@ -11,6 +11,7 @@ import { IncomingForm } from "./incoming-form";
 import { configOf, formValuesOf, isComplete } from "./manual-config.logic";
 import { manualConfigSchema, type ManualConfigValues } from "./manual-config.schema";
 import { OutgoingForm } from "./outgoing-form";
+import { usePortSecuritySync } from "./use-port-security-sync";
 
 export interface ManualConfigProps {
   config: AccountConfig | null;
@@ -45,11 +46,13 @@ function LookupNotice({
 
 function ManualForm(props: ManualConfigProps) {
   const { config, identity, onRetest, onContinue } = props;
-  const { register, control, handleSubmit, formState } = useForm<ManualConfigValues>({
+  const form = useForm<ManualConfigValues>({
     resolver: zodResolver(manualConfigSchema),
     mode: "onChange",
     defaultValues: formValuesOf(config, identity.email),
   });
+  const { register, control, handleSubmit, formState } = form;
+  usePortSecuritySync(form);
   const typed = useWatch({ control }) as ManualConfigValues;
   const complete = formState.isValid && isComplete(typed);
   const retest = handleSubmit((values) => {

@@ -350,6 +350,29 @@ Ported tests: `test_guessConfigLogonOrder` and
 `test_localPartConfigLogonOrder` (`verify/config_verifier_tests.rs`, against
 the fake servers; the order alone in `logon_order.rs`).
 
+## Port and connection security in the manual form (`content/widgets/email-manual-incoming-form.mjs`, `email-manual-outgoing-form.mjs`)
+
+- Typing a port runs `#adjustSSLToPort`: only for a port in
+  `standardPorts` (`AccountCreationUtils.sys.mjs`: 143, 993, 110, 995, 587,
+  25, 465, 443), and only when the chosen security can't work there. IMAP
+  993 switches to SSL/TLS, 143 with SSL/TLS to STARTTLS; SMTP 465 switches to
+  SSL/TLS, 587 or 25 with SSL/TLS to STARTTLS.
+- Choosing a security runs `#adjustPortToSSLAndProtocol`: unless the user
+  typed a non-standard port, IMAP gets 993 for SSL/TLS and 143 otherwise;
+  SMTP gets 465 for SSL/TLS, and 587 for STARTTLS when the port was 465 or
+  empty.
+
+```ts
+{{#include ../../../apps/desktop/src/features/account-setup/manual-config/manual-config.logic.ts:port_security_sync}}
+```
+
+**Copy:** both rules as pure functions (`securityForPort`,
+`portForSecurity`), run by `usePortSecuritySync` on the user's own edits
+only. **Skip:** POP3 (110/995) and Exchange (443) until those protocols
+exist. Added after a manual test, 2026-12-22: SSL/TLS on Dovecot's
+submission port 10587 isn't caught here (the port isn't standard, as in
+Thunderbird), so the login now says so instead (`SetupFailure::NoTlsOnPort`).
+
 ## Duplicate accounts (`modules/CreateInBackend.sys.mjs`)
 
 - `checkIncomingServerAlreadyExists` asks `findServer(username, hostname,

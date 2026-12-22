@@ -1,6 +1,6 @@
 import type { AccountConfig, ServerConfig } from "@/shared/core-client";
 
-import type { ManualConfigValues, ServerFieldValues } from "./manual-config.schema";
+import type { ManualConfigValues, ServerFieldValues, ServerSide } from "./manual-config.schema";
 
 // The manual form and AccountConfig, both ways (`email-manual-incoming-form.mjs`).
 
@@ -57,3 +57,45 @@ export function isComplete(values: ManualConfigValues): boolean {
     (side) => side.host.trim() !== "" && side.port.trim() !== "" && side.username.trim() !== "",
   );
 }
+
+// ANCHOR: port_security_sync
+// Port and Connection security keep each other plausible, as Thunderbird's
+// manual forms do (`#adjustSSLToPort`, `#adjustPortToSSLAndProtocol` in
+// `email-manual-incoming-form.mjs` and `email-manual-outgoing-form.mjs`).
+// Only the standard ports move anything; a port like 10587 is left alone.
+
+/** `standardPorts` in `AccountCreationUtils.sys.mjs`. */
+const STANDARD_PORTS = new Set([143, 993, 110, 995, 587, 25, 465, 443]);
+
+type Security = ServerFieldValues["security"];
+
+function standardPort(port: string): number | null {
+  const number = Number(port.trim());
+  return port.trim() !== "" && STANDARD_PORTS.has(number) ? number : null;
+}
+
+/**
+ * The security after the user typed `port`: changed only when the old one
+ * can't work there (993 and 465 are implicit TLS; 143, 587 and 25 aren't).
+ */
+export function securityForPort(side: ServerSide, port: string, security: Security): Security {
+  const typed = standardPort(port);
+  const implicitTls = side === "incoming" ? 993 : 465;
+  if (typed === implicitTls) return "tls";
+  const plainPorts = side === "incoming" ? [143] : [587, 25];
+  if (typed !== null && plainPorts.includes(typed) && security === "tls") return "starttls";
+  return security;
+}
+
+/**
+ * The port after the user chose `security`: the standard one for it, unless
+ * the user typed a non-standard port. An empty ("Auto") port is filled too.
+ */
+export function portForSecurity(side: ServerSide, port: string, security: Security): string {
+  if (port.trim() !== "" && standardPort(port) === null) return port;
+  if (side === "incoming") return security === "tls" ? "993" : "143";
+  if (security === "tls") return "465";
+  if (security === "starttls" && (port.trim() === "" || port.trim() === "465")) return "587";
+  return port;
+}
+// ANCHOR_END: port_security_sync
