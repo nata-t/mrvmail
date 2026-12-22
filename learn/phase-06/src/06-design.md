@@ -17,11 +17,16 @@ built from the dark tokens.
 | Password and errors | Sign-in column; inline `Alert` (danger) | Copy from `verify-error.logic.ts` |
 | Certificate | The design system's dialog (2.4.3) | Fingerprint in the mono type on the sunken fill |
 | Success | Sign-in column with the U2 `send-success` drawing | **Open inbox** closes the tab |
-| Sidebar accounts | `sidebar__default__light__01` footer rows; `sidebar-section`, `sidebar-item` | New `SidebarItem` row; "Add account" with the `plus` icon |
+| Sidebar accounts | `sidebar__default__light__01` footer rows; `sidebar-section`, `sidebar-item` | New `SidebarItem` row; "Add account" with the `plus` icon; an account row opens its settings |
+| Account settings | `settings-modal`, `settings-row`: the Notion document column of rows (label over a muted description, control on the right, divider between rows); U10 Contact Sales fields | Thunderbird's account pages as segmented tabs; fields 224 wide; **Save** for server and identity rows, switches and selects save at once |
+| Remove account | `dialog` (the alert-dialog panel), `toast` | "Also remove the saved password" checked; a `danger` confirm; "Account removed" |
 
 ![Welcome, light and dark](images/welcome.png)
 ![Welcome in the dark theme](images/welcome-dark.png)
 ![Configuration found in the dark theme](images/add-account-found-dark.png)
+![Account settings in the dark theme](images/account-settings-dark.png)
+![Removing an account, light](images/remove-account.png)
 
 Accepted differences are in `design/references/catalog.md` under
-`onboarding-welcome` and `account-connect`.
+`onboarding-welcome`, `account-connect`, `settings-modal`, `settings-row`,
+`dialog` and `toast`.

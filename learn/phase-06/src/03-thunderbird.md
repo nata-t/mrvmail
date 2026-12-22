@@ -69,6 +69,12 @@ replaces the password instead of keeping the old one. **Skip:** Thunderbird's
 login manager and primary password; secrets go to the desktop keychain
 (decision 0020).
 
+Later, **Change password** in the account's settings writes the new
+password through the same `set_password`, for each server that signs in
+with one, and a server edit that changes the login moves the password to
+the new entry and deletes the old one when nothing else uses it. Removal
+follows Thunderbird's rule below.
+
 ## Reading config files (`modules/readFromXML.sys.mjs`, `modules/InputSanitizer.sys.mjs`)
 
 - `readFromXML` needs `<clientConfig><emailProvider>`; the provider's `id`
@@ -361,7 +367,62 @@ outgoing row has a host, so there is nothing unconfigured to skip; the
 ported test checks that the matching row is found past another account's
 and that a host matching nothing finds nothing.
 
-## Still to come in this phase
+## Account settings (`am-server.xhtml`, `am-identity-edit.xhtml`, `am-smtp.xhtml`, `SmtpServerEdit.xhtml`, `am-copies.inc.xhtml`)
 
-Account removal (`mailnews/base/prefs/content/removeAccount.js`) gets its
-section as its step lands.
+- The account manager is a tree: each account has **Server Settings**
+  (`am-server.xhtml`: server name, port, user name, connection security,
+  authentication method, then "Check for new messages at startup", "every
+  N minutes", IDLE, what deleting does, the Trash folder, and on exit
+  "Clean up Inbox" and "Empty Trash"), **Copies & Folders**
+  (`am-copies.inc.xhtml`: a Sent copy and where, replies next to the
+  message replied to, Cc and Bcc lists, archives, drafts and templates
+  folders), and the default identity's fields (`am-identity-edit.xhtml`:
+  name, address, Reply-To, organization). Outgoing servers are a separate
+  list (`am-smtp.xhtml`), each edited in `SmtpServerEdit.xhtml`
+  (description, server name, port, security, authentication, user name).
+- Each field is a pref; an unset pref falls back to `mail.server.default.*`
+  or `mail.identity.default.*` in `mailnews.js` (`check_time` 10,
+  `use_idle` true, `delete_model` 1 = move to Trash, `using_subscription`
+  true, `fcc` true, `archive_enabled` true, `bcc_self` false), and
+  `nsImapIncomingServer.cpp` adds its own (5 cached connections, a Trash
+  folder named "Trash"). New accounts get `login_at_startup` from
+  `AccountConfig` (`loginAtStartup: true`).
+- `am-server.js` saves what was typed when the dialog closes; nothing
+  checks that the new server answers.
+
+**Copy:** the list of settings and their defaults, as typed keys
+(`settings/keys.rs`, `settings/identity_keys.rs`); like prefs, only a value
+that differs from the default is stored, in scope `account:<id>` or
+`identity:<id>`. **Change:** a changed server name, port, security,
+authentication or user name is signed in to first, with the saved password
+and the pinned certificate (`update_server`); a failure keeps the old
+values and says why, as the Add Account flow does. **Simplify:** one
+outgoing server per account (no shared SMTP list), so the outgoing server
+is a page of its account, with the description kept as `smtp.description`;
+one identity per account for now. **Skip (for now):** folder pickers
+(they need the synced folder tree, Phase 8.8.6), POP3 options, junk,
+offline and return-receipt pages.
+
+## Removing an account (`removeAccount.js`, `MailUtils.findRelatedItems`)
+
+- `findRelatedItems` gathers what the account is tied to: outgoing servers
+  no other account uses, CardDAV address books and CalDAV calendars on the
+  same site, and the saved logins of all of them, each login with the set
+  of items that use it.
+- The dialog offers to remove those items too; "Remove saved passwords"
+  removes a login only when every item that uses it is being removed
+  (`items.difference(itemsRemoved).size == 0`), so a password another
+  account still signs in with stays.
+- `MailServices.accounts.removeAccount(account, removeData)` removes the
+  account, and its local folder files when asked.
+
+**Copy:** the rule for passwords: `remove_account` deletes the account's
+rows (identities, servers, folders and messages by `ON DELETE CASCADE`) and
+the settings of the account and its identities in one transaction, then,
+with "Also remove the saved password" checked (the default), deletes each
+keychain entry its servers used that no remaining server references
+(`count_credential_users`). **Simplify:** no address books or calendars
+yet, and outgoing servers belong to the account, so they always go with
+it; the downloaded mail always goes (the server keeps its copy).
+**Change:** Local Folders can't be removed (`LocalFoldersStay`), where
+Thunderbird only disables the button.

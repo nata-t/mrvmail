@@ -20,6 +20,9 @@ mock transport starts without accounts, so the welcome screen shows. Choose
 
 Without `?accounts=none` the demo accounts load and the sidebar shows them
 under **Accounts**, with **Add account** below.
+Click one to open its settings: change "Check for new messages every",
+edit a server (a host ending in `.invalid` fails the check and keeps the
+old values), change the password, or **Remove account…**.
 
 ![The welcome screen](images/welcome.png)
 
@@ -41,3 +44,9 @@ database.
 
 From a terminal, `cargo run -p mrv-cli -- account discover someone@posteo.de --json`
 prints what the lookup finds for a real provider.
+
+Then open **Settings → Accounts** (or click the account in the sidebar),
+set "Check for new messages every" to 5 minutes, try a wrong port (saving
+signs in first, shows why it failed and keeps the old port), and remove
+the account with "Also remove the saved password" checked: the sidebar
+entry goes, and `secret-tool search service mrvmail` finds nothing.

@@ -198,6 +198,81 @@ saved account appears without a reload.
 
 ![The accounts in the sidebar](../images/sidebar-accounts.png)
 
+## Settings and removal
+
+Once added, an account is edited in **Settings → Accounts**, reached from
+the settings tab or by clicking the account in the sidebar.
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-settings/open-account-settings.ts:open_account_settings}}
+```
+
+The settings tab never imports the account pages: the app registers them,
+because `account-settings` uses the settings rows and an import back would
+make a cycle.
+
+```ts
+{{#include ../../../../apps/desktop/src/features/settings/settings-page-registry.ts:register_settings_page}}
+```
+
+**Typed keys with Thunderbird's defaults.** Each option is a key with a
+kind and a default copied from `mailnews.js`; only changed values are
+stored, and a value of the wrong kind is refused when saved and ignored
+when read.
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/settings/keys.rs:account_defaults}}
+```
+
+The same file's neighbour reads the app-wide `autoconfig.*` keys when the
+core opens, so the ISPDB and guessing switches of decision 0022 take
+effect:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/settings/autoconfig_keys.rs:setup_options}}
+```
+
+**A server edit signs in first.** Thunderbird saves what was typed; here a
+changed login is proven with the saved password, the pinned certificate
+(kept only while the host stays the same) and the same login code the
+setup uses, before anything is written:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/service/edit.rs:update_server}}
+```
+
+![An account's settings](../images/account-settings.png)
+
+The page keeps the typed values when the check fails and shows the core's
+reason under the rows; **Undo changes** brings back the saved ones.
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-settings/server-form/server-form.tsx:server_form}}
+```
+
+**Change password** reads the field when the form is submitted and sends
+it straight to `set_password`; the password never sits in React state.
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-settings/password/change-password.tsx:change_password}}
+```
+
+**Removal** asks first, with "Also remove the saved password" checked:
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-settings/remove-dialog/remove-dialog.tsx:remove_dialog}}
+```
+
+![Removing an account](../images/remove-account.png)
+
+In the core, one transaction removes the rows and both settings scopes,
+then the keychain entries no remaining server uses go
+(`removeAccount.js`'s rule):
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/service/remove.rs:remove_account}}
+```
+
 ## What the tests run on
 
 The screens are tested with Vitest and Testing Library over
@@ -208,3 +283,8 @@ tested in `crates/mrv-accounts/tests/setup_flow.rs` against a wiremock
 ISPDB and the auth-only fake servers of 6.4.1 (`FakeImap`, `FakeSmtp`):
 real sockets, real SASL, a real self-signed certificate, reached through a
 `MapDialer`, including a re-test that finds the servers from typed hosts.
+Editing and removal run on the same fakes and the in-memory keychain
+(`service/edit_tests.rs`, `service/remove_tests.rs`), the pages over
+`MockTransport` (`account-settings/**/*.test.tsx`), and
+`apps/desktop/e2e/account-settings.spec.ts` edits and removes an account
+in browser mode.

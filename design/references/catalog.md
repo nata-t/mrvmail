@@ -516,6 +516,7 @@ Accepted differences:
 - Status icons (check, info, warning, error) are derived; the captured pill has none.
 
 Missing states: none known
+- "Account removed" (6.7.4), "Server settings saved", "Identity saved", "Password changed" (6.7.3): the plain pill, no action.
 
 ## context-menu
 
@@ -600,6 +601,7 @@ Accepted differences:
 - Panel size, padding and title style derived (no capture); the overlay check does not apply. Recheck when a dialog is captured.
 
 Missing states: all (`missing-reference`)
+- Remove account (6.7.4, `account-settings/remove-dialog/`): the 448 alert-dialog panel with the question as its title, a muted paragraph, the "Also remove the saved password" checkbox (checked) with its 14px label, then Cancel and a `danger` **Remove account**; a failure shows in `--danger` above the buttons. Derived; screenshot `learn/phase-06/src/images/remove-account*.png`.
 
 ## empty-state
 
@@ -1383,6 +1385,7 @@ Accepted differences:
 
 Missing states: all (`missing-reference`)
 - Settings tab (3.7.1, `features/settings/`): a tab, not a modal. The page list is the sidebar (`--sidebar-width`, `--sidebar` fill, 1px `--border-subtle` edge, rows as `sidebar-item`: 30 tall, 20px Notion icon 12 from a 14px / 542 label, selected `--surface-selected-nav`); the page is a Notion document (U5): column `--document-width` 640 (Figma Page 2), top padding 80, title `text-2xl` bold, then the page's rows. Pages filled later show the empty state with "first-run" and the phase that fills them. All derived (`missing-reference`).
+- Accounts page (6.7.3, `features/account-settings/`): the list of mail accounts as rows with **Edit**, or one account: a ghost "All accounts" back button, the address as a 20px semibold title, Thunderbird's four account pages as `tabs.tsx` segmented tabs (Server, Identity, Outgoing server, Copies & folders), each a run of 16px semibold sections over settings rows, 24 apart; then "Password and removal". Derived (`missing-reference`); screenshots `learn/phase-06/src/images/account-settings*.png`.
 
 ## settings-row
 
@@ -1404,6 +1407,7 @@ Accepted differences (3.7.2–3.7.3, `features/settings/settings-page/settings-r
 - Appearance choices are the segmented control (`ToggleGroup`, `sm`), the list header's and tab bar's style, rather than radio buttons or a select: three or four short choices fit on one line.
 
 Missing states: dark theme (`missing-reference`)
+- Account settings (6.7.3): text fields and selects 224 wide (`w-56`) on the right of their row, a field's error under it in 12px `--danger`; switches and selects save as they change, server and identity rows save with a primary **Save** (and a ghost **Undo changes**) at the section's end; folder pickers show the folder in a disabled select until Phase 8.8.6. The row's last divider is dropped per group, so a section ends without a line.
 
 ## notifications-desktop
 

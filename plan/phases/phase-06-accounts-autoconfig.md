@@ -452,7 +452,7 @@ manager can be edited, and an account can be removed cleanly.
 - [x] **6.7.4 Remove-account dialog.** `remove-dialog/remove-dialog.tsx` with
   "Also remove the saved password" (checked) and a confirm button; a toast on
   success ("Account removed"), then the page goes back to the list. **Design refs:** `dialog`, `toast`. **Check:** component test and `apps/desktop/e2e/account-settings.spec.ts`.
-- [ ] **6.7.5 Commit.** `feat(account-settings): edit and remove accounts`.
+- [x] **6.7.5 Commit.** `feat(account-settings): edit and remove accounts`. Learning pages: "Settings and removal" in `09-add-account-ui.md`, notes in `01-run-it.md`, the account-settings and removal sections in `03-thunderbird.md`; screenshots `account-settings{,-dark}.png` and `remove-account{,-dark}.png` from browser mode; the catalog's `settings-modal`, `settings-row`, `dialog` and `toast` sections.
 
 ## Learning site pages
 
