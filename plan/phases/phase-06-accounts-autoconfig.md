@@ -381,8 +381,9 @@ with Notion Mail visuals.
   `account-setup-tab.definition.tsx`, registered in `app/tab-types.ts` (3.5.1, 3.5.5); its view
   `account-setup.tsx` is a placeholder until 6.6.4.
   **Check:** `pnpm -C apps/desktop vitest run account-setup.logic`.
-- [ ] **6.6.3 Welcome screen.** `welcome/welcome-screen.tsx` shows when
-  `accountsList` is empty, with **Add email account** and **Use local folders only**.
+- [x] **6.6.3 Welcome screen.** `welcome/welcome-screen.tsx` shows when
+  `accountsList` has no account but Local Folders, with **Add email account** (opens the
+  `account-setup` tab) and **Use local folders only** (saves `ui.welcome`, so it doesn't come back).
   **Design refs:** `onboarding-welcome`. **Check:** component test.
 - [ ] **6.6.4 Email step.** `email-step/email-step.tsx`: name and address fields
   (react-hook-form + zod), **Continue** disabled until valid. **Design refs:** `account-connect`.

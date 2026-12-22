@@ -210,7 +210,7 @@ were used on 2026-12-04.
 | F04 | Enterprise | `fig:SMhKvO:2:29089` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: security pages for `settings-modal`, `key-manager` (Phases 25, 28). |
 | F05 | Pricing | `fig:SMhKvO:2:27245` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: option cards for `settings-row`, `ai-settings` (Phases 28, 35). |
 | F06 | Sign Up | `fig:SMhKvO:2:26960` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: provider buttons for `account-connect` (Phase 6). |
-| F07 | Contact Sales | `fig:SMhKvO:2:26722` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: form fields for `settings-row` and 2.4.2 form controls; first to read when calls allow. |
+| F07 | Contact Sales | `fig:SMhKvO:2:26722` | Website page. Screenshot read 2026-12-22 (`figma-export/contact-sales-page.png`, 993×1600 of 1440×2321): label-above fields, two fields per row, selects with a chevron, a left-aligned primary button under a small notice; left column has a bold heading, subtitle and a warm-gray card of check-marked rows split by dividers. Used by `account-connect` (manual config, config found). |
 | F08 | Personal Use | `fig:SMhKvO:2:24934` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: feature tour and template cards for `onboarding-welcome`, `snippets-picker` (Phases 6, 14). |
 | F09 | Notion Ai | `fig:SMhKvO:2:29943` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: AI sections for `ai-*` surfaces (Phases 35–39). |
 | F10 | Connection | `fig:SMhKvO:2:23892` | Website page. Not read yet (Figma budget, see below). Read when its surfaces are built: integration cards for `integrations-list` (Phase 34). |
@@ -1307,12 +1307,18 @@ References:
 
 Measurements (at 1x):
 - Colors: L-base, L-text-primary heading (`#000000`), L-text-faint subtitle (`#afafad`), L-accent button.
+- Column ≈ 165 wide at ≈ 0.5 in the capture: `--onboarding-width` 330 (6.6.3).
 
-Tokens used: filled in 2.2.
+Tokens used: `--surface-base` page, `--onboarding-width` column, `text-xl` bold `--text-primary` heading over a `text-xl` semibold `--text-faint` subtitle, `primary` and `secondary` buttons full width 10 apart, `text-xs` `--text-faint` notice, `--illustration-sm` drawing.
 
-Accepted differences: none yet.
+Accepted differences (6.6.3, `features/account-setup/welcome/welcome-screen.tsx`, `setup-column.tsx`):
+- The Office Club "growing" drawing (U2 `first-run`, 160 wide) replaces Notion's paper-plane mark: the logo is Notion's.
+- No "Continue with …" provider buttons until OAuth (Phase 7.5.1); the two choices are "Add email account" (accent, as "Continue") and "Use local folders only" (the bordered provider-button style).
+- No email field on the welcome itself: it is the next screen (`account-connect`), as in Thunderbird's Account Hub.
+- Buttons stay at the design system's 32 (`md`) where the capture's are ≈ 36.
+- The column sits in the middle of the window (the capture has it in the upper half under a top bar we don't have).
 
-Missing states: dark theme (`missing-reference`)
+Missing states: dark theme (`missing-reference`): built from the dark tokens.
 
 ## account-connect
 

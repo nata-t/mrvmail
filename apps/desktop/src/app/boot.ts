@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { accountKeys } from "@/features/account-setup";
 import { folderKeys } from "@/features/folder-tree";
 import {
   createQueryClient,
@@ -20,11 +21,11 @@ export interface Boot {
 }
 
 /**
- * The settings the first screen reads: the theme, the open tabs (tabs) and
- * the pane sizes (three-pane). Read here, at once, they don't wait for one
+ * The settings the first screen reads: the theme, the open tabs (tabs),
+ * the pane sizes (three-pane) and the first-run choice (account-setup). Read here, at once, they don't wait for one
  * another as each component mounts.
  */
-const FIRST_SCREEN_SETTINGS = ["ui.theme", "ui.tabs", "ui.panes"] as const;
+const FIRST_SCREEN_SETTINGS = ["ui.theme", "ui.tabs", "ui.panes", "ui.welcome"] as const;
 
 // ANCHOR: boot
 /**
@@ -42,6 +43,10 @@ export async function boot(window: WindowRoute["kind"] = "main"): Promise<Boot> 
     // A failure here is left for the component's own query to show.
     queryClient
       .query({ queryKey: folderKeys.tree(), queryFn: () => transport.listFolders() })
+      .catch(() => undefined);
+    // The welcome screen shows instead of the tabs when there is no mail account.
+    queryClient
+      .query({ queryKey: accountKeys.list(), queryFn: () => transport.accountsList() })
       .catch(() => undefined);
   }
   const [theme] = FIRST_SCREEN_SETTINGS.map((key) =>

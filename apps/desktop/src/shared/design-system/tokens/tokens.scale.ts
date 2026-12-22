@@ -63,6 +63,8 @@ export const componentTokens = [
   "--scrollbar-size",
   "--document-width",
   "--side-panel-width",
+  "--onboarding-width",
+  "--form-width",
   "--radius-button",
   "--icon-xs",
   "--icon-sm",

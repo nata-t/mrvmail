@@ -1,6 +1,7 @@
 export type {
   AccountConfig,
   AccountId,
+  AccountSummary,
   AttachmentView,
   CertIssue,
   CommandError,

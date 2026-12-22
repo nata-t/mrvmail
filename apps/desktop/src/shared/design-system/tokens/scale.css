@@ -64,6 +64,8 @@
   --scrollbar-size: 10px; /* derived: thin overlay scrollbar, a 6px thumb inside 2px padding */
   --document-width: 640px; /* settings page column: Figma Page 2 document column (U5) */
   --side-panel-width: 356px; /* contact-card: Page 2 right panel (Figma) */
+  --onboarding-width: 330px; /* onboarding-welcome: the sign-in column (≈ 165 at 0.5 in the capture) */
+  --form-width: 440px; /* account-connect: Contact Sales form column (303 of 993 at 1440) */
   --radius-button: 6px; /* list-header "Auto label" button (≈ 5.8 measured) */
   --icon-xs: 12px; /* the check inside an 18px thread-view checkbox (Figma: 12 × 9) */
   --icon-sm: 16px; /* sidebar-section chevron, contact-card property icons (Figma) */
