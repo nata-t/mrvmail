@@ -27,12 +27,15 @@ impl AccountService {
     // ANCHOR_END: find_existing_incoming
 
     /// The outgoing server some account already has for this config: same
-    /// host, port and username (`checkOutgoingServerAlreadyExists`).
+    /// host, port and username (`checkOutgoingServerAlreadyExists`). Only the
+    /// ported test uses it: accounts don't share outgoing servers yet, so
+    /// setup checks the incoming server alone.
     ///
     /// # Errors
     ///
     /// [`AccountsError::Store`] if the database can't be read.
-    pub async fn find_existing_outgoing(
+    #[cfg(test)]
+    pub(crate) async fn find_existing_outgoing(
         &self,
         config: &AccountConfig,
     ) -> Result<Option<ServerId>, AccountsError> {

@@ -18,7 +18,7 @@ Each entry is named by a key:
 {{#include ../../../../crates/mrv-accounts/src/credentials/store.rs:credential_key}}
 ```
 
-In a terminal, `secret-tool search service mrvmail` lists them.
+In a terminal, `secret-tool search --all service mrvmail 2>/dev/null | grep -v '^secret ='` lists them.
 
 ## Keeping the secret out of sight
 

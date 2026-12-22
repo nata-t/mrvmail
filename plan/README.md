@@ -43,7 +43,7 @@ Mark a phase ✅ only after its done criteria and post-phase checklist are compl
 | 3 | [App shell, tabs and navigation](phases/phase-03-app-shell.md) | ✅ |
 | 4 | [Local store and mailbox import](phases/phase-04-local-store-import.md) | ✅ |
 | 5 | [Message reader](phases/phase-05-message-reader.md) | ✅ |
-| 6 | [Accounts, autoconfig and password sign-in](phases/phase-06-accounts-autoconfig.md) | ⬜ |
+| 6 | [Accounts, autoconfig and password sign-in](phases/phase-06-accounts-autoconfig.md) | ✅ |
 | 7 | [OAuth2 for Google and Microsoft](phases/phase-07-oauth2.md) | ⬜ |
 | 8 | [IMAP connection and folder sync](phases/phase-08-imap-folders.md) | ⬜ |
 | 9 | [IMAP message sync](phases/phase-09-imap-message-sync.md) | ⬜ |

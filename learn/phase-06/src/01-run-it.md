@@ -39,7 +39,7 @@ enter `127.0.0.1`, port `10993`, SSL/TLS for incoming, and `127.0.0.1`,
 port `10587`, STARTTLS for outgoing. **Continue**, type the password from
 `tools/docker/dovecot/users`, trust the self-signed certificate after
 comparing its fingerprint, and the account is saved: the password in the
-system keychain (`secret-tool search service mrvmail`), the servers in the
+system keychain (`secret-tool search --all service mrvmail 2>/dev/null | grep -v '^secret ='`), the servers in the
 database.
 
 From a terminal, `cargo run -p mrv-cli -- account discover someone@posteo.de --json`
@@ -49,4 +49,4 @@ Then open **Settings → Accounts** (or click the account in the sidebar),
 set "Check for new messages every" to 5 minutes, try a wrong port (saving
 signs in first, shows why it failed and keeps the old port), and remove
 the account with "Also remove the saved password" checked: the sidebar
-entry goes, and `secret-tool search service mrvmail` finds nothing.
+entry goes, and `secret-tool search --all service mrvmail 2>/dev/null | grep -v '^secret ='` finds nothing.

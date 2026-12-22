@@ -10,7 +10,7 @@ once its site exists.
 | 3 | [App shell, tabs and navigation](phase-03/index.html) | Done |
 | 4 | [Local store and mailbox import](phase-04/index.html) | Done |
 | 5 | [Message reader](phase-05/index.html) | Done |
-| 6 | Accounts, autoconfig and password sign-in | Not started |
+| 6 | [Accounts, autoconfig and password sign-in](phase-06/index.html) | Done |
 | 7 | OAuth2 for Google and Microsoft | Not started |
 | 8 | IMAP connection and folder sync | Not started |
 | 9 | IMAP message sync | Not started |

@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMockTransport } from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
@@ -34,5 +34,21 @@ describe("AccountsPage", () => {
     renderWithCore(<AccountsPage />, createMockTransport());
     expect(await screen.findByText("Couldn't open this account")).toBeVisible();
     expect(screen.getByText(/no account AccountId\(99\)/)).toBeVisible();
+  });
+
+  it("shows the first-run empty state with no mail accounts", async () => {
+    renderWithCore(<AccountsPage />, createMockTransport({ accounts: [] }));
+    expect(await screen.findByText("No mail accounts yet")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add account" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Mail accounts" })).toBeNull();
+  });
+
+  it("offers to try again when the accounts can't be listed", async () => {
+    const transport = createMockTransport();
+    vi.spyOn(transport, "accountsList").mockRejectedValueOnce(new Error("database is locked"));
+    renderWithCore(<AccountsPage />, transport);
+    expect(await screen.findByText("Couldn't list your accounts")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("region", { name: "Mail accounts" })).toBeVisible();
   });
 });

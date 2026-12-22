@@ -311,8 +311,11 @@ Microsoft 365) inside the Phase 6 Add Account flow.
 
   The UI shows the protocol, the confirmation dialog, and the Microsoft
   sign-in with the scopes from `OAuth2Providers.sys.mjs` (`EWS_SCOPES` or
-  `GRAPH_SCOPES`, with `offline_access`). **Check:** `account-setup.test.tsx`
-  covers both kinds. **Design refs:** `account-connect`, `oauth-waiting`, `dialog`.
+  `GRAPH_SCOPES`, with `offline_access`). Port the Exchange cases deferred from
+  Phase 6: `test_autoconfigXML.js` `test_ews_exchange_config` and
+  `test_graph_exchange_config`, and `test_findConfig.js` `testFindConfigExchange*`
+  and `testEWSifyConfig`. **Check:** `account-setup.test.tsx`
+  covers both kinds, and `cargo nextest run -p mrv-accounts exchange` runs the ported cases. **Design refs:** `account-connect`, `oauth-waiting`, `dialog`.
 - [ ] **21.4.4a Dev host overrides.** So the demo can use autodiscover against
   the fake servers, add `crates/mrv-net/src/dns/dev_hosts.rs`: in debug builds
   only, when `MRV_DEV_HOSTS=host=127.0.0.1:port,…` is set, those names resolve to

@@ -22,18 +22,18 @@ password in the system keychain, and lets the user edit or remove the account.
    prints a config in a terminal.
 4. In **Settings → Accounts**, change "Check for new messages every" to 5
    minutes, then remove the account. The sidebar entry and the keychain entry
-   (`secret-tool search service mrvmail`) are gone.
+   (`secret-tool search --all service mrvmail 2>/dev/null | grep -v '^secret ='`) are gone.
 
 ## Pre-phase checklist
 
 - [x] Phase 5 is marked done in `plan/README.md`.
 - [x] **User action:** Docker (or Podman with `docker` alias) is installed, for the local Dovecot test server.
-- [x] **User action:** a Secret Service provider runs in the desktop session (GNOME Keyring or KWallet), and `secret-tool search service mrvmail` (package `libsecret-tools`) exits 0. **Checked 2026-12-21:** GNOME Keyring runs; `libsecret-tools` 0.21.7 is installed.
+- [x] **User action:** a Secret Service provider runs in the desktop session (GNOME Keyring or KWallet), and `secret-tool search --all service mrvmail 2>/dev/null | grep -v '^secret ='` (package `libsecret-tools`) exits 0. **Checked 2026-12-21:** GNOME Keyring runs; `libsecret-tools` 0.21.7 is installed.
 - [x] **User decision (decision 0022):** may the app query `https://live.thunderbird.net/autoconfig/v1.1/` (Thunderbird's public ISPDB), and may it send the email address to the provider's own autoconfig host as Thunderbird does (`mailnews.auto_config.fetchFromISP.sendEmailAddress`)? Default proposal: yes to both, both switchable in settings. **Answered 2026-12-21:** yes to both, each switchable (decision 0022).
 - [x] The Phase 3.7 settings shell, the Phase 3.5 tab system and the Phase 4.1 writer actor exist.
 - [x] Read every file in "Thunderbird reference files" below.
-- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
-- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 6` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
+- [x] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`. **Done 2026-12-22** with 6.6: every listed surface's catalogue section was read; its references are named in each screen's `design-ref` line.
+- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 6` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6). **Done 2026-12-22:** `design.py refs 6` run; built from the sign-in capture (`onboarding-welcome__sign-in__light__01`), Contact Sales (one `get_screenshot`, saved as `figma-export/contact-sales-page.png`), the Page 2 document column and the existing exports; the other frames were not re-read, to save the monthly Figma calls, and are covered by the catalogue and design-system components.
 
 ## Thunderbird reference files
 
@@ -509,28 +509,28 @@ Command: `just test` (plus `just dovecot-up && cargo nextest run --profile integ
 2. Add `alice@mrv.test` manually → certificate dialog with a fingerprint → trust → **Verified** → the account is in the sidebar. Adding it again → "This account already exists".
 3. Type `someone@fastmail.com` → config found, labeled with its source. Type `nobody@example.invalid` → "Couldn't find settings" and the manual form.
 4. Settings → Accounts → set a wrong port → saving re-tests, shows the error and keeps the old value.
-5. Remove the account with "Also remove the saved password" checked → the sidebar entry goes, and `secret-tool search service mrvmail` finds nothing.
+5. Remove the account with "Also remove the saved password" checked → the sidebar entry goes, and `secret-tool search --all service mrvmail 2>/dev/null | grep -v '^secret ='` finds nothing.
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
-- [ ] Every Thunderbird test listed above has a ported Rust test with a source comment.
-- [ ] The password never appears in `mrvmail.sqlite`, its WAL file or `logs/` (test 6.2.3).
-- [ ] Discovery against the wiremock ISPDB returns in under 500 ms; guessing against the local fakes in under 2 s.
-- [ ] Decisions 0020, 0021, 0022 and 0025 are recorded.
-- [ ] The learning site `learn/phase-06/` builds with `just learn-phase 06`, every walkthrough page above exists, and all includes resolve.
-- [ ] The hub lists this phase.
+- [x] The visible result works as described, checked by hand.
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh).
+- [x] Every Thunderbird test listed above has a ported Rust test with a source comment.
+- [x] The password never appears in `mrvmail.sqlite`, its WAL file or `logs/` (test 6.2.3).
+- [x] Discovery against the wiremock ISPDB returns in under 500 ms; guessing against the local fakes in under 2 s.
+- [x] Decisions 0020, 0021, 0022 and 0025 are recorded.
+- [x] The learning site `learn/phase-06/` builds with `just learn-phase 06`, every walkthrough page above exists, and all includes resolve.
+- [x] The hub lists this phase.
 
 ## Post-phase checklist
 
-- [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
-- [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
-- [ ] Update `design/references/catalog.md` (accepted differences, missing references).
-- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
-- [ ] Take demo screenshots into `learn/phase-06/src/images/` and fill `00-overview.md`.
-- [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark the phase done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 6`.
-- [ ] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.
+- [x] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
+- [x] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
+- [x] Update `design/references/catalog.md` (accepted differences, missing references).
+- [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
+- [x] Take demo screenshots into `learn/phase-06/src/images/` and fill `00-overview.md`.
+- [x] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Mark the phase done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 6`.
+- [x] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.

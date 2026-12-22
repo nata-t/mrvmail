@@ -294,7 +294,13 @@ rest of partial messages.
   both IMAP and POP3, `features/account-setup/` shows a two-option choice with
   IMAP preselected and a one-line explanation of each. Manual setup gets a
   protocol select. Login verification (6.5) uses `mrv-pop3` CAPA + auth + QUIT.
-  **Check:** `account-setup.test.tsx` covers the choice. **Design refs:** `account-connect`.
+  Replace `TODO(phase-20.5.1)` in `crates/mrv-accounts/src/guess/` and port the POP3
+  cases deferred from Phase 6: `test_guessConfig.js` `testSocketUtilPOP3`, `…POP3StartTLS`,
+  `…POP3Secure`, `testHostDetectorGivenValuesPOP3*`, `testHostDetectorAutoPOP3`,
+  `testHostDetectorAlternateHostnamePOP3`, the POP3 part of `test_autoconfigXML.js`
+  `test_readFromXML_config1`, and the POP3 rows of `test_autoconfigUtils.js`
+  `getIncomingTryOrder` (listed in `learn/phase-06/src/03-thunderbird.md`).
+  **Check:** `account-setup.test.tsx` covers the choice, and `cargo nextest run -p mrv-accounts pop3` runs the ported cases. **Design refs:** `account-connect`.
 - [ ] **20.5.2 Server rules settings.** Create
   `features/account-settings/pop3-page/` (next to Phase 6.7.3's `server-page/`), with rows
   for every key in "Data model changes". Dependent rows are disabled when their

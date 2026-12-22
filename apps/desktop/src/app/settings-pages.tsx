@@ -1,3 +1,4 @@
+// design-ref: settings-modal | registration only: puts the Accounts page (account-settings) into the settings tab's page list; no markup of its own
 import { AccountsPage } from "@/features/account-settings";
 import { registerSettingsPage } from "@/features/settings";
 

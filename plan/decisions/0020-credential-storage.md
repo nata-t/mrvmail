@@ -36,7 +36,7 @@ sessions already run a keychain that speaks the Secret Service D-Bus API
   `Secret(***)`, never serialized.
 
 ## Consequences
-- `secret-tool search service mrvmail` lists every saved mrvmail password.
+- `secret-tool search --all service mrvmail 2>/dev/null | grep -v '^secret ='` lists every saved mrvmail password.
 - Headless runs (CI, servers) have no Secret Service: tests use
   `MemoryStore`, and the live keychain test is ignored unless asked for.
 - OAuth tokens (Phase 7) use the same store and naming.
