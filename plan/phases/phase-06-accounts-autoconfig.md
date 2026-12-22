@@ -304,7 +304,7 @@ and picks the best working one, exactly in Thunderbird's order.
 **Outcome:** A config counts as working only after a real IMAP login and a real
 SMTP AUTH succeed.
 
-- [ ] **6.5.1 Add SASL encoders.** `crates/mrv-net/src/sasl/`: `plain.rs`
+- [x] **6.5.1 Add SASL encoders.** `crates/mrv-net/src/sasl/`: `plain.rs`
   (RFC 4616, `getPlainToken`), `login.rs`, `cram_md5.rs` (HMAC-MD5 hex,
   `getCramMd5Token`), `mechanism.rs` with `SaslMechanism` and
   `fn mechanisms_for(auth: AuthMethod, protocol: Protocol) -> &'static [SaslMechanism]`

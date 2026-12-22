@@ -3134,8 +3134,12 @@ dependencies = [
 name = "mrv-net"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "hickory-resolver",
+ "hmac",
+ "md-5",
  "mrv-testkit",
+ "mrv-types",
  "psl",
  "rcgen",
  "reqwest",

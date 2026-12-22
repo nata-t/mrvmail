@@ -1,6 +1,6 @@
 [package]
 name = "mrv-net"
-description = "Networking for mrvmail: the HTTP client, DNS lookups and TLS"
+description = "Networking for mrvmail: the HTTP client, DNS lookups, TLS and SASL"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,7 +13,11 @@ publish.workspace = true
 test-support = ["dep:rcgen", "dep:wiremock"]
 
 [dependencies]
+base64.workspace = true
 hickory-resolver.workspace = true
+hmac.workspace = true
+md-5.workspace = true
+mrv-types.workspace = true
 psl.workspace = true
 rcgen = { workspace = true, optional = true }
 reqwest.workspace = true
