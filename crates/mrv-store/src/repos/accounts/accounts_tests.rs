@@ -188,3 +188,65 @@ fn servers_are_found_by_address_without_case() {
     address.port = 143;
     assert_eq!(find_servers_at(&conn, &address).unwrap(), []);
 }
+
+#[test]
+fn a_server_update_changes_its_connection_and_keychain_entry() {
+    let (_dir, conn) = test_db();
+    let account = imap_account(&conn);
+    let id = insert_server(&conn, &server(account, ServerRole::Incoming)).unwrap();
+    let new_ref = "imap://ann@mail.example.com:143";
+    let update = ServerUpdate {
+        host: "mail.example.com",
+        port: 143,
+        security: Security::StartTls,
+        auth: AuthMethod::CramMd5,
+        username: Some("ann"),
+        credential_ref: Some(new_ref),
+    };
+    assert!(update_server(&conn, id, &update).unwrap());
+    let row = get_server(&conn, id).unwrap().unwrap();
+    assert_eq!((row.host.as_str(), row.port), ("mail.example.com", 143));
+    assert_eq!(
+        (row.security, row.auth),
+        (Security::StartTls, AuthMethod::CramMd5)
+    );
+    assert_eq!(row.username.as_deref(), Some("ann"));
+    assert_eq!(count_credential_users(&conn, new_ref).unwrap(), 1);
+    assert!(!update_server(&conn, mrv_types::ServerId(99), &update).unwrap());
+}
+
+#[test]
+fn servers_sharing_a_keychain_entry_are_counted() {
+    let (_dir, conn) = test_db();
+    let first = imap_account(&conn);
+    let second = imap_account(&conn);
+    insert_server(&conn, &server(first, ServerRole::Incoming)).unwrap();
+    insert_server(&conn, &server(second, ServerRole::Incoming)).unwrap();
+    let shared = "imap://ann@example.com@imap.example.com:993";
+    assert_eq!(count_credential_users(&conn, shared).unwrap(), 2);
+    delete_account(&conn, first).unwrap();
+    assert_eq!(count_credential_users(&conn, shared).unwrap(), 1);
+}
+
+#[test]
+fn an_identity_update_also_renames_its_account_when_default() {
+    let (_dir, conn) = test_db();
+    let account = imap_account(&conn);
+    let id = insert_identity(&conn, &identity(account, "ann@example.com")).unwrap();
+    let update = IdentityUpdate {
+        name: Some("Ann Smith"),
+        email: "ann@smith.example",
+        reply_to: Some("replies@smith.example"),
+        organization: Some("Smith & Co"),
+    };
+    assert!(update_identity(&conn, id, &update).unwrap());
+    let row = get_identity(&conn, id).unwrap().unwrap();
+    assert_eq!(row.name.as_deref(), Some("Ann Smith"));
+    assert_eq!(row.reply_to.as_deref(), Some("replies@smith.example"));
+    let accounts = list_accounts(&conn).unwrap();
+    assert_eq!(accounts[0].email.as_deref(), Some("ann@smith.example"));
+    assert_eq!(
+        get_identity(&conn, mrv_types::IdentityId(99)).unwrap(),
+        None
+    );
+}

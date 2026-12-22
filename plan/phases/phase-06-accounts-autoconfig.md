@@ -433,9 +433,11 @@ manager can be edited, and an account can be removed cleanly.
   `autoconfig.use_ispdb`, `autoconfig.send_email_address`, `autoconfig.ispdb_url`,
   `autoconfig.guess_timeout_s` and `autoconfig.guess_ssl_only` into `AutoconfigOptions` and
   `GuessOptions` where `Core::open` builds the account setup (`crates/mrv-core/src/account_setup.rs`; read once at start, a bad value keeps the default, the ISPDB URL must be https). `values.rs` resolves stored values into `AccountSettings` and `IdentitySettings` (fields named by their keys); `SettingScope` gains `Identity(IdentityId)`, the settings repo `list_settings` and `delete_scope`. **Check:** `cargo nextest run -p mrv-accounts settings::keys`.
-- [ ] **6.7.2 Add edit and remove.** `service/edit.rs`: `update_server(ServerPatch)`
-  re-verifies before saving when host, port, security, auth or username changes;
-  `update_identity(IdentityPatch)`; `set_setting`. `service/remove.rs`:
+- [x] **6.7.2 Add edit and remove.** `service/edit.rs`: `update_server(dialer, ServerPatch)`
+  re-verifies (`ConfigVerifier::verify_server`, the saved password, the pin unless the host changes) before saving when host, port, security, auth or username changes,
+  and moves the password to the new login's keychain entry; `edit_identity.rs`: `update_identity(IdentityPatch)`, `set_account_setting`, `set_identity_setting` (typed keys; a default value deletes the row);
+  `details.rs`: `account_details` for the pages. Commands `account_details`, `account_update_server`, `account_update_identity`, `account_setting_set`,
+  `identity_setting_set`, `account_set_password`, `account_remove`, with `Transport` methods, `MockTransport` behaviour (`mock-account-settings-calls.ts`) and contract tests. `service/remove.rs`:
   `remove_account(id, RemoveOptions { remove_credentials })` deletes the account
   (cascade), its `settings` scopes and its keyring entries unless another server
   uses them (`removeAccount`), then emits `AccountsChanged`.

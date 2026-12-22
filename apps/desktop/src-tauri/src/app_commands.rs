@@ -37,4 +37,11 @@ pub const APP_COMMANDS: &[&str] = &[
     "account_setup_verify",
     "account_setup_trust_certificate",
     "account_setup_finish",
+    "account_details",
+    "account_update_server",
+    "account_update_identity",
+    "account_setting_set",
+    "identity_setting_set",
+    "account_set_password",
+    "account_remove",
 ];

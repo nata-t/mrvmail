@@ -67,7 +67,12 @@ fn accounts_kind(error: &AccountsError) -> CommandErrorKind {
         // The setup's `Failed` stage carries what the UI needs.
         | AccountsError::Verify(_)
         | AccountsError::UnknownServer(_)
-        | AccountsError::NoServer(..) => CommandErrorKind::InvalidInput,
+        | AccountsError::NoServer(..)
+        | AccountsError::UnknownAccount(_)
+        | AccountsError::UnknownIdentity(_)
+        | AccountsError::LocalFoldersStay
+        | AccountsError::NoPassword(_)
+        | AccountsError::InvalidSetting(_) => CommandErrorKind::InvalidInput,
         AccountsError::Store(_) | AccountsError::Credentials(_) => CommandErrorKind::Internal,
     }
 }

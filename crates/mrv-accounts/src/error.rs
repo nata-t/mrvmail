@@ -1,5 +1,5 @@
 use mrv_store::StoreError;
-use mrv_types::{AccountId, ServerId, ServerRole, SetupId};
+use mrv_types::{AccountId, IdentityId, ServerId, ServerRole, SetupId};
 
 use crate::{CredentialError, VerifyFailure};
 
@@ -57,4 +57,25 @@ pub enum AccountsError {
     /// The account doesn't exist or has no server in this role.
     #[error("account {0:?} has no {1:?} server")]
     NoServer(AccountId, ServerRole),
+
+    /// No account has this ID.
+    #[error("no account {0:?}")]
+    UnknownAccount(AccountId),
+
+    /// No identity has this ID.
+    #[error("no identity {0:?}")]
+    UnknownIdentity(IdentityId),
+
+    /// Local Folders belong to the app and can't be removed
+    /// (`removeAccount` is disabled for them).
+    #[error("Local Folders can't be removed")]
+    LocalFoldersStay,
+
+    /// A changed server can't be checked without its saved password.
+    #[error("no password is saved for server {0:?}")]
+    NoPassword(ServerId),
+
+    /// A setting value of the wrong kind or out of range.
+    #[error("{0} doesn't take this value")]
+    InvalidSetting(&'static str),
 }

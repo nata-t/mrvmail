@@ -1,4 +1,5 @@
 import type { CoreEventPayload } from "./bindings";
+import { accountSettingsCalls } from "./mock-account-settings-calls";
 import { accountCalls } from "./mock-account-setup-calls";
 import { CoreRequestError } from "./core-error";
 import { jobCalls, type MockJobs } from "./mock-job-calls";
@@ -20,6 +21,8 @@ export interface MockTransport extends Transport {
   attachments: MockAttachments;
   /** The messages opened in reader windows so far. */
   windows: number[];
+  /** The servers given a new password so far (the passwords are never kept). */
+  savedPasswords: number[];
 }
 
 export interface MockTransportOptions extends Partial<MockFixtures> {
@@ -49,10 +52,11 @@ type MailCalls = Pick<
   | "closeView"
 >;
 
-/** The folder and view calls, answered by the demo mailbox. */
-function mailCalls(mail: DemoMailSource): MailCalls {
+/** The folder and view calls, answered by the demo mailbox; removed accounts lose their root. */
+function mailCalls(mail: DemoMailSource, removed: ReadonlySet<number>): MailCalls {
   return {
-    listFolders: () => later(() => mail.listFolders()),
+    listFolders: () =>
+      later(() => mail.listFolders().filter((root) => !removed.has(root.account_id))),
     openView: (spec, viewOptions) => later(() => mail.openView(spec, viewOptions)),
     updateView: (handle, viewOptions) => later(() => mail.updateView(handle, viewOptions)),
     setThreadExpanded: (handle, thread, expanded) =>
@@ -68,21 +72,12 @@ function mailCalls(mail: DemoMailSource): MailCalls {
   };
 }
 
-// ANCHOR: mock_transport
-/** Answers from fixtures: browser mode, Vitest, Playwright and the design preview. */
-export function createMockTransport(options: MockTransportOptions = {}): MockTransport {
-  const fixtures = { ...defaultMockFixtures, ...options };
-  const settings = createMockSettings(options.persistSettings ?? false);
-  const mail = options.mail ?? createDemoMailSource();
-  const picked = options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath;
-  const listeners = new Set<(event: CoreEventPayload) => void>();
-  const emit = (event: CoreEventPayload) => {
-    listeners.forEach((listener) => {
-      listener(event);
-    });
-  };
+/** Settings checked as the core checks them, announced after every write. */
+function settingCalls(
+  settings: ReturnType<typeof createMockSettings>,
+  emit: (event: CoreEventPayload) => void,
+): Pick<Transport, "settingsGet" | "settingsSet"> {
   return {
-    coreInfo: () => Promise.resolve(fixtures.coreInfo),
     settingsGet: (scope, key) =>
       later(() => {
         const problem = checkSetting(key);
@@ -96,18 +91,41 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
         settings.set(scope, key, value);
         emit({ kind: "SettingChanged", scope, key });
       }),
-    ...accountCalls({ accounts: fixtures.accounts, emit, stepMs: options.setupStepMs ?? 0 }),
+  };
+}
+
+// ANCHOR: mock_transport
+/** Answers from fixtures: browser mode, Vitest, Playwright and the design preview. */
+export function createMockTransport(options: MockTransportOptions = {}): MockTransport {
+  const fixtures = { ...defaultMockFixtures, ...options };
+  const mail = options.mail ?? createDemoMailSource();
+  const picked = options.pickedPath === undefined ? "/home/me/Archive" : options.pickedPath;
+  const accounts = fixtures.accounts.map((account) => ({ ...account }));
+  const removed = new Set<number>();
+  const savedPasswords: number[] = [];
+  const listeners = new Set<(event: CoreEventPayload) => void>();
+  const emit = (event: CoreEventPayload) => {
+    listeners.forEach((listener) => {
+      listener(event);
+    });
+  };
+  return {
+    coreInfo: () => Promise.resolve(fixtures.coreInfo),
+    ...settingCalls(createMockSettings(options.persistSettings ?? false), emit),
+    ...accountCalls({ accounts, emit, stepMs: options.setupStepMs ?? 0 }),
+    ...accountSettingsCalls({ accounts, emit, removed, savedPasswords }),
     onEvent: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    ...mailCalls(mail),
+    ...mailCalls(mail, removed),
     ...readerCalls(mail, emit),
     ...jobCalls(picked),
     ...attachmentCalls(picked),
     // Browser mode opens real tabs; tests only record.
     ...windowCalls(options.persistSettings ?? false),
     emit,
+    savedPasswords,
   };
 }
 // ANCHOR_END: mock_transport

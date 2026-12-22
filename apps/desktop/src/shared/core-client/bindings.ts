@@ -11,8 +11,8 @@ export const commands = {
 	/**  Version, data folder, schema version and database size for the status card. */
 	coreInfo: (options?: InvokeOptions) => typedError<CoreInfo, CommandError>(__TAURI_INVOKE("core_info", undefined, options)),
 	/**
-	 *  One setting's JSON value, or `null` if it was never set. `scope` is `app`
-	 *  or `account:<id>`; `key` is dotted lowercase, such as `ui.tabs`.
+	 *  One setting's JSON value, or `null` if it was never set. `scope` is `app`,
+	 *  `account:<id>` or `identity:<id>`; `key` is dotted lowercase, such as `ui.tabs`.
 	 */
 	settingsGet: (scope: string, key: string, options?: InvokeOptions) => typedError<Value | null, CommandError>(__TAURI_INVOKE("settings_get", { scope, key }, options)),
 	/**  Stores one setting. The core then emits `SettingChanged`. */
@@ -119,6 +119,29 @@ export const commands = {
 	 *  setup; the core then emits `AccountsChanged`.
 	 */
 	accountSetupFinish: (setupId: SetupId, options?: InvokeOptions) => typedError<AccountId, CommandError>(__TAURI_INVOKE("account_setup_finish", { setupId }, options)),
+	/**  One account's servers, identities and settings, defaults filled in. */
+	accountDetails: (accountId: AccountId, options?: InvokeOptions) => typedError<AccountDetails, CommandError>(__TAURI_INVOKE("account_details", { accountId }, options)),
+	/**
+	 *  Saves a server's fields; a changed login is signed in to first with the
+	 *  saved password, and a failure keeps the old values.
+	 */
+	accountUpdateServer: (patch: ServerPatch, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_update_server", { patch }, options)),
+	/**  Saves an identity's name, address, Reply-To and organization. */
+	accountUpdateIdentity: (patch: IdentityPatch, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_update_identity", { patch }, options)),
+	/**  Saves one account setting, checked against its typed key. */
+	accountSettingSet: (accountId: AccountId, key: AccountSettingKey, value: Value, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setting_set", { accountId, key, value }, options)),
+	/**  Saves one identity setting, checked against its typed key. */
+	identitySettingSet: (identityId: IdentityId, key: IdentitySettingKey, value: Value, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("identity_setting_set", { identityId, key, value }, options)),
+	/**
+	 *  "Change password": the new password goes straight into a `Secret` and
+	 *  the keychain; it is never logged or stored in the database.
+	 */
+	accountSetPassword: (serverId: ServerId, password: string, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_set_password", { serverId, password }, options)),
+	/**
+	 *  Removes an account, and its saved passwords no other server uses when
+	 *  `options.remove_credentials` is set.
+	 */
+	accountRemove: (accountId: AccountId, options: RemoveOptions, _options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_remove", { accountId, options }, _options)),
 };
 
 /** Events */
@@ -146,12 +169,52 @@ export type AccountConfig = {
 	domains: string[],
 };
 
+/**
+ *  Everything the account settings pages edit (`am-server.xhtml`,
+ *  `am-identity-edit.xhtml`, `SmtpServerEdit.xhtml`, `am-copies.inc.xhtml`).
+ */
+export type AccountDetails = {
+	id: AccountId,
+	kind: AccountKind,
+	display_name: string,
+	email: string | null,
+	incoming: ServerView,
+	outgoing: ServerView,
+	identities: IdentityView[],
+	settings: AccountSettings,
+};
+
 export type AccountId = number;
 
 /**  What kind of account a row is (`accounts.kind`). */
 export type AccountKind = 
 /**  "Local Folders": mail that lives only on this machine. */
 "local" | "imap" | "pop3" | "ews" | "graph" | "nntp" | "feeds";
+
+/**
+ *  One account's settings (`am-server.xhtml`, `am-server-advanced.xhtml`,
+ *  `SmtpServerEdit.xhtml`), stored in scope `account:<id>`.
+ */
+export type AccountSettingKey = "server.check_on_startup" | "server.check_every_minutes" | "imap.use_idle" | "imap.delete_model" | "imap.trash_folder" | "imap.use_subscription" | "imap.max_connections" | "imap.cleanup_inbox_on_exit" | "server.empty_trash_on_exit" | 
+/**  The outgoing server's name in lists (`smtp.description`). */
+"smtp.description";
+
+/**
+ *  An account's settings with every default filled in. Fields are named by
+ *  their keys, so the UI reads and writes the same names.
+ */
+export type AccountSettings = {
+	"server.check_on_startup": boolean,
+	"server.check_every_minutes": number,
+	"imap.use_idle": boolean,
+	"imap.delete_model": DeleteModel,
+	"imap.trash_folder": string,
+	"imap.use_subscription": boolean,
+	"imap.max_connections": number,
+	"imap.cleanup_inbox_on_exit": boolean,
+	"server.empty_trash_on_exit": boolean,
+	"smtp.description": string,
+};
 
 /**  One account as the sidebar and the welcome screen list it. */
 export type AccountSummary = {
@@ -256,6 +319,15 @@ export type CoreInfo = {
 	db_size_bytes: number,
 };
 
+/**  How deleting a message on an IMAP server works (`nsMsgImapDeleteModels`). */
+export type DeleteModel = 
+/**  Flag it `\Deleted` and leave it (`IMAPDelete`). */
+"mark_deleted" | 
+/**  Move it to the trash folder (`MoveToTrash`). */
+"move_to_trash" | 
+/**  Remove it at once (`DeleteNoTrash`). */
+"delete_immediately";
+
 /**  One mailbox of an address header: `Ana Lee <ana@example.com>`. */
 export type EmailAddress = {
 	name: string | null,
@@ -333,6 +405,54 @@ export type HeaderView = {
 export type IdentityDraft = {
 	real_name: string,
 	email: string,
+};
+
+export type IdentityId = number;
+
+/**
+ *  What the identity page changes (`am-identity-edit.xhtml`): the From
+ *  name and address, Reply-To and organization. Empty text clears a field.
+ */
+export type IdentityPatch = {
+	identity_id: IdentityId,
+	name: string,
+	email: string,
+	reply_to: string,
+	organization: string,
+};
+
+/**
+ *  One identity's copies and folders (`am-copies.inc.xhtml`), stored in
+ *  scope `identity:<id>`.
+ */
+export type IdentitySettingKey = "copies.fcc_enabled" | "copies.fcc_folder" | "copies.fcc_reply_follows_parent" | "copies.drafts_folder" | "copies.templates_folder" | "copies.archive_enabled" | "copies.archives_folder" | "copies.bcc_self" | "copies.bcc_list" | "copies.cc_list";
+
+/**
+ *  An identity's copies and folders with every default filled in. A
+ *  `None` folder is the account's own folder of that kind.
+ */
+export type IdentitySettings = {
+	"copies.fcc_enabled": boolean,
+	"copies.fcc_folder": string | null,
+	"copies.fcc_reply_follows_parent": boolean,
+	"copies.drafts_folder": string | null,
+	"copies.templates_folder": string | null,
+	"copies.archive_enabled": boolean,
+	"copies.archives_folder": string | null,
+	"copies.bcc_self": boolean,
+	"copies.bcc_list": string,
+	"copies.cc_list": string,
+};
+
+/**  One identity and its copies and folders settings. */
+export type IdentityView = {
+	id: IdentityId,
+	name: string,
+	email: string,
+	reply_to: string,
+	organization: string,
+	is_default: boolean,
+	settings: IdentitySettings,
 };
 
 /**
@@ -478,6 +598,18 @@ export type RemoteSummary = {
 	domain: string | null,
 };
 
+/**
+ *  What `remove_account` removes besides the account itself
+ *  (`removeAccount.xhtml`).
+ */
+export type RemoveOptions = {
+	/**
+	 *  Also delete the account's saved passwords from the keychain, each
+	 *  only if no other server signs in with it ("removeLogins").
+	 */
+	remove_credentials: boolean,
+};
+
 /**  Where Save all wrote the attachments. */
 export type SavedAttachments = {
 	dir: string,
@@ -517,12 +649,43 @@ export type ServerConfig = {
 	username: string,
 };
 
+export type ServerId = number;
+
+/**
+ *  What the settings page changes on one server (`am-server.xhtml`,
+ *  `SmtpServerEdit.xhtml`).
+ */
+export type ServerPatch = {
+	server_id: ServerId,
+	host: string,
+	port: number,
+	security: Security,
+	auth: AuthMethod,
+	username: string,
+};
+
 /**  Which side of an account a server is (`servers.role`). */
 export type ServerRole = 
 /**  Where mail is read from (IMAP; POP3 from Phase 20). */
 "incoming" | 
 /**  Where mail is sent through (SMTP). */
 "outgoing";
+
+/**
+ *  One server as the settings pages show it. The password itself never
+ *  leaves the keychain; `has_password` says whether one is saved.
+ */
+export type ServerView = {
+	id: ServerId,
+	role: ServerRole,
+	protocol: Protocol,
+	host: string,
+	port: number,
+	security: Security,
+	auth: AuthMethod,
+	username: string,
+	has_password: boolean,
+};
 
 /**  Why a login failed, for the error copy and the certificate dialog. */
 export type SetupFailure = 

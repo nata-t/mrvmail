@@ -31,7 +31,7 @@ type AccountCalls = Pick<
 >;
 
 export interface MockAccountOptions {
-  /** The accounts at start; a finished setup adds one. */
+  /** The live account list, shared with the settings calls; a finished setup adds one. */
   accounts: AccountSummary[];
   emit: (event: CoreEventPayload) => void;
   /** The pause before each scripted stage; browser mode slows down so the steps show. */
@@ -195,10 +195,11 @@ function finish(state: MockSetups, id: SetupId) {
  */
 export function accountCalls(options: MockAccountOptions): AccountCalls {
   const setups = new Map<SetupId, MockSetup>();
-  const accounts = options.accounts.map((account) => ({ ...account }));
+  // Shared with the settings calls: a finished setup joins the list, a removal leaves it.
+  const accounts = options.accounts;
   const state: MockSetups = {
     setups,
-    options: { ...options, accounts },
+    options,
     report: (id, stage) => {
       options.emit({ kind: "AccountSetupProgress", setup_id: id, stage });
     },

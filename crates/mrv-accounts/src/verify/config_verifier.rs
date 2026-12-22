@@ -3,7 +3,7 @@ use mrv_types::ServerRole;
 
 use super::logon_order::LogonOrder;
 use super::{VerifyError, verify_imap, verify_smtp};
-use crate::{AccountConfig, Secret};
+use crate::{AccountConfig, Secret, ServerConfig};
 
 /// Certificates the user chose to trust, per server (decision 0025).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -71,6 +71,29 @@ impl<D: Dialer> ConfigVerifier<D> {
         Ok(config)
     }
     // ANCHOR_END: verify
+
+    // ANCHOR: verify_server
+    /// Signs in to one server exactly as given, with no other usernames or
+    /// methods: the user typed them on the settings page (`am-server.js`
+    /// saves without a check; we check first, as the setup does).
+    ///
+    /// # Errors
+    ///
+    /// [`VerifyFailure`] for `role` with what went wrong.
+    pub async fn verify_server(
+        &self,
+        role: ServerRole,
+        server: &ServerConfig,
+        secret: &Secret,
+    ) -> Result<(), VerifyFailure> {
+        let tls = self.pins.policy(role);
+        let result = match role {
+            ServerRole::Incoming => verify_imap(&self.dialer, server, secret, tls).await,
+            ServerRole::Outgoing => verify_smtp(&self.dialer, server, secret, tls).await,
+        };
+        result.map_err(|error| VerifyFailure { role, error })
+    }
+    // ANCHOR_END: verify_server
 
     async fn verify_incoming(
         &self,

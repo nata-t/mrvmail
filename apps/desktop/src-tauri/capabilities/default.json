@@ -40,6 +40,13 @@
     "allow-account-setup-retest",
     "allow-account-setup-verify",
     "allow-account-setup-trust-certificate",
-    "allow-account-setup-finish"
+    "allow-account-setup-finish",
+    "allow-account-details",
+    "allow-account-update-server",
+    "allow-account-update-identity",
+    "allow-account-setting-set",
+    "allow-identity-setting-set",
+    "allow-account-set-password",
+    "allow-account-remove"
   ]
 }

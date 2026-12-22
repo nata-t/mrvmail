@@ -35,7 +35,10 @@ pub use model::{
     AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
     replace_placeholders,
 };
-pub use service::{AccountService, AccountSetup, NewAccount, SetupEnv};
+pub use service::{
+    AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, NewAccount,
+    RemoveOptions, ServerPatch, ServerView, SetupEnv,
+};
 pub use settings::{
     AccountSettingKey, AccountSettings, DELETE_MODELS, DeleteModel, GUESS_SSL_ONLY,
     GUESS_TIMEOUT_S, ISPDB_URL, IdentitySettingKey, IdentitySettings, SEND_EMAIL_ADDRESS,

@@ -1,10 +1,15 @@
 import type {
   AccountConfig,
+  AccountDetails,
   AccountId,
+  AccountSettingKey,
   AccountSummary,
   CoreEventPayload,
   CoreInfo,
   FolderNode,
+  IdentityId,
+  IdentityPatch,
+  IdentitySettingKey,
   ImportSource,
   JobId,
   JobSummary,
@@ -12,7 +17,10 @@ import type {
   OpenAttachmentOutcome,
   RemotePermissionView,
   RemoteScope,
+  RemoveOptions,
   SavedAttachments,
+  ServerId,
+  ServerPatch,
   ThreadDetail,
   SetupId,
   ThreadId,
@@ -79,6 +87,21 @@ export interface Transport {
   accountSetupTrustCertificate(setupId: SetupId, sha256: string): Promise<void>;
   /** Saves the verified account; `AccountsChanged` follows. */
   accountSetupFinish(setupId: SetupId): Promise<AccountId>;
+  /** One account's servers, identities and settings, defaults filled in. */
+  accountDetails(accountId: AccountId): Promise<AccountDetails>;
+  /** Saves a server; a changed login is signed in to first, and a failure keeps the old values. */
+  accountUpdateServer(patch: ServerPatch): Promise<void>;
+  accountUpdateIdentity(patch: IdentityPatch): Promise<void>;
+  accountSettingSet(accountId: AccountId, key: AccountSettingKey, value: JsonValue): Promise<void>;
+  identitySettingSet(
+    identityId: IdentityId,
+    key: IdentitySettingKey,
+    value: JsonValue,
+  ): Promise<void>;
+  /** "Change password": straight to the keychain, never kept in the UI. */
+  accountSetPassword(serverId: ServerId, password: string): Promise<void>;
+  /** Removes an account, and its unshared saved passwords when asked; `AccountsChanged` follows. */
+  accountRemove(accountId: AccountId, options: RemoveOptions): Promise<void>;
   /** Hears every core event until the returned function is called. */
   onEvent(listener: (event: CoreEventPayload) => void): Unsubscribe;
   /** One root node per account, named after it, with its folders as children. */

@@ -81,7 +81,7 @@ impl AccountService {
             .ok_or(AccountsError::NoServer(account, role))
     }
 
-    async fn server(&self, id: ServerId) -> Result<ServerRow, AccountsError> {
+    pub(super) async fn server(&self, id: ServerId) -> Result<ServerRow, AccountsError> {
         self.store
             .readers()
             .read(move |conn| get_server(conn, id))

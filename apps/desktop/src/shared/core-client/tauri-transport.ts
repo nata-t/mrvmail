@@ -85,6 +85,7 @@ export function createTauriTransport(): Transport {
       unwrap(await commands.removeRemotePermission(pattern)),
     ...attachmentCommands(),
     ...accountSetupCommands(),
+    ...accountSettingsCommands(),
   };
 }
 // ANCHOR_END: tauri_transport
@@ -135,5 +136,41 @@ function attachmentCommands(): Pick<
     saveAllAttachments: async (messageId, dir) =>
       unwrap(await commands.saveAllAttachments(messageId, dir)),
     pickSavePath: ({ title, defaultName }) => save({ title, defaultPath: defaultName }),
+  };
+}
+
+type AccountSettingsCalls = Pick<
+  Transport,
+  | "accountDetails"
+  | "accountUpdateServer"
+  | "accountUpdateIdentity"
+  | "accountSettingSet"
+  | "identitySettingSet"
+  | "accountSetPassword"
+  | "accountRemove"
+>;
+
+/** Account settings and removal; a new password goes straight to the core's keychain. */
+function accountSettingsCommands(): AccountSettingsCalls {
+  return {
+    accountDetails: async (id) => unwrap(await commands.accountDetails(id)),
+    accountUpdateServer: async (patch) => {
+      unwrap(await commands.accountUpdateServer(patch));
+    },
+    accountUpdateIdentity: async (patch) => {
+      unwrap(await commands.accountUpdateIdentity(patch));
+    },
+    accountSettingSet: async (id, key, value) => {
+      unwrap(await commands.accountSettingSet(id, key, value));
+    },
+    identitySettingSet: async (id, key, value) => {
+      unwrap(await commands.identitySettingSet(id, key, value));
+    },
+    accountSetPassword: async (serverId, password) => {
+      unwrap(await commands.accountSetPassword(serverId, password));
+    },
+    accountRemove: async (id, options) => {
+      unwrap(await commands.accountRemove(id, options));
+    },
   };
 }

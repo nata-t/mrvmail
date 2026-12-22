@@ -5,6 +5,8 @@ use tauri_specta::{Builder, ErrorHandlingMode, collect_commands, collect_events}
 
 /// Every command the webview may call, and every event it hears.
 /// `bindings.ts` is generated from this.
+// One line per command: the list outgrows the function limit, not its logic.
+#[allow(clippy::too_many_lines)]
 pub fn builder() -> Builder<tauri::Wry> {
     let builder = Builder::<tauri::Wry>::new()
         // Commands are listed by path: Tauri finds their generated helpers next to them.
@@ -40,9 +42,21 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::accounts::commands::account_setup_verify,
             crate::features::accounts::commands::account_setup_trust_certificate,
             crate::features::accounts::commands::account_setup_finish,
+            crate::features::accounts::settings_commands::account_details,
+            crate::features::accounts::settings_commands::account_update_server,
+            crate::features::accounts::settings_commands::account_update_identity,
+            crate::features::accounts::settings_commands::account_setting_set,
+            crate::features::accounts::settings_commands::identity_setting_set,
+            crate::features::accounts::settings_commands::account_set_password,
+            crate::features::accounts::settings_commands::account_remove,
         ])
         .events(collect_events![crate::events::CoreEventPayload]);
-    with_view_contract(builder)
+    with_options(with_view_contract(builder))
+}
+
+/// How the bindings are generated.
+fn with_options(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
+    builder
         .error_handling(ErrorHandlingMode::Result)
         // One TypeScript type per Rust type. Phase mode splits every type with
         // an `Option` field into `_Serialize` and `_Deserialize` shapes; none of

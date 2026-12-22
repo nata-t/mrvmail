@@ -1,8 +1,18 @@
 mod account_rows;
 mod account_service;
+mod details;
 mod duplicates;
+mod edit;
+mod edit_identity;
 mod passwords;
+mod remove;
 mod setup_session;
+#[cfg(test)]
+mod shared_tests;
 
 pub use account_service::{AccountService, NewAccount};
+pub use details::{AccountDetails, IdentityView, ServerView};
+pub use edit::ServerPatch;
+pub use edit_identity::IdentityPatch;
+pub use remove::RemoveOptions;
 pub use setup_session::{AccountSetup, SetupEnv};
