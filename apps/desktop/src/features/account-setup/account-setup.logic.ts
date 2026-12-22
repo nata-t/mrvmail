@@ -22,6 +22,7 @@ export const initialSetup: AccountSetupState = {
   realName: "",
   config: null,
   found: false,
+  error: null,
 };
 
 /** The email step was submitted and the core started setup `setupId`. */
@@ -79,11 +80,22 @@ export function applyStage(
   if (setupId !== state.setupId) return state;
   const fromLookup = lookupStep(state.step, stage);
   if (fromLookup) return { ...state, step: fromLookup, found: stage.kind === "found" };
-  if (state.step.kind !== "verifying") return state;
-  if (stage.kind === "failed") return { ...state, step: afterFailure(stage.failure) };
+  if (stage.kind !== "failed") return state;
+  if (state.step.kind === "verifying" || isLateFailure(state)) {
+    return { ...state, error: null, step: afterFailure(stage.failure) };
+  }
   return state;
 }
 // ANCHOR_END: apply_stage
+
+/**
+ * The login's rejection beat its `failed` stage here (`callFailed`), so the
+ * stage still replaces the generic error: Tauri doesn't order events and
+ * command replies.
+ */
+function isLateFailure(state: AccountSetupState): boolean {
+  return state.step.kind === "password" && state.step.failure === null && state.error !== null;
+}
 
 /** What the lookup found (or `null`), read once `found` or `notFound` arrived. */
 export function configLoaded(
@@ -115,7 +127,7 @@ export function continueToPassword(state: AccountSetupState): AccountSetupState 
 export function verifyStarted(state: AccountSetupState): AccountSetupState {
   const { kind } = state.step;
   if (kind !== "password" && kind !== "certificate") return state;
-  return { ...state, step: { kind: "verifying" } };
+  return { ...state, error: null, step: { kind: "verifying" } };
 }
 
 /** The login call itself failed without a stage (e.g. the transport broke). */
@@ -144,6 +156,9 @@ export function finished(state: AccountSetupState, accountId: AccountId): Accoun
 export function back(state: AccountSetupState): AccountSetupState {
   switch (state.step.kind) {
     case "looking-up":
+      // Back from a re-test returns to the form it started from.
+      if (state.config) return { ...state, step: { kind: "manual-config" } };
+      return { ...initialSetup, email: state.email, realName: state.realName };
     case "config-found":
       return { ...initialSetup, email: state.email, realName: state.realName };
     case "manual-config":

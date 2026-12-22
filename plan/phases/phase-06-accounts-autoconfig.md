@@ -385,8 +385,8 @@ with Notion Mail visuals.
   `accountsList` has no account but Local Folders, with **Add email account** (opens the
   `account-setup` tab) and **Use local folders only** (saves `ui.welcome`, so it doesn't come back).
   **Design refs:** `onboarding-welcome`. **Check:** component test.
-- [ ] **6.6.4 Email step.** `email-step/email-step.tsx`: name and address fields
-  (react-hook-form + zod), **Continue** disabled until valid. **Design refs:** `account-connect`.
+- [x] **6.6.4 Email step.** `email-step/email-step.tsx`: name and address fields
+  (react-hook-form + zod, `email-step.schema.ts`), **Continue** disabled until valid; `use-setup-flow.ts` starts the setup. **Design refs:** `account-connect`.
   **Check:** component test.
 - [ ] **6.6.5 Looking up and config found.** `config-found/config-found.tsx`:
   progress while looking up; then incoming and outgoing host, port, security

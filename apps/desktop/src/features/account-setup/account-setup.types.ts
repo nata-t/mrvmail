@@ -28,4 +28,9 @@ export interface AccountSetupState {
   config: AccountConfig | null;
   /** The lookup found a config, so Back from the manual form returns to it. */
   found: boolean;
+  /**
+   * A core call failed without a `failed` stage (a bad address, "this
+   * account already exists"); shown on the current step until the next try.
+   */
+  error: string | null;
 }

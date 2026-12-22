@@ -22,6 +22,7 @@ import {
   verifyFailed,
   verifyStarted,
 } from "./account-setup.logic";
+import { callFailed, retestStarted } from "./account-setup-requests.logic";
 import type { AccountSetupState } from "./account-setup.types";
 
 export interface AccountSetupActions {
@@ -31,11 +32,14 @@ export interface AccountSetupActions {
   editManually: () => void;
   configEdited: (config: AccountConfig) => void;
   continueToPassword: () => void;
+  retestStarted: (partial: AccountConfig) => void;
   verifyStarted: () => void;
   verifyFailed: (failure: SetupFailure) => void;
   certificateDeclined: () => void;
   finished: (accountId: AccountId) => void;
   back: () => void;
+  /** A core call failed with this message and no stage (see `callFailed`). */
+  callFailed: (message: string) => void;
   /** Starts over at an empty email step (another account, or the tab closed). */
   reset: () => void;
 }
@@ -51,6 +55,7 @@ type LookupActions = Pick<
   | "editManually"
   | "configEdited"
   | "continueToPassword"
+  | "retestStarted"
 >;
 type LoginActions = Omit<AccountSetupActions, keyof LookupActions | "reset">;
 
@@ -75,6 +80,9 @@ function lookupActions(step: Step): LookupActions {
     continueToPassword: () => {
       step(continueToPassword);
     },
+    retestStarted: (partial) => {
+      step((s) => retestStarted(s, partial));
+    },
   };
 }
 
@@ -95,6 +103,9 @@ function loginActions(step: Step): LoginActions {
     },
     back: () => {
       step(back);
+    },
+    callFailed: (message) => {
+      step((s) => callFailed(s, message));
     },
   };
 }
