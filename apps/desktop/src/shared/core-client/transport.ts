@@ -1,4 +1,6 @@
 import type {
+  AccountConfig,
+  AccountId,
   AccountSummary,
   CoreEventPayload,
   CoreInfo,
@@ -12,6 +14,7 @@ import type {
   RemoteScope,
   SavedAttachments,
   ThreadDetail,
+  SetupId,
   ThreadId,
   Value,
   ViewHandle,
@@ -58,6 +61,22 @@ export interface Transport {
   settingsSet(scope: SettingScope, key: string, value: JsonValue): Promise<void>;
   /** Every account, Local Folders included, in sidebar order; refetch on `AccountsChanged`. */
   accountsList(): Promise<AccountSummary[]>;
+  /** Starts adding `email`; the lookup runs on and reports `AccountSetupProgress` stages. */
+  accountSetupStart(email: string, realName: string): Promise<SetupId>;
+  /** Stops a setup and forgets it. */
+  accountSetupCancel(setupId: SetupId): Promise<void>;
+  /** What the lookup found or guessed, or the last edit; `null` when nothing was found. */
+  accountSetupConfig(setupId: SetupId): Promise<AccountConfig | null>;
+  /** Signs in to both servers; a failure also arrives as a `failed` stage. */
+  accountSetupVerify(
+    setupId: SetupId,
+    edited: AccountConfig | null,
+    password: string,
+  ): Promise<AccountConfig>;
+  /** Trusts the refused certificate by its colon-hex SHA-256; verify again afterwards. */
+  accountSetupTrustCertificate(setupId: SetupId, sha256: string): Promise<void>;
+  /** Saves the verified account; `AccountsChanged` follows. */
+  accountSetupFinish(setupId: SetupId): Promise<AccountId>;
   /** Hears every core event until the returned function is called. */
   onEvent(listener: (event: CoreEventPayload) => void): Unsubscribe;
   /** One root node per account, named after it, with its folders as children. */

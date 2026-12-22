@@ -6,7 +6,7 @@ use tauri_specta::{Builder, ErrorHandlingMode, collect_commands, collect_events}
 /// Every command the webview may call, and every event it hears.
 /// `bindings.ts` is generated from this.
 pub fn builder() -> Builder<tauri::Wry> {
-    Builder::<tauri::Wry>::new()
+    let builder = Builder::<tauri::Wry>::new()
         // Commands are listed by path: Tauri finds their generated helpers next to them.
         .commands(collect_commands![
             crate::features::app_info::commands::core_info,
@@ -33,15 +33,15 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::jobs::commands::cancel_job,
             crate::features::jobs::commands::list_jobs,
             crate::features::accounts::commands::accounts_list,
+            crate::features::accounts::commands::account_setup_start,
+            crate::features::accounts::commands::account_setup_cancel,
+            crate::features::accounts::commands::account_setup_config,
+            crate::features::accounts::commands::account_setup_verify,
+            crate::features::accounts::commands::account_setup_trust_certificate,
+            crate::features::accounts::commands::account_setup_finish,
         ])
-        .events(collect_events![crate::events::CoreEventPayload])
-        // The view contract (3.1.4). The mailbox commands use these types; they
-        // stay listed so the demo fixtures keep their names if a command changes.
-        .typ::<mrv_types::ViewSpec>()
-        .typ::<mrv_types::ViewOptions>()
-        .typ::<mrv_types::ViewHandle>()
-        .typ::<mrv_types::ViewWindow>()
-        .typ::<mrv_types::FolderNode>()
+        .events(collect_events![crate::events::CoreEventPayload]);
+    with_view_contract(builder)
         .error_handling(ErrorHandlingMode::Result)
         // One TypeScript type per Rust type. Phase mode splits every type with
         // an `Option` field into `_Serialize` and `_Deserialize` shapes; none of
@@ -49,6 +49,17 @@ pub fn builder() -> Builder<tauri::Wry> {
         .disable_serde_phases()
         // Byte counts and row IDs stay far below 2^53, so a JS number holds them exactly.
         .dangerously_cast_bigints_to_number()
+}
+
+/// The view contract (3.1.4). The mailbox commands use these types; they
+/// stay listed so the demo fixtures keep their names if a command changes.
+fn with_view_contract(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
+    builder
+        .typ::<mrv_types::ViewSpec>()
+        .typ::<mrv_types::ViewOptions>()
+        .typ::<mrv_types::ViewHandle>()
+        .typ::<mrv_types::ViewWindow>()
+        .typ::<mrv_types::FolderNode>()
 }
 
 /// `apps/desktop/src/shared/core-client/bindings.ts`, generated, never edited by hand.

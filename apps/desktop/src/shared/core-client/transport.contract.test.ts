@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { FolderNode, ViewOptions, ViewRow } from "./bindings";
+import type { FolderNode, SetupStage, ViewOptions, ViewRow } from "./bindings";
 import { CoreRequestError } from "./core-error";
 import { DEMO_MESSAGE_COUNT } from "./demo/demo-mail.fixtures";
+import { MOCK_CERT_SHA256 } from "./mock-account-setup.fixtures";
 import { createMockTransport, type MockTransport } from "./mock-transport";
 
 const newestFirst: ViewOptions = { sort: "Date", descending: true, grouping: "Unthreaded" };
@@ -20,6 +21,24 @@ async function inboxOf(transport: MockTransport, account: string): Promise<Folde
   const inbox = roots.find((r) => r.name === account)?.children.find((f) => f.name === "Inbox");
   if (!inbox) throw new Error(`no ${account} inbox`);
   return inbox;
+}
+
+/** The stage kinds a transport reports, in order, for every setup. */
+function recordStages(transport: MockTransport): SetupStage["kind"][] {
+  const kinds: SetupStage["kind"][] = [];
+  transport.onEvent((event) => {
+    if (event.kind === "AccountSetupProgress") kinds.push(event.stage.kind);
+  });
+  return kinds;
+}
+
+async function lookUp(transport: MockTransport, email: string, until: SetupStage["kind"]) {
+  const stages = recordStages(transport);
+  const id = await transport.accountSetupStart(email, "Bo");
+  await vi.waitFor(() => {
+    expect(stages.at(-1)).toBe(until);
+  });
+  return { id, stages };
 }
 
 /** One suite every transport must pass. Phase 4 runs it against the real core too. */
@@ -151,6 +170,65 @@ function transportContract(name: string, make: () => MockTransport) {
         ["imap", "me@larkspur.example"],
         ["imap", "me@meadow.example"],
       ]);
+    });
+  });
+
+  describe(`${name}: account setup`, () => {
+    it("finds a config, verifies it and saves the account", async () => {
+      const transport = make();
+      const { id, stages } = await lookUp(transport, "found@mrv.test", "found");
+      const config = await transport.accountSetupConfig(id);
+      expect(config?.incoming).toMatchObject({ host: "mail.mrv.test", security: "tls" });
+      expect(config?.identity).toEqual({ real_name: "Bo", email: "found@mrv.test" });
+      await expect(transport.accountSetupVerify(id, null, "secret")).resolves.toEqual(config);
+      const changed = vi.fn();
+      transport.onEvent(changed);
+      const account = await transport.accountSetupFinish(id);
+      expect(stages).toEqual(["lookingUp", "found", "verifying", "verified"]);
+      expect(changed).toHaveBeenCalledWith({ kind: "AccountsChanged" });
+      expect((await transport.accountsList()).at(-1)).toMatchObject({ id: account });
+    });
+
+    it("guesses, then reports notFound with no config", async () => {
+      const transport = make();
+      const { id, stages } = await lookUp(transport, "nobody@example.invalid", "notFound");
+      expect(stages).toContain("guessing");
+      expect(await transport.accountSetupConfig(id)).toBeNull();
+    });
+
+    it("rejects a wrong password and won't save", async () => {
+      const transport = make();
+      const { id, stages } = await lookUp(transport, "found@mrv.test", "found");
+      const invalid = { error: { kind: "InvalidInput" } };
+      await expect(transport.accountSetupVerify(id, null, "wrong")).rejects.toMatchObject(invalid);
+      expect(stages.at(-1)).toBe("failed");
+      await expect(transport.accountSetupFinish(id)).rejects.toMatchObject(invalid);
+    });
+
+    it("asks to trust a self-signed certificate, then verifies", async () => {
+      const transport = make();
+      const failures: SetupStage[] = [];
+      transport.onEvent((e) => {
+        if (e.kind === "AccountSetupProgress" && e.stage.kind === "failed") failures.push(e.stage);
+      });
+      const { id } = await lookUp(transport, "selfsigned@mrv.test", "found");
+      await expect(transport.accountSetupVerify(id, null, "secret")).rejects.toBeInstanceOf(
+        CoreRequestError,
+      );
+      expect(failures[0]).toMatchObject({ failure: { kind: "certificate", overridable: true } });
+      await expect(transport.accountSetupTrustCertificate(id, "00")).rejects.toThrow();
+      await transport.accountSetupTrustCertificate(id, MOCK_CERT_SHA256);
+      await expect(transport.accountSetupVerify(id, null, "secret")).resolves.toBeTruthy();
+    });
+
+    it("rejects a bad address and forgets a cancelled setup", async () => {
+      const transport = make();
+      await expect(transport.accountSetupStart("no-at-sign", "Bo")).rejects.toMatchObject({
+        error: { kind: "InvalidInput" },
+      });
+      const id = await transport.accountSetupStart("found@mrv.test", "Bo");
+      await transport.accountSetupCancel(id);
+      await expect(transport.accountSetupConfig(id)).rejects.toBeInstanceOf(CoreRequestError);
     });
   });
 

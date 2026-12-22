@@ -10,7 +10,7 @@ import type { Transport } from "./transport";
 export function createTransport(): Transport {
   const transport =
     import.meta.env.VITE_TRANSPORT === "mock"
-      ? createMockTransport({ persistSettings: true })
+      ? createMockTransport({ persistSettings: true, setupStepMs: 400 })
       : createTauriTransport();
   return withStartupMarks(transport);
 }

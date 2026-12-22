@@ -84,9 +84,38 @@ export function createTauriTransport(): Transport {
     removeRemotePermission: async (pattern) =>
       unwrap(await commands.removeRemotePermission(pattern)),
     ...attachmentCommands(),
+    ...accountSetupCommands(),
   };
 }
 // ANCHOR_END: tauri_transport
+
+type AccountSetupCalls = Pick<
+  Transport,
+  | "accountSetupStart"
+  | "accountSetupCancel"
+  | "accountSetupConfig"
+  | "accountSetupVerify"
+  | "accountSetupTrustCertificate"
+  | "accountSetupFinish"
+>;
+
+/** The Add Account flow; the password goes straight to the core, which wraps it in a `Secret`. */
+function accountSetupCommands(): AccountSetupCalls {
+  return {
+    accountSetupStart: async (email, realName) =>
+      unwrap(await commands.accountSetupStart(email, realName)),
+    accountSetupCancel: async (setupId) => {
+      unwrap(await commands.accountSetupCancel(setupId));
+    },
+    accountSetupConfig: async (setupId) => unwrap(await commands.accountSetupConfig(setupId)),
+    accountSetupVerify: async (setupId, edited, password) =>
+      unwrap(await commands.accountSetupVerify(setupId, edited, password)),
+    accountSetupTrustCertificate: async (setupId, sha256) => {
+      unwrap(await commands.accountSetupTrustCertificate(setupId, sha256));
+    },
+    accountSetupFinish: async (setupId) => unwrap(await commands.accountSetupFinish(setupId)),
+  };
+}
 
 /** Opening and saving attachments, and the save dialog they need. */
 function attachmentCommands(): Pick<

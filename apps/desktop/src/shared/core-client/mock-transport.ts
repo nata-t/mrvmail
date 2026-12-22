@@ -1,4 +1,5 @@
 import type { CoreEventPayload } from "./bindings";
+import { accountCalls } from "./mock-account-setup-calls";
 import { CoreRequestError } from "./core-error";
 import { jobCalls, type MockJobs } from "./mock-job-calls";
 import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-source";
@@ -27,6 +28,8 @@ export interface MockTransportOptions extends Partial<MockFixtures> {
   mail?: DemoMailSource;
   /** What the open dialog returns; `null` means the user closed it. */
   pickedPath?: string | null;
+  /** The pause before each scripted Add Account stage, in ms (default 0). */
+  setupStepMs?: number;
 }
 
 /** Runs `fn` on a later tick, so a throw becomes a rejected promise. */
@@ -93,7 +96,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
         settings.set(scope, key, value);
         emit({ kind: "SettingChanged", scope, key });
       }),
-    accountsList: () => later(() => fixtures.accounts.map((account) => ({ ...account }))),
+    ...accountCalls({ accounts: fixtures.accounts, emit, stepMs: options.setupStepMs ?? 0 }),
     onEvent: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

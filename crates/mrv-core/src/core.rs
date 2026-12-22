@@ -9,6 +9,7 @@ use mrv_store::Store;
 use mrv_types::{CORE_VERSION, MessageId};
 use tokio::sync::OnceCell;
 
+use crate::account_setup::{AppAccountSetup, open_account_setup};
 use crate::config::create_private_dir;
 use crate::{CoreConfig, CoreError, CoreEvent, CoreInfo, EventBus, SettingsService};
 
@@ -24,6 +25,7 @@ pub struct Core {
     pub(crate) events: EventBus,
     settings: SettingsService,
     accounts: AccountService,
+    pub(crate) account_setup: Arc<AppAccountSetup>,
     pub(crate) mailbox: MailboxService,
     /// Started on first use (see `jobs.rs`).
     pub(crate) jobs: OnceCell<JobRunner>,
@@ -58,6 +60,7 @@ impl Core {
             Arc::new(KeyringStore::new()),
             Arc::new(events.clone()),
         );
+        let account_setup = open_account_setup(accounts.clone())?;
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
         let attachment_cache = AttachmentCache::new(&config.data_dir);
         match attachment_cache.prune(std::time::SystemTime::now()) {
@@ -73,6 +76,7 @@ impl Core {
             events,
             settings,
             accounts,
+            account_setup,
             mailbox,
             jobs: OnceCell::new(),
             backfill_checked: AtomicBool::new(false),
@@ -142,12 +146,13 @@ impl Core {
             store,
             settings,
             accounts,
+            account_setup,
             mailbox,
             jobs,
             ..
         } = self;
         // Stops the workers; a job they were running resumes after the next start.
-        drop((jobs, settings, accounts, mailbox));
+        drop((jobs, settings, accounts, account_setup, mailbox));
         match Arc::try_unwrap(store) {
             Ok(store) => Ok(store.close()?),
             // Only the services share the store. A job still finishing holds

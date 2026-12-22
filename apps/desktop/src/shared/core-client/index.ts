@@ -1,5 +1,8 @@
 export type {
+  AccountConfig,
+  AccountId,
   AttachmentView,
+  CertIssue,
   CommandError,
   CoreEventPayload,
   CoreInfo,
@@ -12,6 +15,12 @@ export type {
   RemoteScope,
   RemoteSummary,
   SavedAttachments,
+  Security,
+  ServerConfig,
+  ServerRole,
+  SetupFailure,
+  SetupId,
+  SetupStage,
   FolderNode,
   GroupHeaderRow,
   Grouping,
@@ -41,6 +50,12 @@ export {
 } from "./events/invalidation-registry";
 export { useCoreEvent } from "./events/use-core-event";
 export { FolderFlag, hasFlag, MessageFlag } from "./mail-flags";
+export {
+  MOCK_CERT_SHA256,
+  MOCK_NOT_FOUND_DOMAIN,
+  MOCK_SELF_SIGNED_USER,
+  MOCK_WRONG_PASSWORD,
+} from "./mock-account-setup.fixtures";
 export { defaultMockFixtures, mockCoreInfo, type MockFixtures } from "./mock-fixtures";
 export { demoMessages } from "./demo/demo-mail-source";
 export {

@@ -1,10 +1,12 @@
 //! Accounts through the core: create, list, and the change event.
 #![allow(clippy::unwrap_used)]
 
-use mrv_accounts::{AccountConfig, ConfigSource, IdentityDraft, NewAccount, ServerConfig};
+use mrv_accounts::{
+    AccountConfig, AccountsError, ConfigSource, IdentityDraft, NewAccount, ServerConfig,
+};
 use mrv_core::{Core, CoreError, CoreEvent};
 use mrv_testkit::TempDataDir;
-use mrv_types::{AccountKind, AuthMethod, Protocol, Security};
+use mrv_types::{AccountKind, AuthMethod, Protocol, Security, SetupId};
 
 fn server(protocol: Protocol, host: &str, port: u16) -> ServerConfig {
     ServerConfig {
@@ -77,4 +79,20 @@ async fn account_errors_convert_into_core_errors() {
         .map_err(CoreError::from)
         .unwrap_err();
     assert!(matches!(error, CoreError::Accounts(_)));
+}
+
+#[tokio::test]
+async fn the_core_exposes_the_account_setup() {
+    let dir = TempDataDir::new();
+    let core = Core::open(dir.config()).unwrap();
+    let setup = core.account_setup();
+    assert!(matches!(
+        setup.start_setup("not an address", "Bo"),
+        Err(AccountsError::InvalidAddress(_))
+    ));
+    assert!(matches!(
+        setup.cancel_setup(SetupId(42)),
+        Err(AccountsError::UnknownSetup(SetupId(42)))
+    ));
+    core.shutdown().unwrap();
 }

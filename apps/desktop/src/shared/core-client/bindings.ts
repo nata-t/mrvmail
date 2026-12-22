@@ -83,6 +83,36 @@ export const commands = {
 	 *  changes when the core emits `AccountsChanged`.
 	 */
 	accountsList: (options?: InvokeOptions) => typedError<AccountSummary[], CommandError>(__TAURI_INVOKE("accounts_list", undefined, options)),
+	/**
+	 *  Starts a setup for `email` and returns at once; the lookup runs in the
+	 *  background, reported as `lookingUp`, `guessing`, then `found` or
+	 *  `notFound`.
+	 */
+	accountSetupStart: (email: string, realName: string, options?: InvokeOptions) => typedError<SetupId, CommandError>(__TAURI_INVOKE("account_setup_start", { email, realName }, options)),
+	/**  Stops a setup and forgets it; a running lookup ends quietly. */
+	accountSetupCancel: (setupId: SetupId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setup_cancel", { setupId }, options)),
+	/**
+	 *  The config found, guessed or last edited; `null` when the lookup found
+	 *  nothing (or hasn't ended yet).
+	 */
+	accountSetupConfig: (setupId: SetupId, options?: InvokeOptions) => typedError<AccountConfig | null, CommandError>(__TAURI_INVOKE("account_setup_config", { setupId }, options)),
+	/**
+	 *  Signs in to both servers with `password`, using `edited` when the user
+	 *  changed the config, and resolves to the config as it signed in. A
+	 *  failure is reported as a `failed` stage too. The password is wrapped in
+	 *  a `Secret` before anything else touches it, and never logged.
+	 */
+	accountSetupVerify: (setupId: SetupId, edited: AccountConfig | null, password: string, options?: InvokeOptions) => typedError<AccountConfig, CommandError>(__TAURI_INVOKE("account_setup_verify", { setupId, edited, password }, options)),
+	/**
+	 *  Trusts the certificate the last verification was refused for, named by
+	 *  its colon-hex SHA-256 fingerprint; verify again afterwards.
+	 */
+	accountSetupTrustCertificate: (setupId: SetupId, sha256: string, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setup_trust_certificate", { setupId, sha256 }, options)),
+	/**
+	 *  Saves the verified account (password in the keychain) and ends the
+	 *  setup; the core then emits `AccountsChanged`.
+	 */
+	accountSetupFinish: (setupId: SetupId, options?: InvokeOptions) => typedError<AccountId, CommandError>(__TAURI_INVOKE("account_setup_finish", { setupId }, options)),
 };
 
 /** Events */
@@ -91,6 +121,25 @@ export const events = {
 };
 
 /* Types */
+/**
+ *  A complete set of server settings for one address: what discovery returns,
+ *  what the user edits, and what the verifier proves (`AccountConfig.sys.mjs`,
+ *  without the Exchange and OWA fields).
+ */
+export type AccountConfig = {
+	incoming: ServerConfig,
+	/**  Other incoming servers the config listed, in its order. */
+	incoming_alternatives: ServerConfig[],
+	outgoing: ServerConfig,
+	outgoing_alternatives: ServerConfig[],
+	identity: IdentityDraft,
+	source: ConfigSource,
+	/**  The provider's name, such as "Fastmail" (`displayName`). */
+	display_name: string,
+	/**  The mail domains the config covers. */
+	domains: string[],
+};
+
 export type AccountId = number;
 
 /**  What kind of account a row is (`accounts.kind`). */
@@ -118,6 +167,20 @@ export type AttachmentView = {
 	/**  Shown inside the body through `cid:`; the list hides it. */
 	is_inline: boolean,
 };
+
+/**
+ *  How the user signs in (`servers.auth`), Thunderbird's `auth` values
+ *  without GSSAPI, NTLM and client certificates.
+ */
+export type AuthMethod = 
+/**  A password sent as SASL PLAIN or LOGIN, or IMAP `LOGIN`. */
+"password" | 
+/**  A password proven by CRAM-MD5, never sent. */
+"cram-md5" | 
+/**  A token from browser sign-in (Phase 7). */
+"oauth2" | 
+/**  No sign-in (an outgoing server that trusts the network). */
+"none";
 
 /**  The body part chosen for display. */
 export type BodyInfo = {
@@ -152,6 +215,22 @@ export type CommandErrorKind =
 "InvalidInput" | 
 /**  Something failed inside the core, such as a database error. */
 "Internal";
+
+/**
+ *  Where a config came from, shown on the "Configuration found" card.
+ *  Thunderbird's `source` plus its `subSource` for XML configs.
+ */
+export type ConfigSource = 
+/**  The provider's own autoconfig host (`xml-from-isp-https` / `-http`). */
+{ kind: "isp"; https: boolean } | 
+/**  Thunderbird's public ISPDB (`xml-from-db`). */
+{ kind: "ispdb" } | 
+/**  The ISPDB or provider entry for the domain's MX host. */
+{ kind: "mx" } | 
+/**  Probed by guessing (`kSourceGuess`). */
+{ kind: "guess" } | 
+/**  Typed by the user (`kSourceUser`). */
+{ kind: "user" };
 
 /**
  *  [`CoreEvent`] as the webview receives it. It mirrors the core's enum so
@@ -238,6 +317,16 @@ export type HeaderView = {
 	message_id: string | null,
 	user_agent: string | null,
 	organization: string | null,
+};
+
+/**
+ *  The sender identity a new account starts with. Until placeholders are
+ *  replaced it holds `%REALNAME%` and `%EMAILADDRESS%`, as Thunderbird's
+ *  constructor does.
+ */
+export type IdentityDraft = {
+	real_name: string,
+	email: string,
 };
 
 /**
@@ -347,6 +436,9 @@ export type PartOutline = {
 	file_name: string | null,
 };
 
+/**  The protocol a server speaks (`servers.protocol`). POP3 joins in Phase 20. */
+export type Protocol = "imap" | "smtp";
+
 /**  One stored remote-content permission, for Settings → Privacy. */
 export type RemotePermissionView = {
 	/**  `user@example.com` or `@example.com`. */
@@ -385,6 +477,38 @@ export type SavedAttachments = {
 	dir: string,
 	/**  The file names written, renumbered where a file already existed. */
 	files: string[],
+};
+
+/**
+ *  How the connection is encrypted (`servers.security`), Thunderbird's
+ *  `socketType`.
+ */
+export type Security = 
+/**  TLS from the first byte (IMAPS 993, SMTPS 465). */
+"tls" | 
+/**  Plain first, then upgraded with `STARTTLS`. */
+"starttls" | 
+/**  Never encrypted. */
+"none";
+
+/**
+ *  One server an account talks to, as found by discovery or typed by the user
+ *  (`AccountConfig.createNewIncoming` / `createNewOutgoing`).
+ */
+export type ServerConfig = {
+	protocol: Protocol,
+	host: string,
+	port: number,
+	security: Security,
+	/**  The method to try first. */
+	auth: AuthMethod,
+	/**
+	 *  Methods the server also offers, tried in order when `auth` fails
+	 *  (`ConfigVerifier.tryNextLogon`).
+	 */
+	auth_alternatives: AuthMethod[],
+	/**  May hold placeholders such as `%EMAILLOCALPART%` until they are replaced. */
+	username: string,
 };
 
 /**  Which side of an account a server is (`servers.role`). */

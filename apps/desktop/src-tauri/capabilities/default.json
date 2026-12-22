@@ -33,6 +33,12 @@
     "allow-start-import",
     "allow-cancel-job",
     "allow-list-jobs",
-    "allow-accounts-list"
+    "allow-accounts-list",
+    "allow-account-setup-start",
+    "allow-account-setup-cancel",
+    "allow-account-setup-config",
+    "allow-account-setup-verify",
+    "allow-account-setup-trust-certificate",
+    "allow-account-setup-finish"
   ]
 }

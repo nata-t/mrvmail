@@ -23,7 +23,7 @@ pub struct CommandError {
 
 impl From<CoreError> for CommandError {
     fn from(error: CoreError) -> Self {
-        let kind = match error {
+        let kind = match &error {
             CoreError::InvalidSettingScope(_)
             | CoreError::InvalidSettingKey(_)
             | CoreError::SettingTooLarge { .. }
@@ -35,28 +35,16 @@ impl From<CoreError> for CommandError {
                 | MailboxError::UnknownMessage(_)
                 | MailboxError::UnknownThread(_)
                 | MailboxError::NoRemoteSender(_),
-            )
-            | CoreError::Accounts(
-                AccountsError::InvalidAddress(_)
-                | AccountsError::EmptyName
-                | AccountsError::IncompleteConfig
-                | AccountsError::AlreadyExists
-                | AccountsError::UnknownSetup(_)
-                | AccountsError::NotVerified
-                | AccountsError::UntrustableCertificate
-                // The setup's `Failed` stage carries what the UI needs.
-                | AccountsError::Verify(_)
-                | AccountsError::UnknownServer(_)
-                | AccountsError::NoServer(..),
             ) => CommandErrorKind::InvalidInput,
+            CoreError::Accounts(error) => accounts_kind(error),
             CoreError::Mailbox(
                 MailboxError::Store(_) | MailboxError::BlobsNotSaved(_) | MailboxError::Task(_),
             )
-            | CoreError::Accounts(AccountsError::Store(_) | AccountsError::Credentials(_))
             | CoreError::Store(_)
             | CoreError::DataDir { .. }
             | CoreError::AttachmentFile { .. }
             | CoreError::Logging(_)
+            | CoreError::NetworkSetup(_)
             | CoreError::Payload(_) => CommandErrorKind::Internal,
         };
         tracing::warn!(%error, ?kind, "command failed");
@@ -64,6 +52,23 @@ impl From<CoreError> for CommandError {
             kind,
             message: error.to_string(),
         }
+    }
+}
+
+fn accounts_kind(error: &AccountsError) -> CommandErrorKind {
+    match error {
+        AccountsError::InvalidAddress(_)
+        | AccountsError::EmptyName
+        | AccountsError::IncompleteConfig
+        | AccountsError::AlreadyExists
+        | AccountsError::UnknownSetup(_)
+        | AccountsError::NotVerified
+        | AccountsError::UntrustableCertificate
+        // The setup's `Failed` stage carries what the UI needs.
+        | AccountsError::Verify(_)
+        | AccountsError::UnknownServer(_)
+        | AccountsError::NoServer(..) => CommandErrorKind::InvalidInput,
+        AccountsError::Store(_) | AccountsError::Credentials(_) => CommandErrorKind::Internal,
     }
 }
 

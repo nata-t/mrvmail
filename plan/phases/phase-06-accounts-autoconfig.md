@@ -362,11 +362,15 @@ SMTP AUTH succeed.
 **Outcome:** A user adds an account from the app, following the Account Hub flow
 with Notion Mail visuals.
 
-- [ ] **6.6.1 Expose the setup commands.** Wire `Core::account_setup()` (an
-  `Arc<AccountSetup<TcpDialer, HickoryMxResolver>>` with the `autoconfig.*` options). `accounts/commands.rs`:
-  `account_setup_start`, `_cancel`, `_verify`, `_trust_certificate`, `_finish`;
-  forward `AccountSetupProgress` in `src-tauri/src/events.rs`; `MockTransport`
-  plays scripted progress from fixtures. **Check:** `just bindings && just test-web`.
+- [x] **6.6.1 Expose the setup commands.** Wire `Core::account_setup()` (an
+  `Arc<AppAccountSetup>` = `AccountSetup<TcpDialer, HickoryMxResolver>`, built in `Core::open` in
+  `crates/mrv-core/src/account_setup.rs` with the default `autoconfig.*` options until 6.7.1; new
+  `CoreError::NetworkSetup`). `accounts/commands.rs`:
+  `account_setup_start`, `_cancel`, `_config` (what the lookup found), `_verify` (the password
+  argument becomes a `Secret` at once), `_trust_certificate` (colon-hex SHA-256), `_finish`;
+  `AccountSetupProgress` is already forwarded in `src-tauri/src/events.rs`; `MockTransport`
+  plays scripted progress from `mock-account-setup.fixtures.ts` (found, `nobody@example.invalid`,
+  password `wrong`, `selfsigned@…`; `setupStepMs` slows browser mode). **Check:** `just bindings && just test-web`.
 - [ ] **6.6.2 Create `features/account-setup/`** in the standard feature layout.
   `account-setup.logic.ts` holds the step machine from `views/email.mjs`
   (`email → looking-up → config-found | manual-config → password → verifying → success`)
@@ -419,7 +423,10 @@ manager can be edited, and an account can be removed cleanly.
   `enum IdentitySettingKey` from `am-copies.inc.xhtml`: `copies.fcc_enabled`,
   `copies.fcc_folder`, `copies.fcc_reply_follows_parent`, `copies.drafts_folder`,
   `copies.templates_folder`, `copies.archive_enabled`, `copies.archives_folder`,
-  `copies.bcc_self`, `copies.bcc_list`, `copies.cc_list`. **Check:** `cargo nextest run -p mrv-accounts settings::keys`.
+  `copies.bcc_self`, `copies.bcc_list`, `copies.cc_list`. Also read the app-scope
+  `autoconfig.use_ispdb`, `autoconfig.send_email_address`, `autoconfig.ispdb_url`,
+  `autoconfig.guess_timeout_s` and `autoconfig.guess_ssl_only` into `AutoconfigOptions` and
+  `GuessOptions` where `Core::open` builds the account setup (`crates/mrv-core/src/account_setup.rs`). **Check:** `cargo nextest run -p mrv-accounts settings::keys`.
 - [ ] **6.7.2 Add edit and remove.** `service/edit.rs`: `update_server(ServerPatch)`
   re-verifies before saving when host, port, security, auth or username changes;
   `update_identity(IdentityPatch)`; `set_setting`. `service/remove.rs`:
