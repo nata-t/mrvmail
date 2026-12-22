@@ -45,3 +45,25 @@ what is typed: `nobody@example.invalid` finds nothing, `selfsigned@…`
 asks to trust a certificate, the password `wrong` is refused, and any
 other address is found. Component tests and the e2e flow drive all four
 without a network.
+
+## The step machine
+
+**File:** `apps/desktop/src/features/account-setup/account-setup.logic.ts`
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/account-setup.logic.ts:apply_stage}}
+```
+
+**What it does:** the screens follow Thunderbird's `#states` in
+`views/email.mjs`: email, looking up, then the found card or the manual
+form, the password, verifying and success. The core's stages drive the
+moves, and a stage for another setup, or one that no longer fits (a late
+`guessing` after Back), changes nothing.
+
+```ts
+{{#include ../../../../apps/desktop/src/features/account-setup/account-setup.logic.ts:previous_step}}
+```
+
+**Why it's written this way:** Back follows each state's `previousStep`.
+Pure functions make every path testable without React or a transport;
+the Zustand store only holds the result.

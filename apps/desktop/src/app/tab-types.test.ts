@@ -5,7 +5,7 @@ import { createTabRegistry, restoreTabs } from "@/features/tabs";
 import { firstTab, registerAppTabTypes } from "./tab-types";
 
 describe("app tab types", () => {
-  it("registers mail, message, compose, search and settings, with mail as the default", () => {
+  it("registers mail, message, compose, search, settings and account setup, mail the default", () => {
     const registry = createTabRegistry();
     registerAppTabTypes(registry, false);
     expect(registry.all().map((def) => def.type)).toEqual([
@@ -14,6 +14,7 @@ describe("app tab types", () => {
       "compose",
       "search",
       "settings",
+      "account-setup",
     ]);
     expect(registry.defaultType()?.type).toBe("mail");
   });
@@ -57,5 +58,7 @@ describe("app tab types", () => {
     registerAppTabTypes(registry, false);
     expect(registry.get("compose")?.persist({})).toBeNull();
     expect(registry.get("search")?.persist({})).toBeNull();
+    expect(registry.get("account-setup")?.persist({})).toBeNull();
+    expect(registry.get("account-setup")?.maxTabs).toBe(1);
   });
 });

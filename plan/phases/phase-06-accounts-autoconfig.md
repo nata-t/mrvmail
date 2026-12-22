@@ -371,11 +371,15 @@ with Notion Mail visuals.
   `AccountSetupProgress` is already forwarded in `src-tauri/src/events.rs`; `MockTransport`
   plays scripted progress from `mock-account-setup.fixtures.ts` (found, `nobody@example.invalid`,
   password `wrong`, `selfsigned@…`; `setupStepMs` slows browser mode). **Check:** `just bindings && just test-web`.
-- [ ] **6.6.2 Create `features/account-setup/`** in the standard feature layout.
+- [x] **6.6.2 Create `features/account-setup/`** in the standard feature layout.
   `account-setup.logic.ts` holds the step machine from `views/email.mjs`
-  (`email → looking-up → config-found | manual-config → password → verifying → success`)
-  as pure functions; `account-setup.store.ts` (Zustand) holds the current step.
-  Export tab type `account-setup` as a `TabTypeDefinition` registered in `app/tab-types.ts` (3.5.1, 3.5.5).
+  (`email → looking-up → config-found | manual-config → password → verifying → success`,
+  plus `certificate` for an overridable refused certificate; a refused login returns to
+  `password` with its `SetupFailure`; Back follows `previousStep`)
+  as pure functions over `AccountSetupState` (`account-setup.types.ts`); `account-setup.store.ts` (Zustand) holds the current step.
+  Export tab type `account-setup` (one at most, not saved with the session) as a `TabTypeDefinition` in
+  `account-setup-tab.definition.tsx`, registered in `app/tab-types.ts` (3.5.1, 3.5.5); its view
+  `account-setup.tsx` is a placeholder until 6.6.4.
   **Check:** `pnpm -C apps/desktop vitest run account-setup.logic`.
 - [ ] **6.6.3 Welcome screen.** `welcome/welcome-screen.tsx` shows when
   `accountsList` is empty, with **Add email account** and **Use local folders only**.

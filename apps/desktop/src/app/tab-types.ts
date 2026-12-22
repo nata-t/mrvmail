@@ -1,3 +1,4 @@
+import { accountSetupTabType } from "@/features/account-setup";
 import { composeTabType } from "@/features/composer";
 import { designPreviewTabType } from "@/features/design-preview";
 import { messageTabType } from "@/features/reader";
@@ -19,6 +20,7 @@ export function registerAppTabTypes(
   registry.register(composeTabType);
   registry.register(searchTabType);
   registry.register(settingsTabType);
+  registry.register(accountSetupTabType);
   if (dev) registry.register(designPreviewTabType);
 }
 // ANCHOR_END: register_tab_types
