@@ -10,3 +10,8 @@ registerInvalidation("FolderCountsChanged", (_event, queryClient) => {
   void queryClient.invalidateQueries({ queryKey: folderKeys.all });
 });
 // ANCHOR_END: folder_counts_rule
+
+// A new or removed account adds or drops its root in the tree.
+registerInvalidation("AccountsChanged", (_event, queryClient) => {
+  void queryClient.invalidateQueries({ queryKey: folderKeys.all });
+});

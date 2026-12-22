@@ -405,7 +405,7 @@ with Notion Mail visuals.
   `cert-dialog/cert-dialog.tsx` showing the host and SHA-256 fingerprint with
   **Trust this certificate** (Untrusted and Expired only). **Design refs:**
   `account-connect`, `dialog`, `error-state`. **Check:** component tests.
-- [ ] **6.6.8 Success and the sidebar.** `success/success.tsx`; in the sidebar
+- [x] **6.6.8 Success and the sidebar.** `success/success.tsx`; in the sidebar
   feature, `accounts-section/accounts-section.tsx` lists `accountsList`
   (invalidated on `AccountsChanged`) and an **Add account** footer item that
   opens the `account-setup` tab. **Design refs:** `sidebar`, `sidebar-item`,

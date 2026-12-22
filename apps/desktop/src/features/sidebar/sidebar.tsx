@@ -1,6 +1,7 @@
-// design-ref: sidebar | sidebar__default__light__01; U4 fig:Ml8zBe:1:132 Left sidebar (padding 8 at the sides and 16 top and bottom, groups 24 apart, on --sidebar)
+// design-ref: sidebar | sidebar__default__light__01 (footer rows at the bottom); U4 fig:Ml8zBe:1:132 Left sidebar (padding 8 at the sides and 16 top and bottom, groups 24 apart, on --sidebar)
 import type { ReactNode } from "react";
 
+import { AccountsSection } from "./accounts-section/accounts-section";
 import { SidebarSection } from "./sidebar-section/sidebar-section";
 import { useCollapsedSections } from "./use-collapsed-sections";
 
@@ -11,8 +12,14 @@ export interface SidebarSectionData {
   content: ReactNode;
 }
 
+/** The id the accounts section is saved under when collapsed. */
+const ACCOUNTS_SECTION = "accounts";
+
 // ANCHOR: sidebar
-/** The sidebar: one collapsible section per account, top to bottom. */
+/**
+ * The sidebar: one collapsible section per account, top to bottom, then the
+ * accounts and "Add account" at the bottom.
+ */
 export function Sidebar({ sections }: { sections: SidebarSectionData[] }) {
   const { isCollapsed, toggle, isLoading } = useCollapsedSections();
   if (isLoading) {
@@ -32,6 +39,12 @@ export function Sidebar({ sections }: { sections: SidebarSectionData[] }) {
           {section.content}
         </SidebarSection>
       ))}
+      <AccountsSection
+        collapsed={isCollapsed(ACCOUNTS_SECTION)}
+        onToggle={() => {
+          toggle(ACCOUNTS_SECTION);
+        }}
+      />
     </nav>
   );
 }
