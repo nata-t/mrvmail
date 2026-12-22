@@ -400,8 +400,8 @@ with Notion Mail visuals.
   (`email-manual-incoming-form.mjs`) through the new `account_setup_retest` command
   (`AccountSetup::retest_setup`; an empty port is 0, "detect"). **Design refs:** `account-connect`, `settings-row`.
   **Check:** component test.
-- [ ] **6.6.7 Password and errors.** `password-step/password-step.tsx`, plus
-  `verify-error.logic.ts` mapping each `VerifyError` to copy, and
+- [x] **6.6.7 Password and errors.** `password-step/password-step.tsx`, plus
+  `password-step/verify-error.logic.ts` mapping each `VerifyError` (as `SetupFailure`) to copy, and
   `cert-dialog/cert-dialog.tsx` showing the host and SHA-256 fingerprint with
   **Trust this certificate** (Untrusted and Expired only). **Design refs:**
   `account-connect`, `dialog`, `error-state`. **Check:** component tests.
