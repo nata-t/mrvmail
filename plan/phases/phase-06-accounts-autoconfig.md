@@ -442,12 +442,12 @@ manager can be edited, and an account can be removed cleanly.
   (cascade), its `settings` scopes and its keyring entries unless another server
   uses them (`removeAccount`), then emits `AccountsChanged`.
   `TODO(phase-18.5.2): blob garbage collection`. **Check:** `cargo nextest run -p mrv-accounts remove edit`.
-- [ ] **6.7.3 Build the settings pages.** `features/account-settings/` registers
-  pages in the Phase 3.7 settings shell: `server-page/` (host, port, username,
+- [x] **6.7.3 Build the settings pages.** `features/account-settings/` fills the
+  Accounts page of the Phase 3.7 settings shell (the shell gains `registerSettingsPage`; `app/settings-pages.tsx` registers it, so `settings` never imports this feature): the list of mail accounts, or one account (`selected-account.store.ts`, set by `openAccountSettings` from the sidebar's account rows) with tabs: `server-page/` (host, port, username,
   security, auth, then the `imap.*` and `server.*` keys), `identity-page/` (name,
   email, reply-to, organization), `outgoing-page/` (description, host, port,
   security, auth, username from `SmtpServerEdit.xhtml`), `copies-page/` (folder
-  pickers disabled with `TODO(phase-8.8.6)`), and **Change password**. **Design refs:**
+  pickers disabled with `TODO(phase-8.8.6)`), and **Change password** (`password/`, read from the form on submit, sent to both servers through `set_password`). Switches and selects save at once; the server and identity forms save with **Save** (`server-form/`, react-hook-form + zod). **Design refs:**
   `settings-modal`, `settings-row`. **Check:** component tests per page.
 - [ ] **6.7.4 Remove-account dialog.** `remove-dialog/remove-dialog.tsx` with
   "Also remove the saved password" (checked) and a confirm button; a toast on

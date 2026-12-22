@@ -1,5 +1,6 @@
-// design-ref: sidebar, sidebar-section, sidebar-item | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows; U1 user, plus
+// design-ref: sidebar, sidebar-section, sidebar-item | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows (an account row opens its settings page); U1 user, plus
 import { openAccountSetup, useAccounts } from "@/features/account-setup";
+import { openAccountSettings } from "@/features/account-settings";
 
 import { SidebarItem } from "../sidebar-item/sidebar-item";
 import { SidebarSection } from "../sidebar-section/sidebar-section";
@@ -11,9 +12,9 @@ export interface AccountsSectionProps {
 
 // ANCHOR: accounts_section
 /**
- * The mail accounts at the bottom of the sidebar, and the "Add account"
- * footer row that opens the Add Account tab. The list refetches on
- * `AccountsChanged`.
+ * The mail accounts at the bottom of the sidebar, each opening its
+ * settings page, and the "Add account" footer row that opens the Add
+ * Account tab. The list refetches on `AccountsChanged`.
  */
 export function AccountsSection({ collapsed, onToggle }: AccountsSectionProps) {
   const accounts = useAccounts();
@@ -25,8 +26,13 @@ export function AccountsSection({ collapsed, onToggle }: AccountsSectionProps) {
           <ul className="flex flex-col gap-0.5">
             {mail.map((account) => (
               <li key={account.id}>
-                {/* TODO(phase-6.7.3): open the account's settings page. */}
-                <SidebarItem icon="user" label={account.email ?? account.display_name} />
+                <SidebarItem
+                  icon="user"
+                  label={account.email ?? account.display_name}
+                  onClick={() => {
+                    openAccountSettings(account.id);
+                  }}
+                />
               </li>
             ))}
           </ul>

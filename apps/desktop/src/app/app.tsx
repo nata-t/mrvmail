@@ -11,9 +11,11 @@ import { shortcutRegistry } from "@/shared/keyboard";
 
 import type { Boot } from "./boot";
 import { registerAppCommands, ThemeCommands } from "./register-commands";
+import { registerAppSettingsPages } from "./settings-pages";
 import { firstTab, registerAppTabTypes } from "./tab-types";
 
 registerAppTabTypes();
+registerAppSettingsPages();
 registerAppCommands();
 shortcutRegistry.assertNoConflicts();
 

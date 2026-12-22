@@ -2,6 +2,8 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { accountSetupTabType } from "@/features/account-setup";
+import { useSelectedAccount } from "@/features/account-settings";
+import { settingsTabType } from "@/features/settings";
 import { emptyTabs, tabRegistry, useTabsStore } from "@/features/tabs";
 import { createMockTransport } from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
@@ -49,5 +51,21 @@ describe("AccountsSection", () => {
     await waitFor(() => {
       expect(screen.getByRole("region", { name: "Accounts" })).toHaveTextContent("me@work.example");
     });
+  });
+});
+
+describe("AccountsSection account rows", () => {
+  beforeEach(() => {
+    tabRegistry.register(settingsTabType);
+    useSelectedAccount.getState().select(null);
+  });
+
+  it("open the account's settings page", async () => {
+    renderWithCore(<Sidebar sections={[]} />, createMockTransport({ accounts: [local, work] }));
+    fireEvent.click(await screen.findByRole("button", { name: "me@work.example" }));
+    expect(useTabsStore.getState().tabs).toMatchObject([
+      { type: "settings", state: { pageId: "accounts" } },
+    ]);
+    expect(useSelectedAccount.getState().accountId).toBe(work.id);
   });
 });

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { emptyTabs, tabRegistry, useTabsStore } from "@/features/tabs";
 
 import { openSettings } from "./open-settings";
+import { registerSettingsPage } from "./settings-page-registry";
 import type { SettingsPageId } from "./settings-pages";
 import { settingsTabType } from "./settings-tab.definition";
 import { SettingsView } from "./settings";
@@ -49,5 +50,19 @@ describe("openSettings", () => {
   it("restores only known pages", () => {
     expect(settingsTabType.restore({ pageId: "about" })).toEqual({ pageId: "about" });
     expect(settingsTabType.restore({ pageId: "secret" })).toBeNull();
+  });
+});
+
+describe("registerSettingsPage", () => {
+  it("fills a page from another feature", () => {
+    registerSettingsPage("composing", () => <p>Composer options</p>);
+    const view = settingsTabType.render({
+      tabId: "settings",
+      state: { pageId: "composing" },
+      active: true,
+      updateState: () => undefined,
+    });
+    render(<>{view}</>);
+    expect(screen.getByText("Composer options")).toBeInTheDocument();
   });
 });
