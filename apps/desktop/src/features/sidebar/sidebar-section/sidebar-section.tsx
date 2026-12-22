@@ -20,9 +20,11 @@ export function SidebarSection({ title, collapsed, onToggle, children }: Sidebar
         aria-expanded={!collapsed}
         aria-controls={contentId}
         onClick={onToggle}
-        className="flex w-fit items-center gap-1 rounded-sm px-4 text-xs font-label-strong text-text-muted outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring"
+        title={title}
+        className="flex w-fit max-w-full min-w-0 items-center gap-1 rounded-sm px-4 text-xs font-label-strong text-text-muted outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
-        {title}
+        {/* A long account address ends in "…" so the chevron always shows. */}
+        <span className="min-w-0 truncate">{title}</span>
         <Icon name={collapsed ? "chevron-right" : "chevron-down"} size="sm" />
       </button>
       <div id={contentId} hidden={collapsed}>
