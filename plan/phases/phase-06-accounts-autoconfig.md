@@ -348,12 +348,13 @@ SMTP AUTH succeed.
   `trust_certificate(id, sha256)` (only the fingerprint the last verification was refused for; also
   pins the other server when it is on the same host), `finish_setup(id) -> AccountId` (duplicate
   check, keyring, then rows, `credential_ref`s and `tls.<role>.pinned_sha256` in one writer job). **Check:** `cargo nextest run -p mrv-accounts --test setup_flow` (wiremock ISPDB + fake servers).
-- [ ] **6.5.7 Add the local Dovecot.** `tools/docker/dovecot/compose.yml`,
-  `dovecot.conf` (IMAPS on 10993, submission with STARTTLS on 10587, self-signed
-  cert) and `users` with the test account `alice@mrv.test`; recipes
+- [x] **6.5.7 Add the local Dovecot.** `tools/docker/dovecot/compose.yml`
+  (`dovecot/dovecot:2.4.5`), `dovecot.conf` (IMAPS on 10993, submission with STARTTLS on 10587, self-signed
+  cert made by `make-cert.sh` into the ignored `certs/`, so no key is committed) and `users` with the test account `alice@mrv.test`
+  and a throwaway local password; recipes
   `just dovecot-up` and `just dovecot-down`. Test
   `crates/mrv-accounts/tests/real_dovecot_login.rs` in the `integration` nextest
-  profile. **Check:** `just dovecot-up && cargo nextest run --profile integration -p mrv-accounts`.
+  profile (`.config/nextest.toml`: `integration` runs only `real_*` binaries, and the default profile filters them out, so `just test` needs no Docker). **Check:** `just dovecot-up && cargo nextest run --profile integration -p mrv-accounts`.
 - [ ] **6.5.8 Commit.** `feat(accounts): verify imap and smtp logins`.
 
 ### 6.6 Add Account UI

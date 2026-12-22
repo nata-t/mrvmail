@@ -3,6 +3,9 @@
 # on a busy machine).
 [profile.default]
 slow-timeout = { period = "60s", terminate-after = 5 }
+# Tests against real servers in Docker (`tests/real_*.rs`) only run in the
+# `integration` profile, so `just test` needs no Docker.
+default-filter = "not binary(/^real_/)"
 
 # `cargo nextest run --profile ci` writes target/nextest/ci/junit.xml for CI.
 [profile.ci]
@@ -10,3 +13,9 @@ fail-fast = false
 
 [profile.ci.junit]
 path = "junit.xml"
+
+# `just dovecot-up && cargo nextest run --profile integration`: only the
+# real-server tests (05-testing-strategy.md).
+[profile.integration]
+default-filter = "binary(/^real_/)"
+fail-fast = false

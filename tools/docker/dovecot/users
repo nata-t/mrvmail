@@ -1,0 +1,3 @@
+# The one test account. Its password is a throwaway for this local server
+# only; crates/mrv-accounts/tests/real_dovecot_login.rs uses it too.
+alice@mrv.test:{PLAIN}alice-local-test-password::::::

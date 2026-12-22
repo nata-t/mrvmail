@@ -1,0 +1,18 @@
+# A local Dovecot for the `integration` nextest profile and the Phase 6
+# demo: IMAPS on 127.0.0.1:10993 and submission with STARTTLS on
+# 127.0.0.1:10587, one test account (see `users`). `just dovecot-up` makes
+# the throwaway self-signed certificate in ./certs first.
+name: mrv-dovecot
+
+services:
+  dovecot:
+    image: dovecot/dovecot:2.4.5
+    ports:
+      - "127.0.0.1:10993:10993"
+      - "127.0.0.1:10587:10587"
+    volumes:
+      - ./dovecot.conf:/etc/dovecot/dovecot.conf:ro
+      - ./users:/etc/dovecot/users:ro
+      - ./certs:/etc/dovecot/certs:ro
+    tmpfs:
+      - /srv/vmail:uid=1000,gid=1000

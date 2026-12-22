@@ -75,6 +75,20 @@ bench:
     cargo run -q --release -p mrv-bench -- report
 # ANCHOR_END: bench
 
+# ANCHOR: dovecot
+# The local Dovecot answers on 127.0.0.1: IMAPS 10993, submission with STARTTLS 10587.
+# Start the local Dovecot (user alice@mrv.test) for the integration profile and the demo
+dovecot-up:
+    tools/docker/dovecot/make-cert.sh
+    docker compose -f tools/docker/dovecot/compose.yml up -d
+    for _ in $(seq 60); do (exec 3<>/dev/tcp/127.0.0.1/10993) 2>/dev/null && exit 0; sleep 0.5; done; \
+        echo "Dovecot didn't start; see: docker compose -f tools/docker/dovecot/compose.yml logs" >&2; exit 1
+
+# Stop the local Dovecot and drop its mail
+dovecot-down:
+    docker compose -f tools/docker/dovecot/compose.yml down
+# ANCHOR_END: dovecot
+
 # ANCHOR: e2e_visual
 # Run the visual baselines in Playwright's image, so every machine renders the same pixels (`just e2e-visual --update-snapshots` rewrites them)
 e2e-visual *args:
