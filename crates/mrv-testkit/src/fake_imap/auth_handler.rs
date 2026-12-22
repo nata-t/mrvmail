@@ -115,10 +115,8 @@ impl ImapSession {
             let reply = format!("{tag} NO AUTH {mechanism} not supported");
             return self.send(&reply).await;
         }
-        if mechanism == "CRAM-MD5" && self.options.cram_md5_reply == CramMd5Reply::TaggedNo {
-            return self
-                .send(&format!("{tag} NO CRAM-MD5 isn't available"))
-                .await;
+        if let Some(reply) = self.cram_md5_quirk(tag, &mechanism) {
+            return self.send(&reply).await;
         }
         let options = Arc::clone(&self.options);
         let Some((exchange, step)) = SaslExchange::start(&mechanism, initial, &options.accepted)
@@ -140,6 +138,19 @@ impl ImapSession {
                 self.send(&format!("{tag} BAD AUTHENTICATE cancelled"))
                     .await
             }
+        }
+    }
+
+    /// The reply that replaces the CRAM-MD5 challenge, if the options ask
+    /// for one.
+    fn cram_md5_quirk(&self, tag: &str, mechanism: &str) -> Option<String> {
+        if mechanism != "CRAM-MD5" {
+            return None;
+        }
+        match self.options.cram_md5_reply {
+            CramMd5Reply::Challenge => None,
+            CramMd5Reply::TaggedNo => Some(format!("{tag} NO CRAM-MD5 isn't available")),
+            CramMd5Reply::TaggedOk => Some(format!("{tag} OK")),
         }
     }
 

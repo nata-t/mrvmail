@@ -10,6 +10,7 @@ mod events;
 mod guess;
 mod model;
 mod service;
+mod verify;
 
 pub use autoconfig::{
     Autoconfig, AutoconfigError, AutoconfigOptions, DEFAULT_ISPDB_URL, IspOptions, discover,
@@ -34,3 +35,4 @@ pub use model::{
     replace_placeholders,
 };
 pub use service::{AccountService, NewAccount};
+pub use verify::{LOGIN_TIMEOUT, VerifyError, verify_imap};

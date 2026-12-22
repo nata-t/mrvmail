@@ -148,3 +148,17 @@ async fn unadvertised_mechanisms_are_refused() {
     let reply = client.ask("1 AUTHENTICATE CRAM-MD5", "1 ").await;
     assert!(reply[0].starts_with("1 NO"));
 }
+
+// Ported from test_imapCramMD5NoChallenge.js: its server says `OK` at once.
+#[tokio::test]
+async fn cram_md5_can_be_answered_ok_without_a_challenge() {
+    let options = FakeImap {
+        mechanisms: vec!["CRAM-MD5".into()],
+        cram_md5_reply: CramMd5Reply::TaggedOk,
+        ..FakeImap::default()
+    };
+    let server = options.start().await.unwrap();
+    let mut client = TestClient::plain(&server).await;
+    greeted(&mut client).await;
+    assert_eq!(client.ask("1 AUTHENTICATE CRAM-MD5", "1 ").await, ["1 OK"]);
+}

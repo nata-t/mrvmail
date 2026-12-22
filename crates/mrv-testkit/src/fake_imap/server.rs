@@ -10,8 +10,11 @@ pub enum CramMd5Reply {
     /// A `+` challenge, as RFC 2195 says.
     #[default]
     Challenge,
-    /// A tagged `NO` and no challenge (`test_imapCramMD5NoChallenge.js`).
+    /// A tagged `NO` and no challenge.
     TaggedNo,
+    /// A tagged `OK` and no challenge, the broken server of
+    /// `test_imapCramMD5NoChallenge.js`: a client must not take it as a login.
+    TaggedOk,
 }
 
 // ANCHOR: fake_imap

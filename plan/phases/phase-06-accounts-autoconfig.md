@@ -310,8 +310,9 @@ SMTP AUTH succeed.
   `fn mechanisms_for(auth: AuthMethod, protocol: Protocol) -> &'static [SaslMechanism]`
   (SMTP from `_preferredAuthMethods`; IMAP from `ChooseAuthMethod`: CRAM-MD5,
   PLAIN, LOGIN, then the `LOGIN` command). **Check:** `cargo nextest run -p mrv-net sasl`.
-- [ ] **6.5.2 Verify IMAP.** `crates/mrv-accounts/src/verify/imap_login.rs`:
-  `verify_imap(server: &ServerConfig, secret: &Secret, tls: TlsPolicy) -> Result<(), VerifyError>`:
+- [x] **6.5.2 Verify IMAP.** `crates/mrv-accounts/src/verify/imap_login.rs`:
+  `verify_imap(dialer: &impl Dialer, server: &ServerConfig, secret: &Secret, tls: TlsPolicy) -> Result<(), VerifyError>`
+  (the `Dialer` of 6.4.3, so tests reach the fakes through `MapDialer`; `LOGIN_TIMEOUT` 30 s):
   connect, `CAPABILITY`, `STARTTLS` and `CAPABILITY` again (RFC 9051 §6.2.1),
   then each allowed mechanism in order, marking failures
   (`MarkAuthMethodAsFailed`); a tagged `NO` to CRAM-MD5 moves on
