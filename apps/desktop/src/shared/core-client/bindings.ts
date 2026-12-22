@@ -694,6 +694,16 @@ export type SetupFailure =
 /**  STARTTLS was asked for but the server doesn't offer it. */
 { kind: "startTlsMissing" } | 
 /**
+ *  SSL/TLS was asked for, but the server on `port` answered in plain
+ *  text: the port expects STARTTLS or no encryption.
+ */
+{ kind: "noTlsOnPort"; port: number } | 
+/**
+ *  STARTTLS or no encryption was asked for, but the server on `port`
+ *  sent no greeting: it is likely waiting for SSL/TLS.
+ */
+{ kind: "noGreeting"; port: number } | 
+/**
  *  The certificate was refused. `sha256` is the colon-hex fingerprint
  *  the user compares; only `overridable` ones may be trusted.
  */

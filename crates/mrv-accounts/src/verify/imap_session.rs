@@ -3,7 +3,7 @@ use mrv_types::Security;
 use zeroize::Zeroizing;
 
 use super::VerifyError;
-use super::wire::Wire;
+use super::wire::{Wire, greeting_within};
 use crate::ServerConfig;
 
 /// How a tagged IMAP reply ended.
@@ -40,7 +40,8 @@ impl ImapSession {
             capabilities: Vec::new(),
             preauth: false,
         };
-        let greeting = session.wire.read_line().await?;
+        let plain = session.wire.is_plain();
+        let greeting = greeting_within(plain, session.wire.read_line()).await?;
         session.preauth = greeting.starts_with("* PREAUTH");
         if !session.preauth && !greeting.starts_with("* OK") {
             return Err(VerifyError::protocol("not an IMAP greeting"));

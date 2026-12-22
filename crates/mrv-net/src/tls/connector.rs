@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
-use tokio_rustls::rustls::ClientConfig;
 use tokio_rustls::rustls::pki_types::ServerName;
+use tokio_rustls::rustls::{self, ClientConfig};
 
 use super::verifier::{PinningVerifier, provider};
 use super::{Fingerprint, TlsError};
@@ -39,6 +39,7 @@ impl TlsPolicy {
 /// # Errors
 ///
 /// [`TlsError::Cert`] when the certificate is refused, with its fingerprint;
+/// [`TlsError::NotTls`] when the server answers in plain text;
 /// [`TlsError::Io`] when the server can't be reached or the handshake fails.
 pub async fn connect_tls(host: &str, port: u16, policy: TlsPolicy) -> Result<TlsStream, TlsError> {
     let stream = TcpStream::connect((host, port)).await?;
@@ -75,12 +76,30 @@ pub async fn upgrade_starttls(
 }
 // ANCHOR_END: upgrade_starttls
 
-/// The certificate problem the verifier saw, or the handshake error.
+/// The certificate problem the verifier saw, a peer that doesn't speak
+/// TLS, or the handshake error.
 fn refused(verifier: &PinningVerifier, error: io::Error) -> TlsError {
-    verifier
-        .problem()
-        .map_or(TlsError::Io(error), TlsError::Cert)
+    if let Some(problem) = verifier.problem() {
+        return TlsError::Cert(problem);
+    }
+    if is_plain_text_reply(&error) {
+        return TlsError::NotTls;
+    }
+    TlsError::Io(error)
 }
+
+// ANCHOR: is_plain_text_reply
+/// The handshake broke on the server's first bytes, which aren't a TLS
+/// record: rustls reports `InvalidMessage` (e.g. `InvalidContentType` for
+/// the `2` of `220` or the `*` of `* OK`). Thunderbird only sees a generic
+/// network error here.
+fn is_plain_text_reply(error: &io::Error) -> bool {
+    error
+        .get_ref()
+        .and_then(|inner| inner.downcast_ref::<rustls::Error>())
+        .is_some_and(|error| matches!(error, rustls::Error::InvalidMessage(_)))
+}
+// ANCHOR_END: is_plain_text_reply
 
 #[cfg(test)]
 #[path = "connector_tests.rs"]

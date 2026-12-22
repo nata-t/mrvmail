@@ -40,6 +40,16 @@ export function failureCopy(failure: SetupFailure): FailureCopy {
         title: "The server doesn't offer STARTTLS",
         body: "The settings ask for STARTTLS, which this server doesn't support. Choose SSL/TLS or another port in the server settings.",
       };
+    case "noTlsOnPort":
+      return {
+        title: "This port doesn't use SSL/TLS",
+        body: `Port ${String(failure.port)} expects STARTTLS or no encryption. Change Connection security in the server settings and try again.`,
+      };
+    case "noGreeting":
+      return {
+        title: "The server didn't answer on this port",
+        body: `Nothing came back on port ${String(failure.port)}, which usually means it expects SSL/TLS. Change Connection security in the server settings and try again.`,
+      };
     case "certificate":
       return {
         title: CERTIFICATE_TITLES[failure.issue],

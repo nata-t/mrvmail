@@ -161,6 +161,28 @@ async fn a_wrong_password_fails_and_saves_nothing() {
     assert!(matches!(finish, Err(AccountsError::NotVerified)));
 }
 
+// The user's manual test: outgoing SSL/TLS on a port that speaks plain SMTP.
+#[tokio::test]
+async fn ssl_tls_on_a_plain_port_names_the_server_and_port() {
+    let h = plain_fakes("flow.test", "imap.flow.test", "smtp.flow.test").await;
+    let id = h.setup.start_setup("alice@flow.test", "Alice").unwrap();
+    let mut config = h.setup.wait_for_lookup(id).await.unwrap().unwrap();
+    config.outgoing.security = Security::Tls;
+    let result = h
+        .setup
+        .verify_setup(id, Some(config), password("password"))
+        .await;
+    assert!(
+        matches!(result, Err(AccountsError::Verify(_))),
+        "{result:?}"
+    );
+    let failed = SetupStage::Failed {
+        role: ServerRole::Outgoing,
+        failure: SetupFailure::NoTlsOnPort { port: 587 },
+    };
+    assert_eq!(h.events.last(id), failed);
+}
+
 #[tokio::test]
 async fn cancelling_forgets_the_setup() {
     let h = harness(MapDialer::new(), vec![]).await;

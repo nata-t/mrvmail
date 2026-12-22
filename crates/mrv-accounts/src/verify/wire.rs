@@ -1,3 +1,4 @@
+use std::future::Future;
 use std::io;
 
 use mrv_net::tls::upgrade_starttls;
@@ -6,7 +7,7 @@ use mrv_types::Security;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 
-use super::VerifyError;
+use super::{GREETING_TIMEOUT, VerifyError};
 use crate::ServerConfig;
 
 /// The longest reply line a login reads.
@@ -51,6 +52,11 @@ impl Wire {
         Ok(())
     }
 
+    /// No TLS yet: an implicit-TLS server would stay silent here.
+    pub(super) fn is_plain(&self) -> bool {
+        matches!(self, Self::Plain(_))
+    }
+
     /// The next line without its line ending.
     ///
     /// # Errors
@@ -88,3 +94,20 @@ async fn write_all<W: AsyncWriteExt + Unpin>(
     writer.flush().await?;
     Ok(())
 }
+
+// ANCHOR: greeting_within
+/// Reads the greeting with `read`. On a `plain` connection a server that
+/// says nothing for [`GREETING_TIMEOUT`] is most likely waiting for a TLS
+/// handshake: the port expects SSL/TLS ([`VerifyError::NoGreeting`]).
+pub(super) async fn greeting_within<T>(
+    plain: bool,
+    read: impl Future<Output = Result<T, VerifyError>>,
+) -> Result<T, VerifyError> {
+    if !plain {
+        return read.await;
+    }
+    tokio::time::timeout(GREETING_TIMEOUT, read)
+        .await
+        .map_err(|_| VerifyError::NoGreeting)?
+}
+// ANCHOR_END: greeting_within

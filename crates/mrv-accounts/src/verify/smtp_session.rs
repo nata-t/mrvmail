@@ -3,7 +3,7 @@ use mrv_types::Security;
 use zeroize::Zeroizing;
 
 use super::VerifyError;
-use super::wire::Wire;
+use super::wire::{Wire, greeting_within};
 use crate::{EHLO_NAME, ServerConfig};
 
 /// The longest `AUTH` line with an initial response, CRLF included
@@ -39,7 +39,8 @@ impl SmtpSession {
             auth_mechanisms: Vec::new(),
             capabilities: Vec::new(),
         };
-        if session.read_reply().await?.code != 220 {
+        let plain = session.wire.is_plain();
+        if greeting_within(plain, session.read_reply()).await?.code != 220 {
             return Err(VerifyError::protocol("not an SMTP greeting"));
         }
         let starttls = server.security == Security::StartTls;

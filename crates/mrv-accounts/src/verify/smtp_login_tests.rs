@@ -152,3 +152,25 @@ async fn an_untrusted_certificate_is_reported_until_pinned() {
     assert_eq!(problem.kind, CertProblemKind::Untrusted);
     verify(&fake, &server, "password").await.unwrap();
 }
+
+#[tokio::test]
+async fn ssl_tls_on_a_plain_port_is_not_tls() {
+    let fake = start(FakeSmtp::default()).await;
+    let mut server = smtp(Security::Tls, AuthMethod::Password);
+    server.port = 587;
+    let result = verify(&fake, &server, "password").await;
+    assert!(matches!(result, Err(VerifyError::NotTls)), "{result:?}");
+}
+
+#[tokio::test(start_paused = true)]
+async fn starttls_on_an_implicit_tls_port_gets_no_greeting() {
+    let fake = start(FakeSmtp {
+        tls: TlsMode::Implicit,
+        ..FakeSmtp::default()
+    })
+    .await;
+    let mut server = smtp(Security::StartTls, AuthMethod::Password);
+    server.port = 465;
+    let result = verify(&fake, &server, "password").await;
+    assert!(matches!(result, Err(VerifyError::NoGreeting)), "{result:?}");
+}

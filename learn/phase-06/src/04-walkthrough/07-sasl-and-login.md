@@ -114,6 +114,42 @@ or a network problem. None of them can carry the password: `Secret` has no
 `Display`, and the only call that reads it, `expose()`, sits where tokens
 are built. Two tests also check that the error text never contains it.
 
+## The wrong connection security
+
+A common slip in the manual form is a "Connection security" that doesn't
+fit the port. Each direction fails in its own way, and both get their own
+error so the advice can name the fix instead of "couldn't reach the server".
+
+SSL/TLS on a port that speaks plain text (STARTTLS submission on 587, IMAP
+on 143): the server greets with `220 …` or `* OK …`, and rustls, expecting a
+TLS record, reads the `2` or `*` as a content type and gives up with
+`InvalidMessage(InvalidContentType)`. The connector turns that into its own
+error:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-net/src/tls/connector.rs:is_plain_text_reply}}
+```
+
+```rust,ignore
+{{#include ../../../../crates/mrv-net/src/tls/problem.rs:not_tls}}
+```
+
+STARTTLS or no encryption on an implicit-TLS port (993, 465): the client
+waits for a greeting while the server waits for a TLS handshake, and
+nothing happens. Rather than wait for the 30-second login limit and call
+it a timeout, the greeting gets a shorter limit of its own:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/verify/wire.rs:greeting_within}}
+```
+
+The setup session passes both on with the port, and the `Failed` stage
+already carries the server's role:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-types/src/setup.rs:tls_mismatch}}
+```
+
 ## Try it
 
 ```bash

@@ -105,3 +105,14 @@ async fn real_dovecot_whole_config() {
         .unwrap();
     assert_eq!(verified, config);
 }
+
+// SSL/TLS chosen for the STARTTLS submission port (the user's manual test).
+#[tokio::test]
+async fn real_dovecot_ssl_tls_on_the_submission_port_is_not_tls() {
+    let server = ServerConfig {
+        security: Security::Tls,
+        ..smtp()
+    };
+    let result = verify_smtp(&TcpDialer, &server, &secret(PASSWORD), TlsPolicy::Verify).await;
+    assert!(matches!(result, Err(VerifyError::NotTls)), "{result:?}");
+}

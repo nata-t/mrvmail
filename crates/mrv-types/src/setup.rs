@@ -38,6 +38,14 @@ pub enum SetupFailure {
     AuthFailed,
     /// STARTTLS was asked for but the server doesn't offer it.
     StartTlsMissing,
+    // ANCHOR: tls_mismatch
+    /// SSL/TLS was asked for, but the server on `port` answered in plain
+    /// text: the port expects STARTTLS or no encryption.
+    NoTlsOnPort { port: u16 },
+    /// STARTTLS or no encryption was asked for, but the server on `port`
+    /// sent no greeting: it is likely waiting for SSL/TLS.
+    NoGreeting { port: u16 },
+    // ANCHOR_END: tls_mismatch
     /// The certificate was refused. `sha256` is the colon-hex fingerprint
     /// the user compares; only `overridable` ones may be trusted.
     Certificate {
@@ -83,6 +91,10 @@ mod tests {
         assert_eq!(
             serde_json::to_value(&failed).unwrap(),
             serde_json::json!({ "kind": "failed", "role": "outgoing", "failure": { "kind": "startTlsMissing" } })
+        );
+        assert_eq!(
+            serde_json::to_value(SetupFailure::NoTlsOnPort { port: 10587 }).unwrap(),
+            serde_json::json!({ "kind": "noTlsOnPort", "port": 10587 })
         );
     }
 }

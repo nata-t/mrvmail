@@ -74,6 +74,13 @@ pub enum TlsError {
     #[error("{0}")]
     Cert(CertProblem),
 
+    // ANCHOR: not_tls
+    /// The server answered the handshake with something that isn't TLS,
+    /// such as a plain `220` or `* OK` greeting: this port expects STARTTLS
+    /// or no encryption (rustls `InvalidMessage`, e.g. `InvalidContentType`).
+    #[error("the server doesn't use SSL/TLS on this port")]
+    NotTls,
+    // ANCHOR_END: not_tls
     /// The host isn't a valid DNS name or IP address.
     #[error("not a host name: {0:?}")]
     InvalidHost(String),

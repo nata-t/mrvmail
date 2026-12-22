@@ -129,3 +129,15 @@ async fn a_bad_host_name_is_refused_before_connecting() {
     let result = handshake(&server, "not a host", TlsPolicy::Verify).await;
     assert!(matches!(result, Err(TlsError::InvalidHost(_))));
 }
+
+#[tokio::test]
+async fn a_plain_text_server_is_not_tls() {
+    let server = FakeImap::with_tls(TlsMode::Plain).start().await.unwrap();
+    let port = server.addr().port();
+    let result = connect_tls("127.0.0.1", port, TlsPolicy::Verify).await;
+    assert!(
+        matches!(result, Err(TlsError::NotTls)),
+        "{:?}",
+        result.err()
+    );
+}

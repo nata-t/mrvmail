@@ -17,6 +17,17 @@ pub enum VerifyError {
     #[error("the server doesn't offer STARTTLS")]
     StartTlsMissing,
 
+    /// SSL/TLS was asked for, but the server answered in plain text: the
+    /// port expects STARTTLS or no encryption.
+    #[error("the server doesn't use SSL/TLS on this port")]
+    NotTls,
+
+    /// A plain or STARTTLS connection got no greeting in
+    /// [`GREETING_TIMEOUT`](super::GREETING_TIMEOUT): the server is likely
+    /// waiting for a TLS handshake, so the port expects SSL/TLS.
+    #[error("the server sent no greeting")]
+    NoGreeting,
+
     /// The certificate was refused; the UI may offer to trust it.
     #[error("{0}")]
     Cert(CertProblem),
@@ -48,6 +59,7 @@ impl From<TlsError> for VerifyError {
     fn from(error: TlsError) -> Self {
         match error {
             TlsError::Cert(problem) => Self::Cert(problem),
+            TlsError::NotTls => Self::NotTls,
             TlsError::Io(error) => Self::Network(error),
             other => Self::Network(io::Error::other(other)),
         }

@@ -69,6 +69,8 @@ pub(super) fn failure_of(error: &VerifyError, server: &ServerConfig) -> SetupFai
     match error {
         VerifyError::AuthFailed => SetupFailure::AuthFailed,
         VerifyError::StartTlsMissing => SetupFailure::StartTlsMissing,
+        VerifyError::NotTls => SetupFailure::NoTlsOnPort { port: server.port },
+        VerifyError::NoGreeting => SetupFailure::NoGreeting { port: server.port },
         VerifyError::Network(_) => SetupFailure::Network,
         VerifyError::Timeout => SetupFailure::Timeout,
         VerifyError::Cert(problem) => SetupFailure::Certificate {

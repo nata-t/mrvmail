@@ -20,6 +20,8 @@ describe("failureCopy", () => {
       { kind: "startTlsMissing" },
       { kind: "network" },
       { kind: "timeout" },
+      { kind: "noTlsOnPort", port: 10587 },
+      { kind: "noGreeting", port: 10993 },
       certificate("untrusted"),
       certificate("expired"),
       certificate("hostMismatch"),
@@ -34,6 +36,13 @@ describe("failureCopy", () => {
   it("names the host of a refused certificate", () => {
     expect(failureCopy(certificate("hostMismatch")).body).toContain("mail.mrv.test");
     expect(failureCopy(certificate("expired")).title).toBe("The server's certificate has expired");
+  });
+
+  it("names the port when the connection security doesn't fit it", () => {
+    const copy = failureCopy({ kind: "noTlsOnPort", port: 10587 });
+    expect(copy.title).toBe("This port doesn't use SSL/TLS");
+    expect(copy.body).toContain("Port 10587 expects STARTTLS");
+    expect(failureCopy({ kind: "noGreeting", port: 10993 }).body).toContain("port 10993");
   });
 
   it("doesn't blame the user", () => {

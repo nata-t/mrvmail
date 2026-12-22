@@ -207,15 +207,60 @@ async fn an_unreachable_server_is_a_network_error() {
     assert!(matches!(result, Err(VerifyError::Network(_))));
 }
 
-#[tokio::test(start_paused = true)]
-async fn a_silent_server_times_out() {
+/// A server that accepts the connection, writes `greeting` and then says
+/// nothing more.
+async fn mute_server(greeting: &'static [u8]) -> MapDialer {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let dialer = MapDialer::new().route(HOST, 143, listener.local_addr().unwrap());
     tokio::spawn(async move {
-        let _held = listener.accept().await;
+        let (mut held, _) = listener.accept().await.unwrap();
+        tokio::io::AsyncWriteExt::write_all(&mut held, greeting)
+            .await
+            .unwrap();
         std::future::pending::<()>().await;
     });
+    dialer
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_server_silent_after_its_greeting_times_out() {
+    let dialer = mute_server(b"* OK ready\r\n").await;
     let server = imap(Security::None, AuthMethod::Password);
     let result = verify_imap(&dialer, &server, &password("p"), TlsPolicy::Verify).await;
     assert!(matches!(result, Err(VerifyError::Timeout)));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_server_without_a_greeting_wants_tls() {
+    let dialer = mute_server(b"").await;
+    let server = imap(Security::None, AuthMethod::Password);
+    let result = verify_imap(&dialer, &server, &password("p"), TlsPolicy::Verify).await;
+    assert!(matches!(result, Err(VerifyError::NoGreeting)));
+}
+
+// The user's manual test: SSL/TLS chosen for a port that speaks plain text.
+#[tokio::test]
+async fn ssl_tls_on_a_plain_port_is_not_tls() {
+    let fake = start(FakeImap::with_tls(TlsMode::Plain)).await;
+    let result = verify(
+        &fake,
+        &imap(Security::Tls, AuthMethod::Password),
+        "password",
+    )
+    .await;
+    assert!(matches!(result, Err(VerifyError::NotTls)), "{result:?}");
+}
+
+// And the reverse: STARTTLS chosen for an implicit-TLS port, which waits
+// for a handshake without a word.
+#[tokio::test(start_paused = true)]
+async fn starttls_on_an_implicit_tls_port_gets_no_greeting() {
+    let fake = start(FakeImap::with_tls(TlsMode::Implicit)).await;
+    let result = verify(
+        &fake,
+        &imap(Security::StartTls, AuthMethod::Password),
+        "password",
+    )
+    .await;
+    assert!(matches!(result, Err(VerifyError::NoGreeting)), "{result:?}");
 }
