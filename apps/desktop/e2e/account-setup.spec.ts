@@ -86,3 +86,27 @@ test("a self-signed certificate is shown with its fingerprint before it is trust
   await dialog.getByRole("button", { name: "Trust this certificate" }).click();
   await expectAdded(page, "selfsigned@mrv.test");
 });
+
+/** The faint subtitle under the step's heading takes one line. */
+async function expectOneLineSubtitle(page: Page, text: string) {
+  const subtitle = page.locator("h1 + p");
+  await expect(subtitle).toHaveText(text);
+  const { height, lineHeight } = await subtitle.evaluate((el) => ({
+    height: el.getBoundingClientRect().height,
+    lineHeight: parseFloat(getComputedStyle(el).lineHeight),
+  }));
+  expect(height).toBe(lineHeight);
+}
+
+test("the welcome, email and password subtitles fit on one line", async ({ page }) => {
+  await page.goto("/?accounts=none");
+  await expectOneLineSubtitle(page, "Add an account to begin");
+  await page.getByRole("button", { name: "Add email account" }).click();
+  await expectOneLineSubtitle(page, "Your existing address");
+  await page.getByLabel("Your name").fill("Ada Lovelace");
+  await page.getByLabel("Email address").fill("ada@mrv.test");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("from the Thunderbird ISPDB")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expectOneLineSubtitle(page, "Enter your password");
+});

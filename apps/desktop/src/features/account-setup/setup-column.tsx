@@ -41,8 +41,10 @@ export function SetupColumn({
         )}
         {art && <div className="flex justify-center">{art}</div>}
         <div className="flex flex-col">
-          <h1 className="text-xl font-bold text-text-primary">{title}</h1>
-          {subtitle && <p className="text-xl font-semibold text-text-faint">{subtitle}</p>}
+          <h1 className="text-xl font-bold text-balance text-text-primary">{title}</h1>
+          {subtitle && (
+            <p className="text-xl font-semibold text-balance text-text-faint">{subtitle}</p>
+          )}
         </div>
         {children}
       </div>
