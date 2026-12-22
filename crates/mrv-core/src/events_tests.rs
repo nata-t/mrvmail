@@ -70,3 +70,15 @@ fn account_reports_become_core_events() {
     bus.accounts_changed();
     assert_eq!(events.try_recv().unwrap(), CoreEvent::AccountsChanged);
 }
+
+#[test]
+fn setup_progress_becomes_a_core_event() {
+    let bus = EventBus::new(8);
+    let mut events = bus.subscribe();
+    bus.setup_progress(SetupId(1), SetupStage::LookingUp);
+    let progress = CoreEvent::AccountSetupProgress {
+        setup_id: SetupId(1),
+        stage: SetupStage::LookingUp,
+    };
+    assert_eq!(events.try_recv().unwrap(), progress);
+}

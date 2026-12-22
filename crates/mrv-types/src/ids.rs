@@ -28,6 +28,8 @@ id_type!(ThreadId);
 id_type!(JobId);
 id_type!(TagId);
 id_type!(ServerId);
+// SetupId names an account setup in progress; it is not a row, setups live in memory.
+id_type!(SetupId);
 
 #[cfg(test)]
 mod tests {

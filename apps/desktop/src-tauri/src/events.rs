@@ -1,5 +1,5 @@
 use mrv_core::CoreEvent;
-use mrv_types::{FolderId, JobId, MessageId, ViewHandle};
+use mrv_types::{FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
 use serde::Serialize;
 use tauri::AppHandle;
 use tauri_specta::Event;
@@ -40,6 +40,10 @@ pub enum CoreEventPayload {
         message_ids: Vec<MessageId>,
     },
     AccountsChanged,
+    AccountSetupProgress {
+        setup_id: SetupId,
+        stage: SetupStage,
+    },
 }
 
 impl CoreEventPayload {
@@ -82,6 +86,9 @@ impl CoreEventPayload {
                 Self::RemoteContentChanged { message_ids }
             }
             CoreEvent::AccountsChanged => Self::AccountsChanged,
+            CoreEvent::AccountSetupProgress { setup_id, stage } => {
+                Self::AccountSetupProgress { setup_id, stage }
+            }
             CoreEvent::MessagesIngested { .. } => return None,
         })
     }
@@ -156,6 +163,26 @@ mod tests {
         assert_eq!(
             json,
             serde_json::json!({ "kind": "JobProgress", "job_id": 4, "job_kind": "import_mailbox", "done": 10, "total": 20 })
+        );
+    }
+
+    #[test]
+    fn setup_progress_reaches_the_webview() {
+        let progress = CoreEvent::AccountSetupProgress {
+            setup_id: mrv_types::SetupId(2),
+            stage: SetupStage::Guessing {
+                host: "mail.example.com".into(),
+                port: 993,
+            },
+        };
+        let json = serde_json::to_value(CoreEventPayload::from_core(progress).unwrap()).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "kind": "AccountSetupProgress",
+                "setup_id": 2,
+                "stage": { "kind": "guessing", "host": "mail.example.com", "port": 993 }
+            })
         );
     }
 

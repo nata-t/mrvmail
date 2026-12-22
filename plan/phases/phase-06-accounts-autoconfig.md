@@ -336,13 +336,18 @@ SMTP AUTH succeed.
   address form of the username (`checkIncomingServerAlreadyExists`); a match
   returns `AccountsError::AlreadyExists`. Port
   `test_checkOutgoingServerAlreadyExistsSkipsUnconfigured`. **Check:** `cargo nextest run -p mrv-accounts duplicates`.
-- [ ] **6.5.6 Add the setup session.** `service/setup_session.rs`:
-  `start_setup(email, real_name) -> SetupId` runs `discover`, then `guess_config`
-  if nothing is found, emitting `CoreEvent::AccountSetupProgress { setup_id, stage }`
-  (`LookingUp`, `Found`, `Guessing { host, port }`, `NotFound`, `Verifying`,
-  `Verified`, `Failed`); `cancel_setup`, `verify_setup(id, edited, secret)`,
-  `trust_certificate(id, sha256)`, `finish_setup(id) -> AccountId` (duplicate
-  check, rows, keyring, settings). **Check:** `cargo nextest run -p mrv-accounts --test setup_flow` (wiremock ISPDB + fake servers).
+- [x] **6.5.6 Add the setup session.** `service/setup_session/` (`mod.rs`,
+  `lookup.rs`, `verify.rs`, `finish.rs`, `session.rs`): `AccountSetup<D: Dialer, R: MxResolver>`
+  built from an `AccountService` and a `SetupEnv { autoconfig, dialer, guess }`, shared as an `Arc`.
+  `start_setup(email, real_name) -> SetupId` returns at once and runs `discover`, then `guess_config`
+  if nothing is found, in a task, emitting `CoreEvent::AccountSetupProgress { setup_id, stage }`
+  (`SetupStage` in `mrv-types`: `LookingUp`, `Found`, `Guessing { host, port }` per try through
+  `Guesser::with_progress`, `NotFound`, `Verifying`, `Verified`, `Failed { role, failure: SetupFailure }`)
+  through the new `AccountEvents::setup_progress`; `config(id)` and `wait_for_lookup(id)` return what
+  was found; `cancel_setup`, `verify_setup(id, edited, secret)`,
+  `trust_certificate(id, sha256)` (only the fingerprint the last verification was refused for; also
+  pins the other server when it is on the same host), `finish_setup(id) -> AccountId` (duplicate
+  check, keyring, then rows, `credential_ref`s and `tls.<role>.pinned_sha256` in one writer job). **Check:** `cargo nextest run -p mrv-accounts --test setup_flow` (wiremock ISPDB + fake servers).
 - [ ] **6.5.7 Add the local Dovecot.** `tools/docker/dovecot/compose.yml`,
   `dovecot.conf` (IMAPS on 10993, submission with STARTTLS on 10587, self-signed
   cert) and `users` with the test account `alice@mrv.test`; recipes
@@ -356,7 +361,8 @@ SMTP AUTH succeed.
 **Outcome:** A user adds an account from the app, following the Account Hub flow
 with Notion Mail visuals.
 
-- [ ] **6.6.1 Expose the setup commands.** `accounts/commands.rs`:
+- [ ] **6.6.1 Expose the setup commands.** Wire `Core::account_setup()` (an
+  `Arc<AccountSetup<TcpDialer, HickoryMxResolver>>` with the `autoconfig.*` options). `accounts/commands.rs`:
   `account_setup_start`, `_cancel`, `_verify`, `_trust_certificate`, `_finish`;
   forward `AccountSetupProgress` in `src-tauri/src/events.rs`; `MockTransport`
   plays scripted progress from fixtures. **Check:** `just bindings && just test-web`.

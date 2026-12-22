@@ -9,6 +9,7 @@ mod error;
 #[path = "fake_hosts_tests.rs"]
 mod fake_hosts;
 mod guess_config;
+mod guesser;
 mod host_detector;
 mod host_try;
 mod options;
@@ -17,7 +18,8 @@ mod try_order;
 
 pub use auth_methods::{advertised_auth_methods, choose_best_auth_method};
 pub use error::{GuessError, ProbeError};
-pub use guess_config::{Guesser, Which, guess_config};
+pub use guess_config::guess_config;
+pub use guesser::{Guesser, TryProgress, Which};
 pub use host_detector::{Detected, Found, HostDetector, STAGGER};
 pub use host_try::HostTry;
 pub use options::{DEFAULT_GUESS_TIMEOUT, GuessOptions};

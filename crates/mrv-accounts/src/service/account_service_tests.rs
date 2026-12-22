@@ -13,6 +13,8 @@ impl AccountEvents for CountingEvents {
     fn accounts_changed(&self) {
         self.0.fetch_add(1, Ordering::SeqCst);
     }
+
+    fn setup_progress(&self, _setup_id: mrv_types::SetupId, _stage: mrv_types::SetupStage) {}
 }
 
 fn server(protocol: Protocol, host: &str, port: u16) -> ServerConfig {

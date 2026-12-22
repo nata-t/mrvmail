@@ -1,7 +1,7 @@
 use mrv_store::StoreError;
-use mrv_types::{AccountId, ServerId, ServerRole};
+use mrv_types::{AccountId, ServerId, ServerRole, SetupId};
 
-use crate::CredentialError;
+use crate::{CredentialError, VerifyFailure};
 
 /// Errors from account operations.
 #[derive(Debug, thiserror::Error)]
@@ -30,6 +30,25 @@ pub enum AccountsError {
     /// (`checkIncomingServerAlreadyExists`).
     #[error("this account already exists")]
     AlreadyExists,
+
+    /// No account setup has this ID: it finished, was cancelled, or never
+    /// started.
+    #[error("no account setup {0:?}")]
+    UnknownSetup(SetupId),
+
+    /// A login failed while verifying a setup; the setup's `Failed` stage
+    /// says the same for the UI.
+    #[error(transparent)]
+    Verify(#[from] VerifyFailure),
+
+    /// `finish_setup` before a successful `verify_setup`.
+    #[error("the account's logins haven't been verified")]
+    NotVerified,
+
+    /// The fingerprint isn't the one the last verification was refused
+    /// for, or that certificate was made for another host.
+    #[error("this certificate can't be trusted")]
+    UntrustableCertificate,
 
     /// No server has this ID.
     #[error("no server {0:?}")]

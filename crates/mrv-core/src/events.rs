@@ -1,7 +1,7 @@
 use mrv_accounts::AccountEvents;
 use mrv_jobs::{JobEvents, JobRef};
 use mrv_mailbox::MailboxEvents;
-use mrv_types::{FolderId, JobId, MessageId, ViewHandle};
+use mrv_types::{FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
 use serde::Serialize;
 use tokio::sync::broadcast;
 
@@ -52,6 +52,11 @@ pub enum CoreEvent {
     },
     /// An account was added, edited or removed; the sidebar refetches the list.
     AccountsChanged,
+    /// An account setup moved on: looking up, guessing, verifying, done.
+    AccountSetupProgress {
+        setup_id: SetupId,
+        stage: SetupStage,
+    },
 }
 
 /// Fan-out of [`CoreEvent`]s to any number of listeners. A listener that
@@ -106,6 +111,10 @@ impl MailboxEvents for EventBus {
 impl AccountEvents for EventBus {
     fn accounts_changed(&self) {
         self.emit(CoreEvent::AccountsChanged);
+    }
+
+    fn setup_progress(&self, setup_id: SetupId, stage: SetupStage) {
+        self.emit(CoreEvent::AccountSetupProgress { setup_id, stage });
     }
 }
 

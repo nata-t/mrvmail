@@ -6,7 +6,7 @@ use mrv_net::{CertProblem, Dialer, TlsPolicy};
 use mrv_types::{AuthMethod, CancelToken};
 
 use super::check_finished::{Outcome, check_finished};
-use super::{GuessError, HostTry, ProbeError, advertised_auth_methods, probe};
+use super::{GuessError, HostTry, ProbeError, TryProgress, advertised_auth_methods, probe};
 use crate::autoconfig::cancelled;
 
 /// How long try *n* waits before it starts: *n* × 100 ms (`_tryAll`).
@@ -43,13 +43,25 @@ impl Detected {
 pub struct HostDetector<'a, D> {
     dialer: &'a D,
     timeout: Duration,
+    progress: Option<TryProgress>,
 }
 
 impl<'a, D: Dialer> HostDetector<'a, D> {
     /// A detector that gives each probe `timeout`.
     #[must_use]
     pub fn new(dialer: &'a D, timeout: Duration) -> Self {
-        Self { dialer, timeout }
+        Self {
+            dialer,
+            timeout,
+            progress: None,
+        }
+    }
+
+    /// Tells `progress` about each try as it starts.
+    #[must_use]
+    pub fn with_progress(mut self, progress: Option<TryProgress>) -> Self {
+        self.progress = progress;
+        self
     }
 
     // ANCHOR: run
@@ -73,6 +85,9 @@ impl<'a, D: Dialer> HostDetector<'a, D> {
             .zip(0_u32..)
             .map(|((index, try_), n)| async move {
                 tokio::time::sleep(STAGGER * n).await;
+                if let Some(progress) = &self.progress {
+                    progress(try_);
+                }
                 (index, self.try_one(try_).await)
             })
             .collect();

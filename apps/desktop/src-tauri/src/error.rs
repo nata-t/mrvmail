@@ -41,6 +41,11 @@ impl From<CoreError> for CommandError {
                 | AccountsError::EmptyName
                 | AccountsError::IncompleteConfig
                 | AccountsError::AlreadyExists
+                | AccountsError::UnknownSetup(_)
+                | AccountsError::NotVerified
+                | AccountsError::UntrustableCertificate
+                // The setup's `Failed` stage carries what the UI needs.
+                | AccountsError::Verify(_)
                 | AccountsError::UnknownServer(_)
                 | AccountsError::NoServer(..),
             ) => CommandErrorKind::InvalidInput,

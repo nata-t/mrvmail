@@ -131,6 +131,9 @@ export type BodyKind = "html" | "plain" |
 /**  The message has no displayable body (only attachments, or nothing). */
 "none";
 
+/**  What is wrong with a certificate (`mrv_net::CertProblemKind`). */
+export type CertIssue = "untrusted" | "expired" | "hostMismatch";
+
 /**
  *  What a failed command returns to the UI. The core-client exposes it as the
  *  `CoreError` union.
@@ -158,7 +161,7 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 /**  `job_kind` is the core's `kind`: here `kind` already names the event. */
 { kind: "JobProgress"; job_id: JobId; job_kind: string; done: number; total: number } | { kind: "JobFinished"; job_id: JobId; job_kind: string; ok: boolean; error: string | null } | 
 /**  Empty `message_ids` means every open body. */
-{ kind: "RemoteContentChanged"; message_ids: MessageId[] } | { kind: "AccountsChanged" };
+{ kind: "RemoteContentChanged"; message_ids: MessageId[] } | { kind: "AccountsChanged" } | { kind: "AccountSetupProgress"; setup_id: SetupId; stage: SetupStage };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {
@@ -383,6 +386,48 @@ export type SavedAttachments = {
 	/**  The file names written, renumbered where a file already existed. */
 	files: string[],
 };
+
+/**  Which side of an account a server is (`servers.role`). */
+export type ServerRole = 
+/**  Where mail is read from (IMAP; POP3 from Phase 20). */
+"incoming" | 
+/**  Where mail is sent through (SMTP). */
+"outgoing";
+
+/**  Why a login failed, for the error copy and the certificate dialog. */
+export type SetupFailure = 
+/**  The username or password was refused. */
+{ kind: "authFailed" } | 
+/**  STARTTLS was asked for but the server doesn't offer it. */
+{ kind: "startTlsMissing" } | 
+/**
+ *  The certificate was refused. `sha256` is the colon-hex fingerprint
+ *  the user compares; only `overridable` ones may be trusted.
+ */
+{ kind: "certificate"; host: string; port: number; issue: CertIssue; sha256: string; overridable: boolean } | 
+/**  The server couldn't be reached or broke the protocol. */
+{ kind: "network" } | 
+/**  The server didn't answer in time. */
+{ kind: "timeout" };
+
+export type SetupId = number;
+
+/**  Where one account setup is. Sent with its setup ID on every change. */
+export type SetupStage = 
+/**  Asking the provider, the ISPDB and the MX host. */
+{ kind: "lookingUp" } | 
+/**  Probing `host:port`, when nothing was published (guessing). */
+{ kind: "guessing"; host: string; port: number } | 
+/**  A config was found or guessed; the UI fetches it. */
+{ kind: "found" } | 
+/**  Neither lookup nor guessing found servers: the manual form. */
+{ kind: "notFound" } | 
+/**  Signing in to the servers with the password. */
+{ kind: "verifying" } | 
+/**  Both logins worked; the account can be saved. */
+{ kind: "verified" } | 
+/**  A login failed on the `role` server. */
+{ kind: "failed"; role: ServerRole; failure: SetupFailure };
 
 /**  `nsILiveView::SortColumn`. */
 export type SortColumn = "Date" | "Subject" | "Sender" | "Recipients" | 

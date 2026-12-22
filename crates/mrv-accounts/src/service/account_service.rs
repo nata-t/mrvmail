@@ -15,11 +15,12 @@ pub struct NewAccount {
 }
 
 /// Accounts in the local store: list, create, and from 6.2 credentials, from
-/// 6.7 edit and remove.
+/// 6.7 edit and remove. Clones share the store, keychain and events.
+#[derive(Clone)]
 pub struct AccountService {
     pub(super) store: Arc<Store>,
     pub(super) credentials: Arc<dyn CredentialStore>,
-    events: Arc<dyn AccountEvents>,
+    pub(super) events: Arc<dyn AccountEvents>,
 }
 
 impl AccountService {
@@ -80,7 +81,7 @@ impl AccountService {
     // ANCHOR_END: create_account
 }
 
-fn check_ready(config: &AccountConfig) -> Result<(), AccountsError> {
+pub(super) fn check_ready(config: &AccountConfig) -> Result<(), AccountsError> {
     let servers_ok = config.is_complete()
         && config.incoming.protocol == Protocol::Imap
         && config.outgoing.protocol == Protocol::Smtp
@@ -99,7 +100,7 @@ fn has_placeholder(server: &ServerConfig) -> bool {
     contains_placeholder(&server.host) || contains_placeholder(&server.username)
 }
 
-fn unix_now() -> i64 {
+pub(super) fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| {

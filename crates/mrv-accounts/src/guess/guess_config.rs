@@ -1,48 +1,11 @@
 use mrv_net::Dialer;
-use mrv_types::{AuthMethod, CancelToken, Protocol, Security, ServerRole};
+use mrv_types::{AuthMethod, Protocol, Security, ServerRole};
 
 use super::{
-    Detected, Found, GuessError, GuessOptions, HostDetector, all_tries, choose_best_auth_method,
+    Detected, Found, GuessError, Guesser, HostDetector, Which, all_tries, choose_best_auth_method,
     incoming_hostnames, incoming_try_order, outgoing_hostnames, outgoing_try_order,
 };
 use crate::model::{AccountConfig, ConfigSource, IdentityDraft, ServerConfig};
-
-/// Which servers to guess (`which` in `guessConfig`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Which {
-    Incoming,
-    Outgoing,
-    Both,
-}
-
-impl Which {
-    fn includes(self, role: ServerRole) -> bool {
-        match (self, role) {
-            (Self::Both, _) => true,
-            (Self::Incoming, role) => role == ServerRole::Incoming,
-            (Self::Outgoing, role) => role == ServerRole::Outgoing,
-        }
-    }
-}
-
-/// What guessing needs: a dialer (tests map host names to fakes), the
-/// `autoconfig.guess_*` options and the setup's cancel token.
-pub struct Guesser<D> {
-    pub dialer: D,
-    pub options: GuessOptions,
-    pub cancel: CancelToken,
-}
-
-impl<D: Dialer> Guesser<D> {
-    #[must_use]
-    pub fn new(dialer: D, options: GuessOptions, cancel: CancelToken) -> Self {
-        Self {
-            dialer,
-            options,
-            cancel,
-        }
-    }
-}
 
 // ANCHOR: guess_config
 /// Guesses the servers for `domain` (`guessConfig`). `partial` is what is
@@ -130,7 +93,8 @@ async fn detect_side<D: Dialer>(
         ServerRole::Outgoing => outgoing_try_order(security, port),
     };
     let tries = all_tries(&hosts, &entries, cx.options.ssl_only);
-    let detector = HostDetector::new(&cx.dialer, cx.options.timeout);
+    let detector =
+        HostDetector::new(&cx.dialer, cx.options.timeout).with_progress(cx.progress.clone());
     detector.run(&tries, &cx.cancel).await
 }
 

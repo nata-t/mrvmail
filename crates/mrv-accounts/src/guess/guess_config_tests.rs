@@ -1,7 +1,12 @@
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use mrv_types::CancelToken;
+
 use super::*;
+use crate::HostTry;
 use crate::guess::fake_hosts::FakeHosts;
+use crate::guess::{GuessOptions, TryProgress};
 
 fn guesser(fakes: &FakeHosts) -> Guesser<&mrv_net::testing::MapDialer> {
     Guesser::new(&fakes.dialer, GuessOptions::default(), CancelToken::new())
@@ -172,4 +177,21 @@ async fn whitespace_in_the_domain_is_dropped() {
         .unwrap();
     assert_eq!(config.outgoing.host, "test.test");
     assert_eq!(config.domains, ["test.test"]);
+}
+
+#[tokio::test]
+async fn progress_hears_each_try_as_it_starts() {
+    let fakes = FakeHosts::standard().await;
+    let started = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&started);
+    let progress: TryProgress = Arc::new(move |try_: &HostTry| {
+        seen.lock().unwrap().push((try_.host.clone(), try_.port));
+    });
+    let cx = guesser(&fakes).with_progress(progress);
+    guess_config(&cx, "test.test", None, Which::Outgoing)
+        .await
+        .unwrap();
+    let started = started.lock().unwrap().clone();
+    assert_eq!(started[0], ("smtp.test.test".to_owned(), 465));
+    assert!(started.contains(&("test.test".to_owned(), 465)));
 }

@@ -97,7 +97,7 @@ pub(super) fn key_for(server: &ServerRow) -> CredentialKey {
 }
 
 /// Runs a blocking keychain call off the async threads.
-async fn keychain<T, F>(call: F) -> Result<T, CredentialError>
+pub(super) async fn keychain<T, F>(call: F) -> Result<T, CredentialError>
 where
     T: Send + 'static,
     F: FnOnce() -> Result<T, CredentialError> + Send + 'static,
