@@ -47,12 +47,27 @@ impl From<CoreError> for CommandError {
             | CoreError::NetworkSetup(_)
             | CoreError::Payload(_) => CommandErrorKind::Internal,
         };
-        tracing::warn!(%error, ?kind, "command failed");
+        log_failure(&error, kind);
         Self {
             kind,
             message: error.to_string(),
         }
     }
+}
+
+/// A refused sign-in (a wrong password, an untrusted certificate, the
+/// wrong connection security) is a normal step of adding an account: the
+/// setup's `Failed` stage shows it, so it is logged at info, not warn.
+fn log_failure(error: &CoreError, kind: CommandErrorKind) {
+    if is_refused_sign_in(error) {
+        tracing::info!(%error, "sign-in check failed");
+    } else {
+        tracing::warn!(%error, ?kind, "command failed");
+    }
+}
+
+fn is_refused_sign_in(error: &CoreError) -> bool {
+    matches!(error, CoreError::Accounts(AccountsError::Verify(_)))
 }
 
 fn accounts_kind(error: &AccountsError) -> CommandErrorKind {
@@ -100,6 +115,19 @@ mod tests {
         let error = CommandError::from(CoreError::Accounts(AccountsError::AlreadyExists));
         assert_eq!(error.kind, CommandErrorKind::InvalidInput);
         assert_eq!(error.message, "this account already exists");
+    }
+
+    #[test]
+    fn a_refused_sign_in_is_not_a_warning() {
+        let failure = mrv_accounts::VerifyFailure {
+            role: mrv_types::ServerRole::Outgoing,
+            error: mrv_accounts::VerifyError::NotTls,
+        };
+        let refused = CoreError::Accounts(AccountsError::Verify(failure));
+        assert!(is_refused_sign_in(&refused));
+        assert!(!is_refused_sign_in(&CoreError::Accounts(
+            AccountsError::AlreadyExists
+        )));
     }
 
     #[test]
