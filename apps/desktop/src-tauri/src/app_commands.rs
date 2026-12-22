@@ -33,6 +33,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "account_setup_start",
     "account_setup_cancel",
     "account_setup_config",
+    "account_setup_retest",
     "account_setup_verify",
     "account_setup_trust_certificate",
     "account_setup_finish",

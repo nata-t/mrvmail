@@ -5,14 +5,17 @@
 
 mod setup_support;
 
-use mrv_accounts::{AccountsError, ConfigSource, CredentialKey, CredentialStore, VerifyError};
+use mrv_accounts::{
+    AccountConfig, AccountsError, ConfigSource, CredentialKey, CredentialStore, IdentityDraft,
+    ServerConfig, VerifyError,
+};
 use mrv_net::Fingerprint;
 use mrv_net::testing::MapDialer;
 use mrv_store::{SettingScope, get_setting, list_servers};
 use mrv_testkit::fake_imap::FakeImap;
 use mrv_testkit::fake_smtp::FakeSmtp;
 use mrv_testkit::{FakeCert, TlsMode};
-use mrv_types::{CertIssue, Protocol, ServerRole, SetupFailure, SetupStage};
+use mrv_types::{AuthMethod, CertIssue, Protocol, Security, ServerRole, SetupFailure, SetupStage};
 use setup_support::{Harness, alice, harness, password, plain_fakes};
 
 #[tokio::test]
@@ -82,6 +85,61 @@ async fn no_server_anywhere_is_not_found() {
     assert_eq!(h.events.last(id), SetupStage::NotFound);
     let result = h.setup.verify_setup(id, None, password("p")).await;
     assert!(matches!(result, Err(AccountsError::IncompleteConfig)));
+}
+
+/// What the manual form sends for a re-test: hosts typed, ports on "detect".
+fn typed_hosts(imap_host: &str, smtp_host: &str) -> AccountConfig {
+    let server = |protocol, host: &str| ServerConfig {
+        protocol,
+        host: host.into(),
+        port: 0,
+        security: Security::Tls,
+        auth: AuthMethod::Password,
+        auth_alternatives: vec![],
+        username: "alice@nothing.test".into(),
+    };
+    AccountConfig {
+        incoming: server(Protocol::Imap, imap_host),
+        incoming_alternatives: vec![],
+        outgoing: server(Protocol::Smtp, smtp_host),
+        outgoing_alternatives: vec![],
+        identity: IdentityDraft {
+            real_name: "Alice".into(),
+            email: "alice@nothing.test".into(),
+        },
+        source: ConfigSource::User,
+        display_name: "nothing.test".into(),
+        domains: vec!["nothing.test".into()],
+    }
+}
+
+#[tokio::test]
+async fn a_retest_guesses_from_the_typed_hosts() {
+    let h = plain_fakes("nothing.test", "in.nothing.test", "out.nothing.test").await;
+    let id = h.setup.start_setup("alice@nothing.test", "Alice").unwrap();
+    assert_eq!(h.setup.wait_for_lookup(id).await.unwrap(), None);
+    let typed = typed_hosts("in.nothing.test", "out.nothing.test");
+    h.setup.retest_setup(id, typed).unwrap();
+    let config = h.setup.wait_for_lookup(id).await.unwrap().unwrap();
+    assert_eq!(config.source, ConfigSource::Guess);
+    let ports = (config.incoming.port, config.outgoing.port);
+    assert_eq!(ports, (143, 587));
+    assert_eq!(h.events.last(id), SetupStage::Found);
+    h.setup
+        .verify_setup(id, None, password("password"))
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
+async fn a_retest_that_finds_nothing_keeps_the_typed_config() {
+    let h = harness(MapDialer::new(), vec![]).await;
+    let id = h.setup.start_setup("alice@nothing.test", "Alice").unwrap();
+    h.setup.wait_for_lookup(id).await.unwrap();
+    let typed = typed_hosts("in.nothing.test", "out.nothing.test");
+    h.setup.retest_setup(id, typed.clone()).unwrap();
+    assert_eq!(h.setup.wait_for_lookup(id).await.unwrap(), Some(typed));
+    assert_eq!(h.events.last(id), SetupStage::NotFound);
 }
 
 #[tokio::test]

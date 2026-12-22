@@ -196,6 +196,24 @@ function transportContract(name: string, make: () => MockTransport) {
       expect(await transport.accountSetupConfig(id)).toBeNull();
     });
 
+    it("re-tests typed hosts with port 0 as detect", async () => {
+      const transport = make();
+      const { id } = await lookUp(transport, "nobody@example.invalid", "notFound");
+      const found = (await lookUp(transport, "found@mrv.test", "found")).id;
+      const typed = await transport.accountSetupConfig(found);
+      if (!typed) throw new Error("no config");
+      const partial = { ...typed, identity: { real_name: "Bo", email: "nobody@example.invalid" } };
+      const incoming = { ...partial.incoming, host: "in.example.invalid", port: 0 };
+      const stages = recordStages(transport);
+      await transport.accountSetupRetest(id, { ...partial, incoming });
+      await vi.waitFor(() => {
+        expect(stages).toEqual(["lookingUp", "guessing", "found"]);
+      });
+      const config = await transport.accountSetupConfig(id);
+      expect(config).toMatchObject({ source: { kind: "guess" } });
+      expect(config?.incoming).toMatchObject({ host: "in.example.invalid", port: 993 });
+    });
+
     it("rejects a wrong password and won't save", async () => {
       const transport = make();
       const { id, stages } = await lookUp(transport, "found@mrv.test", "found");

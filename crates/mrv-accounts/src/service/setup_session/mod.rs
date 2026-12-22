@@ -83,6 +83,7 @@ where
         let job = LookupJob {
             id,
             values,
+            partial: None,
             cancel,
             done,
         };
@@ -150,7 +151,7 @@ where
 }
 
 /// An address with one `@` and text on both sides, and a name.
-fn check_values(values: &PlaceholderValues) -> Result<(), AccountsError> {
+pub(super) fn check_values(values: &PlaceholderValues) -> Result<(), AccountsError> {
     let mut parts = values.email.split('@');
     let valid = matches!(
         (parts.next(), parts.next(), parts.next()),

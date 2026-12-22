@@ -36,6 +36,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::accounts::commands::account_setup_start,
             crate::features::accounts::commands::account_setup_cancel,
             crate::features::accounts::commands::account_setup_config,
+            crate::features::accounts::commands::account_setup_retest,
             crate::features::accounts::commands::account_setup_verify,
             crate::features::accounts::commands::account_setup_trust_certificate,
             crate::features::accounts::commands::account_setup_finish,

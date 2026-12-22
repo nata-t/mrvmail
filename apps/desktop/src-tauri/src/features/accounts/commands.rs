@@ -1,5 +1,5 @@
 //! Accounts: the list, and the Add Account flow (`views/email.mjs`): start
-//! a setup, read what the lookup found, verify with the password, trust a
+//! a setup, read what the lookup found, re-test typed settings, verify with the password, trust a
 //! certificate, save. The webview follows each setup through
 //! `AccountSetupProgress` events.
 
@@ -73,6 +73,24 @@ pub fn account_setup_config(
         .0
         .account_setup()
         .config(setup_id)
+        .map_err(CoreError::from)?)
+}
+
+/// "Re-test" on the manual form: guesses again from `partial`, where a set
+/// host is the only host tried and port 0 means "detect"; stages follow as
+/// for `account_setup_start`, ending in `found` or `notFound`.
+#[tauri::command]
+#[specta::specta]
+#[allow(clippy::needless_pass_by_value)]
+pub fn account_setup_retest(
+    core: State<'_, CoreState>,
+    setup_id: SetupId,
+    partial: AccountConfig,
+) -> Result<(), CommandError> {
+    Ok(core
+        .0
+        .account_setup()
+        .retest_setup(setup_id, partial)
         .map_err(CoreError::from)?)
 }
 

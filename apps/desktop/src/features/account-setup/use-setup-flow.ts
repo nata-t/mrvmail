@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   toCoreError,
+  type AccountConfig,
   useCoreEvent,
   useTransport,
   type SetupId,
@@ -16,6 +17,8 @@ import { useAccountSetupStore } from "./account-setup.store";
 export interface SetupFlow {
   start: (input: { email: string; realName: string }) => Promise<void>;
   back: () => void;
+  /** "Re-test" on the manual form: guessing again from what was typed. */
+  retest: (partial: AccountConfig) => Promise<void>;
   verify: (password: string) => Promise<void>;
   trustCertificate: () => Promise<void>;
 }
@@ -61,6 +64,18 @@ async function signIn(store: Store, transport: Transport, password: string) {
   }
 }
 
+/** Guesses again from the manual form's `partial` config. */
+async function retest(store: Store, transport: Transport, partial: AccountConfig) {
+  const { setupId } = store.getState();
+  if (setupId === null) return;
+  store.getState().retestStarted(partial);
+  try {
+    await transport.accountSetupRetest(setupId, { ...partial, source: { kind: "user" } });
+  } catch (thrown) {
+    failed(store, thrown);
+  }
+}
+
 /** Trusts the refused certificate, then signs in again with the same password. */
 async function trust(store: Store, transport: Transport, password: string) {
   const { setupId, step } = store.getState();
@@ -95,6 +110,7 @@ function flowFor(store: Store, transport: Transport, memory: FlowMemory): SetupF
       const abandoned = abandonedSetup(before, store.getState());
       if (abandoned !== null) transport.accountSetupCancel(abandoned).catch(() => undefined);
     },
+    retest: (partial) => retest(store, transport, partial),
     verify: (password) => {
       memory.password = password;
       return signIn(store, transport, password);

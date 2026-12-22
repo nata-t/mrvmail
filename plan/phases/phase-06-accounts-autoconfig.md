@@ -394,10 +394,11 @@ with Notion Mail visuals.
   alternatives selector (`email-config-found.mjs`). OAuth-only configs show
   "Browser sign-in required" with `TODO(phase-7.5.1)`. **Design refs:**
   `account-connect`, `loading-state`. **Check:** component test per state.
-- [ ] **6.6.6 Manual config.** `manual-config/manual-config.tsx` with
+- [x] **6.6.6 Manual config.** `manual-config/manual-config.tsx` with
   `incoming-form.tsx` and `outgoing-form.tsx` (host, port, security, auth,
   username) and **Re-test**, which calls guessing with the partial config
-  (`email-manual-incoming-form.mjs`). **Design refs:** `account-connect`, `settings-row`.
+  (`email-manual-incoming-form.mjs`) through the new `account_setup_retest` command
+  (`AccountSetup::retest_setup`; an empty port is 0, "detect"). **Design refs:** `account-connect`, `settings-row`.
   **Check:** component test.
 - [ ] **6.6.7 Password and errors.** `password-step/password-step.tsx`, plus
   `verify-error.logic.ts` mapping each `VerifyError` to copy, and

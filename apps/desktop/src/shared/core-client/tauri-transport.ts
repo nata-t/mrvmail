@@ -94,6 +94,7 @@ type AccountSetupCalls = Pick<
   | "accountSetupStart"
   | "accountSetupCancel"
   | "accountSetupConfig"
+  | "accountSetupRetest"
   | "accountSetupVerify"
   | "accountSetupTrustCertificate"
   | "accountSetupFinish"
@@ -108,6 +109,9 @@ function accountSetupCommands(): AccountSetupCalls {
       unwrap(await commands.accountSetupCancel(setupId));
     },
     accountSetupConfig: async (setupId) => unwrap(await commands.accountSetupConfig(setupId)),
+    accountSetupRetest: async (setupId, partial) => {
+      unwrap(await commands.accountSetupRetest(setupId, partial));
+    },
     accountSetupVerify: async (setupId, edited, password) =>
       unwrap(await commands.accountSetupVerify(setupId, edited, password)),
     accountSetupTrustCertificate: async (setupId, sha256) => {

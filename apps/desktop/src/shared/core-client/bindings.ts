@@ -97,6 +97,12 @@ export const commands = {
 	 */
 	accountSetupConfig: (setupId: SetupId, options?: InvokeOptions) => typedError<AccountConfig | null, CommandError>(__TAURI_INVOKE("account_setup_config", { setupId }, options)),
 	/**
+	 *  "Re-test" on the manual form: guesses again from `partial`, where a set
+	 *  host is the only host tried and port 0 means "detect"; stages follow as
+	 *  for `account_setup_start`, ending in `found` or `notFound`.
+	 */
+	accountSetupRetest: (setupId: SetupId, partial: AccountConfig, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setup_retest", { setupId, partial }, options)),
+	/**
 	 *  Signs in to both servers with `password`, using `edited` when the user
 	 *  changed the config, and resolves to the config as it signed in. A
 	 *  failure is reported as a `failed` stage too. The password is wrapped in

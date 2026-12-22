@@ -67,6 +67,8 @@ export interface Transport {
   accountSetupCancel(setupId: SetupId): Promise<void>;
   /** What the lookup found or guessed, or the last edit; `null` when nothing was found. */
   accountSetupConfig(setupId: SetupId): Promise<AccountConfig | null>;
+  /** Guesses again from the manual form (port 0 = detect); stages follow as after `accountSetupStart`. */
+  accountSetupRetest(setupId: SetupId, partial: AccountConfig): Promise<void>;
   /** Signs in to both servers; a failure also arrives as a `failed` stage. */
   accountSetupVerify(
     setupId: SetupId,

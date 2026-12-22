@@ -37,6 +37,7 @@
     "allow-account-setup-start",
     "allow-account-setup-cancel",
     "allow-account-setup-config",
+    "allow-account-setup-retest",
     "allow-account-setup-verify",
     "allow-account-setup-trust-certificate",
     "allow-account-setup-finish"

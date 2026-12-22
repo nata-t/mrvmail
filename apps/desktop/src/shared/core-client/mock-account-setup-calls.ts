@@ -12,6 +12,7 @@ import {
   mockCertificateFailure,
   mockFoundConfig,
   mockLookupStages,
+  mockRetest,
   mockSetupScript,
   type MockSetupScript,
 } from "./mock-account-setup.fixtures";
@@ -23,6 +24,7 @@ type AccountCalls = Pick<
   | "accountSetupStart"
   | "accountSetupCancel"
   | "accountSetupConfig"
+  | "accountSetupRetest"
   | "accountSetupVerify"
   | "accountSetupTrustCertificate"
   | "accountSetupFinish"
@@ -104,9 +106,23 @@ async function playLookup(state: MockSetups, id: SetupId, realName: string) {
   }
 }
 
+/** Plays a re-test of the manual form's `partial` config. */
+async function playRetest(state: MockSetups, id: SetupId, partial: AccountConfig) {
+  const setup = state.known(id);
+  const { stages, config } = mockRetest(setup.script, partial);
+  setup.config = partial;
+  state.report(id, { kind: "lookingUp" });
+  for (const stage of stages) {
+    await state.pause();
+    if (!state.setups.has(id)) return;
+    if (stage.kind === "found") setup.config = config;
+    state.report(id, stage);
+  }
+}
+
 type LookupCalls = Pick<
   AccountCalls,
-  "accountSetupStart" | "accountSetupCancel" | "accountSetupConfig"
+  "accountSetupStart" | "accountSetupCancel" | "accountSetupConfig" | "accountSetupRetest"
 >;
 
 function lookupCalls(state: MockSetups): LookupCalls {
@@ -128,6 +144,11 @@ function lookupCalls(state: MockSetups): LookupCalls {
         state.setups.delete(id);
       }),
     accountSetupConfig: (id) => later(() => state.known(id).config),
+    accountSetupRetest: (id, partial) =>
+      later(() => {
+        state.known(id).verified = false;
+        void playRetest(state, id, partial);
+      }),
   };
 }
 

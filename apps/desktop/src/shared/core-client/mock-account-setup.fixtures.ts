@@ -13,6 +13,9 @@ import type { AccountConfig, ServerConfig, SetupStage } from "./bindings";
  *   the login (`authFailed`).
  * - any other address (e.g. `found@mrv.test`): found in the ISPDB, with
  *   `mail.<domain>` over TLS for both servers.
+ * - Re-test on the manual form: typed hosts are "found" (port 0 becomes
+ *   993/465 over TLS); an empty host is guessed as `mail.<domain>`, except
+ *   for `example.invalid`, which still finds nothing.
  */
 export const MOCK_NOT_FOUND_DOMAIN = "example.invalid";
 export const MOCK_SELF_SIGNED_USER = "selfsigned";
@@ -86,4 +89,32 @@ export function mockCertificateFailure(config: AccountConfig): SetupStage {
       overridable: true,
     },
   };
+}
+
+/** A server after a re-test, or `null` when nothing answers for it. */
+function retestedServer(script: MockSetupScript, server: ServerConfig, domain: string) {
+  if (server.host === "" && script === "notFound") return null;
+  const tls = server.protocol === "imap" ? 993 : 465;
+  const result: ServerConfig = {
+    ...server,
+    host: server.host === "" ? `mail.${domain}` : server.host,
+    port: server.port === 0 ? tls : server.port,
+    security: server.port === 0 ? "tls" : server.security,
+  };
+  return result;
+}
+
+/** What a re-test of `partial` reports, and the config it ends with. */
+export function mockRetest(
+  script: MockSetupScript,
+  partial: AccountConfig,
+): { stages: SetupStage[]; config: AccountConfig | null } {
+  const domain = partial.identity.email.split("@")[1] ?? "";
+  const incoming = retestedServer(script, partial.incoming, domain);
+  const outgoing = retestedServer(script, partial.outgoing, domain);
+  const probe = partial.incoming.host === "" ? `imap.${domain}` : partial.incoming.host;
+  const guessing: SetupStage = { kind: "guessing", host: probe, port: incoming?.port ?? 993 };
+  if (!incoming || !outgoing) return { stages: [guessing, { kind: "notFound" }], config: null };
+  const config: AccountConfig = { ...partial, incoming, outgoing, source: { kind: "guess" } };
+  return { stages: [guessing, { kind: "found" }], config };
 }
