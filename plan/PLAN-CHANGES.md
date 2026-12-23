@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-23 | 7.4.3: `Credential` goes to a new `verify_login` rather than into `verify_imap`/`verify_smtp` (24 call sites keep their secret argument); recovery step 2 (a new browser sign-in) is left to the UI's "Sign in again"; IMAP now uses SASL-IR when advertised for every mechanism; the fake IMAP log no longer records an inline response | Less churn for the same behavior; 7.3.4 already decided the browser never opens from inside a login; the live Dovecot tests pass with SASL-IR; the log had started to hold tokens |
 | 2026-12-23 | 7.4.2 puts XOAUTH2/OAUTHBEARER in `fake_server/oauth2.rs`, used by the shared `SaslExchange`, instead of separate `fake_imap/oauth2.rs` and `fake_smtp/oauth2.rs` | Both fakes already share one SASL exchange; one OAuth state serves both |
 | 2026-12-23 | 7.3.5 (login check) moves after 7.4.3 as 7.4.3a (the unticked 7.3.5 line is removed); its **Test connection** row joins 7.5.3's server-settings rows | The check verifies OAuth logins through `TokenManager`, which needs 7.4.3's `Credential::OAuth`; building it first would mean a stub, and the row's design study belongs with 7.5's other `settings-row` work |
 | 2026-12-23 | 7.2.7 builds `BrowserOpener`, `OAuthFlow` (with an injectable cooldown) and its tests; the Tauri and CLI openers and the `CoreConfig` wiring move to 7.5.1 | Nothing in the core runs the flow before 7.5.1's `setup_oauth_start`, so wiring them now would be dead code that `clippy -D warnings` rejects |

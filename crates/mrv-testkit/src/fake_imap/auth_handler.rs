@@ -39,7 +39,11 @@ impl ImapSession {
 
     async fn handle(&mut self, tag: &str, command: &str, rest: &str) -> io::Result<Flow> {
         let logged = match command {
-            "AUTHENTICATE" => format!("AUTHENTICATE {}", rest.to_uppercase()),
+            // The mechanism only: an initial response (SASL-IR) is a credential.
+            "AUTHENTICATE" => {
+                let mechanism = rest.split(' ').next().unwrap_or_default();
+                format!("AUTHENTICATE {}", mechanism.to_uppercase())
+            }
             _ => command.to_owned(),
         };
         self.session.log.push(logged);

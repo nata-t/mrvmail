@@ -1,6 +1,7 @@
 use mrv_net::{Dialer, SaslClient, TlsPolicy, mechanisms_for};
 use mrv_types::{AuthMethod, Protocol};
 
+use super::imap_login::refused;
 use super::smtp_session::SmtpSession;
 use super::{LOGIN_TIMEOUT, VerifyError};
 use crate::{Secret, ServerConfig};
@@ -51,10 +52,6 @@ async fn sign_in(
         return Ok(());
     }
     let preferred = mechanisms_for(server.auth, Protocol::Smtp);
-    if preferred.is_empty() {
-        // TODO(phase-7.4.3): OAuth2 logins.
-        return Err(VerifyError::AuthFailed);
-    }
     if session.auth_mechanisms.is_empty() {
         return Ok(());
     }
@@ -64,7 +61,8 @@ async fn sign_in(
         .filter(|m| session.auth_mechanisms.iter().any(|name| name == m.name()))
         .collect();
     for mechanism in offered {
-        let mut client = SaslClient::new(mechanism, &server.username, secret.expose());
+        let mut client = SaslClient::new(mechanism, &server.username, secret.expose())
+            .with_server(&server.host, server.port);
         if session.authenticate(&mut client, mechanism).await? {
             return Ok(());
         }
@@ -74,7 +72,7 @@ async fn sign_in(
             "SMTP login refused, trying the next mechanism"
         );
     }
-    Err(VerifyError::AuthFailed)
+    Err(refused(server, session.refusal.take()))
 }
 
 #[cfg(test)]

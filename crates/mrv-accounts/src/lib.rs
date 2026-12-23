@@ -55,6 +55,6 @@ pub use settings::{
     USE_ISPDB, ValueKind, setup_options,
 };
 pub use verify::{
-    ConfigVerifier, GREETING_TIMEOUT, LOGIN_TIMEOUT, Pins, VerifyError, VerifyFailure, verify_imap,
-    verify_smtp,
+    ConfigVerifier, Credential, GREETING_TIMEOUT, LOGIN_TIMEOUT, Pins, VerifyError, VerifyFailure,
+    verify_imap, verify_login, verify_smtp,
 };

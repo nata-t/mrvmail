@@ -59,3 +59,26 @@ token was refused.
 When the token goes inline with the command (SASL-IR, or SMTP's
 `AUTH XOAUTH2 <token>`), the session calls `mark_initial_sent()`. The next
 challenge is then known to be the error report, not a request for the token.
+
+## When a token is refused
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/verify/oauth_login.rs:verify_login}}
+```
+
+A refused password calls for a new password, but a refused token usually
+just means the cached one went stale early, revoked or rotated on the
+provider's side. Thunderbird's SMTP client (`_oAuthRecoveryStep`) recovers in
+steps, and mrvmail follows the first and last:
+
+1. Throw the cached access token away, refresh, and try once more.
+2. *(Thunderbird: forget the grant and open the browser.)* mrvmail never
+   opens the browser from inside a login; the UI offers **Sign in again**.
+3. Report what the server said. `OAuthRejected { server_text }` carries the
+   server's words, for example a Microsoft 365 tenant that disabled SMTP
+   AUTH, which no new token can fix.
+
+IMAP sends the token inline when the server says `SASL-IR` (RFC 4959); SMTP
+sends it inline when `AUTH XOAUTH2 <token>` fits the 512-byte line limit,
+otherwise after an empty `334` challenge. Either way, the fake servers'
+command logs record only the mechanism name, never the token.

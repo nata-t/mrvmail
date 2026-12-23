@@ -67,7 +67,10 @@ pub(super) fn server_in(config: &AccountConfig, role: ServerRole) -> &ServerConf
 /// What the UI hears about a failed login on `server`.
 pub(super) fn failure_of(error: &VerifyError, server: &ServerConfig) -> SetupFailure {
     match error {
-        VerifyError::AuthFailed => SetupFailure::AuthFailed,
+        // TODO(phase-7.5.1): an OAuth refusal gets its own stage with the server's text.
+        VerifyError::AuthFailed | VerifyError::OAuthRejected { .. } | VerifyError::OAuth(_) => {
+            SetupFailure::AuthFailed
+        }
         VerifyError::StartTlsMissing => SetupFailure::StartTlsMissing,
         VerifyError::NotTls => SetupFailure::NoTlsOnPort { port: server.port },
         VerifyError::NoGreeting => SetupFailure::NoGreeting { port: server.port },

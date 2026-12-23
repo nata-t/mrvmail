@@ -7,6 +7,7 @@ mod error;
 mod imap_login;
 mod imap_session;
 mod logon_order;
+mod oauth_login;
 mod smtp_login;
 mod smtp_session;
 mod wire;
@@ -16,6 +17,7 @@ use std::time::Duration;
 pub use config_verifier::{ConfigVerifier, Pins, VerifyFailure};
 pub use error::VerifyError;
 pub use imap_login::verify_imap;
+pub use oauth_login::{Credential, verify_login};
 pub use smtp_login::verify_smtp;
 
 /// How long one login may take, connection included.

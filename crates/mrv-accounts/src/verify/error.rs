@@ -39,6 +39,17 @@ pub enum VerifyError {
     /// No complete login within the time limit.
     #[error("the server didn't answer in time")]
     Timeout,
+
+    /// The server refused a fresh `OAuth2` token too, for example because
+    /// a Microsoft 365 tenant disabled SMTP AUTH. `server_text` is what it
+    /// said; the user may need to sign in again.
+    #[error("the server refused the sign-in: {server_text}")]
+    OAuthRejected { server_text: String },
+
+    /// No access token could be had: the account must sign in, or the
+    /// token endpoint failed.
+    #[error(transparent)]
+    OAuth(#[from] crate::OAuthError),
 }
 // ANCHOR_END: verify_error
 

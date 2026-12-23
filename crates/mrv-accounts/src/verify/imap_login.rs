@@ -1,5 +1,5 @@
 use mrv_net::{Dialer, SaslClient, SaslMechanism, TlsPolicy, mechanisms_for};
-use mrv_types::Protocol;
+use mrv_types::{AuthMethod, Protocol};
 use zeroize::Zeroizing;
 
 use super::imap_session::{ImapSession, Status};
@@ -54,7 +54,7 @@ async fn sign_in(
         if !offered(session, mechanism) {
             continue;
         }
-        if try_mechanism(session, mechanism, &server.username, secret).await? == Status::Ok {
+        if try_mechanism(session, mechanism, server, secret).await? == Status::Ok {
             return Ok(());
         }
         tracing::debug!(
@@ -63,7 +63,19 @@ async fn sign_in(
             "IMAP login refused, trying the next mechanism"
         );
     }
-    Err(VerifyError::AuthFailed)
+    Err(refused(server, session.refusal.take()))
+}
+
+/// A refused login: for `OAuth2`, with the server's words (a password
+/// prompt can't fix it).
+pub(super) fn refused(server: &ServerConfig, text: Option<String>) -> VerifyError {
+    if server.auth == AuthMethod::OAuth2 {
+        VerifyError::OAuthRejected {
+            server_text: text.unwrap_or_default(),
+        }
+    } else {
+        VerifyError::AuthFailed
+    }
 }
 
 /// The server allows `mechanism`: `AUTH=<name>` for SASL, and for the
@@ -78,14 +90,15 @@ fn offered(session: &ImapSession, mechanism: SaslMechanism) -> bool {
 async fn try_mechanism(
     session: &mut ImapSession,
     mechanism: SaslMechanism,
-    username: &str,
+    server: &ServerConfig,
     secret: &Secret,
 ) -> Result<Status, VerifyError> {
     if mechanism != SaslMechanism::ImapLogin {
-        let mut client = SaslClient::new(mechanism, username, secret.expose());
+        let mut client = SaslClient::new(mechanism, &server.username, secret.expose())
+            .with_server(&server.host, server.port);
         return session.authenticate(&mut client, mechanism).await;
     }
-    let (Some(user), Some(pass)) = (quoted(username), quoted(secret.expose())) else {
+    let (Some(user), Some(pass)) = (quoted(&server.username), quoted(secret.expose())) else {
         return Ok(Status::No);
     };
     let command = Zeroizing::new(format!("LOGIN {} {}", user.as_str(), pass.as_str()));

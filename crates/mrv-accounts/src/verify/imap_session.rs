@@ -21,6 +21,8 @@ pub(super) struct ImapSession {
     capabilities: Vec<String>,
     /// The server greeted with `PREAUTH`: already signed in.
     pub(super) preauth: bool,
+    /// The text of the last refused `AUTHENTICATE`, for an `OAuth2` error.
+    pub(super) refusal: Option<String>,
 }
 
 impl ImapSession {
@@ -39,6 +41,7 @@ impl ImapSession {
             next_tag: 1,
             capabilities: Vec::new(),
             preauth: false,
+            refusal: None,
         };
         let plain = session.wire.is_plain();
         let greeting = greeting_within(plain, session.wire.read_line()).await?;
@@ -93,20 +96,30 @@ impl ImapSession {
     }
 
     // ANCHOR: imap_authenticate
-    /// Runs `AUTHENTICATE`, answering each `+` challenge. A tagged `OK`
-    /// before the client said anything isn't a login: Thunderbird's
-    /// `test_imapCramMD5NoChallenge.js` server does exactly that.
+    /// Runs `AUTHENTICATE`, with the initial response inline when the
+    /// server says `SASL-IR` (RFC 4959), answering each `+` challenge. A
+    /// tagged `OK` before the client said anything isn't a login:
+    /// Thunderbird's `test_imapCramMD5NoChallenge.js` server does exactly that.
     pub(super) async fn authenticate(
         &mut self,
         client: &mut SaslClient<'_>,
         mechanism: SaslMechanism,
     ) -> Result<Status, VerifyError> {
-        let command = format!("AUTHENTICATE {}", mechanism.name());
-        let tag = self.send_tagged(&command).await?;
+        let mut command = Zeroizing::new(format!("AUTHENTICATE {}", mechanism.name()));
         let mut answered = false;
+        if let Some(initial) = client.initial_response().filter(|_| self.has("SASL-IR")) {
+            command.push(' ');
+            command.push_str(&initial);
+            client.mark_initial_sent();
+            answered = true;
+        }
+        let tag = self.send_tagged(&command).await?;
         loop {
             let line = self.wire.read_line().await?;
             if let Some(status) = tagged_status(&line, &tag) {
+                if status != Status::Ok {
+                    self.refusal = Some(line.splitn(3, ' ').nth(2).unwrap_or_default().to_owned());
+                }
                 return Ok(if answered { status } else { Status::No });
             }
             let Some(challenge) = line.strip_prefix('+') else {

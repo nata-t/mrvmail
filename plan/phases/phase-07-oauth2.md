@@ -245,12 +245,14 @@ one, and report a server-side refusal clearly.
   challenge, then 535, and refuses an `AUTH` line over 512 bytes. Both check tokens
   with `fake_oauth::registry`. This extends the Phase 6.4.1 auth-only fake;
   Phase 8.7 turns it into a mixin. **Check:** `cargo nextest run -p mrv-testkit oauth2`.
-- [ ] **7.4.3 Verify OAuth logins.** In `crates/mrv-accounts/src/verify/`, add
-  `Credential::{Password(Secret), OAuth(Arc<TokenManager>)}` to `verify_imap` and
-  `verify_smtp`. IMAP uses SASL-IR when advertised, otherwise a continuation;
+- [x] **7.4.3 Verify OAuth logins.** In `crates/mrv-accounts/src/verify/oauth_login.rs`, add
+  `Credential::{Password(Secret), OAuth(Arc<TokenManager>)}` and
+  `verify_login(dialer, (role, server), credential, tls)`, which fetches the
+  token and calls `verify_imap` / `verify_smtp` (they keep taking a secret). IMAP uses SASL-IR when advertised, otherwise a continuation;
   SMTP sends the initial response inline only when it fits 512 bytes. On failure,
   follow `_oAuthRecoveryStep`: first invalidate the access token and retry, then
-  run the sign-in flow again, then report the server text as
+  (instead of running the sign-in flow from inside a login, as 7.3.4 decided)
+  report the server text as
   `VerifyError::OAuthRejected { server_text }` (for example, SMTP AUTH disabled
   in a Microsoft 365 tenant). **Check:** `cargo nextest run -p mrv-accounts --test oauth_verify`.
 - [ ] **7.4.3a Add a login check.** (Moved from 7.3.5.) `service/login_check.rs`:

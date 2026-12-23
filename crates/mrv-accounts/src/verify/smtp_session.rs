@@ -22,6 +22,8 @@ pub(super) struct SmtpSession {
     /// The mechanisms on the `EHLO` `AUTH` line, uppercased.
     pub(super) auth_mechanisms: Vec<String>,
     capabilities: Vec<String>,
+    /// The text of the last refused `AUTH`, for an `OAuth2` error.
+    pub(super) refusal: Option<String>,
 }
 
 impl SmtpSession {
@@ -38,6 +40,7 @@ impl SmtpSession {
             wire: Wire::open(dialer, server, tls).await?,
             auth_mechanisms: Vec::new(),
             capabilities: Vec::new(),
+            refusal: None,
         };
         let plain = session.wire.is_plain();
         if greeting_within(plain, session.read_reply()).await?.code != 220 {
@@ -113,6 +116,9 @@ impl SmtpSession {
             }
             reply = self.read_reply().await?;
         }
+        if reply.code != 235 {
+            self.refusal = Some(format!("{} {}", reply.code, reply.lines.join(" ")));
+        }
         Ok(reply.code == 235)
     }
     // ANCHOR_END: smtp_authenticate
@@ -147,13 +153,14 @@ impl SmtpSession {
 
 /// `AUTH <name>`, with the initial response when one exists and the line
 /// stays within [`MAX_AUTH_LINE`] (`SmtpClient._authenticateUser`).
-fn auth_command(client: &SaslClient<'_>, mechanism: SaslMechanism) -> Zeroizing<String> {
+fn auth_command(client: &mut SaslClient<'_>, mechanism: SaslMechanism) -> Zeroizing<String> {
     let bare = Zeroizing::new(format!("AUTH {}", mechanism.name()));
     let Some(initial) = client.initial_response() else {
         return bare;
     };
     let inline = Zeroizing::new(format!("{} {}", bare.as_str(), initial.as_str()));
     if inline.len() + 2 <= MAX_AUTH_LINE {
+        client.mark_initial_sent();
         inline
     } else {
         bare
@@ -166,20 +173,23 @@ mod tests {
 
     #[test]
     fn plain_goes_inline_only_when_it_fits() {
-        let client = SaslClient::new(SaslMechanism::Plain, "user", "password");
-        let line = auth_command(&client, SaslMechanism::Plain);
+        let mut client = SaslClient::new(SaslMechanism::Plain, "user", "password");
+        let line = auth_command(&mut client, SaslMechanism::Plain);
         assert_eq!(*line, "AUTH PLAIN AHVzZXIAcGFzc3dvcmQ=");
         let long = "x".repeat(400);
-        let client = SaslClient::new(SaslMechanism::Plain, &long, "password");
-        assert_eq!(*auth_command(&client, SaslMechanism::Plain), "AUTH PLAIN");
+        let mut client = SaslClient::new(SaslMechanism::Plain, &long, "password");
+        assert_eq!(
+            *auth_command(&mut client, SaslMechanism::Plain),
+            "AUTH PLAIN"
+        );
     }
 
     #[test]
     fn login_and_cram_md5_wait_for_a_challenge() {
         for mechanism in [SaslMechanism::Login, SaslMechanism::CramMd5] {
-            let client = SaslClient::new(mechanism, "user", "password");
+            let mut client = SaslClient::new(mechanism, "user", "password");
             assert_eq!(
-                *auth_command(&client, mechanism),
+                *auth_command(&mut client, mechanism),
                 format!("AUTH {}", mechanism.name())
             );
         }
