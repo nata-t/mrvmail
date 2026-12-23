@@ -2,8 +2,11 @@
 //! and from later steps the provider table, PKCE, the loopback redirect and
 //! token handling (`OAuth2.sys.mjs`, `OAuth2Module.sys.mjs`).
 mod authorize;
+mod browser;
 mod client_ids;
 mod error;
+mod flow;
+mod flow_gate;
 mod loopback;
 mod loopback_http;
 mod pkce;
@@ -13,8 +16,11 @@ mod token_client;
 mod token_reply;
 
 pub use authorize::{AuthCode, AuthRequest, RedirectCheck, authorization_url, parse_redirect};
+pub use browser::BrowserOpener;
 pub use client_ids::{ClientCredentials, ClientIds, ClientKey};
 pub use error::OAuthError;
+pub use flow::{Endpoints, FlowRequest, OAuthFlow, TokenSet, token_endpoint};
+pub use flow_gate::COOLDOWN;
 pub use loopback::{LoopbackListener, REDIRECT_TIMEOUT};
 pub use pkce::{PkceVerifier, random_state};
 pub use providers::{

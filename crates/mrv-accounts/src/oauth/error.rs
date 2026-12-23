@@ -49,4 +49,21 @@ pub enum OAuthError {
     /// The token endpoint couldn't be reached.
     #[error(transparent)]
     Http(#[from] mrv_net::HttpError),
+
+    /// A sign-in with this provider is already waiting in the browser
+    /// (`gConnecting`).
+    #[error("a sign-in is already open in the browser")]
+    AlreadyRunning,
+
+    /// The browser was opened moments ago (`COOLDOWN_MS`).
+    #[error("wait a moment before opening the browser again")]
+    CoolingDown { remaining: std::time::Duration },
+
+    /// No browser could be started.
+    #[error("couldn't open the browser: {0}")]
+    Browser(String),
+
+    /// The user cancelled the sign-in in the app.
+    #[error("the sign-in was cancelled")]
+    Cancelled,
 }

@@ -14,4 +14,5 @@ pub use server::FakeOAuth;
 pub use state::{Decision, FakeOAuthOptions};
 
 #[cfg(test)]
+#[path = "fake_oauth_tests.rs"]
 mod tests;

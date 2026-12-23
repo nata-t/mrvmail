@@ -44,3 +44,28 @@ loopback port, which is exactly what a browser does after you click **Allow**.
 
 The server is a few dozen lines of plain tokio HTTP (`http.rs`), like the
 testkit's `HttpProbe`, rather than a web framework.
+
+## The whole flow under test
+
+`OAuthFlow::run` puts every piece together: claim the issuer, bind the
+loopback port, make the PKCE verifier and `state`, open the browser, wait for
+the redirect (or a cancel), check it, and trade the code:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/oauth/flow.rs:run}}
+```
+
+`crates/mrv-accounts/tests/oauth_flow.rs` runs it against the fake server
+with a test browser that approves, swaps the `state`, or never comes back.
+It ports three Thunderbird tests: the redirect URI keeps the registered host,
+a second launch within the cooldown is refused, and a mismatched `state`
+fails before any token request. The gate behind "one sign-in per provider" is
+small:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/oauth/flow_gate.rs:claim}}
+```
+
+Thunderbird can't tell when you close the browser tab, so it doesn't hold a
+lock for external sign-ins. mrvmail does hold one, and the app's **Cancel**
+button (7.5.1) releases it.

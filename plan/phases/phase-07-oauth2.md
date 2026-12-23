@@ -181,15 +181,15 @@ providers.
   `token.rs` (PKCE check, `refresh_token` grant, `rotate_tokens`, `expires_in`,
   `invalid_grant`), and `registry.rs` with `validate_token(token, scope)` and
   `revoke_token`, shared with the fake IMAP and SMTP servers. **Check:** `cargo nextest run -p mrv-testkit fake_oauth`.
-- [ ] **7.2.7 Run the whole flow.** `oauth/flow.rs`:
+- [x] **7.2.7 Run the whole flow.** `oauth/flow.rs`:
   `OAuthFlow::run(FlowRequest, opener: &dyn BrowserOpener, cancel) -> Result<TokenSet, OAuthError>`
   allows one active flow per issuer (`gConnecting`) and a 3 s cooldown between
   browser launches (`COOLDOWN_MS`). `BrowserOpener` is a trait in
   `crates/mrv-accounts/src/oauth/browser.rs` (so `mrv-accounts` doesn't depend
-  on `mrv-core`), passed in through `CoreConfig` and implemented with
-  `tauri-plugin-opener` in `src-tauri/src/platform/browser.rs`, with the `open`
-  crate in `mrv-cli`, and in tests by a client that follows the fake server's
-  redirect. Port `testExternalRequestRedirectURI`, `testCooldown`,
+  on `mrv-core`), implemented in tests by a client that follows the fake
+  server's redirect. The app and CLI openers and the `CoreConfig` wiring land
+  in 7.5.1, where the core first runs the flow. The cooldown is injectable
+  (`OAuthFlow::with_cooldown`) so tests don't wait 3 s. Port `testExternalRequestRedirectURI`, `testCooldown`,
   `testExternalRequestRejectsMismatchedState`. **Check:** `cargo nextest run -p mrv-accounts --test oauth_flow`.
 - [ ] **7.2.8 Record the library choice.** Write
   `plan/decisions/0024-oauth-implementation.md`: the `oauth2` crate versus the
@@ -265,7 +265,10 @@ one, and report a server-side refusal clearly.
 **Outcome:** Users sign in with a provider button, can choose an app password
 instead, and are prompted when a grant stops working.
 
-- [ ] **7.5.1 Provider sign-in in setup.** Core: `AccountService::setup_oauth_start(setup_id)`
+- [ ] **7.5.1 Provider sign-in in setup.** Openers first (moved from 7.2.7):
+  `BrowserOpener` passed in through `CoreConfig`, implemented with
+  `tauri-plugin-opener` in `src-tauri/src/platform/browser.rs` and with the
+  `open` crate in `mrv-cli`. Core: `AccountService::setup_oauth_start(setup_id)`
   and `setup_oauth_cancel`, with stages `WaitingForBrowser` and `OAuthFailed`.
   UI: in `features/account-setup/config-found/`, an OAuth config shows **Sign in
   with Google** or **Sign in with Microsoft** (from the issuer); `oauth-waiting/oauth-waiting.tsx`
