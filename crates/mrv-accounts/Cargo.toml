@@ -12,6 +12,7 @@ publish.workspace = true
 test-support = []
 
 [dependencies]
+dotenvy.workspace = true
 futures-util.workspace = true
 keyring-core.workspace = true
 mrv-net.workspace = true

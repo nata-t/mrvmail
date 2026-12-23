@@ -9,6 +9,7 @@ mod error;
 mod events;
 mod guess;
 mod model;
+mod oauth;
 mod service;
 mod settings;
 mod verify;
@@ -35,6 +36,7 @@ pub use model::{
     AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
     replace_placeholders,
 };
+pub use oauth::{ClientCredentials, ClientIds, ClientKey, OAuthError};
 pub use service::{
     AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, MAX_ACCOUNT_NAME,
     NewAccount, RemoveOptions, ServerPatch, ServerView, SetupEnv,

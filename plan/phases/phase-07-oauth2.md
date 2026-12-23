@@ -119,7 +119,7 @@ and decision 0023 records how far verification goes.
   `MRV_MICROSOFT_CLIENT_ID` into `.env.local`. Add the names, with empty values,
   to `.env.example`, and add the recipe `just check-env`
   (`tools/scripts/check-env.sh`). **Check:** `just check-env` prints which variables are set, never their values.
-- [ ] **7.1.4 Load client IDs.** `crates/mrv-accounts/src/oauth/client_ids.rs`:
+- [x] **7.1.4 Load client IDs.** `crates/mrv-accounts/src/oauth/client_ids.rs`:
   `ClientIds::load()` reads `option_env!` values baked in at release build time
   (CI secrets, Phase 32.2), and in debug builds falls back to `.env.local` through
   `dotenvy`. A missing ID gives `OAuthError::NotConfigured { issuer }`, and the UI
