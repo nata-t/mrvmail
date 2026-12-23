@@ -89,7 +89,8 @@ impl CoreEventPayload {
             CoreEvent::AccountSetupProgress { setup_id, stage } => {
                 Self::AccountSetupProgress { setup_id, stage }
             }
-            CoreEvent::MessagesIngested { .. } => return None,
+            // TODO(phase-7.5.3): forward AccountNeedsAuth for the sidebar badge and the toast.
+            CoreEvent::MessagesIngested { .. } | CoreEvent::AccountNeedsAuth { .. } => return None,
         })
     }
 }

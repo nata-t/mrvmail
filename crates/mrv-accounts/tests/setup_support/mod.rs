@@ -35,6 +35,8 @@ pub struct Recorder(Mutex<Vec<(SetupId, SetupStage)>>);
 impl AccountEvents for Recorder {
     fn accounts_changed(&self) {}
 
+    fn account_needs_auth(&self, _account: mrv_types::AccountId) {}
+
     fn setup_progress(&self, setup_id: SetupId, stage: SetupStage) {
         self.0.lock().unwrap().push((setup_id, stage));
     }

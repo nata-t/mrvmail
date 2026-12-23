@@ -11,7 +11,8 @@ use super::{
     FlowRequest, GrantKey, OAuthError, ScopeSet, TokenSet, TokenStore, granted_scope, refresh,
     token_endpoint,
 };
-use crate::Secret;
+use crate::{AccountEvents, NoEvents, Secret};
+use std::sync::Arc;
 
 /// A token counts as expired this long before it does: network delay and
 /// clock drift (`OAUTH_GRACE_TIME_MS`).
@@ -51,6 +52,7 @@ pub struct TokenManager {
     required: ScopeSet,
     http: HttpClient,
     store: TokenStore,
+    events: Arc<dyn AccountEvents>,
     cache: Mutex<Option<Cached>>,
 }
 
@@ -66,8 +68,16 @@ impl TokenManager {
             required,
             http,
             store,
+            events: Arc::new(NoEvents),
             cache: Mutex::new(None),
         }
+    }
+
+    /// Where `AccountNeedsAuth` goes when the grant stops working.
+    #[must_use]
+    pub fn with_events(mut self, events: Arc<dyn AccountEvents>) -> Self {
+        self.events = events;
+        self
     }
 
     #[must_use]
@@ -133,6 +143,7 @@ impl TokenManager {
         self.store
             .save(&self.key, refresh_token, &tokens.scope)
             .await?;
+        self.store.clear_needs_auth(self.key.account).await?;
         *cache = Some(Cached::new(tokens.access_token, tokens.expires_in));
         Ok(())
     }
@@ -143,7 +154,10 @@ impl TokenManager {
         let grant = grant.ok_or(OAuthError::NoGrant)?;
         let endpoint = token_endpoint(&self.request);
         tracing::debug!(issuer = %self.key.issuer, "refreshing an access token");
-        let reply = refresh(&self.http, endpoint, &grant.refresh_token).await?;
+        let reply = match refresh(&self.http, endpoint, &grant.refresh_token).await {
+            Err(OAuthError::InvalidGrant) => return Err(self.lose_grant().await),
+            reply => reply?,
+        };
         let granted = granted_scope(&grant.scope, reply.scope.as_ref(), endpoint.url);
         self.store
             .save(&self.key, reply.refresh_token.as_ref(), &granted)
@@ -152,6 +166,31 @@ impl TokenManager {
     }
 }
 
+impl TokenManager {
+    // ANCHOR: lose_grant
+    /// The provider refused the grant: forget it, mark the account and tell
+    /// the UI once. Later calls find no grant and fail with `NoGrant`, so the
+    /// event isn't repeated. Unlike Thunderbird, the browser isn't opened
+    /// from here; the UI asks first.
+    async fn lose_grant(&self) -> OAuthError {
+        let account = self.key.account;
+        tracing::info!(issuer = %self.key.issuer, account = account.0, "the grant was refused");
+        if let Err(error) = self.store.clear(&self.key).await {
+            return error;
+        }
+        if let Err(error) = self.store.mark_needs_auth(account).await {
+            return error;
+        }
+        self.events.account_needs_auth(account);
+        OAuthError::InvalidGrant
+    }
+    // ANCHOR_END: lose_grant
+}
+
 #[cfg(test)]
 #[path = "token_manager_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "invalid_grant_tests.rs"]
+mod invalid_grant_tests;

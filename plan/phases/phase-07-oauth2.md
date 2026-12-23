@@ -219,7 +219,7 @@ tokens are saved, and a revoked grant turns into a clear "needs sign-in" state.
 - [x] **7.3.3 Refresh ahead of time.** `oauth/refresher.rs`:
   `spawn_refresher(manager, cancel)` refreshes 5 minutes before expiry while the
   account is active and stops when the account is removed. **Check:** paused-time test that the fake token endpoint is hit before expiry.
-- [ ] **7.3.4 Handle `invalid_grant`.** In `TokenManager`, `InvalidGrant` deletes
+- [x] **7.3.4 Handle `invalid_grant`.** In `TokenManager`, `InvalidGrant` deletes
   the stored grant, sets `account:<id>` key `auth.state = "needs_auth"` and emits
   `CoreEvent::AccountNeedsAuth { account }`. Unlike Thunderbird, the browser is
   not opened automatically; the UI asks first (7.5.3). **Check:** `cargo nextest run -p mrv-accounts invalid_grant` (fake server revokes the token).

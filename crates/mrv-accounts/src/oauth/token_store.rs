@@ -130,6 +130,10 @@ impl TokenStore {
         Ok(())
     }
 
+    pub(super) fn db(&self) -> &Store {
+        &self.store
+    }
+
     async fn stored_scope(&self, account: AccountId) -> Result<ScopeSet, OAuthError> {
         let json = self
             .store

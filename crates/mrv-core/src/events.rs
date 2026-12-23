@@ -1,7 +1,7 @@
 use mrv_accounts::AccountEvents;
 use mrv_jobs::{JobEvents, JobRef};
 use mrv_mailbox::MailboxEvents;
-use mrv_types::{FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
+use mrv_types::{AccountId, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
 use serde::Serialize;
 use tokio::sync::broadcast;
 
@@ -56,6 +56,11 @@ pub enum CoreEvent {
     AccountSetupProgress {
         setup_id: SetupId,
         stage: SetupStage,
+    },
+    /// An account's sign-in stopped working: the sidebar shows a warning and
+    /// a toast offers "Sign in again".
+    AccountNeedsAuth {
+        account: AccountId,
     },
 }
 
@@ -115,6 +120,10 @@ impl AccountEvents for EventBus {
 
     fn setup_progress(&self, setup_id: SetupId, stage: SetupStage) {
         self.emit(CoreEvent::AccountSetupProgress { setup_id, stage });
+    }
+
+    fn account_needs_auth(&self, account: AccountId) {
+        self.emit(CoreEvent::AccountNeedsAuth { account });
     }
 }
 

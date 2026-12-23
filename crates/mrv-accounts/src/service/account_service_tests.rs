@@ -15,6 +15,8 @@ impl AccountEvents for CountingEvents {
     }
 
     fn setup_progress(&self, _setup_id: mrv_types::SetupId, _stage: mrv_types::SetupStage) {}
+
+    fn account_needs_auth(&self, _account: mrv_types::AccountId) {}
 }
 
 fn server(protocol: Protocol, host: &str, port: u16) -> ServerConfig {

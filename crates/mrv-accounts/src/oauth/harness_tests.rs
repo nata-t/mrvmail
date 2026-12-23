@@ -8,10 +8,12 @@ use mrv_testkit::fake_oauth::{FakeOAuth, FakeOAuthOptions};
 use mrv_types::AccountId;
 
 use super::{FlowRequest, GrantKey, ScopeSet, TokenManager, TokenStore};
-use crate::MemoryStore;
 use crate::Secret;
 use crate::oauth::{ClientCredentials, Endpoints, RedirectHost};
+use crate::{AccountEvents, MemoryStore};
 use mrv_net::HttpClient;
+use mrv_types::{SetupId, SetupStage};
+use std::sync::Mutex;
 
 pub(crate) const SCOPE: &str = "test_mail";
 pub(crate) const HOUR: Duration = Duration::from_secs(3600);
@@ -21,6 +23,27 @@ pub(crate) struct Harness {
     pub server: FakeOAuth,
     pub store: TokenStore,
     pub manager: Arc<TokenManager>,
+    pub events: Arc<NeedsAuthEvents>,
+}
+
+/// Records `account_needs_auth` calls.
+#[derive(Default)]
+pub(crate) struct NeedsAuthEvents(Mutex<Vec<AccountId>>);
+
+impl NeedsAuthEvents {
+    pub fn accounts(&self) -> Vec<AccountId> {
+        self.0.lock().unwrap().clone()
+    }
+}
+
+impl AccountEvents for NeedsAuthEvents {
+    fn accounts_changed(&self) {}
+
+    fn setup_progress(&self, _setup_id: SetupId, _stage: SetupStage) {}
+
+    fn account_needs_auth(&self, account: AccountId) {
+        self.0.lock().unwrap().push(account);
+    }
 }
 
 pub(crate) fn grant_key() -> GrantKey {
@@ -61,17 +84,15 @@ pub(crate) async fn harness(options: FakeOAuthOptions) -> Harness {
         .await
         .unwrap();
     let http = HttpClient::new().unwrap();
-    let manager = Arc::new(TokenManager::new(
-        grant_key(),
-        flow_request(&server),
-        http,
-        store.clone(),
-    ));
+    let events = Arc::new(NeedsAuthEvents::default());
+    let manager = TokenManager::new(grant_key(), flow_request(&server), http, store.clone());
+    let manager = Arc::new(manager.with_events(events.clone()));
     Harness {
         _dir: dir,
         server,
         store,
         manager,
+        events,
     }
 }
 

@@ -35,6 +35,8 @@ impl AccountEvents for CountingEvents {
     }
 
     fn setup_progress(&self, _setup_id: SetupId, _stage: SetupStage) {}
+
+    fn account_needs_auth(&self, _account: mrv_types::AccountId) {}
 }
 
 pub(crate) struct Harness {
