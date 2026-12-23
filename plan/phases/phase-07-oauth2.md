@@ -195,7 +195,7 @@ providers.
   `plan/decisions/0024-oauth-implementation.md`: the `oauth2` crate versus the
   small hand-written client above (about 300 lines, with full control of the
   loopback rules and errors). **Check:** decision file exists.
-- [ ] **7.2.9 Commit.** `feat(accounts): add oauth2 pkce loopback flow`.
+- [x] **7.2.9 Commit.** `feat(accounts): add oauth2 pkce loopback flow`.
 
 ### 7.3 Token storage and refresh
 

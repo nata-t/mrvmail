@@ -41,10 +41,8 @@ impl FlowGate {
             return Err(OAuthError::AlreadyRunning);
         }
         let now = Instant::now();
-        if let Some(remaining) = entry
-            .cooldown_until
-            .and_then(|until| until.checked_duration_since(now))
-        {
+        if let Some(until) = entry.cooldown_until.filter(|until| now < *until) {
+            let remaining = until - now;
             return Err(OAuthError::CoolingDown { remaining });
         }
         entry.active = true;
