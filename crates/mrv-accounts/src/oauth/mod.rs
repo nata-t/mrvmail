@@ -7,10 +7,13 @@ mod client_ids;
 mod error;
 mod flow;
 mod flow_gate;
+#[cfg(test)]
+mod harness_tests;
 mod loopback;
 mod loopback_http;
 mod pkce;
 mod providers;
+mod refresher;
 mod scopes;
 mod token_client;
 mod token_manager;
@@ -28,6 +31,7 @@ pub use pkce::{PkceVerifier, random_state};
 pub use providers::{
     GOOGLE, HostOAuth, IssuerDetails, MICROSOFT, RedirectHost, host_details, issuer_by_id,
 };
+pub use refresher::{MIN_GAP, REFRESH_AHEAD, spawn_refresher};
 pub use scopes::ScopeSet;
 pub use token_client::{
     TOKEN_TIMEOUT, TokenEndpoint, TokenResponse, exchange_code, granted_scope, refresh,

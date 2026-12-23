@@ -1,86 +1,10 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use mrv_store::Store;
-use mrv_testkit::fake_oauth::{FakeOAuth, FakeOAuthOptions};
-use mrv_types::AccountId;
+use mrv_testkit::fake_oauth::FakeOAuthOptions;
 
 use super::*;
-use crate::MemoryStore;
-use crate::oauth::{ClientCredentials, Endpoints, RedirectHost};
-
-const SCOPE: &str = "test_mail";
-const HOUR: Duration = Duration::from_secs(3600);
-
-struct Harness {
-    _dir: tempfile::TempDir,
-    server: FakeOAuth,
-    store: TokenStore,
-    manager: Arc<TokenManager>,
-}
-
-fn grant_key() -> GrantKey {
-    GrantKey {
-        account: AccountId(1),
-        issuer: "issuer.test".into(),
-        username: "ann@example.com".into(),
-    }
-}
-
-fn flow_request(server: &FakeOAuth) -> FlowRequest {
-    FlowRequest {
-        endpoints: Endpoints {
-            id: "issuer.test".into(),
-            auth_endpoint: server.auth_endpoint(),
-            token_endpoint: server.token_endpoint(),
-            issuer_identifier: None,
-            redirect_host: RedirectHost::Loopback127,
-        },
-        client: ClientCredentials {
-            client_id: "test_client_id".into(),
-            client_secret: None,
-        },
-        scope: ScopeSet::parse(SCOPE),
-        login_hint: None,
-    }
-}
-
-/// A manager whose stored grant the fake server accepts.
-async fn harness(options: FakeOAuthOptions) -> Harness {
-    let dir = tempfile::tempdir().unwrap();
-    let db = Arc::new(Store::open(&dir.path().join("db.sqlite"), "test").unwrap());
-    let store = TokenStore::new(db, Arc::new(MemoryStore::new()));
-    let server = FakeOAuth::start(options).await.unwrap();
-    let refresh_token = Secret::new(server.grant(SCOPE));
-    store
-        .save(&grant_key(), Some(&refresh_token), &ScopeSet::parse(SCOPE))
-        .await
-        .unwrap();
-    let http = HttpClient::new().unwrap();
-    let manager = Arc::new(TokenManager::new(
-        grant_key(),
-        flow_request(&server),
-        http,
-        store.clone(),
-    ));
-    Harness {
-        _dir: dir,
-        server,
-        store,
-        manager,
-    }
-}
-
-fn refreshes(h: &Harness) -> u32 {
-    h.server.token_requests().1
-}
-
-/// Moves the clock on without letting timers fire during network calls.
-async fn jump(by: Duration) {
-    tokio::time::pause();
-    tokio::time::advance(by).await;
-    tokio::time::resume();
-}
+use crate::oauth::harness_tests::{HOUR, SCOPE, grant_key, harness, jump, refreshes};
 
 #[tokio::test]
 async fn the_first_call_refreshes_and_later_calls_use_the_cache() {

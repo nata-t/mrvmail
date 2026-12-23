@@ -216,7 +216,7 @@ tokens are saved, and a revoked grant turns into a clear "needs sign-in" state.
   refreshes once for all callers (single flight with `tokio::sync::Mutex`) and
   saves any new refresh token. `invalidate_access_token()` forces the next call to
   refresh. **Check:** `cargo nextest run -p mrv-accounts token_manager` with paused time.
-- [ ] **7.3.3 Refresh ahead of time.** `oauth/refresher.rs`:
+- [x] **7.3.3 Refresh ahead of time.** `oauth/refresher.rs`:
   `spawn_refresher(manager, cancel)` refreshes 5 minutes before expiry while the
   account is active and stops when the account is removed. **Check:** paused-time test that the fake token endpoint is hit before expiry.
 - [ ] **7.3.4 Handle `invalid_grant`.** In `TokenManager`, `InvalidGrant` deletes

@@ -96,6 +96,17 @@ impl TokenManager {
     }
     // ANCHOR_END: access_token
 
+    /// Gets a new access token now, even if the cached one is still good
+    /// (refreshing ahead of expiry).
+    ///
+    /// # Errors
+    /// As [`Self::access_token`].
+    pub async fn refresh(&self) -> Result<(), OAuthError> {
+        let mut cache = self.cache.lock().await;
+        *cache = Some(self.refresh_now().await?);
+        Ok(())
+    }
+
     /// Forgets the cached token, so the next call refreshes: the server
     /// refused it (`_oAuthRecoveryStep` 1).
     pub async fn invalidate_access_token(&self) {
