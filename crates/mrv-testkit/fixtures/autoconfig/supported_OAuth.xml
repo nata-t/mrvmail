@@ -3,7 +3,7 @@
     <domain>domain.example</domain>
 
     <incomingServer type="imap">
-      <hostname>mochi.test</hostname>
+      <hostname>imap.gmail.com</hostname>
       <port>993</port>
       <socketType>SSL</socketType>
       <username>%EMAILADDRESS%</username>
@@ -12,7 +12,7 @@
     </incomingServer>
 
     <outgoingServer type="smtp">
-      <hostname>mochi.test</hostname>
+      <hostname>smtp.gmail.com</hostname>
       <port>465</port>
       <socketType>SSL</socketType>
       <username>%EMAILADDRESS%</username>

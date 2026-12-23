@@ -13,7 +13,6 @@ macro_rules! fixture {
 mod discover;
 mod error;
 mod first_successful;
-mod oauth;
 mod options;
 mod sanitize;
 mod sources;
@@ -25,7 +24,6 @@ pub(crate) use discover::cancelled;
 pub use discover::discover;
 pub use error::AutoconfigError;
 pub use first_successful::first_successful;
-pub use oauth::oauth_provider_for_host;
 pub use options::{Autoconfig, AutoconfigOptions, DEFAULT_ISPDB_URL, IspOptions};
 pub(crate) use sanitize::hostname as sanitize_hostname;
 pub use sources::{for_mx, from_isp, from_ispdb};

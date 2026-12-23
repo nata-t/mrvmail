@@ -81,9 +81,9 @@ fn test_unsupported_oauth_without_alternatives() {
     );
 }
 
-// Ported from test_autoconfigXML.js test_supported_OAuth
+// Ported from test_autoconfigXML.js test_supported_OAuth. Thunderbird's
+// test-only host mochi.test is Gmail's here: the table has no test entries.
 #[test]
-#[ignore = "needs the OAuth provider table (phase 7.2.1) to know mochi.test"]
 fn test_supported_oauth() {
     let config = parse(fixture!("supported_OAuth.xml")).unwrap();
     assert_eq!(config.incoming.auth, AuthMethod::OAuth2);
@@ -92,19 +92,18 @@ fn test_supported_oauth() {
 
 // Ported from test_autoconfigXML.js test_supported_OAuth_in_alternative_servers
 #[test]
-#[ignore = "needs the OAuth provider table (phase 7.2.1) to know mochi.test"]
 fn test_supported_oauth_in_alternative_servers() {
     let config = parse(fixture!("supported_OAuth_in_alternative_servers.xml")).unwrap();
-    assert_eq!(config.incoming_alternatives[0].host, "mochi.test");
+    assert_eq!(config.incoming_alternatives[0].host, "imap.gmail.com");
     assert_eq!(config.incoming_alternatives[0].auth, AuthMethod::OAuth2);
-    assert_eq!(config.outgoing_alternatives[0].host, "mochi.test");
+    assert_eq!(config.outgoing_alternatives[0].host, "smtp.gmail.com");
     assert_eq!(config.outgoing_alternatives[0].auth, AuthMethod::OAuth2);
 }
 
 #[test]
 fn oauth_for_an_unknown_host_is_skipped_in_alternatives() {
-    let config = parse(fixture!("supported_OAuth_in_alternative_servers.xml")).unwrap();
-    assert_eq!(config.incoming.host, "imap.domain.example");
+    let config = parse(fixture!("unsupported_OAuth_with_alternative_servers.xml")).unwrap();
+    assert_eq!(config.incoming.host, "imap-legacy.domain.example");
     assert_eq!(config.incoming_alternatives.len(), 0);
     assert_eq!(config.outgoing_alternatives.len(), 0);
 }

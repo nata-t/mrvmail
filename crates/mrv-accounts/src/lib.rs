@@ -16,7 +16,7 @@ mod verify;
 
 pub use autoconfig::{
     Autoconfig, AutoconfigError, AutoconfigOptions, DEFAULT_ISPDB_URL, IspOptions, discover,
-    first_successful, for_mx, from_isp, from_ispdb, oauth_provider_for_host, parse_client_config,
+    first_successful, for_mx, from_isp, from_ispdb, parse_client_config,
 };
 #[cfg(any(test, feature = "test-support"))]
 pub use credentials::MemoryStore;
@@ -36,7 +36,10 @@ pub use model::{
     AccountConfig, ConfigSource, IdentityDraft, PlaceholderValues, ServerConfig,
     replace_placeholders,
 };
-pub use oauth::{ClientCredentials, ClientIds, ClientKey, OAuthError};
+pub use oauth::{
+    ClientCredentials, ClientIds, ClientKey, GOOGLE, HostOAuth, IssuerDetails, MICROSOFT,
+    OAuthError, RedirectHost, ScopeSet, host_details, issuer_by_id,
+};
 pub use service::{
     AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, MAX_ACCOUNT_NAME,
     NewAccount, RemoveOptions, ServerPatch, ServerView, SetupEnv,

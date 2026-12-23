@@ -134,7 +134,7 @@ and decision 0023 records how far verification goes.
 port and exchanges it for tokens, against both the fake server and the real
 providers.
 
-- [ ] **7.2.1 Add the provider table.** `crates/mrv-accounts/src/oauth/providers.rs`:
+- [x] **7.2.1 Add the provider table.** `crates/mrv-accounts/src/oauth/providers.rs`:
   `IssuerDetails { id, auth_endpoint, token_endpoint, redirect_host: RedirectHost::{Loopback127, Localhost}, client: ClientKey }`
   for `accounts.google.com` (`https://accounts.google.com/o/oauth2/auth`,
   `https://www.googleapis.com/oauth2/v3/token`) and `login.microsoftonline.com`

@@ -3,6 +3,12 @@
 //! token handling (`OAuth2.sys.mjs`, `OAuth2Module.sys.mjs`).
 mod client_ids;
 mod error;
+mod providers;
+mod scopes;
 
 pub use client_ids::{ClientCredentials, ClientIds, ClientKey};
 pub use error::OAuthError;
+pub use providers::{
+    GOOGLE, HostOAuth, IssuerDetails, MICROSOFT, RedirectHost, host_details, issuer_by_id,
+};
+pub use scopes::ScopeSet;

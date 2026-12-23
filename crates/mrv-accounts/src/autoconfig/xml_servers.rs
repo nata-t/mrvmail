@@ -4,8 +4,9 @@
 use mrv_types::{AuthMethod, Protocol, Security};
 
 use super::xml_tree::Element;
-use super::{AutoconfigError, oauth_provider_for_host, sanitize};
+use super::{AutoconfigError, sanitize};
 use crate::model::ServerConfig;
+use crate::oauth::host_details;
 
 /// `<authentication>` values for incoming servers. GSSAPI and NTLM aren't
 /// supported, so a server that offers only those is skipped.
@@ -41,7 +42,7 @@ pub(super) fn read_incoming(server: &Element) -> Result<ServerConfig, Autoconfig
     let port = server.child_text("port").map(sanitize::port).transpose()?;
     let username = server.child_text("username").unwrap_or_default().to_owned();
     let security = read_security(server)?;
-    let auth = read_auth(server, &host, INCOMING_AUTH)?;
+    let auth = read_auth(server, (&host, Protocol::Imap), INCOMING_AUTH)?;
     Ok(ServerConfig {
         protocol: Protocol::Imap,
         host,
@@ -62,7 +63,7 @@ pub(super) fn read_outgoing(server: &Element) -> Result<ServerConfig, Autoconfig
     let host = sanitize::hostname(server.child_text("hostname").unwrap_or_default())?;
     let port = sanitize::port(server.child_text("port").unwrap_or_default())?;
     let security = read_security(server)?;
-    let auth = read_auth(server, &host, OUTGOING_AUTH)?;
+    let auth = read_auth(server, (&host, Protocol::Smtp), OUTGOING_AUTH)?;
     let username = server.child_text("username").unwrap_or_default().to_owned();
     Ok(ServerConfig {
         protocol: Protocol::Smtp,
@@ -94,13 +95,13 @@ fn read_security(server: &Element) -> Result<Security, AutoconfigError> {
 /// (`readAuthentication`).
 fn read_auth(
     server: &Element,
-    host: &str,
+    (host, protocol): (&str, Protocol),
     mapping: &[(&str, AuthMethod)],
 ) -> Result<AuthMethod, AutoconfigError> {
     let mut last_error = AutoconfigError::NoAuthMethod;
     for value in server.children("authentication").map(Element::text) {
         match mapping.iter().find(|(name, _)| *name == value) {
-            Some((_, AuthMethod::OAuth2)) if oauth_provider_for_host(host).is_none() => {
+            Some((_, AuthMethod::OAuth2)) if host_details(host, protocol).is_none() => {
                 last_error = AutoconfigError::NoOAuthProvider {
                     host: host.to_owned(),
                 };
