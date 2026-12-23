@@ -49,8 +49,10 @@ Then fill the sections in the left menu:
    - **Publishing status** must say **Testing**. Don't click **Publish app**.
    - Under **Test users**, click **Add users** and add every Google address
      that will sign in, including `MRV_SMOKE_GOOGLE_EMAIL`. Up to 100.
-3. **Data Access:** click **Add or remove scopes**. Tick these, or paste them
-   into **Manually add scopes** and click **Add to table**:
+3. **Data Access:** click **Add or remove scopes**. These scopes usually
+   don't appear in the list, even with the APIs enabled: scroll to **Manually
+   add scopes** at the bottom, paste all three (one per line) and click **Add
+   to table**:
    - `https://mail.google.com/` (Gmail IMAP and SMTP; listed under
      **restricted scopes**)
    - `https://www.googleapis.com/auth/carddav` (contacts, Phase 21)

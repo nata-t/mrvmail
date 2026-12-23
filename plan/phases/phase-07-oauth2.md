@@ -101,7 +101,7 @@ and decision 0023 records how far verification goes.
     "unverified" label; some organizations still require admin consent.
   Ask the user to choose; record the answer and set the status to Accepted.
   **Check:** the decision file is Accepted with the user's choice.
-- [ ] **7.1.2 Write the registration guide.** `docs/dev/oauth-providers.md` lists
+- [x] **7.1.2 Write the registration guide.** `docs/dev/oauth-providers.md` lists
   the exact clicks. Google: create a project, OAuth consent screen (External,
   Testing), add scope `https://mail.google.com/`, add test users, create an OAuth
   client of type **Desktop app**. Microsoft Entra: new registration, "Accounts in
@@ -126,7 +126,7 @@ and decision 0023 records how far verification goes.
   (CI secrets, Phase 32.2), and in debug builds falls back to `.env.local` through
   `dotenvy`. A missing ID gives `OAuthError::NotConfigured { issuer }`, and the UI
   then hides that provider's button. **Check:** `cargo nextest run -p mrv-accounts client_ids`.
-- [ ] **7.1.5 Commit.** `docs(oauth): record provider registration and load client ids`.
+- [x] **7.1.5 Commit.** `docs(oauth): record provider registration and load client ids`.
 
 ### 7.2 PKCE loopback flow
 
