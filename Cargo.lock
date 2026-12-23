@@ -2979,6 +2979,7 @@ dependencies = [
 name = "mrv-accounts"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "dotenvy",
  "futures-util",
  "keyring-core",
@@ -2988,9 +2989,11 @@ dependencies = [
  "mrv-testkit",
  "mrv-types",
  "quick-xml",
+ "rand",
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2",
  "specta",
  "tempfile",
  "thiserror 2.0.21",

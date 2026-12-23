@@ -147,7 +147,7 @@ providers.
   matches the host, then each parent domain (`_getBuiltInDetails`). Replace the
   6.3.4 stub `oauth_provider_for_host` and port the three `test_autoconfigXML.js`
   OAuth tests. **Check:** `cargo nextest run -p mrv-accounts oauth::providers autoconfig::xml`.
-- [ ] **7.2.2 Add PKCE and state.** `oauth/pkce.rs`: `PkceVerifier::generate()`
+- [x] **7.2.2 Add PKCE and state.** `oauth/pkce.rs`: `PkceVerifier::generate()`
   (64 random bytes, base64url without padding, inside RFC 7636 §4.1's 43–128
   characters), `challenge()` = base64url(SHA-256(verifier)) (§4.2), and
   `random_state()` (32 bytes). Test with the RFC 7636 Appendix B vector.
