@@ -29,6 +29,7 @@ record and ticks it here.
   - **Google.** Stay in "Testing" (up to 100 named test users, sign-in again every 7 days), or pay for verification with a yearly CASA security assessment?
   - **Microsoft.** Publisher verification: yes or no?
   - **Scopes you'll add:** Gmail, CardDAV, Calendar, EWS, Graph.
+- [ ] **Microsoft directory** (0023 amendment, 2026-12-23). Entra no longer lets a personal account register apps outside a directory. Get one by signing up for Azure (card and phone verification) or the M365 Developer Program, then follow `docs/dev/oauth-providers.md` § Microsoft. *Deferred: Phase 7 ships with the Microsoft button hidden; needed before the live Microsoft checks and before Phase 21.*
 - [x] **OAUTHBEARER.** Prefer it over XOAUTH2 when a server offers both? *Yes.* **Answered 2026-12-21:** yes (7.4.1 already orders `[OAUTHBEARER, XOAUTH2]`).
 - [x] **Connection limits.** Gmail *10*, Microsoft *4*. **Answered 2026-12-21:** Gmail 10 (8.3.2), Microsoft 4 (19.5.1), as planned.
 - [x] **Body prefetch defaults** (0028). *365 days, 5 MB per message.* **Answered 2026-12-21:** all mail, no size limit, as Thunderbird does (decision 0028).

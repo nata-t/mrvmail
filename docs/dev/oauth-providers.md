@@ -80,8 +80,14 @@ confidential; mrvmail still keeps it out of git.
 
 ## Microsoft
 
-You need a Microsoft account that can register an app in Microsoft Entra. A
-personal Microsoft account works: it gets a default directory.
+**Deferred (decision 0023 amendment, 2026-12-23).** Entra no longer lets a
+personal Microsoft account register apps outside a directory; the portal says
+"The ability to create applications outside of a directory has been
+deprecated". You need a directory first: sign up for Azure (card and phone
+verification) or join the M365 Developer Program. Until then leave
+`MRV_MICROSOFT_CLIENT_ID` empty; the Microsoft button stays hidden.
+
+Once you have a directory, sign in to it and follow these steps.
 
 ### 1. Register the app
 
@@ -149,5 +155,5 @@ Then run:
 just check-env
 ```
 
-It prints `set` or `missing` for each name. A missing client ID hides that
+It prints `set`, `missing` or `optional` (the Microsoft lines, while deferred) for each name. A missing client ID hides that
 provider's sign-in button; the app-password path keeps working.

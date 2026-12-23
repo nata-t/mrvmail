@@ -18,7 +18,8 @@ available.
    Google's consent page. Approve. The browser shows "You can close this tab",
    the app shows **Verified**, and the account appears in the sidebar.
 3. The same works for an Outlook.com or Microsoft 365 address with **Sign in with
-   Microsoft**.
+   Microsoft**, once the Microsoft registration exists (deferred, decision 0023
+   amendment; until then the button is hidden).
 4. Restart the app hours later. The startup login check passes without a
    prompt, because the access token was refreshed from the stored refresh token.
 5. Revoke the app's access in the Google account page, then click **Test
@@ -28,9 +29,9 @@ available.
 ## Pre-phase checklist
 
 - [x] Phase 6 is marked done in `plan/README.md`.
-- [ ] **User action:** the user has a Google account that can create a Google Cloud project, and a Microsoft account that can register an app in Microsoft Entra. Sub-phase 7.1 walks through both. Agents never create these registrations and never type the IDs or secrets.
+- [ ] **User action:** the user has a Google account that can create a Google Cloud project, and a Microsoft account that can register an app in Microsoft Entra. Sub-phase 7.1 walks through both. Agents never create these registrations and never type the IDs or secrets. **2026-12-23:** Microsoft deferred (decision 0023 amendment): a personal account can't register apps outside a directory.
 - [x] **User decision (decision 0023, made in 7.1.1):** how far to take Google verification and Microsoft publisher verification. **Answered 2026-12-21:** Google stays in Testing, no Microsoft publisher verification, all scope groups registered now.
-- [ ] Test accounts for `just smoke-live` exist and their addresses are in `.env.local` (`MRV_SMOKE_GOOGLE_EMAIL`, `MRV_SMOKE_MS_EMAIL`).
+- [ ] Test accounts for `just smoke-live` exist and their addresses are in `.env.local` (`MRV_SMOKE_GOOGLE_EMAIL`; `MRV_SMOKE_MS_EMAIL` once Microsoft is registered).
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 7` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
@@ -116,9 +117,10 @@ and decision 0023 records how far verification goes.
 - [ ] **7.1.3 User action: register and fill `.env.local`.** The user creates both
   registrations and writes `MRV_GOOGLE_CLIENT_ID`, `MRV_GOOGLE_CLIENT_SECRET`
   (Google issues a non-confidential secret for desktop clients) and
-  `MRV_MICROSOFT_CLIENT_ID` into `.env.local`. Add the names, with empty values,
+  `MRV_MICROSOFT_CLIENT_ID` into `.env.local` (Microsoft deferred, decision 0023
+  amendment: only the Google lines are required now). Add the names, with empty values,
   to `.env.example`, and add the recipe `just check-env`
-  (`tools/scripts/check-env.sh`). **Check:** `just check-env` prints which variables are set, never their values.
+  (`tools/scripts/check-env.sh`). **Check:** `just check-env` prints which variables are set, never their values, and the Google ones are set.
 - [x] **7.1.4 Load client IDs.** `crates/mrv-accounts/src/oauth/client_ids.rs`:
   `ClientIds::load()` reads `option_env!` values baked in at release build time
   (CI secrets, Phase 32.2), and in debug builds falls back to `.env.local` through
@@ -284,7 +286,7 @@ instead, and are prompted when a grant stops working.
 - [ ] **7.5.4 Add `just smoke-live`.** `crates/mrv-accounts/tests/smoke_live_oauth.rs`
   (`#[ignore]`, never in CI) runs the real flow for `MRV_SMOKE_GOOGLE_EMAIL` and
   `MRV_SMOKE_MS_EMAIL`, then IMAP and SMTP AUTH, then a forced refresh. The user
-  clicks through consent. **Check:** the user runs `just smoke-live` and both providers pass.
+  clicks through consent. A provider whose client ID or smoke address is unset is skipped with a message. **Check:** the user runs `just smoke-live` and Google passes (Microsoft too once registered).
 - [ ] **7.5.5 Commit.** `feat(account-setup): sign in with google and microsoft`.
 
 ## Learning site pages
@@ -336,7 +338,7 @@ Command: `just test` (plus `just smoke-live`, by the user only)
 - [ ] The visible result works as described, checked by hand.
 - [ ] Every step above is ticked.
 - [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
-- [ ] `just smoke-live` passed for Google and Microsoft on the user's machine.
+- [ ] `just smoke-live` passed for Google on the user's machine (Microsoft deferred until its registration exists, decision 0023 amendment).
 - [ ] No client ID, secret, access token or refresh token is in git, the database or the logs (grep of `logs/` after the smoke run).
 - [ ] An access token is refreshed before expiry in the paused-time test, and `invalid_grant` produces exactly one `AccountNeedsAuth` event.
 - [ ] Decisions 0023 and 0024 are recorded.
