@@ -83,3 +83,22 @@ needs no OS scheme registration. Glean telemetry is skipped entirely.
   and builds the XOAUTH2 string `user=<u>\x01auth=Bearer <t>\x01\x01`.
 - **Simplify:** one keychain entry per issuer and user, with the scope beside
   it in `settings`, instead of several logins with different scopes.
+
+## What changed while building (7.2–7.3)
+
+- **Copied:** the 30-second grace time, `invalid_grant` handling (the stored
+  token is dropped), the superset scope match, rotated tokens overwriting the
+  old one, the one-flow-per-issuer gate and the 3-second cooldown.
+- **Added:** refreshing five minutes ahead of expiry (Thunderbird refreshes
+  only on demand).
+- **Stricter:** the 8192-byte request-line limit also applies when the whole
+  oversized line arrives in one read.
+- **Different:** on `invalid_grant` Thunderbird opens the browser at once
+  with a confirm prompt; mrvmail marks the account and lets the UI offer
+  "Sign in again". Thunderbird can't lock an external sign-in (it can't see
+  the tab close); mrvmail locks it and the app's Cancel button releases it.
+- **Tests ported:** `testGetRefreshToken`, `testSetRefreshToken`,
+  `testSetRefreshTokenWithNewScope`, `testExternalRequestRedirectURI`,
+  `testCooldown` (with a short cooldown), `testExternalRequestRejectsMismatchedState`,
+  and the three OAuth cases of `test_autoconfigXML.js` (Gmail's hosts instead
+  of the test-only `mochi.test`).

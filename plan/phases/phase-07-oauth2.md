@@ -223,14 +223,7 @@ tokens are saved, and a revoked grant turns into a clear "needs sign-in" state.
   the stored grant, sets `account:<id>` key `auth.state = "needs_auth"` and emits
   `CoreEvent::AccountNeedsAuth { account }`. Unlike Thunderbird, the browser is
   not opened automatically; the UI asks first (7.5.3). **Check:** `cargo nextest run -p mrv-accounts invalid_grant` (fake server revokes the token).
-- [ ] **7.3.5 Add a login check.** `service/login_check.rs`:
-  `AccountService::check_login(account) -> Result<(), VerifyError>` runs the
-  incoming and outgoing verify with the stored credential (password or
-  `TokenManager`). `Core::open` runs it once per account in the background, and
-  the server settings page gets a **Test connection** row. Leave
-  `TODO(phase-8.6.5): the account supervisor replaces the startup check`.
-  **Check:** `cargo nextest run -p mrv-accounts login_check`.
-- [ ] **7.3.6 Commit.** `feat(accounts): store and refresh oauth tokens`.
+- [x] **7.3.6 Commit.** `feat(accounts): store and refresh oauth tokens`.
 
 ### 7.4 XOAUTH2 and OAUTHBEARER
 
@@ -258,6 +251,13 @@ one, and report a server-side refusal clearly.
   run the sign-in flow again, then report the server text as
   `VerifyError::OAuthRejected { server_text }` (for example, SMTP AUTH disabled
   in a Microsoft 365 tenant). **Check:** `cargo nextest run -p mrv-accounts --test oauth_verify`.
+- [ ] **7.4.3a Add a login check.** (Moved from 7.3.5.) `service/login_check.rs`:
+  `AccountService::check_login(account) -> Result<(), VerifyError>` runs the
+  incoming and outgoing verify with the stored credential (password or
+  `TokenManager`). `Core::open` runs it once per account in the background; the
+  server settings page's **Test connection** row is built in 7.5.3. Leave
+  `TODO(phase-8.6.5): the account supervisor replaces the startup check`.
+  **Check:** `cargo nextest run -p mrv-accounts login_check`.
 - [ ] **7.4.4 Commit.** `feat(accounts): authenticate imap and smtp with oauth2`.
 
 ### 7.5 Sign-in UI and re-auth prompts
@@ -284,7 +284,8 @@ instead, and are prompted when a grant stops working.
   **Design refs:** `account-connect`, `settings-row`. **Check:** component test.
 - [ ] **7.5.3 Re-auth prompts.** Forward `AccountNeedsAuth`; the sidebar
   `accounts-section` shows a warning badge on that account; a toast offers **Sign
-  in again**; the server settings page has a **Sign in again** row. All call
+  in again**; the server settings page has a **Sign in again** row and a
+  **Test connection** row (moved from 7.3.5) that calls `check_login`. All call
   `account_reauth(account_id)`, which runs the flow with `login_hint` and clears
   `auth.state`. **Design refs:** `sidebar-item`, `toast`, `error-state`, `settings-row`.
   **Check:** component tests and `apps/desktop/e2e/oauth-reauth.spec.ts`.

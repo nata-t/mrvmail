@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-23 | 7.3.5 (login check) moves after 7.4.3 as 7.4.3a (the unticked 7.3.5 line is removed); its **Test connection** row joins 7.5.3's server-settings rows | The check verifies OAuth logins through `TokenManager`, which needs 7.4.3's `Credential::OAuth`; building it first would mean a stub, and the row's design study belongs with 7.5's other `settings-row` work |
 | 2026-12-23 | 7.2.7 builds `BrowserOpener`, `OAuthFlow` (with an injectable cooldown) and its tests; the Tauri and CLI openers and the `CoreConfig` wiring move to 7.5.1 | Nothing in the core runs the flow before 7.5.1's `setup_oauth_start`, so wiring them now would be dead code that `clippy -D warnings` rejects |
 | 2026-12-23 | 7.2.6 builds `fake_oauth` on a small hand-written tokio HTTP server (`http.rs`) instead of axum; `mrv-net` gains `HttpClient::post_form` for 7.2.5 | The workspace has no axum and the testkit already hand-writes HTTP (`http_probe.rs`); `fetch` is GET-only and hides error bodies, which carry OAuth errors |
 | 2026-12-23 | 7.2.4 `parse_redirect` takes a `RedirectCheck` and also checks the RFC 9207 `iss` parameter; `IssuerDetails` gains `issuer_identifier` (Google `https://accounts.google.com`, Microsoft none) | Thunderbird's `checkResultURL` checks `iss` and the plan had missed it; it stops a code from another provider being accepted |
