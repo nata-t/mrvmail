@@ -114,7 +114,7 @@ and decision 0023 records how far verification goes.
   `https://www.googleapis.com/auth/calendar`; Microsoft Office 365 Exchange
   Online `EWS.AccessAsUser.All` and Graph `User.Read`, `MailboxFolder.ReadWrite`,
   `Mail.ReadWrite`, `Mail.Send`. **Check:** the user reads it and confirms it matches the portals.
-- [ ] **7.1.3 User action: register and fill `.env.local`.** The user creates both
+- [x] **7.1.3 User action: register and fill `.env.local`.** The user creates both
   registrations and writes `MRV_GOOGLE_CLIENT_ID`, `MRV_GOOGLE_CLIENT_SECRET`
   (Google issues a non-confidential secret for desktop clients) and
   `MRV_MICROSOFT_CLIENT_ID` into `.env.local` (Microsoft deferred, decision 0023
