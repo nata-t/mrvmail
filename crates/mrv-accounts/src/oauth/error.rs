@@ -17,4 +17,27 @@ pub enum OAuthError {
     /// The browser came back with a malformed request.
     #[error("the browser's answer was malformed")]
     BadRedirect,
+
+    /// An issuer endpoint isn't a valid URL.
+    #[error("the sign-in address is invalid")]
+    BadEndpoint,
+
+    /// The redirect's `state` isn't the one this sign-in sent.
+    #[error("the browser's answer doesn't belong to this sign-in")]
+    StateMismatch,
+
+    /// The redirect names another issuer (RFC 9207).
+    #[error("the browser's answer came from the wrong provider")]
+    WrongIssuer,
+
+    /// The user said no on the consent page.
+    #[error("access was denied")]
+    Denied,
+
+    /// The provider returned an error (RFC 6749 §4.1.2.1, §5.2).
+    #[error("the provider refused: {error}")]
+    Server {
+        error: String,
+        description: Option<String>,
+    },
 }

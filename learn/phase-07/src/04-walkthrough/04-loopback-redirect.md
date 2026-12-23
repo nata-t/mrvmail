@@ -64,3 +64,20 @@ pages that follow the browser's light or dark theme.
 
 `wait_for_redirect` gives up after `REDIRECT_TIMEOUT` (5 minutes) with
 `OAuthError::TimedOut`, and dropping the listener closes the port.
+
+## Checking the answer
+
+The URL the browser brings back is checked before anything else happens:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/oauth/authorize.rs:parse_redirect}}
+```
+
+- `state` must be exactly the value this sign-in sent, or a page could hand
+  the app a code for someone else's account.
+- `iss` (RFC 9207) names who issued the code. Google declares
+  `https://accounts.google.com`, so it must be exactly that. For a provider
+  that declares nothing, an `iss` that does appear must at least come from
+  the same site as the authorization endpoint.
+- `error=access_denied` means you clicked **Cancel** on the consent page;
+  other errors keep the provider's own text for the UI.

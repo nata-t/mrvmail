@@ -160,11 +160,13 @@ providers.
   valid request win, closes the others, replies with the success or error page
   (`no-store`, `Connection: close`, CSP `default-src 'none'`) and stops
   listening (`startLoopbackRedirectListener`). Timeout 5 minutes. **Check:** `cargo nextest run -p mrv-accounts loopback` (reqwest hits the port).
-- [ ] **7.2.4 Build the authorization URL and check the redirect.** `oauth/authorize.rs`:
+- [x] **7.2.4 Build the authorization URL and check the redirect.** `oauth/authorize.rs`:
   `authorization_url(AuthRequest) -> Url` with `response_type=code`, `client_id`,
   `scope`, `state`, `code_challenge_method=S256`, `code_challenge`,
-  `redirect_uri`, `login_hint`. `parse_redirect(url, expected_state) -> Result<AuthCode, OAuthError>`
-  rejects a missing or different `state` and maps `error=access_denied` to
+  `redirect_uri`, `login_hint`. `parse_redirect(url, RedirectCheck { expected_state, issuer_identifier, auth_endpoint }) -> Result<AuthCode, OAuthError>`
+  rejects a missing or different `state`, checks the RFC 9207 `iss` (exact
+  when the issuer declares one, as Google does; otherwise the same origin as
+  the authorization endpoint) and maps `error=access_denied` to
   `OAuthError::Denied` (`checkResultURL`). **Check:** `cargo nextest run -p mrv-accounts authorize`.
 - [ ] **7.2.5 Add the token client.** `oauth/token_client.rs`:
   `exchange_code(...)` and `refresh(...)` POST form data (RFC 6749 §4.1.3, §6)
