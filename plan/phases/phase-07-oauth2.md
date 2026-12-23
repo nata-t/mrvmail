@@ -230,7 +230,7 @@ tokens are saved, and a revoked grant turns into a clear "needs sign-in" state.
 **Outcome:** IMAP and SMTP log in with an access token, recover from an expired
 one, and report a server-side refusal clearly.
 
-- [ ] **7.4.1 Add the SASL strings.** `crates/mrv-net/src/sasl/xoauth2.rs`:
+- [x] **7.4.1 Add the SASL strings.** `crates/mrv-net/src/sasl/xoauth2.rs`:
   `xoauth2_initial(user, token)` = base64(`user=<u>^Aauth=Bearer <t>^A^A`)
   (`OAuth2Module._getAccessToken`). `sasl/oauthbearer.rs`:
   `oauthbearer_initial(user, host, port, token)` = base64(`n,a=<u>,^Ahost=<h>^Aport=<p>^Aauth=Bearer <t>^A^A`)

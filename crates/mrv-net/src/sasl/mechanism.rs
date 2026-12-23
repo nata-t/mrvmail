@@ -13,6 +13,10 @@ pub enum SaslMechanism {
     /// IMAP's own `LOGIN user pass` command, not SASL; refused when the
     /// server says `LOGINDISABLED` (RFC 9051 §6.2.3).
     ImapLogin,
+    /// RFC 7628: an `OAuth2` bearer token with the host and port.
+    OAuthBearer,
+    /// Google's pre-RFC mechanism for an `OAuth2` bearer token.
+    XOAuth2,
 }
 
 impl SaslMechanism {
@@ -24,6 +28,8 @@ impl SaslMechanism {
             Self::CramMd5 => "CRAM-MD5",
             Self::Plain => "PLAIN",
             Self::Login | Self::ImapLogin => "LOGIN",
+            Self::OAuthBearer => "OAUTHBEARER",
+            Self::XOAuth2 => "XOAUTH2",
         }
     }
 }
@@ -34,16 +40,18 @@ impl SaslMechanism {
 /// cleartext password, CRAM-MD5 for an encrypted one). IMAP follows
 /// `nsImapProtocol::ChooseAuthMethod` over the flags `InitPrefAuthMethods`
 /// allows: CRAM-MD5, or PLAIN, LOGIN, then the `LOGIN` command. GSSAPI,
-/// NTLM and EXTERNAL are not supported. No sign-in has no mechanism.
+/// NTLM and EXTERNAL are not supported. `OAuth2` prefers the standard
+/// OAUTHBEARER over XOAUTH2 when a server offers both (Thunderbird speaks
+/// only XOAUTH2). No sign-in has no mechanism.
 #[must_use]
 pub fn mechanisms_for(auth: AuthMethod, protocol: Protocol) -> &'static [SaslMechanism] {
-    use SaslMechanism::{CramMd5, ImapLogin, Login, Plain};
+    use SaslMechanism::{CramMd5, ImapLogin, Login, OAuthBearer, Plain, XOAuth2};
     match (auth, protocol) {
         (AuthMethod::Password, Protocol::Imap) => &[Plain, Login, ImapLogin],
         (AuthMethod::Password, Protocol::Smtp) => &[Plain, Login],
         (AuthMethod::CramMd5, _) => &[CramMd5],
-        // TODO(phase-7.4.1): XOAUTH2 and OAUTHBEARER for OAuth2.
-        (AuthMethod::OAuth2 | AuthMethod::None, _) => &[],
+        (AuthMethod::OAuth2, _) => &[OAuthBearer, XOAuth2],
+        (AuthMethod::None, _) => &[],
     }
 }
 // ANCHOR_END: mechanisms_for
@@ -77,12 +85,17 @@ mod tests {
             mechanisms_for(AuthMethod::CramMd5, Protocol::Imap),
             [CramMd5]
         );
-        assert_eq!(mechanisms_for(AuthMethod::OAuth2, Protocol::Imap), []);
+        assert_eq!(
+            mechanisms_for(AuthMethod::OAuth2, Protocol::Imap),
+            [SaslMechanism::OAuthBearer, SaslMechanism::XOAuth2]
+        );
     }
 
     #[test]
     fn names_match_the_capabilities() {
         assert_eq!(SaslMechanism::CramMd5.name(), "CRAM-MD5");
         assert_eq!(SaslMechanism::ImapLogin.name(), "LOGIN");
+        assert_eq!(SaslMechanism::OAuthBearer.name(), "OAUTHBEARER");
+        assert_eq!(SaslMechanism::XOAuth2.name(), "XOAUTH2");
     }
 }

@@ -17,6 +17,8 @@ pub use dns::{DnsError, HickoryMxResolver, LazyMxResolver, MxRecord, MxResolver}
 pub use http::{
     BasicAuth, FetchOptions, FormResponse, HttpBody, HttpClient, HttpClientBuilder, HttpError,
 };
-pub use sasl::{SaslClient, SaslError, SaslMechanism, mechanisms_for};
+pub use sasl::{
+    OAuthErrorStatus, SaslClient, SaslError, SaslMechanism, mechanisms_for, parse_error_challenge,
+};
 pub use tls::{CertProblem, CertProblemKind, Fingerprint, TlsError, TlsPolicy, TlsStream};
 pub use url::Url;

@@ -1,6 +1,9 @@
 use zeroize::Zeroizing;
 
-use super::{SaslMechanism, cram_md5_token, login_token, plain_token};
+use super::{
+    SaslMechanism, cram_md5_token, login_token, oauthbearer_error_ack, oauthbearer_initial,
+    plain_token, xoauth2_initial,
+};
 
 /// Why the client can't answer a server's challenge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -14,16 +17,21 @@ pub enum SaslError {
     /// The IMAP `LOGIN` command isn't a SASL mechanism.
     #[error("LOGIN is a command here, not a SASL mechanism")]
     NotSasl,
+    /// OAUTHBEARER names the server, but none was given.
+    #[error("OAUTHBEARER needs the server's host and port")]
+    NoServer,
 }
 
 // ANCHOR: sasl_client
 /// One SASL exchange from the client side: each server challenge gets the
 /// mechanism's next response. Borrowing the password keeps it in one
-/// place; every token is wiped when dropped.
+/// place; every token is wiped when dropped. For XOAUTH2 and OAUTHBEARER the
+/// "password" is the access token.
 pub struct SaslClient<'a> {
     mechanism: SaslMechanism,
     username: &'a str,
     password: &'a str,
+    server: Option<(&'a str, u16)>,
     sent: u8,
 }
 
@@ -34,15 +42,38 @@ impl<'a> SaslClient<'a> {
             mechanism,
             username,
             password,
+            server: None,
             sent: 0,
         }
     }
 
+    /// The server's host and port, which OAUTHBEARER sends (RFC 7628 §3.1).
+    #[must_use]
+    pub fn with_server(mut self, host: &'a str, port: u16) -> Self {
+        self.server = Some((host, port));
+        self
+    }
+
     /// The response that may go with the command itself (RFC 4954 §4):
-    /// PLAIN has one, LOGIN and CRAM-MD5 wait for a challenge.
+    /// PLAIN, XOAUTH2 and OAUTHBEARER have one, LOGIN and CRAM-MD5 wait for a
+    /// challenge. OAUTHBEARER without a server has none.
     #[must_use]
     pub fn initial_response(&self) -> Option<Zeroizing<String>> {
-        (self.mechanism == SaslMechanism::Plain).then(|| plain_token(self.username, self.password))
+        match self.mechanism {
+            SaslMechanism::Plain => Some(plain_token(self.username, self.password)),
+            SaslMechanism::XOAuth2 => Some(xoauth2_initial(self.username, self.password)),
+            SaslMechanism::OAuthBearer => self
+                .server
+                .map(|(host, port)| oauthbearer_initial(self.username, host, port, self.password)),
+            _ => None,
+        }
+    }
+
+    /// Records that the initial response went with the command (SASL-IR),
+    /// so the next challenge gets the mechanism's following step: for
+    /// XOAUTH2 and OAUTHBEARER, the answer to an error report.
+    pub fn mark_initial_sent(&mut self) {
+        self.sent = self.sent.max(1);
     }
 
     /// The answer to a base64 `challenge`.
@@ -60,6 +91,13 @@ impl<'a> SaslClient<'a> {
             (SaslMechanism::Login, 0) => Ok(login_token(self.username)),
             (SaslMechanism::Login, 1) => Ok(login_token(self.password)),
             (SaslMechanism::CramMd5, 0) => cram_md5_token(self.username, self.password, challenge),
+            (SaslMechanism::XOAuth2 | SaslMechanism::OAuthBearer, 0) => {
+                self.initial_response().ok_or(SaslError::NoServer)
+            }
+            // A challenge after the token is the server's error report: XOAUTH2
+            // answers with an empty line, OAUTHBEARER with ^A (RFC 7628 §3.2.3).
+            (SaslMechanism::XOAuth2, 1) => Ok(Zeroizing::new(String::new())),
+            (SaslMechanism::OAuthBearer, 1) => Ok(oauthbearer_error_ack()),
             (SaslMechanism::ImapLogin, _) => Err(SaslError::NotSasl),
             _ => Err(SaslError::UnexpectedChallenge),
         }
@@ -98,5 +136,32 @@ mod tests {
         assert_eq!(client.respond(""), Err(SaslError::BadChallenge));
         let mut command = SaslClient::new(SaslMechanism::ImapLogin, "user", "pass");
         assert_eq!(command.respond(""), Err(SaslError::NotSasl));
+    }
+
+    #[test]
+    fn xoauth2_sends_the_token_then_an_empty_line_after_an_error() {
+        let mut client = SaslClient::new(SaslMechanism::XOAuth2, "ann@gmail.com", "tok");
+        let initial = client.initial_response().unwrap();
+        assert_eq!(client.respond("").unwrap(), initial);
+        assert_eq!(*client.respond("eyJzdGF0dXMiOiI0MDEifQ==").unwrap(), "");
+        assert_eq!(client.respond(""), Err(SaslError::UnexpectedChallenge));
+    }
+
+    #[test]
+    fn oauthbearer_needs_the_server_and_acks_an_error_with_ctrl_a() {
+        let bare = SaslClient::new(SaslMechanism::OAuthBearer, "ann", "tok");
+        assert!(bare.initial_response().is_none());
+        let mut client = bare.with_server("imap.gmail.com", 993);
+        let initial = client.initial_response().unwrap();
+        let decoded = STANDARD.decode(initial.as_str()).unwrap();
+        assert!(decoded.starts_with(b"n,a=ann,\x01host=imap.gmail.com\x01port=993\x01"));
+        client.mark_initial_sent();
+        assert_eq!(*client.respond("eyJzdGF0dXMiOiI0MDEifQ==").unwrap(), "AQ==");
+    }
+
+    #[test]
+    fn oauthbearer_without_a_server_cannot_answer() {
+        let mut client = SaslClient::new(SaslMechanism::OAuthBearer, "ann", "tok");
+        assert_eq!(client.respond(""), Err(SaslError::NoServer));
     }
 }
