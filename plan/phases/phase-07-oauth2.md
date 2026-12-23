@@ -27,7 +27,7 @@ available.
 
 ## Pre-phase checklist
 
-- [ ] Phase 6 is marked done in `plan/README.md`.
+- [x] Phase 6 is marked done in `plan/README.md`.
 - [ ] **User action:** the user has a Google account that can create a Google Cloud project, and a Microsoft account that can register an app in Microsoft Entra. Sub-phase 7.1 walks through both. Agents never create these registrations and never type the IDs or secrets.
 - [x] **User decision (decision 0023, made in 7.1.1):** how far to take Google verification and Microsoft publisher verification. **Answered 2026-12-21:** Google stays in Testing, no Microsoft publisher verification, all scope groups registered now.
 - [ ] Test accounts for `just smoke-live` exist and their addresses are in `.env.local` (`MRV_SMOKE_GOOGLE_EMAIL`, `MRV_SMOKE_MS_EMAIL`).
@@ -88,7 +88,7 @@ server row uses `auth = 'oauth2'` and a `credential_ref` of the form
 **Outcome:** mrvmail has its own Google and Microsoft client IDs in `.env.local`,
 and decision 0023 records how far verification goes.
 
-- [ ] **7.1.1 Prepare decision 0023 and ask the user.** Write
+- [x] **7.1.1 Prepare decision 0023 and ask the user.** Write
   `plan/decisions/0023-oauth-provider-registration.md` with status Proposed:
   - **Google** (scope `https://mail.google.com/` is restricted): (a) stay in
     "Testing": up to 100 named test users, an "unverified app" screen, and refresh
