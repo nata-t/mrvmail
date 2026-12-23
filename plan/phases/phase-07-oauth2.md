@@ -202,7 +202,7 @@ providers.
 **Outcome:** Access tokens are refreshed before they expire, rotated refresh
 tokens are saved, and a revoked grant turns into a clear "needs sign-in" state.
 
-- [ ] **7.3.1 Store refresh tokens.** `oauth/token_store.rs`: keychain key
+- [x] **7.3.1 Store refresh tokens.** `oauth/token_store.rs`: keychain key
   `oauth://<issuer>/<username>` holds the refresh token; `oauth.granted_scope`
   holds the scope. `load(issuer, user, required) -> Option<StoredGrant>` returns
   the token only when the granted scope covers the required one; `save` widens

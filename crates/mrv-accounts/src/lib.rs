@@ -38,11 +38,11 @@ pub use model::{
 };
 pub use oauth::{
     AuthCode, AuthRequest, BrowserOpener, COOLDOWN, ClientCredentials, ClientIds, ClientKey,
-    Endpoints, FlowRequest, GOOGLE, HostOAuth, IssuerDetails, LoopbackListener, MICROSOFT,
-    OAuthError, OAuthFlow, PkceVerifier, REDIRECT_TIMEOUT, RedirectCheck, RedirectHost, ScopeSet,
-    TOKEN_TIMEOUT, TokenEndpoint, TokenResponse, TokenSet, authorization_url, exchange_code,
-    granted_scope, host_details, issuer_by_id, parse_redirect, random_state, refresh,
-    token_endpoint,
+    Endpoints, FlowRequest, GOOGLE, GRANTED_SCOPE_KEY, GrantKey, HostOAuth, IssuerDetails,
+    LoopbackListener, MICROSOFT, OAuthError, OAuthFlow, PkceVerifier, REDIRECT_TIMEOUT,
+    RedirectCheck, RedirectHost, ScopeSet, StoredGrant, TOKEN_TIMEOUT, TokenEndpoint,
+    TokenResponse, TokenSet, TokenStore, authorization_url, exchange_code, granted_scope,
+    host_details, issuer_by_id, parse_redirect, random_state, refresh, token_endpoint,
 };
 pub use service::{
     AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, MAX_ACCOUNT_NAME,

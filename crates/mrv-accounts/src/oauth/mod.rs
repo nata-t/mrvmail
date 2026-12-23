@@ -14,6 +14,7 @@ mod providers;
 mod scopes;
 mod token_client;
 mod token_reply;
+mod token_store;
 
 pub use authorize::{AuthCode, AuthRequest, RedirectCheck, authorization_url, parse_redirect};
 pub use browser::BrowserOpener;
@@ -30,3 +31,4 @@ pub use scopes::ScopeSet;
 pub use token_client::{
     TOKEN_TIMEOUT, TokenEndpoint, TokenResponse, exchange_code, granted_scope, refresh,
 };
+pub use token_store::{GRANTED_SCOPE_KEY, GrantKey, StoredGrant, TokenStore};

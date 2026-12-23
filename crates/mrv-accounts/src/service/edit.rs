@@ -10,8 +10,8 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 use super::AccountService;
-use super::passwords::keychain;
 use crate::autoconfig::sanitize_hostname;
+use crate::credentials::keychain;
 use crate::model::contains_placeholder;
 use crate::{AccountsError, ConfigVerifier, CredentialKey, Pins, Secret, ServerConfig};
 

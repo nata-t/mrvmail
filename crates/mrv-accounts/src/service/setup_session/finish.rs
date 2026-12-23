@@ -7,10 +7,10 @@ use rusqlite::Connection;
 
 use super::AccountSetup;
 use super::session::server_in;
+use crate::credentials::keychain;
 use crate::service::AccountService;
 use crate::service::account_rows::insert_account_rows;
 use crate::service::account_service::{check_ready, unix_now};
-use crate::service::passwords::keychain;
 use crate::{AccountConfig, AccountsError, CredentialKey, Pins, Secret};
 
 impl<D, R> AccountSetup<D, R>

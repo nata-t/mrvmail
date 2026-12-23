@@ -4,7 +4,8 @@ use mrv_store::{ServerRow, get_server, list_servers, set_credential_ref};
 use mrv_types::{AccountId, ServerId, ServerRole};
 
 use super::AccountService;
-use crate::{AccountsError, CredentialError, CredentialKey, Secret};
+use crate::credentials::keychain;
+use crate::{AccountsError, CredentialKey, Secret};
 
 impl AccountService {
     // ANCHOR: set_password
@@ -94,15 +95,4 @@ impl AccountService {
 pub(super) fn key_for(server: &ServerRow) -> CredentialKey {
     let username = server.username.as_deref().unwrap_or_default();
     CredentialKey::for_server(server.protocol, username, &server.host, server.port)
-}
-
-/// Runs a blocking keychain call off the async threads.
-pub(super) async fn keychain<T, F>(call: F) -> Result<T, CredentialError>
-where
-    T: Send + 'static,
-    F: FnOnce() -> Result<T, CredentialError> + Send + 'static,
-{
-    tokio::task::spawn_blocking(call)
-        .await
-        .map_err(|error| CredentialError::Failed(format!("the keychain call stopped: {error}")))?
 }

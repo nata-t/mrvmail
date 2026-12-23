@@ -66,4 +66,12 @@ pub enum OAuthError {
     /// The user cancelled the sign-in in the app.
     #[error("the sign-in was cancelled")]
     Cancelled,
+
+    /// The keychain holding refresh tokens couldn't be used.
+    #[error(transparent)]
+    Keychain(#[from] crate::CredentialError),
+
+    /// The granted scope couldn't be read or saved.
+    #[error(transparent)]
+    Store(#[from] mrv_store::StoreError),
 }
