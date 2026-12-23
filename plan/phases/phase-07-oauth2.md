@@ -175,8 +175,8 @@ providers.
   §5.2 errors into `OAuthError::InvalidGrant` or `OAuthError::Server { error, description }`.
   No `expires_in` means no expiry. Treat a missing `offline_access` in a Microsoft
   scope reply as granted (`requestAccessToken`). **Check:** `cargo nextest run -p mrv-accounts token_client`.
-- [ ] **7.2.6 Build the fake OAuth server.** `crates/mrv-testkit/src/fake_oauth/`
-  from `OAuth2TestUtils.sys.mjs`: `server.rs` (axum on a random port),
+- [x] **7.2.6 Build the fake OAuth server.** `crates/mrv-testkit/src/fake_oauth/`
+  from `OAuth2TestUtils.sys.mjs`: `server.rs` (a small tokio HTTP server on a random port, `http.rs`, like `http_probe.rs`),
   `authorize.rs` (auto-approve or deny, redirect with `code` and `state`),
   `token.rs` (PKCE check, `refresh_token` grant, `rotate_tokens`, `expires_in`,
   `invalid_grant`), and `registry.rs` with `validate_token(token, scope)` and
