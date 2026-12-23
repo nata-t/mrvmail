@@ -255,8 +255,8 @@ one, and report a server-side refusal clearly.
   report the server text as
   `VerifyError::OAuthRejected { server_text }` (for example, SMTP AUTH disabled
   in a Microsoft 365 tenant). **Check:** `cargo nextest run -p mrv-accounts --test oauth_verify`.
-- [ ] **7.4.3a Add a login check.** (Moved from 7.3.5.) `service/login_check.rs`:
-  `AccountService::check_login(account) -> Result<(), VerifyError>` runs the
+- [x] **7.4.3a Add a login check.** (Moved from 7.3.5.) `service/login_check.rs`:
+  `AccountService::check_login(account, dialer) -> Result<(), AccountsError>` runs the
   incoming and outgoing verify with the stored credential (password or
   `TokenManager`). `Core::open` runs it once per account in the background; the
   server settings page's **Test connection** row is built in 7.5.3. Leave

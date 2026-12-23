@@ -1,4 +1,4 @@
-use mrv_accounts::AccountsError;
+use mrv_accounts::{AccountsError, OAuthError};
 use mrv_core::CoreError;
 use mrv_mailbox::MailboxError;
 use serde::Serialize;
@@ -90,6 +90,18 @@ fn accounts_kind(error: &AccountsError) -> CommandErrorKind {
         | AccountsError::InvalidSetting(_)
         | AccountsError::NameTooLong(_) => CommandErrorKind::InvalidInput,
         AccountsError::Store(_) | AccountsError::Credentials(_) => CommandErrorKind::Internal,
+        AccountsError::OAuth(error) => oauth_kind(error),
+    }
+}
+
+/// A missing grant or a refusal is the user's to fix (sign in again); a
+/// broken keychain, database or socket isn't.
+fn oauth_kind(error: &OAuthError) -> CommandErrorKind {
+    match error {
+        OAuthError::Keychain(_) | OAuthError::Store(_) | OAuthError::Listen(_) => {
+            CommandErrorKind::Internal
+        }
+        _ => CommandErrorKind::InvalidInput,
     }
 }
 

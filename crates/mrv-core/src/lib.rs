@@ -12,6 +12,7 @@ mod events;
 mod info;
 mod jobs;
 mod logging;
+mod login_checks;
 mod remote;
 mod settings;
 mod thread;

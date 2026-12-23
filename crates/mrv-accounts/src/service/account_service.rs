@@ -21,6 +21,7 @@ pub struct AccountService {
     pub(super) store: Arc<Store>,
     pub(super) credentials: Arc<dyn CredentialStore>,
     pub(super) events: Arc<dyn AccountEvents>,
+    pub(super) oauth: Option<Arc<super::OAuthContext>>,
 }
 
 impl AccountService {
@@ -36,6 +37,7 @@ impl AccountService {
             store,
             credentials,
             events,
+            oauth: None,
         }
     }
 

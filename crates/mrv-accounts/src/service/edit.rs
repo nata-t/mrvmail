@@ -1,15 +1,15 @@
 use std::sync::Arc;
 
-use mrv_net::{Dialer, Fingerprint};
+use mrv_net::Dialer;
 use mrv_store::{
-    ServerRow, ServerUpdate, SettingScope, StoreError, count_credential_users, delete_setting,
-    get_setting, update_server,
+    ServerRow, ServerUpdate, StoreError, count_credential_users, delete_setting, update_server,
 };
-use mrv_types::{AuthMethod, Security, ServerId, ServerRole};
+use mrv_types::{AuthMethod, Security, ServerId};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 use super::AccountService;
+use super::pins::pin_key;
 use crate::autoconfig::sanitize_hostname;
 use crate::credentials::keychain;
 use crate::model::contains_placeholder;
@@ -81,25 +81,7 @@ impl AccountService {
         if !old.host.eq_ignore_ascii_case(&new.host) {
             return Ok(Pins::default());
         }
-        let (scope, key) = pin_key(old);
-        let stored = self
-            .store
-            .readers()
-            .read(move |conn| get_setting(conn, &scope, &key))
-            .await?;
-        let pin = stored
-            .and_then(|json| serde_json::from_str::<String>(&json).ok())
-            .and_then(|text| text.parse::<Fingerprint>().ok());
-        Ok(match old.role {
-            ServerRole::Incoming => Pins {
-                incoming: pin,
-                outgoing: None,
-            },
-            ServerRole::Outgoing => Pins {
-                incoming: None,
-                outgoing: pin,
-            },
-        })
+        self.saved_pins(old).await
     }
 
     /// Moves the password to the new login's keychain entry if it changed,
@@ -173,11 +155,6 @@ fn write_server(
 }
 
 /// `tls.<role>.pinned_sha256` in the server's account (decision 0025).
-fn pin_key(server: &ServerRow) -> (SettingScope, String) {
-    let key = format!("tls.{}.pinned_sha256", server.role.as_db_str());
-    (SettingScope::Account(server.account_id), key)
-}
-
 /// The patch as a server config, checked as the manual form checks it
 /// (`InputSanitizer`): a real host name, a port, and a username unless the
 /// server takes no sign-in.

@@ -1,6 +1,6 @@
 use mrv_net::testing::MapDialer;
-use mrv_store::{get_server, get_setting, list_settings, set_setting};
-use mrv_types::{AccountId, Protocol};
+use mrv_store::{SettingScope, get_server, get_setting, list_settings, set_setting};
+use mrv_types::{AccountId, Protocol, ServerRole};
 use serde_json::json;
 
 use super::*;

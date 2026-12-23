@@ -82,3 +82,19 @@ IMAP sends the token inline when the server says `SASL-IR` (RFC 4959); SMTP
 sends it inline when `AUTH XOAUTH2 <token>` fits the 512-byte line limit,
 otherwise after an empty `334` challenge. Either way, the fake servers'
 command logs record only the mechanism name, never the token.
+
+## The startup check
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/service/login_check.rs:check_login}}
+```
+
+When the app starts, `Core::check_logins` signs in to every account once with
+what is stored: the saved password, or a token from the account's token
+manager. A revoked Google grant then turns into the "needs sign-in" mark
+before the first sync needs it. The token manager is made from the server
+row (the host names the provider, the provider names the client):
+
+```rust,ignore
+{{#include ../../../../crates/mrv-accounts/src/service/oauth_context.rs:token_manager}}
+```

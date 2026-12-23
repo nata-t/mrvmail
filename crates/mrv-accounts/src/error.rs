@@ -79,6 +79,11 @@ pub enum AccountsError {
     #[error("{0} doesn't take this value")]
     InvalidSetting(&'static str),
 
+    /// `OAuth2`: no grant, no client registration, or a token request that
+    /// failed.
+    #[error(transparent)]
+    OAuth(#[from] crate::OAuthError),
+
     /// An account name longer than the limit (in characters).
     #[error("the account name is longer than {0} characters")]
     NameTooLong(usize),

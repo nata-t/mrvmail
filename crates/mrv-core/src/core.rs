@@ -2,9 +2,10 @@ use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-use mrv_accounts::{AccountService, KeyringStore};
+use mrv_accounts::{AccountService, ClientIds, KeyringStore, OAuthContext};
 use mrv_jobs::JobRunner;
 use mrv_mailbox::{AttachmentCache, MailboxService};
+use mrv_net::HttpClient;
 use mrv_store::Store;
 use mrv_types::{CORE_VERSION, MessageId};
 use tokio::sync::OnceCell;
@@ -59,7 +60,8 @@ impl Core {
             Arc::clone(&store),
             Arc::new(KeyringStore::new()),
             Arc::new(events.clone()),
-        );
+        )
+        .with_oauth(oauth_context()?);
         let account_setup = open_account_setup(accounts.clone(), &store)?;
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
         let attachment_cache = AttachmentCache::new(&config.data_dir);
@@ -160,4 +162,11 @@ impl Core {
             Err(_shared) => Ok(()),
         }
     }
+}
+
+/// mrvmail's `OAuth2` registrations (decision 0023) and the HTTP client for
+/// token requests.
+fn oauth_context() -> Result<OAuthContext, CoreError> {
+    let http = HttpClient::new().map_err(|e| CoreError::NetworkSetup(e.to_string()))?;
+    Ok(OAuthContext::new(ClientIds::load(), http))
 }

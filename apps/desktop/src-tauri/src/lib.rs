@@ -44,6 +44,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             let core = app.state::<CoreState>();
             events::forward_core_events(app.handle().clone(), core.0.events().subscribe());
             core_state::start_jobs(&core.0);
+            core_state::check_logins(&core.0);
             Ok(())
         })
         .build(tauri::generate_context!())?;
