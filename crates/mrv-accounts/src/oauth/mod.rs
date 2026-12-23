@@ -3,12 +3,15 @@
 //! token handling (`OAuth2.sys.mjs`, `OAuth2Module.sys.mjs`).
 mod client_ids;
 mod error;
+mod loopback;
+mod loopback_http;
 mod pkce;
 mod providers;
 mod scopes;
 
 pub use client_ids::{ClientCredentials, ClientIds, ClientKey};
 pub use error::OAuthError;
+pub use loopback::{LoopbackListener, REDIRECT_TIMEOUT};
 pub use pkce::{PkceVerifier, random_state};
 pub use providers::{
     GOOGLE, HostOAuth, IssuerDetails, MICROSOFT, RedirectHost, host_details, issuer_by_id,

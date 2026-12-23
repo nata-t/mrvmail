@@ -152,7 +152,7 @@ providers.
   characters), `challenge()` = base64url(SHA-256(verifier)) (§4.2), and
   `random_state()` (32 bytes). Test with the RFC 7636 Appendix B vector.
   **Check:** `cargo nextest run -p mrv-accounts pkce`.
-- [ ] **7.2.3 Add the loopback listener.** `oauth/loopback.rs`:
+- [x] **7.2.3 Add the loopback listener.** `oauth/loopback.rs`:
   `LoopbackListener::bind(RedirectHost) -> (LoopbackListener, redirect_uri)` binds
   `127.0.0.1:0`; for `Localhost` it also binds `[::1]` on the same port, because
   the browser may resolve `localhost` to IPv6. `wait_for_redirect(timeout)` reads

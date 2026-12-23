@@ -37,8 +37,9 @@ pub use model::{
     replace_placeholders,
 };
 pub use oauth::{
-    ClientCredentials, ClientIds, ClientKey, GOOGLE, HostOAuth, IssuerDetails, MICROSOFT,
-    OAuthError, PkceVerifier, RedirectHost, ScopeSet, host_details, issuer_by_id, random_state,
+    ClientCredentials, ClientIds, ClientKey, GOOGLE, HostOAuth, IssuerDetails, LoopbackListener,
+    MICROSOFT, OAuthError, PkceVerifier, REDIRECT_TIMEOUT, RedirectHost, ScopeSet, host_details,
+    issuer_by_id, random_state,
 };
 pub use service::{
     AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, MAX_ACCOUNT_NAME,
