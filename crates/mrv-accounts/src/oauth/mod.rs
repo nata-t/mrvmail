@@ -13,6 +13,7 @@ mod pkce;
 mod providers;
 mod scopes;
 mod token_client;
+mod token_manager;
 mod token_reply;
 mod token_store;
 
@@ -31,4 +32,5 @@ pub use scopes::ScopeSet;
 pub use token_client::{
     TOKEN_TIMEOUT, TokenEndpoint, TokenResponse, exchange_code, granted_scope, refresh,
 };
+pub use token_manager::{AccessToken, GRACE, TokenManager};
 pub use token_store::{GRANTED_SCOPE_KEY, GrantKey, StoredGrant, TokenStore};

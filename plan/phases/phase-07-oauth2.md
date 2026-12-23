@@ -210,7 +210,7 @@ tokens are saved, and a revoked grant turns into a clear "needs sign-in" state.
   `setRefreshToken`). IMAP and SMTP for the same user share one grant. Port
   `testGetRefreshToken`, `testSetRefreshToken`, `testSetRefreshTokenWithNewScope`.
   **Check:** `cargo nextest run -p mrv-accounts token_store`.
-- [ ] **7.3.2 Add the token manager.** `oauth/token_manager.rs`:
+- [x] **7.3.2 Add the token manager.** `oauth/token_manager.rs`:
   `TokenManager::access_token(&self) -> Result<AccessToken, OAuthError>` returns
   the cached token unless it expires within 30 s (`tokenExpired`), otherwise
   refreshes once for all callers (single flight with `tokio::sync::Mutex`) and

@@ -55,6 +55,13 @@ impl FakeOAuth {
         self.lock().registry.clone()
     }
 
+    /// A valid refresh token for `scope`, as if the user had signed in
+    /// earlier; for tests that start from a stored grant.
+    #[must_use]
+    pub fn grant(&self, scope: &str) -> String {
+        self.lock().issue_refresh_token(scope)
+    }
+
     /// Revokes every refresh token: the next refresh gets `invalid_grant`.
     pub fn revoke_grants(&self) {
         self.lock().refresh_tokens.clear();

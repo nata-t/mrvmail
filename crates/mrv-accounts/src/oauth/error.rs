@@ -74,4 +74,8 @@ pub enum OAuthError {
     /// The granted scope couldn't be read or saved.
     #[error(transparent)]
     Store(#[from] mrv_store::StoreError),
+
+    /// No refresh token is stored for this account: the user must sign in.
+    #[error("this account needs to sign in")]
+    NoGrant,
 }
