@@ -191,7 +191,7 @@ providers.
   in 7.5.1, where the core first runs the flow. The cooldown is injectable
   (`OAuthFlow::with_cooldown`) so tests don't wait 3 s. Port `testExternalRequestRedirectURI`, `testCooldown`,
   `testExternalRequestRejectsMismatchedState`. **Check:** `cargo nextest run -p mrv-accounts --test oauth_flow`.
-- [ ] **7.2.8 Record the library choice.** Write
+- [x] **7.2.8 Record the library choice.** Write
   `plan/decisions/0024-oauth-implementation.md`: the `oauth2` crate versus the
   small hand-written client above (about 300 lines, with full control of the
   loopback rules and errors). **Check:** decision file exists.
