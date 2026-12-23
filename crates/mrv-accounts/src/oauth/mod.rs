@@ -9,6 +9,8 @@ mod loopback_http;
 mod pkce;
 mod providers;
 mod scopes;
+mod token_client;
+mod token_reply;
 
 pub use authorize::{AuthCode, AuthRequest, RedirectCheck, authorization_url, parse_redirect};
 pub use client_ids::{ClientCredentials, ClientIds, ClientKey};
@@ -19,3 +21,6 @@ pub use providers::{
     GOOGLE, HostOAuth, IssuerDetails, MICROSOFT, RedirectHost, host_details, issuer_by_id,
 };
 pub use scopes::ScopeSet;
+pub use token_client::{
+    TOKEN_TIMEOUT, TokenEndpoint, TokenResponse, exchange_code, granted_scope, refresh,
+};

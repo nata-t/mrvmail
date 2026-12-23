@@ -39,8 +39,9 @@ pub use model::{
 pub use oauth::{
     AuthCode, AuthRequest, ClientCredentials, ClientIds, ClientKey, GOOGLE, HostOAuth,
     IssuerDetails, LoopbackListener, MICROSOFT, OAuthError, PkceVerifier, REDIRECT_TIMEOUT,
-    RedirectCheck, RedirectHost, ScopeSet, authorization_url, host_details, issuer_by_id,
-    parse_redirect, random_state,
+    RedirectCheck, RedirectHost, ScopeSet, TOKEN_TIMEOUT, TokenEndpoint, TokenResponse,
+    authorization_url, exchange_code, granted_scope, host_details, issuer_by_id, parse_redirect,
+    random_state, refresh,
 };
 pub use service::{
     AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, MAX_ACCOUNT_NAME,

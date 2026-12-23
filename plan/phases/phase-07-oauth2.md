@@ -168,7 +168,7 @@ providers.
   when the issuer declares one, as Google does; otherwise the same origin as
   the authorization endpoint) and maps `error=access_denied` to
   `OAuthError::Denied` (`checkResultURL`). **Check:** `cargo nextest run -p mrv-accounts authorize`.
-- [ ] **7.2.5 Add the token client.** `oauth/token_client.rs`:
+- [x] **7.2.5 Add the token client.** `oauth/token_client.rs`:
   `exchange_code(...)` and `refresh(...)` POST form data (RFC 6749 §4.1.3, §6)
   through `mrv_net::HttpClient`, sending `client_secret` only when configured.
   Parse `TokenResponse { access_token, refresh_token, expires_in, scope }` and

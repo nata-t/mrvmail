@@ -40,4 +40,13 @@ pub enum OAuthError {
         error: String,
         description: Option<String>,
     },
+
+    /// The code or refresh token was refused: revoked, expired, or already
+    /// used. The user has to sign in again.
+    #[error("the sign-in has expired or was revoked")]
+    InvalidGrant,
+
+    /// The token endpoint couldn't be reached.
+    #[error(transparent)]
+    Http(#[from] mrv_net::HttpError),
 }
