@@ -2,7 +2,9 @@ use std::io;
 use std::sync::Arc;
 
 use super::auth_handler::serve;
-use crate::fake_server::{Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, TlsMode, listen};
+use crate::fake_server::{
+    Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, OAuthLogins, TlsMode, listen,
+};
 
 /// How the server answers `AUTHENTICATE CRAM-MD5`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -33,6 +35,9 @@ pub struct FakeImap {
     /// Advertise `LOGINDISABLED` and refuse the `LOGIN` command.
     pub login_disabled: bool,
     pub cram_md5_reply: CramMd5Reply,
+    /// Accept `OAuth2` tokens for `XOAUTH2` / `OAUTHBEARER` (list them in
+    /// `mechanisms` too); also advertises `SASL-IR`.
+    pub oauth: Option<OAuthLogins>,
 }
 // ANCHOR_END: fake_imap
 
@@ -45,6 +50,7 @@ impl Default for FakeImap {
             mechanisms: ["CRAM-MD5", "PLAIN", "LOGIN"].map(String::from).to_vec(),
             login_disabled: false,
             cram_md5_reply: CramMd5Reply::Challenge,
+            oauth: None,
         }
     }
 }

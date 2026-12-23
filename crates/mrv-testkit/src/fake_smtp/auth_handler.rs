@@ -4,6 +4,9 @@ use std::sync::Arc;
 use super::server::FakeSmtp;
 use crate::fake_server::{SaslExchange, SaslStep, Session, TlsMode};
 
+/// The longest `AUTH` command line, CRLF included (RFC 4954 §4).
+const MAX_COMMAND_LINE: usize = 512;
+
 /// What to do after a command.
 enum Flow {
     Continue,
@@ -91,6 +94,11 @@ impl SmtpSession {
         if self.authenticated {
             return self.send("503 5.5.1 You're already authenticated").await;
         }
+        // The command line limit; SASL responses after it are exempt
+        // (RFC 4954 §4, `SMTP_OAUTH2_handler.AUTH`).
+        if format!("AUTH {rest}\r\n").len() > MAX_COMMAND_LINE {
+            return self.send("500 5.5.2 Line too long").await;
+        }
         let mut args = rest.split(' ');
         let mechanism = args.next().unwrap_or_default().to_uppercase();
         // RFC 4954 §4: "=" is an empty initial response.
@@ -99,7 +107,14 @@ impl SmtpSession {
         let exchange = options
             .mechanisms
             .contains(&mechanism)
-            .then(|| SaslExchange::start(&mechanism, initial, &options.accepted))
+            .then(|| {
+                SaslExchange::start(
+                    &mechanism,
+                    initial,
+                    &options.accepted,
+                    options.oauth.as_ref(),
+                )
+            })
             .flatten();
         let Some((exchange, step)) = exchange else {
             return self

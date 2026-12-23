@@ -71,6 +71,9 @@ impl ImapSession {
         if self.offers_starttls() {
             capa.push_str(" STARTTLS");
         }
+        if self.options.oauth.is_some() {
+            capa.push_str(" SASL-IR");
+        }
         for mechanism in &self.options.mechanisms {
             capa.push_str(" AUTH=");
             capa.push_str(mechanism);
@@ -122,7 +125,9 @@ impl ImapSession {
             return self.send(&reply).await;
         }
         let options = Arc::clone(&self.options);
-        let Some((exchange, step)) = SaslExchange::start(&mechanism, initial, &options.accepted)
+        let oauth = options.oauth.as_ref();
+        let Some((exchange, step)) =
+            SaslExchange::start(&mechanism, initial, &options.accepted, oauth)
         else {
             return self
                 .send(&format!("{tag} NO AUTH {mechanism} not supported"))

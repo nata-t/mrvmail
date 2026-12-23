@@ -237,10 +237,12 @@ one, and report a server-side refusal clearly.
   with GS2 escaping of `,` and `=` (RFC 7628 §3.1); `parse_error_challenge` reads
   the JSON status (§3.2.2). Extend `mechanisms_for(AuthMethod::OAuth2)` to
   `[OAUTHBEARER, XOAUTH2]`, filtered by what the server advertises. **Check:** `cargo nextest run -p mrv-net sasl::xoauth2 sasl::oauthbearer`.
-- [ ] **7.4.2 Add OAuth to the fake servers.** `crates/mrv-testkit/src/fake_imap/oauth2.rs`
-  (`AUTH=XOAUTH2`, `AUTH=OAUTHBEARER`, `SASL-IR`; on a bad token, a `+` error
-  challenge, then `NO` after the client's empty reply) and
-  `fake_smtp/oauth2.rs` (334 error challenge, then 535), both checking tokens
+- [x] **7.4.2 Add OAuth to the fake servers.** `crates/mrv-testkit/src/fake_server/oauth2.rs`,
+  shared by both servers through `SaslExchange` and switched on with
+  `FakeImap::oauth` / `FakeSmtp::oauth` (`OAuthLogins`): IMAP advertises
+  `AUTH=XOAUTH2`, `AUTH=OAUTHBEARER` and `SASL-IR`; on a bad token, a `+` error
+  challenge, then `NO` after the client's reply; SMTP sends a 334 error
+  challenge, then 535, and refuses an `AUTH` line over 512 bytes. Both check tokens
   with `fake_oauth::registry`. This extends the Phase 6.4.1 auth-only fake;
   Phase 8.7 turns it into a mixin. **Check:** `cargo nextest run -p mrv-testkit oauth2`.
 - [ ] **7.4.3 Verify OAuth logins.** In `crates/mrv-accounts/src/verify/`, add

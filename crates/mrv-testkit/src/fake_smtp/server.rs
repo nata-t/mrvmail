@@ -2,7 +2,9 @@ use std::io;
 use std::sync::Arc;
 
 use super::auth_handler::serve;
-use crate::fake_server::{Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, TlsMode, listen};
+use crate::fake_server::{
+    Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, OAuthLogins, TlsMode, listen,
+};
 
 /// The settings of a fake SMTP server; [`FakeSmtp::start`] runs it.
 #[derive(Clone)]
@@ -16,6 +18,9 @@ pub struct FakeSmtp {
     /// The mechanisms on the `250-AUTH` line, in this order (`kAuthSchemes`).
     /// Empty: no `AUTH` line at all.
     pub mechanisms: Vec<String>,
+    /// Accept `OAuth2` tokens for `XOAUTH2` / `OAUTHBEARER` (list them in
+    /// `mechanisms` too).
+    pub oauth: Option<OAuthLogins>,
 }
 
 impl Default for FakeSmtp {
@@ -25,6 +30,7 @@ impl Default for FakeSmtp {
             cert: None,
             accepted: Credentials::default(),
             mechanisms: ["CRAM-MD5", "PLAIN", "LOGIN"].map(String::from).to_vec(),
+            oauth: None,
         }
     }
 }

@@ -13,5 +13,7 @@ mod http_probe;
 pub mod sasl_decode;
 
 pub use data_dir::TempDataDir;
-pub use fake_server::{Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, TlsMode};
+pub use fake_server::{
+    Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, OAuthLogins, TlsMode,
+};
 pub use http_probe::{COUNT_PATH, HttpProbe};

@@ -1,6 +1,7 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
+use super::oauth2::{OAuthLogins, OAuthMechanism, accepts, decode, error_challenge};
 use crate::sasl_decode::{
     cram_challenge, cram_md5_digest, decode_cram, decode_login, decode_plain,
 };
@@ -34,8 +35,18 @@ pub(crate) enum SaslStep {
 enum State {
     Plain,
     LoginUsername,
-    LoginPassword { username_ok: bool },
-    Cram { challenge: String },
+    LoginPassword {
+        username_ok: bool,
+    },
+    Cram {
+        challenge: String,
+    },
+    /// After a refused token the client must answer the error report
+    /// before the exchange ends (`failed`).
+    OAuth {
+        mechanism: OAuthMechanism,
+        failed: bool,
+    },
 }
 
 /// One SASL exchange on the server side (`IMAP_RFC2195_extension`,
@@ -43,19 +54,29 @@ enum State {
 pub(crate) struct SaslExchange<'a> {
     state: State,
     accepted: &'a Credentials,
+    oauth: Option<&'a OAuthLogins>,
     /// The user name the client sent, once it did.
     username: Option<String>,
 }
 
 impl<'a> SaslExchange<'a> {
     /// Starts `mechanism`; `None` if the fake doesn't speak it. `initial` is
-    /// the client's initial response, if it sent one.
+    /// the client's initial response, if it sent one. XOAUTH2 and
+    /// OAUTHBEARER need `oauth`.
     pub(crate) fn start(
         mechanism: &str,
         initial: Option<&str>,
         accepted: &'a Credentials,
+        oauth: Option<&'a OAuthLogins>,
     ) -> Option<(Self, SaslStep)> {
         let state = match mechanism {
+            _ if oauth.is_some() && OAuthMechanism::from_name(mechanism).is_some() => {
+                let mechanism = OAuthMechanism::from_name(mechanism)?;
+                State::OAuth {
+                    mechanism,
+                    failed: false,
+                }
+            }
             "PLAIN" => State::Plain,
             "LOGIN" => State::LoginUsername,
             "CRAM-MD5" => State::Cram {
@@ -66,10 +87,13 @@ impl<'a> SaslExchange<'a> {
         let mut exchange = Self {
             state,
             accepted,
+            oauth,
             username: None,
         };
         let step = match (initial, &exchange.state) {
-            (Some(line), State::Plain | State::LoginUsername) => exchange.next(line),
+            (Some(line), State::Plain | State::LoginUsername | State::OAuth { .. }) => {
+                exchange.next(line)
+            }
             _ => exchange.first_challenge(),
         };
         Some((exchange, step))
@@ -77,7 +101,7 @@ impl<'a> SaslExchange<'a> {
 
     fn first_challenge(&self) -> SaslStep {
         match &self.state {
-            State::Plain => SaslStep::Challenge(String::new()),
+            State::Plain | State::OAuth { .. } => SaslStep::Challenge(String::new()),
             State::LoginUsername => SaslStep::Challenge(STANDARD.encode("Username:")),
             State::LoginPassword { .. } => SaslStep::Challenge(STANDARD.encode("Password:")),
             State::Cram { challenge } => SaslStep::Challenge(challenge.clone()),
@@ -114,8 +138,34 @@ impl<'a> SaslExchange<'a> {
                 let challenge = challenge.clone();
                 SaslStep::Done(self.cram_matches(&challenge, line))
             }
+            State::OAuth { mechanism, failed } => self.oauth_step(*mechanism, *failed, line),
         }
     }
+
+    // ANCHOR: oauth_step
+    /// A good token ends the exchange. A bad one gets the error report as a
+    /// challenge; whatever the client answers, the login then fails.
+    fn oauth_step(&mut self, mechanism: OAuthMechanism, failed: bool, line: &str) -> SaslStep {
+        let Some(logins) = self.oauth else {
+            return SaslStep::Done(false);
+        };
+        if failed {
+            return SaslStep::Done(false);
+        }
+        let decoded = decode(mechanism, line);
+        self.username = decoded.as_ref().map(|(user, _)| user.clone());
+        let ok = decoded
+            .is_some_and(|(user, token)| accepts(logins, &self.accepted.username, (&user, &token)));
+        if ok {
+            return SaslStep::Done(true);
+        }
+        self.state = State::OAuth {
+            mechanism,
+            failed: true,
+        };
+        SaslStep::Challenge(error_challenge(mechanism, &logins.scope))
+    }
+    // ANCHOR_END: oauth_step
 
     fn cram_matches(&mut self, challenge: &str, line: &str) -> bool {
         let Ok(response) = decode_cram(line) else {
@@ -128,55 +178,5 @@ impl<'a> SaslExchange<'a> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn b64(text: &str) -> String {
-        STANDARD.encode(text)
-    }
-
-    #[test]
-    fn plain_with_an_initial_response_finishes_at_once() {
-        let accepted = Credentials::default();
-        let (_, step) =
-            SaslExchange::start("PLAIN", Some(&b64("\0user\0password")), &accepted).unwrap();
-        assert_eq!(step, SaslStep::Done(true));
-    }
-
-    #[test]
-    fn login_hides_a_wrong_name_until_the_password() {
-        let accepted = Credentials::default();
-        let (mut exchange, step) = SaslExchange::start("LOGIN", None, &accepted).unwrap();
-        assert_eq!(step, SaslStep::Challenge(b64("Username:")));
-        assert_eq!(
-            exchange.next(&b64("mallory")),
-            SaslStep::Challenge(b64("Password:"))
-        );
-        assert_eq!(exchange.next(&b64("password")), SaslStep::Done(false));
-    }
-
-    #[test]
-    fn cram_accepts_the_right_digest_only() {
-        let accepted = Credentials::default();
-        let (mut exchange, SaslStep::Challenge(challenge)) =
-            SaslExchange::start("CRAM-MD5", None, &accepted).unwrap()
-        else {
-            panic!("CRAM-MD5 starts with a challenge");
-        };
-        let digest = cram_md5_digest(&challenge, "password").unwrap();
-        assert_eq!(
-            exchange.next(&b64(&format!("user {digest}"))),
-            SaslStep::Done(true)
-        );
-        let (mut wrong, _) = SaslExchange::start("CRAM-MD5", None, &accepted).unwrap();
-        assert_eq!(
-            wrong.next(&b64(&format!("user {digest}0"))),
-            SaslStep::Done(false)
-        );
-    }
-
-    #[test]
-    fn unknown_mechanisms_are_refused() {
-        assert!(SaslExchange::start("XOAUTH2", None, &Credentials::default()).is_none());
-    }
-}
+#[path = "sasl_exchange_tests.rs"]
+mod tests;

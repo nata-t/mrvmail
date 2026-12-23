@@ -4,6 +4,9 @@
 
 mod cert;
 mod conn;
+mod oauth2;
+#[cfg(test)]
+mod oauth2_tests;
 mod sasl_exchange;
 #[cfg(test)]
 #[path = "client_tests.rs"]
@@ -20,6 +23,7 @@ use tokio_rustls::TlsAcceptor;
 
 pub use cert::{DEFAULT_CERT_NAMES, FakeCert};
 pub(crate) use conn::Conn;
+pub use oauth2::OAuthLogins;
 pub use sasl_exchange::Credentials;
 pub(crate) use sasl_exchange::{SaslExchange, SaslStep};
 
