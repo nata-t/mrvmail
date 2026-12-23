@@ -130,6 +130,10 @@ learn-phase phase:
 check-plan:
     tools/check-plan/check-plan.sh
 
+# Show which .env.local variables are set (names only, never values)
+check-env:
+    tools/scripts/check-env.sh
+
 # Everything CI runs, in the same order as .github/workflows/ci.yml, then the plan
 # check (CI has no Thunderbird checkout)
 ci: lint sizes test-rust test-web e2e bindings-fresh learn check-plan
