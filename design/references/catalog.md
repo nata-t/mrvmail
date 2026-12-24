@@ -625,6 +625,7 @@ Accepted differences:
 
 Missing states: all (`missing-reference`)
 - No message selected (3.4.5): the pane size with Notion Club "reviewing" (new moment `no-message-selected`), "No message selected" and a one-line hint.
+- Not downloaded yet (8.8.3, `message-list.tsx`): a synced folder with no local messages shows the pane size with the `importing` drawing, "Messages for this folder haven't been downloaded yet" and the server's count, instead of "Nothing here".
 
 ## loading-state
 
@@ -1027,6 +1028,8 @@ Tokens used: filled in 2.2.
 Accepted differences: none yet.
 
 - Phase 4 (4.6.7): the tree shows real folders. "Local Folders" is an account root that always exists (as in Thunderbird), and imported Thunderbird folders keep their tree, with Inbox, Sent and Trash given their special icons and order. The look is Phase 3's sidebar rows unchanged; no new reference was needed.
+- Phase 8 (8.8.2, 8.8.3, `features/folder-tree/`): one tree per IMAP account from its `folders` rows, in the server's order (`compareFolders`). Page 1's page tree (U4) gives the nesting: children indented one level, the caret on hover, folding remembered. New since Phase 4: a `\Noselect` level (Gmail's `[Gmail]`) is dimmed (`--text-muted`) and `aria-disabled`, and only folds; unsubscribed folders are hidden unless the account menu shows them; role icons from U1 for inbox, drafts, sent, archive, junk, trash and all-mail.
+- Phase 8 (8.8.4, `sidebar/accounts-section/account-menu.tsx`): the account's **⋯** opens the 2.4 menu with **Refresh folders** and a checkbox item **Show unsubscribed folders** (`dropdown-menu__open__dark__01`); the button shows on hover and while the menu is open.
 
 Missing states: all (`missing-reference`)
 

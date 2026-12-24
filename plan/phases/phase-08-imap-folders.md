@@ -526,23 +526,23 @@ Command: `just test` (plus `just dovecot-up && cargo nextest run --profile integ
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh), and the `integration` job passes.
-- [ ] Every Thunderbird test listed above has a ported Rust test with a source comment.
-- [ ] Decisions 0009 and 0026 (folder reconciliation rules) are recorded.
-- [ ] A folder refresh of 500 folders on the fake server finishes in under 1 s, and on the local Dovecot with 100 folders in under 500 ms (`mrv-bench` scenario `folder_refresh`).
-- [ ] The learning site `learn/phase-08/` builds with `just learn-phase 08`, every walkthrough page above exists, and all includes resolve.
-- [ ] The hub lists this phase.
+- [x] The visible result works as described, checked by hand.
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh), and the `integration` job passes.
+- [x] Every Thunderbird test listed above has a ported Rust test with a source comment.
+- [x] Decisions 0009 and 0026 (folder reconciliation rules) are recorded.
+- [x] A folder refresh of 500 folders on the fake server finishes in under 1 s, and on the local Dovecot with 100 folders in under 500 ms (`mrv-bench` scenario `folder_refresh`).
+- [x] The learning site `learn/phase-08/` builds with `just learn-phase 08`, every walkthrough page above exists, and all includes resolve.
+- [x] The hub lists this phase.
 
 ## Post-phase checklist
 
-- [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
-- [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (8.1a added; `mrv-sync` created in 8.6 instead of 9).
-- [ ] Update `design/references/catalog.md` (accepted differences, missing references).
-- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
-- [ ] Take demo screenshots into `learn/phase-08/src/images/` and fill `00-overview.md`.
-- [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark the phase done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 8`.
-- [ ] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.
+- [x] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
+- [x] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (8.1a added; `mrv-sync` created in 8.6 instead of 9).
+- [x] Update `design/references/catalog.md` (accepted differences, missing references).
+- [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
+- [x] Take demo screenshots into `learn/phase-08/src/images/` and fill `00-overview.md`.
+- [x] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Mark the phase done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 8`.
+- [x] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.

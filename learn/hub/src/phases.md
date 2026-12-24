@@ -12,6 +12,7 @@ once its site exists.
 | 5 | [Message reader](phase-05/index.html) | Done |
 | 6 | [Accounts, autoconfig and password sign-in](phase-06/index.html) | Done |
 | 7 | [OAuth2 for Google and Microsoft](phase-07/index.html) | Done |
+| 8 | [IMAP connection and folder sync](phase-08/index.html) | Done |
 | 8 | IMAP connection and folder sync | Not started |
 | 9 | IMAP message sync | Not started |
 | 10 | Live updates and notifications | Not started |
