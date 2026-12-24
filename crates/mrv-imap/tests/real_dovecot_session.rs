@@ -47,7 +47,7 @@ async fn real_dovecot_session_setup_with_compress() {
         .await
         .unwrap();
     assert!(info.compressed);
-    assert!(info.namespace.is_some());
+    assert!(info.namespaces.is_some());
     assert!(
         info.enabled
             .iter()

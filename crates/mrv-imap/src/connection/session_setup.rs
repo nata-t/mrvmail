@@ -8,7 +8,7 @@ use imap_next::imap_types::response::Data;
 
 use super::capabilities::CapabilityFlags;
 use super::connect::ImapConnection;
-use crate::ImapError;
+use crate::{ImapError, NamespaceList};
 
 /// The per-account IMAP settings the setup reads (`settings` scope
 /// `account:<id>`).
@@ -32,8 +32,9 @@ impl Default for AccountImapSettings {
 /// What the setup learned.
 #[derive(Debug, Default)]
 pub struct SessionInfo {
-    /// The `* NAMESPACE` reply, parsed in 8.4.1.
-    pub namespace: Option<Data<'static>>,
+    /// The server's namespaces; `None` without NAMESPACE (see
+    /// `NamespaceList::single_personal`).
+    pub namespaces: Option<NamespaceList>,
     /// The server's ID list as sent, such as `("name" "Dovecot")`, for
     /// quirks (`imap.server_id`). `None` for `* ID NIL` or no ID.
     pub server_id: Option<String>,
@@ -57,9 +58,10 @@ impl ImapConnection {
     ) -> Result<SessionInfo, ImapError> {
         let mut info = SessionInfo::default();
         if self.capabilities.has(CapabilityFlags::NAMESPACE) {
-            info.namespace = self
+            info.namespaces = self
                 .optional(CommandBody::Namespace)
                 .await?
+                .as_ref()
                 .and_then(namespace_data);
         }
         if settings.use_compress && self.capabilities.has(CapabilityFlags::COMPRESS_DEFLATE) {
@@ -152,11 +154,8 @@ fn client_id() -> Vec<(IString<'static>, NString<'static>)> {
     .collect()
 }
 
-fn namespace_data(completed: super::Completed) -> Option<Data<'static>> {
-    completed
-        .data
-        .into_iter()
-        .find(|data| matches!(data, Data::Namespace { .. }))
+fn namespace_data(completed: &super::Completed) -> Option<NamespaceList> {
+    completed.data.iter().find_map(NamespaceList::from_data)
 }
 
 fn enabled_names(completed: super::Completed) -> Vec<String> {

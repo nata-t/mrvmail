@@ -8,6 +8,7 @@
 mod auth;
 mod connection;
 mod error;
+mod folders;
 
 pub use auth::{AccessTokens, Credential, Login};
 pub use connection::{
@@ -15,3 +16,6 @@ pub use connection::{
     ImapConnection, ImapPool, PoolLimits, PooledConn, Purpose, SessionInfo,
 };
 pub use error::ImapError;
+pub use folders::{
+    Namespace, NamespaceKind, NamespaceList, decode_mailbox_name, encode_mailbox_name,
+};

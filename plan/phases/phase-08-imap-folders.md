@@ -280,11 +280,13 @@ by Thunderbird's rules.
 **Outcome:** The client lists every mailbox under every namespace, with
 subscription state, decoded names and the right delimiter.
 
-- [ ] **8.4.1 Parse namespaces.** `folders/namespace.rs`: parse the NAMESPACE
+- [x] **8.4.1 Parse namespaces.** `folders/namespace.rs`: parse the NAMESPACE
   response (RFC 2342) into `NamespaceList`; `for_mailbox(name)` returns the
   longest matching prefix, INBOX maps to personal, and a namespace's root mailbox
   matches too (`GetNamespaceForMailbox`, `IsRootMailbox`). Without NAMESPACE, use
-  personal `""` and the delimiter from `LIST "" ""`. Fake extension `namespace.rs`.
+  personal `""` and the delimiter from `LIST "" ""`. `SessionInfo::namespaces`
+  carries the parsed list; prefixes are decoded as modified UTF-7
+  (`folders/mutf7.rs`). Fake extension `namespace.rs`.
   Port `test_imapNamespaceComma.js`, `test_imapNamespaceRootMailbox.js`.
   **Check:** `cargo nextest run -p mrv-imap namespace`.
 - [ ] **8.4.2 List mailboxes.** `folders/list.rs`: `list_mailboxes(conn, &ListPlan) -> Vec<RemoteMailbox>`.

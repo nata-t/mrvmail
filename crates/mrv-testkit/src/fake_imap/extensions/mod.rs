@@ -7,6 +7,7 @@ mod advertise;
 mod compress;
 mod enable;
 mod id;
+mod namespace;
 mod oauth2;
 
 use std::io;
@@ -17,6 +18,7 @@ pub use advertise::Advertise;
 pub use compress::Compress;
 pub use enable::Enable;
 pub use id::Id;
+pub use namespace::Namespace;
 pub use oauth2::OAuth2;
 
 use super::{Flow, SessionCtx};

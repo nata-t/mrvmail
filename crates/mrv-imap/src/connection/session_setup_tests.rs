@@ -103,5 +103,5 @@ async fn use_condstore_off_leaves_condstore_and_qresync_alone() {
 async fn a_server_without_extensions_gets_no_setup_commands() {
     let (server, info) = set_up(FakeImap::default(), AccountImapSettings::default()).await;
     assert_eq!(after_login(&server), Vec::<String>::new());
-    assert!(info.namespace.is_none() && info.server_id.is_none() && info.enabled.is_empty());
+    assert!(info.namespaces.is_none() && info.server_id.is_none() && info.enabled.is_empty());
 }
