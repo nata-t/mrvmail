@@ -28,12 +28,12 @@ property test proves that local state converges to the server's.
 
 ## Pre-phase checklist
 
-- [ ] Phase 8 is marked done in `plan/README.md`.
-- [ ] Decision 0009 (IMAP library) is Accepted.
-- [ ] The fake IMAP server has the CONDSTORE, QRESYNC, BINARY and fault extensions (8.7).
-- [ ] The Phase 4.4 ingest entry points (`PreparedMessage::from_headers`, `IngestBatch::push` and `IngestBatch::commit`, 4.4.4 and 4.4.4a), the Phase 4.2 blob store, the Phase 4.7 job queue and the Phase 4.9 corpus generator exist.
+- [x] Phase 8 is marked done in `plan/README.md`.
+- [x] Decision 0009 (IMAP library) is Accepted.
+- [x] The fake IMAP server has the CONDSTORE, QRESYNC, BINARY and fault extensions (8.7).
+- [x] The Phase 4.4 ingest entry points (`PreparedMessage::from_headers`, `IngestBatch::push` and `IngestBatch::commit`, 4.4.4 and 4.4.4a), the Phase 4.2 blob store, the Phase 4.7 job queue and the Phase 4.9 corpus generator exist.
 - [x] **User decision (decision 0028, made in 9.8.5):** the default prefetch limits (age and size). **Answered 2026-12-21:** all mail, no size limit (decision 0028).
-- [ ] Read every file in "Thunderbird reference files" below, and RFC 7162 §3.1 and §3.2.
+- [x] Read every file in "Thunderbird reference files" below, and RFC 7162 §3.1 and §3.2.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 9` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
