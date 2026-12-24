@@ -12,9 +12,10 @@ import {
 
 import { abandonedSetup } from "./account-setup.logic";
 import { useAccountSetupStore } from "./account-setup.store";
+import { finishAfterBrowser, loadProvider, oauthFlow, type OAuthFlow } from "./oauth-flow";
 
 /** What the step screens ask for; each call talks to the core and moves the store. */
-export interface SetupFlow {
+export interface SetupFlow extends OAuthFlow {
   start: (input: { email: string; realName: string }) => Promise<void>;
   back: () => void;
   /** "Re-test" on the manual form: guessing again from what was typed. */
@@ -38,8 +39,10 @@ function failed(store: Store, thrown: unknown) {
 
 /** One stage of the store's setup; a found config is fetched at once. */
 function follow(store: Store, transport: Transport, id: SetupId, stage: SetupStage) {
+  finishAfterBrowser(store, transport, id, stage);
   store.getState().applyStage(id, stage);
   if (stage.kind !== "found") return;
+  loadProvider(store, transport, id);
   transport.accountSetupConfig(id).then(
     (config) => {
       if (store.getState().setupId === id) store.getState().configLoaded(config);
@@ -116,6 +119,7 @@ function flowFor(store: Store, transport: Transport, memory: FlowMemory): SetupF
       return signIn(store, transport, password);
     },
     trustCertificate: () => trust(store, transport, memory.password),
+    ...oauthFlow(store, transport),
   };
 }
 

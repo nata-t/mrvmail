@@ -1,6 +1,8 @@
 import type {
   AccountConfig,
   AccountId,
+  OAuthFailure,
+  OAuthProvider,
   ServerRole,
   SetupFailure,
   SetupId,
@@ -26,7 +28,23 @@ export type SetupStep =
   | { kind: "password"; failed: FailedLogin | null }
   | { kind: "verifying" }
   | { kind: "certificate"; failed: FailedLogin<CertificateFailure> }
+  /** Signing in with Google or Microsoft in the browser (`waitingForBrowser`). */
+  | OAuthWaitingStep
   | { kind: "success"; accountId: AccountId };
+
+/** Why a browser sign-in didn't end in a saved account. */
+export type OAuthIssue =
+  { kind: "browser"; failure: OAuthFailure } | { kind: "login"; failed: FailedLogin };
+
+export interface OAuthWaitingStep {
+  kind: "oauth-waiting";
+  provider: OAuthProvider;
+  /** When "Open the browser again" turns on (ms since the epoch), the core's cooldown. */
+  reopenAt: number;
+  /** The browser came back; the logins are being checked. */
+  verifying: boolean;
+  issue: OAuthIssue | null;
+}
 
 export type SetupStepKind = SetupStep["kind"];
 
@@ -40,6 +58,8 @@ export interface AccountSetupState {
   config: AccountConfig | null;
   /** The lookup found a config, so Back from the manual form returns to it. */
   found: boolean;
+  /** The provider button the config shows; `null` without `OAuth2` or a client ID. */
+  oauthProvider: OAuthProvider | null;
   /**
    * A core call failed without a `failed` stage (a bad address, "this
    * account already exists"); shown on the current step until the next try.

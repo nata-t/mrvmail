@@ -1,5 +1,5 @@
-// design-ref: account-connect | U10 figma-export/contact-sales-page (left column: bold heading, subtitle, the warm-gray rounded card of check-marked rows split by hairline dividers; left-aligned primary button), select with a chevron; U1 info
-import type { AccountConfig } from "@/shared/core-client";
+// design-ref: account-connect | U7 screenshots/onboarding-welcome__sign-in__light__01 (provider button above the other actions); U10 figma-export/contact-sales-page (left column: bold heading, subtitle, the warm-gray rounded card of check-marked rows split by hairline dividers; left-aligned primary button), select with a chevron; U1 info
+import type { AccountConfig, OAuthProvider } from "@/shared/core-client";
 import {
   Alert,
   AlertDescription,
@@ -21,6 +21,7 @@ import {
   serverAddress,
   sourceLabel,
 } from "./config-found.logic";
+import { ProviderButton } from "./provider-button";
 import { ServerRow } from "./server-row";
 
 export interface ConfigFoundProps {
@@ -30,6 +31,11 @@ export interface ConfigFoundProps {
   onContinue: () => void;
   onEditManually: () => void;
   onBack: () => void;
+  /** The provider button to show for an `OAuth2` config; `null` when this build has none. */
+  provider: OAuthProvider | null;
+  onSignIn: () => void;
+  /** A core call failed (a sign-in that couldn't start). */
+  error: string | null;
 }
 
 /** The other incoming servers the config lists, to pick instead. */
@@ -61,15 +67,40 @@ function Alternatives({
   );
 }
 
+/** The provider button, or why there is none, and a sign-in that couldn't start. */
+function BrowserSignIn({
+  oauth,
+  provider,
+  onSignIn,
+  error,
+}: Pick<ConfigFoundProps, "provider" | "onSignIn" | "error"> & { oauth: boolean }) {
+  if (!oauth) return null;
+  return (
+    <>
+      {provider ? (
+        <ProviderButton provider={provider} onClick={onSignIn} />
+      ) : (
+        <Alert>
+          <Icon name="info" size="sm" />
+          <AlertDescription>
+            This provider signs in through the browser, which this build isn't set up for.
+          </AlertDescription>
+        </Alert>
+      )}
+      {error && (
+        <Alert variant="danger">
+          <Icon name="warning" size="sm" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+    </>
+  );
+}
+
 // ANCHOR: config_found
 /** "Configuration found": both servers, where they came from, and the way on. */
-export function ConfigFound({
-  config,
-  onChange,
-  onContinue,
-  onEditManually,
-  onBack,
-}: ConfigFoundProps) {
+export function ConfigFound(props: ConfigFoundProps) {
+  const { config, onChange, onContinue, onEditManually, onBack } = props;
   const oauth = config !== null && needsBrowserSignIn(config);
   return (
     <SetupColumn
@@ -89,19 +120,13 @@ export function ConfigFound({
       {config && config.incoming_alternatives.length > 0 && (
         <Alternatives config={config} onChange={onChange} />
       )}
-      {oauth && (
-        // TODO(phase-7.5.1): sign in through the browser here.
-        <Alert>
-          <Icon name="info" size="sm" />
-          <AlertDescription>
-            Browser sign-in required. It arrives in a later version.
-          </AlertDescription>
-        </Alert>
-      )}
+      <BrowserSignIn oauth={oauth} {...props} />
       <div className="flex items-center gap-2">
-        <Button disabled={!config || oauth} onClick={onContinue}>
-          Continue
-        </Button>
+        {!oauth && (
+          <Button disabled={!config} onClick={onContinue}>
+            Continue
+          </Button>
+        )}
         <Button variant="ghost" onClick={onEditManually}>
           Configure manually
         </Button>

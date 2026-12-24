@@ -6,6 +6,7 @@ import type {
   FailedLogin,
   SetupStep,
 } from "./account-setup.types";
+import { applyOAuthStage, oauthCancelled } from "./oauth.logic";
 
 // The Add Account step machine, after Thunderbird's Account Hub
 // (`views/email.mjs`, `#states`, `#handleForwardAction`, `#handleBackAction`):
@@ -21,6 +22,7 @@ export const initialSetup: AccountSetupState = {
   realName: "",
   config: null,
   found: false,
+  oauthProvider: null,
   error: null,
 };
 
@@ -77,6 +79,7 @@ export function applyStage(
   stage: SetupStage,
 ): AccountSetupState {
   if (setupId !== state.setupId) return state;
+  if (state.step.kind === "oauth-waiting") return applyOAuthStage(state, stage, Date.now());
   const fromLookup = lookupStep(state.step, stage);
   if (fromLookup) return { ...state, step: fromLookup, found: stage.kind === "found" };
   if (stage.kind !== "failed") return state;
@@ -156,7 +159,8 @@ export function editServerSettings(state: AccountSetupState): AccountSetupState 
 
 /** The account was saved (`finish_setup`). The setup is over. */
 export function finished(state: AccountSetupState, accountId: AccountId): AccountSetupState {
-  if (state.step.kind !== "verifying") return state;
+  // The password flow saves from "verifying", a browser sign-in from its waiting screen.
+  if (state.step.kind !== "verifying" && state.step.kind !== "oauth-waiting") return state;
   return { ...state, setupId: null, step: { kind: "success", accountId } };
 }
 
@@ -180,6 +184,8 @@ export function back(state: AccountSetupState): AccountSetupState {
       return { ...state, step: { kind: state.found ? "config-found" : "manual-config" } };
     case "certificate":
       return certificateDeclined(state);
+    case "oauth-waiting":
+      return oauthCancelled(state);
     default:
       return state;
   }

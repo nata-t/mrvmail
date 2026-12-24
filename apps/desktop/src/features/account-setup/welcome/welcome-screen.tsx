@@ -17,7 +17,6 @@ export function WelcomeScreen({ onAddAccount, onUseLocalFolders }: WelcomeScreen
       title="Welcome to mrvmail"
       subtitle="Add an account to begin"
     >
-      {/* TODO(phase-7.5.1): "Continue with Google" and "Continue with Microsoft" go here. */}
       <div className="flex flex-col gap-2.5">
         <Button className="w-full" onClick={onAddAccount}>
           Add email account

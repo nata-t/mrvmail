@@ -282,7 +282,7 @@ instead, and are prompted when a grant stops working.
   the transport and the mock (`gmail.com`, `outlook.com`, `denied@…`).
   **Check:** `cargo nextest run -p mrv-accounts --test setup_oauth` and
   `pnpm -C apps/desktop exec vitest run src/shared/core-client`.
-- [ ] **7.5.1b Provider sign-in in the setup UI.** (Split from 7.5.1.) In
+- [x] **7.5.1b Provider sign-in in the setup UI.** (Split from 7.5.1.) In
   `features/account-setup/config-found/`, an OAuth config shows **Sign in
   with Google** or **Sign in with Microsoft** (from `accountSetupOAuthProvider`);
   `oauth-waiting/oauth-waiting.tsx` shows "Continue in your browser", **Cancel**,

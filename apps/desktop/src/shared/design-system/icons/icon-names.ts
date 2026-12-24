@@ -55,6 +55,7 @@ export const iconSources = {
   users: { set: "users" },
   folder: { set: "folder" },
   link: { set: "link" },
+  browser: { set: "browser" },
   file: { set: "file" },
   // File types, for attachment chips (5.6.4)
   "file-text": { set: "file-text" },

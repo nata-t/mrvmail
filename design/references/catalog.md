@@ -1339,7 +1339,8 @@ Tokens used: `--onboarding-width` (sign-in column) and `--form-width` (Contact S
 
 Accepted differences (6.6.4–6.6.8, `features/account-setup/`):
 - References used: the sign-in screen for the email, password and success steps (one 330 column, full-width accent button); the Contact Sales page for the looking-up, found and manual screens (440 column, left-aligned buttons, the check-marked card).
-- No provider buttons until Phase 7 (OAuth); no legal notice line, since nothing is sent to us.
+- No legal notice line, since nothing is sent to us.
+- (7.5.1b, `config-found/provider-button.tsx`) "Sign in with Google / Microsoft" is the capture's outlined provider button (secondary, full width, icon at the left, label centred), shown on the found card instead of Continue. It lives there, not on the welcome screen: the provider is known only once the address is looked up (Thunderbird's Account Hub also asks for the address first). The capture's Google and Microsoft marks aren't in the library (Notion Icons only), so U1 `browser` stands in: `missing-reference` for provider marks, pending decision 0013's asset rules.
 - The heading/subtitle pair stays at `text-xl` (24) where the capture's is ≈ 24–25; the address on the success screen may wrap.
 - The Contact Sales page puts the card and the form side by side; the add-account flow shows one at a time in a single column, since each step has one of them.
 - Hostname and Port share a row (port 96 wide), and Security and Authentication share a row, as First and Last name do in the reference.
@@ -1363,7 +1364,10 @@ Measurements (at 1x):
 
 Tokens used: filled in 2.2.
 
-Accepted differences: none yet.
+Accepted differences (7.5.1b, `oauth-waiting/oauth-waiting.tsx`):
+- Built from the sign-in capture's column (drawing, 24px heading over a faint subtitle, full-width buttons 10px apart); the drawing is U2 `browser-sign-in` (Office Club *on-the-laptop*).
+- "Open the browser again" is a secondary button, disabled for the core's 3 s cooldown; Cancel is ghost. Errors are the danger `Alert` of the password step.
+- No progress indicator while waiting (nothing measurable, no pulse: `loading-state`); "Checking the sign-in…" replaces the subtitle once the browser came back.
 
 Missing states: all (`missing-reference`)
 

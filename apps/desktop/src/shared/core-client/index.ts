@@ -33,6 +33,8 @@ export type {
   ServerPatch,
   ServerView,
   ServerRole,
+  OAuthFailure,
+  OAuthProvider,
   SetupFailure,
   SetupId,
   SetupStage,

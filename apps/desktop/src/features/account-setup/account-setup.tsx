@@ -5,6 +5,7 @@ import { ConfigFound } from "./config-found/config-found";
 import { LookingUp } from "./config-found/looking-up";
 import { EmailStep } from "./email-step/email-step";
 import { ManualConfig } from "./manual-config/manual-config";
+import { OAuthWaiting } from "./oauth-waiting/oauth-waiting";
 import { closeAccountSetup } from "./open-account-setup";
 import { PasswordStep } from "./password-step/password-step";
 import { Success } from "./success/success";
@@ -29,6 +30,18 @@ function LookupSteps({ state, flow }: StepProps) {
         onContinue={state.continueToPassword}
         onEditManually={state.editManually}
         onBack={flow.back}
+        provider={state.oauthProvider}
+        onSignIn={() => void flow.signInWithBrowser()}
+        error={state.error}
+      />
+    );
+  }
+  if (step.kind === "oauth-waiting") {
+    return (
+      <OAuthWaiting
+        step={step}
+        onReopen={() => void flow.signInWithBrowser()}
+        onCancel={flow.cancelBrowser}
       />
     );
   }

@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-import type { AccountConfig, AccountId, SetupId, SetupStage } from "@/shared/core-client";
+import type {
+  AccountConfig,
+  AccountId,
+  OAuthProvider,
+  SetupId,
+  SetupStage,
+} from "@/shared/core-client";
 
 import {
   applyStage,
@@ -19,6 +25,7 @@ import {
 } from "./account-setup.logic";
 import { callFailed, retestStarted } from "./account-setup-requests.logic";
 import type { AccountSetupState, FailedLogin } from "./account-setup.types";
+import { oauthCancelled, oauthStarted, providerLoaded } from "./oauth.logic";
 
 export interface AccountSetupActions {
   lookupStarted: (input: { email: string; realName: string; setupId: SetupId }) => void;
@@ -37,6 +44,12 @@ export interface AccountSetupActions {
   back: () => void;
   /** A core call failed with this message and no stage (see `callFailed`). */
   callFailed: (message: string) => void;
+  /** The found config's provider button (`accountSetupOAuthProvider`). */
+  providerLoaded: (provider: OAuthProvider | null) => void;
+  /** "Sign in with Google / Microsoft": the waiting screen. */
+  oauthStarted: () => void;
+  /** Cancel on the waiting screen: the config card again. */
+  oauthCancelled: () => void;
   /** Starts over at an empty email step (another account, or the tab closed). */
   reset: () => void;
 }
@@ -54,7 +67,23 @@ type LookupActions = Pick<
   | "continueToPassword"
   | "retestStarted"
 >;
-type LoginActions = Omit<AccountSetupActions, keyof LookupActions | "reset">;
+type OAuthActions = Pick<AccountSetupActions, "providerLoaded" | "oauthStarted" | "oauthCancelled">;
+type LoginActions = Omit<AccountSetupActions, keyof LookupActions | keyof OAuthActions | "reset">;
+
+/** The browser sign-in with Google or Microsoft. */
+function oauthActions(step: Step): OAuthActions {
+  return {
+    providerLoaded: (provider) => {
+      step((s) => providerLoaded(s, provider));
+    },
+    oauthStarted: () => {
+      step((s) => oauthStarted(s, Date.now()));
+    },
+    oauthCancelled: () => {
+      step(oauthCancelled);
+    },
+  };
+}
 
 /** From the email step to a config the user accepts. */
 function lookupActions(step: Step): LookupActions {
@@ -119,6 +148,7 @@ export const useAccountSetupStore = create<AccountSetupStore>()((set) => {
     ...initialSetup,
     ...lookupActions(step),
     ...loginActions(step),
+    ...oauthActions(step),
     reset: () => {
       set(initialSetup);
     },

@@ -42,6 +42,11 @@ export const illustrationUses = {
     name: "project-development",
     why: "hands assembling the pieces: work under way",
   },
+  "browser-sign-in": {
+    set: "office-club",
+    name: "on-the-laptop",
+    why: "someone at a laptop: the sign-in goes on in the browser",
+  },
   "outbox-empty": {
     set: "ecommerce-club",
     name: "air-delivery",

@@ -1,7 +1,12 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createMockTransport, type AccountConfig, type ServerConfig } from "@/shared/core-client";
+import {
+  createMockTransport,
+  type AccountConfig,
+  type OAuthProvider,
+  type ServerConfig,
+} from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
 
 import { AccountSetupView } from "../account-setup";
@@ -34,9 +39,26 @@ const config: AccountConfig = {
   domains: ["mrv.test"],
 };
 
-function show(shown: AccountConfig | null, onChange = vi.fn()) {
-  const handlers = { onContinue: vi.fn(), onEditManually: vi.fn(), onBack: vi.fn() };
-  renderWithCore(<ConfigFound config={shown} onChange={onChange} {...handlers} />);
+function show(
+  shown: AccountConfig | null,
+  onChange = vi.fn(),
+  provider: OAuthProvider | null = null,
+) {
+  const handlers = {
+    onContinue: vi.fn(),
+    onEditManually: vi.fn(),
+    onBack: vi.fn(),
+    onSignIn: vi.fn(),
+  };
+  renderWithCore(
+    <ConfigFound
+      config={shown}
+      onChange={onChange}
+      provider={provider}
+      error={null}
+      {...handlers}
+    />,
+  );
   return handlers;
 }
 
@@ -86,10 +108,17 @@ describe("ConfigFound", () => {
     expect(screen.getByLabelText("Incoming server")).toHaveTextContent("IMAP · imap.mrv.test:993");
   });
 
-  it("can't continue with browser sign-in yet", () => {
+  it("offers Sign in with Google instead of Continue for an OAuth config", () => {
+    const handlers = show({ ...config, incoming: { ...imap, auth: "oauth2" } }, vi.fn(), "google");
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }));
+    expect(handlers.onSignIn).toHaveBeenCalledOnce();
+  });
+
+  it("says so when this build can't sign in to the provider", () => {
     show({ ...config, incoming: { ...imap, auth: "oauth2" } });
-    expect(screen.getByText(/Browser sign-in required/)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    expect(screen.getByText(/isn't set up for/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Sign in with/ })).toBeNull();
   });
 });
 
