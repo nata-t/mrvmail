@@ -3,6 +3,7 @@
 //! them with a password, trust a certificate if needed, then save. Each
 //! step reports a `SetupStage` through `AccountEvents::setup_progress`.
 
+mod address;
 mod finish;
 mod lookup;
 mod oauth;
@@ -18,6 +19,7 @@ use mrv_net::{Dialer, MxResolver};
 use mrv_types::{CancelToken, SetupId, SetupStage};
 use tokio::sync::watch;
 
+use self::address::is_address;
 use self::lookup::LookupJob;
 use self::session::Session;
 use super::AccountService;
@@ -155,14 +157,12 @@ where
     }
 }
 
-/// An address with one `@` and text on both sides, and a name.
+/// An address with one `@`, no spaces, and a domain of non-empty labels,
+/// and a name. A trailing dot (`gmail.com.`) is refused, as the browser's
+/// `type="email"` check refuses it in Thunderbird's Account Hub: the lookup
+/// would still find the servers, but the login name would carry the dot.
 pub(super) fn check_values(values: &PlaceholderValues) -> Result<(), AccountsError> {
-    let mut parts = values.email.split('@');
-    let valid = matches!(
-        (parts.next(), parts.next(), parts.next()),
-        (Some(local), Some(domain), None) if !local.is_empty() && !domain.is_empty()
-    );
-    if !valid {
+    if !is_address(&values.email) {
         return Err(AccountsError::InvalidAddress(values.email.clone()));
     }
     if values.real_name.is_empty() {
