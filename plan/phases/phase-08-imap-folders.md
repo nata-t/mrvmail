@@ -30,7 +30,7 @@ Build the full fake IMAP server in `mrv-testkit`.
 - [x] Phase 7 is marked done in `plan/README.md`.
 - [x] The local Dovecot from Phase 6.5.7 starts with `just dovecot-up`.
 - [x] **User decision (made in 8.1.4):** approve decision 0009 (IMAP library) after reading the spike results.
-- [ ] Read every file in "Thunderbird reference files" below.
+- [x] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 8` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
@@ -138,7 +138,7 @@ extensions.
 **Outcome:** The Phase 6 auth-only `fake_imap` becomes a working IMAP4rev1 server
 with mailboxes, messages and an extension mechanism.
 
-- [ ] **8.1a.1 Add the mailbox model.** `crates/mrv-testkit/src/fake_imap/model/`:
+- [x] **8.1a.1 Add the mailbox model.** `crates/mrv-testkit/src/fake_imap/model/`:
   `daemon.rs` (`FakeDaemon { mailboxes: BTreeMap<String, FakeMailbox>, delimiter, namespaces }`),
   `mailbox.rs` (`FakeMailbox { name, attributes, subscribed, uid_validity, uid_next, highest_modseq, messages }`),
   `message.rs` (`FakeMessage { uid, flags, internal_date, raw, modseq }`), from

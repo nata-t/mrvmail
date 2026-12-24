@@ -8,6 +8,7 @@
 
 mod auth_handler;
 mod command;
+pub mod model;
 mod server;
 
 pub use server::{CramMd5Reply, FakeImap};
