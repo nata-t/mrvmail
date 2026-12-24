@@ -3,8 +3,9 @@
 No UI has been built yet; the surfaces arrive in 9.7.5, 9.8.4 and 9.9. This
 is the design plan they will follow, from `design.py refs 9` and
 `design/references/usage-map.md`. The Figma frames are opened when each
-step starts, so the few remaining calls on the Figma connector go to the
-frames that step needs.
+step starts (confirmed with the owner on 2026-12-24), so the few remaining
+calls on the Figma connector go to the frames that step needs, after
+`catalog.md`, `figma-values.md` and the screenshots have been checked.
 
 | Step | Surface | Layout from | Components | Icons (U1) | Illustrations (U2) |
 |---|---|---|---|---|---|
