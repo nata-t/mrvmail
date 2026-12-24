@@ -3,9 +3,9 @@
 use imap_next::client::Event;
 use imap_next::imap_types::command::{Command, CommandBody};
 use imap_next::imap_types::core::Tag;
-use imap_next::imap_types::response::{Data, Status, StatusBody, StatusKind};
+use imap_next::imap_types::response::{Code, Data, Status, StatusBody, StatusKind, Tagged};
 
-use super::connect::ImapConnection;
+use super::connect::{ImapConnection, from_list};
 use crate::ImapError;
 
 /// What a command got back.
@@ -39,7 +39,9 @@ impl ImapConnection {
         });
         let (mut data, mut untagged) = (Vec::new(), Vec::new());
         loop {
-            match self.wire.next().await? {
+            let event = self.wire.next().await?;
+            self.note_capabilities(&event);
+            match event {
                 Event::DataReceived { data: item } => data.push(item),
                 Event::StatusReceived {
                     status: Status::Untagged(body),
@@ -70,6 +72,25 @@ impl ImapConnection {
                 _ => {}
             }
         }
+    }
+
+    /// Servers announce new capabilities in `* CAPABILITY` or a
+    /// `[CAPABILITY …]` code, notably in the `OK` to a login
+    /// (`nsImapServerResponseParser::capability_data`).
+    fn note_capabilities(&mut self, event: &Event) {
+        let list = match event {
+            Event::DataReceived {
+                data: Data::Capability(list),
+            } => list.as_ref(),
+            Event::StatusReceived {
+                status: Status::Tagged(Tagged { body, .. }) | Status::Untagged(body),
+            } => match &body.code {
+                Some(Code::Capability(list)) => list.as_ref(),
+                _ => return,
+            },
+            _ => return,
+        };
+        self.capabilities = from_list(list);
     }
 
     /// Runs `body`; a `NO` or `BAD` becomes an error.

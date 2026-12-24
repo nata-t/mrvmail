@@ -8,5 +8,5 @@
 mod connection;
 mod error;
 
-pub use connection::{Completed, Endpoint, ImapConnection};
+pub use connection::{Capabilities, CapabilityFlags, Completed, Endpoint, ImapConnection};
 pub use error::ImapError;

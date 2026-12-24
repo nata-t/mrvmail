@@ -8,7 +8,7 @@ use mrv_testkit::fake_imap::{FakeImap, Flow, SessionCtx};
 use mrv_testkit::{FakeServer, TlsMode};
 use mrv_types::Security;
 
-use super::{Endpoint, ImapConnection};
+use super::{CapabilityFlags, Endpoint, ImapConnection};
 use crate::ImapError;
 
 const HOST: &str = "localhost";
@@ -27,9 +27,11 @@ async fn implicit_tls_reads_the_greeting_and_capabilities() {
     let connection = connect(&server, Security::Tls).await.unwrap();
     assert!(connection.is_tls());
     assert!(!connection.is_preauthenticated());
+    let capabilities = connection.capabilities();
+    assert!(capabilities.has(CapabilityFlags::IMAP4REV1));
     assert_eq!(
-        connection.capability_names()[..2],
-        ["IMAP4REV1", "CLIENTID"]
+        capabilities.auth_mechanisms(),
+        ["CRAM-MD5", "PLAIN", "LOGIN"]
     );
     assert_eq!(server.commands(), ["CAPABILITY"]);
 }
@@ -40,11 +42,7 @@ async fn starttls_upgrades_and_asks_for_capabilities_again() {
     let server = FakeImap::with_tls(TlsMode::StartTls).start().await.unwrap();
     let connection = connect(&server, Security::StartTls).await.unwrap();
     assert!(connection.is_tls());
-    assert!(
-        !connection
-            .capability_names()
-            .contains(&"STARTTLS".to_owned())
-    );
+    assert!(!connection.capabilities().has(CapabilityFlags::STARTTLS));
     assert_eq!(server.commands(), ["CAPABILITY", "STARTTLS", "CAPABILITY"]);
 }
 
@@ -127,7 +125,9 @@ async fn a_preauth_greeting_needs_no_login() {
     let server = options.start().await.unwrap();
     let connection = connect(&server, Security::None).await.unwrap();
     assert!(connection.is_preauthenticated());
-    assert_eq!(connection.capability_names(), ["IMAP4REV1", "IDLE"]);
+    // From the greeting's [CAPABILITY …] code: no CAPABILITY command needed.
+    let expected = CapabilityFlags::IMAP4REV1 | CapabilityFlags::IDLE;
+    assert_eq!(connection.capabilities().flags(), expected);
     assert_eq!(server.commands(), Vec::<String>::new());
 }
 
@@ -163,5 +163,45 @@ async fn untagged_data_before_the_login_is_ignored() {
         .await
         .unwrap();
     let connection = connect(&server, Security::None).await.unwrap();
-    assert_eq!(connection.capability_names().len(), 5);
+    assert_eq!(connection.capabilities().auth_mechanisms().len(), 3);
+}
+
+/// Answers NOOP with new capabilities in its tagged OK.
+struct CapabilityCode;
+
+#[async_trait::async_trait]
+impl ImapExtension for CapabilityCode {
+    fn capabilities(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    async fn handle(
+        &self,
+        command: &Command<'static>,
+        ctx: &mut SessionCtx,
+    ) -> io::Result<Option<Flow>> {
+        if command.body != CommandBody::Noop {
+            return Ok(None);
+        }
+        ctx.tagged(
+            command.tag.as_ref(),
+            "OK [CAPABILITY IMAP4rev1 MOVE UIDPLUS] done",
+        )
+        .await?;
+        Ok(Some(Flow::Continue))
+    }
+}
+
+#[tokio::test]
+async fn capabilities_follow_a_capability_code_in_any_reply() {
+    let server = FakeImap::default()
+        .extension(CapabilityCode)
+        .start()
+        .await
+        .unwrap();
+    let mut connection = connect(&server, Security::None).await.unwrap();
+    assert!(!connection.capabilities().has(CapabilityFlags::MOVE));
+    connection.execute_ok(CommandBody::Noop).await.unwrap();
+    let expected = CapabilityFlags::IMAP4REV1 | CapabilityFlags::MOVE | CapabilityFlags::UIDPLUS;
+    assert_eq!(connection.capabilities().flags(), expected);
 }

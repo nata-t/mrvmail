@@ -194,7 +194,7 @@ session the way Thunderbird does.
   `BYE`; untagged data that doesn't apply before login is ignored
   (`test_imapPreAuthUntaggedIgnored.js`). `error.rs`: `ImapError::{Network, Tls, StartTlsUnavailable, No { text }, Bad { text }, Bye, Auth, Protocol, Timeout}`.
   **Check:** `cargo nextest run -p mrv-imap connect`.
-- [ ] **8.2.2 Add capabilities.** `connection/capabilities.rs`: `Capabilities`
+- [x] **8.2.2 Add capabilities.** `connection/capabilities.rs`: `Capabilities`
   (bitflags) for IMAP4rev1, IMAP4rev2, STARTTLS, LOGINDISABLED, the `AUTH=` set,
   SASL-IR, ID, NAMESPACE, ENABLE, CONDSTORE, QRESYNC, IDLE, MOVE, UIDPLUS,
   LIST-EXTENDED, LIST-STATUS, SPECIAL-USE, XLIST, X-GM-EXT-1, COMPRESS=DEFLATE,

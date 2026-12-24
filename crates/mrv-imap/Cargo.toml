@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+bitflags.workspace = true
 imap-next.workspace = true
 mrv-net.workspace = true
 mrv-types.workspace = true

@@ -2,10 +2,11 @@
 //! capabilities (`nsImapProtocol::EstablishServerConnection`, `Capability`).
 use imap_next::client::Event;
 use imap_next::imap_types::command::CommandBody;
-use imap_next::imap_types::response::{Capability, Code, Data, GreetingKind};
+use imap_next::imap_types::response::{Code, Data, GreetingKind};
 use mrv_net::{Dialer, TlsPolicy};
 use mrv_types::Security;
 
+use super::capabilities::{Capabilities, CapabilityFlags};
 use super::driver::Wire;
 use super::endpoint::Endpoint;
 use super::transport::Transport;
@@ -15,7 +16,7 @@ use crate::ImapError;
 pub struct ImapConnection {
     pub(crate) wire: Wire,
     pub(crate) tags: u32,
-    capabilities: Vec<Capability<'static>>,
+    pub(crate) capabilities: Capabilities,
     preauth: bool,
     host: String,
 }
@@ -44,7 +45,7 @@ impl ImapConnection {
         let mut connection = Self {
             wire: Wire::new(transport),
             tags: 0,
-            capabilities: Vec::new(),
+            capabilities: Capabilities::default(),
             preauth: false,
             host: endpoint.host.clone(),
         };
@@ -69,8 +70,8 @@ impl ImapConnection {
 
     /// The capabilities the server last announced.
     #[must_use]
-    pub fn capability_names(&self) -> Vec<String> {
-        self.capabilities.iter().map(ToString::to_string).collect()
+    pub fn capabilities(&self) -> &Capabilities {
+        &self.capabilities
     }
 
     /// `* OK`, `* PREAUTH` or `* BYE`, maybe with `[CAPABILITY …]`.
@@ -86,7 +87,7 @@ impl ImapConnection {
             GreetingKind::Ok => {}
         }
         match greeting.code {
-            Some(Code::Capability(list)) => self.capabilities = list.into_inner(),
+            Some(Code::Capability(list)) => self.capabilities = from_list(list.as_ref()),
             _ => self.refresh_capabilities().await?,
         }
         Ok(())
@@ -97,8 +98,8 @@ impl ImapConnection {
     /// (`test_imapPreAuthUntaggedIgnored.js`).
     pub(crate) async fn refresh_capabilities(&mut self) -> Result<(), ImapError> {
         let completed = self.execute_ok(CommandBody::Capability).await?;
-        let announced = completed.data.into_iter().find_map(|data| match data {
-            Data::Capability(list) => Some(list.into_inner()),
+        let announced = completed.data.iter().find_map(|data| match data {
+            Data::Capability(list) => Some(from_list(list.as_ref())),
             _ => None,
         });
         self.capabilities =
@@ -106,16 +107,10 @@ impl ImapConnection {
         Ok(())
     }
 
-    fn announces(&self, name: &str) -> bool {
-        self.capabilities
-            .iter()
-            .any(|c| c.to_string().eq_ignore_ascii_case(name))
-    }
-
     /// STARTTLS, then the capabilities again: they may change once TLS is
     /// on, and the ones read in plain text can't be trusted.
     async fn start_tls(&mut self, policy: TlsPolicy) -> Result<(), ImapError> {
-        if !self.announces("STARTTLS") {
+        if !self.capabilities.has(CapabilityFlags::STARTTLS) {
             return Err(ImapError::StartTlsUnavailable);
         }
         match self.execute_ok(CommandBody::StartTLS).await {
@@ -129,6 +124,12 @@ impl ImapConnection {
         self.wire.start_tls(&host, policy).await?;
         self.refresh_capabilities().await
     }
+}
+
+/// [`Capabilities`] from the codec's capability list.
+pub(crate) fn from_list(list: &[imap_next::imap_types::response::Capability<'_>]) -> Capabilities {
+    let names: Vec<String> = list.iter().map(ToString::to_string).collect();
+    Capabilities::from_names(names.iter().map(String::as_str))
 }
 
 #[cfg(test)]
