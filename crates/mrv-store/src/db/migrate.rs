@@ -16,6 +16,7 @@ const MIGRATION_LIST: &[M<'static>] = &[
     M::up(include_str!("../../migrations/0502_remote_content.sql")),
     M::up(include_str!("../../migrations/0601_accounts.sql")),
     M::up(include_str!("../../migrations/0801_folder_remote_path.sql")),
+    M::up(include_str!("../../migrations/0901_folder_sync_state.sql")),
 ];
 const MIGRATIONS: Migrations<'static> = Migrations::from_slice(MIGRATION_LIST);
 // ANCHOR_END: migrations
@@ -59,7 +60,7 @@ mod tests {
     fn migrate_reaches_the_latest_version() {
         let dir = tempfile::tempdir().unwrap();
         let mut conn = open_database(&dir.path().join("db.sqlite")).unwrap();
-        assert_eq!(migrate(&mut conn).unwrap(), 9);
+        assert_eq!(migrate(&mut conn).unwrap(), 10);
         let tables: i64 = conn
             .query_row(
                 "SELECT count(*) FROM sqlite_master WHERE name IN ('app_meta', 'settings', 'identities', 'servers')",
@@ -75,6 +76,6 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut conn = open_database(&dir.path().join("db.sqlite")).unwrap();
         migrate(&mut conn).unwrap();
-        assert_eq!(migrate(&mut conn).unwrap(), 9);
+        assert_eq!(migrate(&mut conn).unwrap(), 10);
     }
 }

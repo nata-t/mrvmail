@@ -11,12 +11,13 @@ mod folder_sync;
 mod imap_backend;
 mod supervisor;
 
-pub use backend::{FolderStatus, MailBackend};
+pub use backend::{FolderStatus, HeaderStream, MailBackend, SelectInfo, SelectMode};
 pub use error::{BackendError, SyncError};
 pub use events::{NoSyncEvents, SyncEvents};
 pub use folder_sync::{
-    Applied, FolderUpdate, LocalFolder, ReconcilePlan, RefreshReport, apply_reconcile,
-    fetch_counts, plan_reconcile, refresh_folders, write_counts,
+    Applied, FolderSyncSettings, FolderUpdate, LocalFolder, ReconcilePlan, RefreshReport,
+    SyncStrategy, apply_reconcile, choose_strategy, fetch_counts, plan_reconcile, refresh_folders,
+    write_counts,
 };
 pub use imap_backend::{
     AccountConnector, FolderRules, ImapBackend, LoginSecret, OAuthTokens, SessionFacts,

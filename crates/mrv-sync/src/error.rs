@@ -17,6 +17,11 @@ pub enum BackendError {
     /// The server's reply couldn't be understood.
     #[error("unexpected reply: {0}")]
     Protocol(String),
+
+    /// This backend (or this server) can't do that; the sync planner picks
+    /// another way. Holds the method name.
+    #[error("the server can't {0}")]
+    Unsupported(&'static str),
 }
 
 impl BackendError {

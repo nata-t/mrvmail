@@ -11,6 +11,8 @@ mod reader;
 mod remote_folder;
 mod server;
 mod setup;
+mod sync;
+mod uid_set;
 mod version;
 mod views;
 
@@ -30,6 +32,8 @@ pub use reader::{
 pub use remote_folder::RemoteFolder;
 pub use server::{AccountKind, AuthMethod, Protocol, Security, ServerRole};
 pub use setup::{CertIssue, OAuthFailure, OAuthProvider, SetupFailure, SetupStage};
+pub use sync::{BodyPart, DecodedPart, Envelope, EnvelopeAddress, FetchedHeader, FlagUpdate};
+pub use uid_set::{UidSet, UidSetParseError};
 pub use version::CORE_VERSION;
 pub use views::{
     FolderNode, GroupHeaderRow, Grouping, MessageRow, SortColumn, ThreadRow, ViewHandle,

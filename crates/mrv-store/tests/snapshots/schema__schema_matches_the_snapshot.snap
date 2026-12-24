@@ -65,6 +65,11 @@ table folder_properties ON folder_properties
 CREATE TABLE folder_properties (folder_id INTEGER REFERENCES folders(id) ON DELETE CASCADE,
   name TEXT NOT NULL, value ANY, PRIMARY KEY(folder_id, name))
 
+table folder_sync_state ON folder_sync_state
+CREATE TABLE folder_sync_state (folder_id INTEGER PRIMARY KEY REFERENCES folders(id) ON DELETE CASCADE,
+  uid_validity INTEGER, uid_next INTEGER, highest_modseq INTEGER,
+  last_sync_at INTEGER, last_full_sync_at INTEGER, last_error TEXT)
+
 table folders ON folders
 CREATE TABLE folders (
   id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,

@@ -40,6 +40,10 @@ pub use repos::remote_content::{
 pub use repos::settings::{
     SettingScope, delete_scope, delete_setting, get_setting, list_settings, set_setting,
 };
+pub use repos::sync_state::{
+    FolderSyncState, LocationFlags, clear_sync_state, flags_by_uid, get_sync_state, known_uids,
+    record_sync_error, remove_uids, set_location_modseq, uid_count, upsert_sync_state,
+};
 pub use repos::tags::{default_tag_label, ensure_tag, tag_message};
 pub use repos::threads::{NewThread, delete_thread, insert_thread, update_thread_stats};
 pub use store::{BLOBS_DIR, Store};

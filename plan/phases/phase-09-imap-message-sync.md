@@ -100,29 +100,29 @@ means no limit (decision 0028), `sync.full_fetch_max_kb` (2048). New `folder_pro
 **Outcome:** Each folder has stored sync state, UID sets are a tested type, and a
 planner picks the sync strategy.
 
-- [ ] **9.1.1 Add migration `0901_folder_sync_state.sql`** (DDL above).
+- [x] **9.1.1 Add migration `0901_folder_sync_state.sql`** (DDL above).
   **Check:** `cargo nextest run -p mrv-store migrate`.
-- [ ] **9.1.2 Add `UidSet`.** `crates/mrv-types/src/uid_set.rs`: sorted ranges;
+- [x] **9.1.2 Add `UidSet`.** `crates/mrv-types/src/uid_set.rs`: sorted ranges;
   `parse_sequence_set` and `to_sequence_set` (RFC 9051 §9 `sequence-set`),
   `union`, `difference`, `len`, `max`, `chunks(n)`. Proptest round trip and set
   laws in `crates/mrv-types/tests/prop_uid_set.rs`. **Check:** `cargo nextest run -p mrv-types uid_set`.
-- [ ] **9.1.3 Add the repositories.** `crates/mrv-store/src/repos/sync_state/`:
+- [x] **9.1.3 Add the repositories.** `crates/mrv-store/src/repos/sync_state/`:
   `folder_sync_state_repo.rs` (`get`, `upsert`, `record_error`, `clear`) and
   `locations_repo.rs` (`known_uids(folder) -> UidSet`, `uid_count`,
   `flags_by_uid(folder, &UidSet)`, `remove_uids(folder, &UidSet) -> Vec<MessageId>`).
   **Check:** `cargo nextest run -p mrv-store sync_state`.
-- [ ] **9.1.4 Extend `MailBackend`.** In `crates/mrv-sync/src/backend/mail_backend.rs`
+- [x] **9.1.4 Extend `MailBackend`.** In `crates/mrv-sync/src/backend/mail_backend.rs`
   add `select(path, SelectMode) -> SelectInfo { uid_validity, uid_next: Option<u32>, highest_modseq: Option<u64>, exists, vanished: UidSet, changed: Vec<FlagUpdate> }`,
   `fetch_headers(path, &UidSet) -> BoxStream<FetchedHeader>`,
   `fetch_flags(path, &UidSet, changed_since: Option<u64>)`, `search_all_uids(path)`,
   `fetch_message(path, uid)` and `fetch_part(path, uid, part)`. Each `ImapBackend`
   method is filled in by the step that builds it. **Check:** `cargo check -p mrv-sync`.
-- [ ] **9.1.5 Plan the strategy.** `crates/mrv-sync/src/folder_sync/strategy.rs`:
+- [x] **9.1.5 Plan the strategy.** `crates/mrv-sync/src/folder_sync/strategy.rs`:
   `choose_strategy(&Capabilities, Option<&FolderSyncState>, &FolderSyncSettings) -> SyncStrategy::{Initial, Qresync, Condstore, Plain}`
   (no state → Initial; QRESYNC enabled → Qresync; CONDSTORE without a broken flag
   → Condstore; else Plain). Write `plan/decisions/0027-sync-strategy-order.md`.
   **Check:** `cargo nextest run -p mrv-sync strategy` (table test).
-- [ ] **9.1.6 Commit.** `feat(sync): add folder sync state and strategy planner`.
+- [x] **9.1.6 Commit.** `feat(sync): add folder sync state and strategy planner`.
 
 ### 9.2 First header sync in batches
 

@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 async-trait.workspace = true
+futures-util.workspace = true
 icu_collator.workspace = true
 imap-next.workspace = true
 mrv-accounts.workspace = true

@@ -1,9 +1,16 @@
 //! What every mail server looks like to the sync engine. IMAP implements it
-//! now; POP3 (Phase 20) and Exchange (Phase 21) later. Phase 9 adds the
-//! message methods.
-use mrv_types::RemoteFolder;
+//! now; POP3 (Phase 20) and Exchange (Phase 21) later. The message methods
+//! default to [`BackendError::Unsupported`], so a backend adds them one at
+//! a time and the sync planner falls back where a server has less.
+use futures_util::stream::BoxStream;
+use mrv_types::{DecodedPart, FetchedHeader, FlagUpdate, RemoteFolder, UidSet};
 
+use super::{SelectInfo, SelectMode};
 use crate::BackendError;
+
+/// Headers as they arrive, batch by batch, so a 50k-message folder shows
+/// rows before the fetch ends.
+pub type HeaderStream<'a> = BoxStream<'a, Result<FetchedHeader, BackendError>>;
 
 /// What `STATUS` tells about one folder (RFC 3501 §6.3.10).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -61,54 +68,92 @@ pub trait MailBackend: Send + Sync {
         }
         Ok(statuses)
     }
+
+    // ANCHOR: message_methods
+    /// Opens a folder and reports where it stands (9.3.1, 9.4.2, 9.5.1).
+    ///
+    /// # Errors
+    ///
+    /// [`BackendError::NoSuchFolder`] when the folder is gone; connection
+    /// errors as they happen.
+    async fn select(&self, path: &str, mode: SelectMode) -> Result<SelectInfo, BackendError> {
+        let _ = (path, mode);
+        Err(BackendError::Unsupported("select"))
+    }
+
+    /// Streams the headers of `uids` in the folder, in no promised order
+    /// (9.2.1). The caller picks the batches and their order.
+    ///
+    /// # Errors
+    ///
+    /// Connection errors when the fetch can't start; later ones come
+    /// through the stream.
+    async fn fetch_headers(
+        &self,
+        path: &str,
+        uids: &UidSet,
+    ) -> Result<HeaderStream<'_>, BackendError> {
+        let _ = (path, uids);
+        Err(BackendError::Unsupported("fetch_headers"))
+    }
+
+    /// The current flags of `uids`, or with `changed_since`, only those
+    /// changed after that MODSEQ (9.4.1).
+    ///
+    /// # Errors
+    ///
+    /// [`BackendError::Unsupported`] when `changed_since` is given and the
+    /// server has no CONDSTORE; connection errors as they happen.
+    async fn fetch_flags(
+        &self,
+        path: &str,
+        uids: &UidSet,
+        changed_since: Option<u64>,
+    ) -> Result<Vec<FlagUpdate>, BackendError> {
+        let _ = (path, uids, changed_since);
+        Err(BackendError::Unsupported("fetch_flags"))
+    }
+
+    /// Every UID in the folder (`UID SEARCH ALL`), for the initial sync and
+    /// for finding expunges without QRESYNC (9.2.5, 9.4.2, 9.5.1).
+    ///
+    /// # Errors
+    ///
+    /// Connection errors as they happen.
+    async fn search_all_uids(&self, path: &str) -> Result<UidSet, BackendError> {
+        let _ = path;
+        Err(BackendError::Unsupported("search_all_uids"))
+    }
+
+    /// The whole raw message (9.7.1).
+    ///
+    /// # Errors
+    ///
+    /// [`BackendError::Protocol`] when the message is gone or the download
+    /// broke off; connection errors as they happen.
+    async fn fetch_message(&self, path: &str, uid: u32) -> Result<Vec<u8>, BackendError> {
+        let _ = (path, uid);
+        Err(BackendError::Unsupported("fetch_message"))
+    }
+
+    /// One MIME part, transfer-decoded (9.7.2).
+    ///
+    /// # Errors
+    ///
+    /// As [`MailBackend::fetch_message`].
+    async fn fetch_part(
+        &self,
+        path: &str,
+        uid: u32,
+        part: &str,
+    ) -> Result<DecodedPart, BackendError> {
+        let _ = (path, uid, part);
+        Err(BackendError::Unsupported("fetch_part"))
+    }
+    // ANCHOR_END: message_methods
 }
 // ANCHOR_END: mail_backend
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A backend over fixed lists, for the sync tests that need no server.
-    struct FixedBackend(Vec<RemoteFolder>);
-
-    #[async_trait::async_trait]
-    impl MailBackend for FixedBackend {
-        async fn list_folders(&self) -> Result<Vec<RemoteFolder>, BackendError> {
-            Ok(self.0.clone())
-        }
-
-        async fn folder_status(&self, path: &str) -> Result<FolderStatus, BackendError> {
-            if self.0.iter().any(|f| f.remote_path == path) {
-                return Ok(FolderStatus {
-                    messages: 3,
-                    unseen: 1,
-                    uid_next: Some(4),
-                    uid_validity: Some(1),
-                });
-            }
-            Err(BackendError::NoSuchFolder(path.to_owned()))
-        }
-    }
-
-    #[tokio::test]
-    async fn a_backend_is_usable_through_the_trait_object() {
-        let inbox = RemoteFolder {
-            remote_path: "INBOX".into(),
-            name: "INBOX".into(),
-            parent_path: None,
-            delimiter: Some('/'),
-            flags: mrv_types::FolderFlags::INBOX,
-            subscribed: true,
-        };
-        let backend: Box<dyn MailBackend> = Box::new(FixedBackend(vec![inbox]));
-        assert_eq!(backend.list_folders().await.unwrap().len(), 1);
-        assert_eq!(backend.folder_status("INBOX").await.unwrap().unseen, 1);
-        let missing = backend.folder_status("Nope").await.unwrap_err();
-        assert!(matches!(missing, BackendError::NoSuchFolder(_)));
-        assert!(!missing.is_auth());
-        let paths = ["Nope".to_owned(), "INBOX".to_owned()];
-        let statuses = backend.folder_statuses(&paths).await.unwrap();
-        assert_eq!(statuses.len(), 1, "the missing folder is skipped");
-        assert_eq!(statuses[0].0, "INBOX");
-    }
-}
+#[path = "mail_backend_tests.rs"]
+mod tests;
