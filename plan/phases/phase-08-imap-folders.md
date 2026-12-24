@@ -323,7 +323,7 @@ subscription state, decoded names and the right delimiter.
 **Outcome:** Inbox, Drafts, Sent, Archive, Junk, Trash and All Mail are found by
 SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
 
-- [ ] **8.5.1 Map attributes to flags.** `folders/special_use.rs`:
+- [x] **8.5.1 Map attributes to flags.** `folders/special_use.rs`:
   `folder_flags_for(&RemoteMailbox, NamespaceKind) -> FolderFlags`: `\Inbox` →
   Inbox, `\Drafts` → Drafts, `\Sent` → SentMail, `\Trash` → Trash, `\Junk` and
   `\Spam` → Junk, `\Archive` → Archive, `\All` and `\AllMail` → Archive | AllMail,

@@ -11,6 +11,7 @@ mod list_extended;
 mod namespace;
 mod oauth2;
 mod raw_args;
+mod special_use;
 
 use std::io;
 
@@ -23,6 +24,7 @@ pub use id::Id;
 pub use list_extended::ListExtended;
 pub use namespace::Namespace;
 pub use oauth2::OAuth2;
+pub use special_use::SpecialUse;
 
 use super::{Flow, SessionCtx};
 

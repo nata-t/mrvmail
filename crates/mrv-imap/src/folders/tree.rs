@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 
 use mrv_types::{FolderFlags, RemoteFolder};
 
-use super::{NamespaceList, RemoteMailbox};
+use super::special_use::folder_flags_for;
+use super::{NamespaceKind, NamespaceList, RemoteMailbox};
 
 // ANCHOR: build_folder_tree
 /// Every mailbox as a folder, plus a `\Noselect` folder for each level the
@@ -18,10 +19,12 @@ pub fn build_folder_tree(
 ) -> Vec<RemoteFolder> {
     let mut folders: BTreeMap<String, RemoteFolder> = BTreeMap::new();
     for mailbox in mailboxes {
+        let namespace = namespaces.for_mailbox(&mailbox.raw_name);
         let delimiter = mailbox
             .delimiter
-            .or_else(|| namespace_delimiter(namespaces, &mailbox.raw_name));
-        let folder = folder_for(&mailbox, delimiter);
+            .or_else(|| namespace.and_then(|n| n.delimiter));
+        let kind = namespace.map_or(NamespaceKind::Personal, |n| n.kind);
+        let folder = folder_for(&mailbox, delimiter, folder_flags_for(&mailbox, kind));
         add_missing_parents(&mut folders, &folder);
         folders.insert(folder.remote_path.clone(), folder);
     }
@@ -29,22 +32,13 @@ pub fn build_folder_tree(
 }
 // ANCHOR_END: build_folder_tree
 
-fn namespace_delimiter(namespaces: &NamespaceList, raw_name: &str) -> Option<char> {
-    namespaces
-        .for_mailbox(raw_name)
-        .and_then(|namespace| namespace.delimiter)
-}
-
-fn folder_for(mailbox: &RemoteMailbox, delimiter: Option<char>) -> RemoteFolder {
+fn folder_for(
+    mailbox: &RemoteMailbox,
+    delimiter: Option<char>,
+    flags: FolderFlags,
+) -> RemoteFolder {
     let remote_path = canonical_inbox(&mailbox.raw_name, delimiter);
     let name = leaf(&mailbox.name, delimiter);
-    let mut flags = FolderFlags::MAIL | FolderFlags::IMAP_BOX;
-    if mailbox.has("\\Noselect") || mailbox.has("\\NonExistent") {
-        flags |= FolderFlags::IMAP_NOSELECT;
-    }
-    if mailbox.has("\\Noinferiors") {
-        flags |= FolderFlags::IMAP_NOINFERIORS;
-    }
     let parent_path = parent(&remote_path, delimiter);
     RemoteFolder {
         remote_path,
