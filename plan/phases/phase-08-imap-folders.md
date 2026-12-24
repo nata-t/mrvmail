@@ -474,7 +474,7 @@ counts, expand state and subscription filtering.
 - [x] **8.8.6 Enable the folder pickers** in `features/account-settings/copies-page/`
   (6.7.3 TODO): `folder-picker.tsx` lists the account's selectable folders.
   **Design refs:** `settings-row`. **Check:** component test.
-- [ ] **8.8.7 Add the e2e test and commit.** `apps/desktop/e2e/folder-tree.spec.ts`
+- [x] **8.8.7 Add the e2e test and commit.** `apps/desktop/e2e/folder-tree.spec.ts`
   (fixtures: expand, collapse, unsubscribed toggle, Gmail tree). Commit
   `feat(folder-tree): show the real imap folder tree`. **Check:** `just e2e`.
 
