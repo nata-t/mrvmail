@@ -2,6 +2,7 @@ use std::io;
 use std::sync::{Arc, Mutex};
 
 use super::extensions::ImapExtension;
+use super::faults::Faults;
 use super::handler::serve;
 use super::model::FakeDaemon;
 use super::transcript::Transcript;
@@ -47,6 +48,9 @@ pub struct FakeImap {
     pub daemon: SharedDaemon,
     /// Every line read and written, for [`Transcript::guard`].
     pub transcript: Transcript,
+    /// The misbehaviors armed on this server; keep a clone to arm them
+    /// while a test runs.
+    pub faults: Faults,
 }
 // ANCHOR_END: fake_imap
 
@@ -63,6 +67,7 @@ impl Default for FakeImap {
             extensions: Vec::new(),
             daemon: SharedDaemon::default(),
             transcript: Transcript::default(),
+            faults: Faults::default(),
         }
     }
 }

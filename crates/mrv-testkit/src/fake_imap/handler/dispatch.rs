@@ -64,6 +64,10 @@ impl SessionCtx {
             .client(&transcript_line(&command, raw));
         self.session.log.push(logged_name(&command.body));
         let tag = command.tag.as_ref().to_owned();
+        if let Some(canned) = self.options.faults.take_response() {
+            self.tagged(&tag, &canned).await?;
+            return Ok(Flow::Continue);
+        }
         if !self.state.allows(&command.body) {
             let text = format!(
                 "BAD illegal command for current state {}",

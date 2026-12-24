@@ -8,6 +8,7 @@
 //! faults (`faults.rs`, 8.7.3) make the server misbehave on purpose.
 
 pub mod extensions;
+mod faults;
 mod handler;
 pub mod model;
 pub mod mutf7;
@@ -15,6 +16,7 @@ mod profiles;
 mod server;
 mod transcript;
 
+pub use faults::{Fault, Faults};
 pub use handler::{Flow, SessionCtx};
 pub use profiles::{GMAIL_ID, Profile, ZIMBRA_ID};
 pub use server::{CramMd5Reply, FakeImap, SharedDaemon};

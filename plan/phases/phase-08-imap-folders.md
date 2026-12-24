@@ -425,7 +425,7 @@ run in CI.
   with the extension sets from `configurations`, plus `ModernDovecot` (CONDSTORE,
   QRESYNC, SPECIAL-USE, LIST-EXTENDED, MOVE, UIDPLUS, COMPRESS, ID, ENABLE, IDLE).
   **Check:** `cargo nextest run -p mrv-testkit profiles`.
-- [ ] **8.7.3 Add fault injection.** `fake_imap/faults.rs`:
+- [x] **8.7.3 Add fault injection.** `fake_imap/faults.rs`:
   `Fault::{DropAfterBytes(usize), Delay(Duration), SplitCrlf, SplitLiteral, RespondNo(&str), RespondBad(&str), OmitUidNext, TrailingDelimiter, ZimbraUidModseq}`
   applied in the writer. **Check:** `cargo nextest run -p mrv-testkit faults`.
 - [ ] **8.7.4 Port the quirk tests.** `crates/mrv-imap/tests/quirks_framing.rs`

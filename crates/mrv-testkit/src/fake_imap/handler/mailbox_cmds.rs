@@ -58,9 +58,13 @@ impl SessionCtx {
         self.state = State::Authenticated;
         let condstore = self.has_capability("CONDSTORE") || self.has_capability("QRESYNC");
         let resync = self.is_enabled("QRESYNC");
+        let omit_uidnext = self
+            .options
+            .faults
+            .has(crate::fake_imap::Fault::OmitUidNext);
         let lines = self.daemon(|daemon| {
             let mailbox = daemon.mailbox(name).filter(|m| m.is_selectable())?;
-            let mut lines = select_lines(mailbox);
+            let mut lines = select_lines(mailbox, omit_uidnext);
             if condstore {
                 lines.push(condstore::highest_modseq_line(mailbox));
             }
@@ -135,7 +139,7 @@ impl Reply {
     }
 }
 
-fn select_lines(mailbox: &FakeMailbox) -> Vec<String> {
+fn select_lines(mailbox: &FakeMailbox, omit_uidnext: bool) -> Vec<String> {
     let mut lines = vec![
         format!("* FLAGS ({FLAGS})"),
         format!("* {} EXISTS", mailbox.messages.len()),
@@ -145,7 +149,9 @@ fn select_lines(mailbox: &FakeMailbox) -> Vec<String> {
         lines.push(format!("* OK [UNSEEN {seq}]"));
     }
     lines.push(format!("* OK [PERMANENTFLAGS ({FLAGS} \\*)]"));
-    lines.push(format!("* OK [UIDNEXT {}]", mailbox.uid_next));
+    if !omit_uidnext {
+        lines.push(format!("* OK [UIDNEXT {}]", mailbox.uid_next));
+    }
     lines.push(format!("* OK [UIDVALIDITY {}]", mailbox.uid_validity));
     lines
 }
