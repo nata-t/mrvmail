@@ -14,10 +14,10 @@ export function useNeedsAuthToast() {
   const reauth = useReauth();
   useCoreEvent("AccountNeedsAuth", ({ account }) => {
     const name = accounts.data?.find((a) => a.id === account)?.display_name ?? "An account";
-    toast(`${name} needs you to sign in again`, {
+    toast(`Sign-in expired for ${name}`, {
       id: `needs-auth-${String(account)}`,
       action: {
-        label: "Sign in again",
+        label: "Sign in",
         onClick: () => {
           reauth.mutate(account);
         },

@@ -20,12 +20,12 @@ test("a revoked sign-in is badged, and Sign in again clears it", async ({ page }
     page.getByText("The test failed: the sign-in has expired or was revoked"),
   ).toBeVisible();
   await expect(page.getByText("The sign-in stopped working.", { exact: false })).toBeVisible();
-  const toast = page.getByText("revoked@gmail.com needs you to sign in again");
+  const toast = page.getByText("Sign-in expired for revoked@gmail.com");
   await expect(toast).toBeVisible();
 
   // Back in the mail view, the sidebar marks the account.
   await page.getByRole("tab", { name: "Inbox" }).click();
   await expect(accounts.getByRole("img", { name: "Needs sign-in" })).toBeVisible();
-  await page.getByRole("button", { name: "Sign in again" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(accounts.getByRole("img", { name: "Needs sign-in" })).toHaveCount(0);
 });

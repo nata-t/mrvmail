@@ -11,7 +11,7 @@ once its site exists.
 | 4 | [Local store and mailbox import](phase-04/index.html) | Done |
 | 5 | [Message reader](phase-05/index.html) | Done |
 | 6 | [Accounts, autoconfig and password sign-in](phase-06/index.html) | Done |
-| 7 | OAuth2 for Google and Microsoft | Not started |
+| 7 | [OAuth2 for Google and Microsoft](phase-07/index.html) | Done |
 | 8 | IMAP connection and folder sync | Not started |
 | 9 | IMAP message sync | Not started |
 | 10 | Live updates and notifications | Not started |
