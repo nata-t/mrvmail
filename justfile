@@ -75,6 +75,14 @@ bench:
     cargo run -q --release -p mrv-bench -- report
 # ANCHOR_END: bench
 
+# Phase 8's folder refresh: 500 folders on the fake server, then 100 on the
+# integration Dovecot (`just integration-up` first).
+bench-folders:
+    cargo run -q --release -p mrv-bench -- folder-refresh --folders 500
+    tools/docker/seed-bench-folders.sh
+    cargo run -q --release -p mrv-bench -- folder-refresh --dovecot
+    tools/docker/seed-bench-folders.sh --remove
+
 # ANCHOR: dovecot
 # The local Dovecot answers on 127.0.0.1: IMAPS 10993, submission with STARTTLS 10587.
 # Start the local Dovecot (user alice@mrv.test) for the integration profile and the demo

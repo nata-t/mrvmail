@@ -338,5 +338,25 @@
     "min_ms": 24,
     "max_ms": 204,
     "met": true
+  },
+  "folder_refresh": {
+    "measure": "A whole folder refresh (LIST, reconcile, counts), first run on an empty store, then again unchanged",
+    "measured": "2026-12-24",
+    "commit": "8245578",
+    "command": "just bench-folders",
+    "fake_server": {
+      "folders": 501,
+      "budget_ms": 1000,
+      "first_ms": 97.5,
+      "again_ms": 20.1,
+      "met": true
+    },
+    "dovecot": {
+      "folders": 105,
+      "budget_ms": 500,
+      "first_ms": 59.4,
+      "again_ms": 27.9,
+      "met": true
+    }
   }
 }

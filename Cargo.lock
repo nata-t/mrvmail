@@ -3136,11 +3136,16 @@ name = "mrv-bench"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "clap",
  "criterion",
  "jiff",
  "mrv-core",
+ "mrv-imap",
  "mrv-import",
+ "mrv-net",
+ "mrv-store",
+ "mrv-sync",
  "mrv-testkit",
  "mrv-types",
  "serde",
