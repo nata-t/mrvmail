@@ -7,6 +7,7 @@ mod flags;
 mod ids;
 mod jobs;
 mod reader;
+mod remote_folder;
 mod server;
 mod setup;
 mod version;
@@ -24,6 +25,7 @@ pub use reader::{
     OpenAttachmentOutcome, PartOutline, RemotePermissionView, RemoteScope, RemoteSummary,
     SavedAttachments, ThreadDetail,
 };
+pub use remote_folder::RemoteFolder;
 pub use server::{AccountKind, AuthMethod, Protocol, Security, ServerRole};
 pub use setup::{CertIssue, OAuthFailure, OAuthProvider, SetupFailure, SetupStage};
 pub use version::CORE_VERSION;

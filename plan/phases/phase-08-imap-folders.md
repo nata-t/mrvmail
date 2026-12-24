@@ -311,8 +311,8 @@ subscription state, decoded names and the right delimiter.
   `test_imapMailboxNameRoundTrip.js`. Special-use attributes are read from
   every LIST, LSUB and XLIST reply, advertised or not.
   **Check:** `cargo nextest run -p mrv-imap list`.
-- [ ] **8.4.3 Build the tree.** `folders/tree.rs`:
-  `build_folder_tree(Vec<RemoteMailbox>, &NamespaceList) -> Vec<RemoteFolder>`
+- [x] **8.4.3 Build the tree.** `folders/tree.rs`:
+  `build_folder_tree(Vec<RemoteMailbox>, &NamespaceList) -> Vec<RemoteFolder>` (`RemoteFolder` in `mrv-types`, pulled forward from 8.6.1)
   splits names on the delimiter, adds missing parents as `\Noselect`, treats
   `\NonExistent` as `\Noselect`, and names INBOX `INBOX` whatever its case.
   **Check:** `cargo nextest run -p mrv-imap folders::tree`.
