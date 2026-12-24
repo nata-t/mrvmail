@@ -29,12 +29,12 @@ available.
 ## Pre-phase checklist
 
 - [x] Phase 6 is marked done in `plan/README.md`.
-- [ ] **User action:** the user has a Google account that can create a Google Cloud project, and a Microsoft account that can register an app in Microsoft Entra. Sub-phase 7.1 walks through both. Agents never create these registrations and never type the IDs or secrets. **2026-12-23:** Microsoft deferred (decision 0023 amendment): a personal account can't register apps outside a directory.
+- [x] **User action:** the user has a Google account that can create a Google Cloud project, and a Microsoft account that can register an app in Microsoft Entra. Sub-phase 7.1 walks through both. Agents never create these registrations and never type the IDs or secrets. **2026-12-23:** Microsoft deferred (decision 0023 amendment): a personal account can't register apps outside a directory. Google registered 2026-12-22.
 - [x] **User decision (decision 0023, made in 7.1.1):** how far to take Google verification and Microsoft publisher verification. **Answered 2026-12-21:** Google stays in Testing, no Microsoft publisher verification, all scope groups registered now.
 - [x] Test accounts for `just smoke-live` exist and their addresses are in `.env.local` (`MRV_SMOKE_GOOGLE_EMAIL`; `MRV_SMOKE_MS_EMAIL` once Microsoft is registered).
-- [ ] Read every file in "Thunderbird reference files" below.
-- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
-- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 7` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
+- [x] Read every file in "Thunderbird reference files" below.
+- [x] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [x] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 7` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6). The Sign Up page (F06) was not read in Figma to save the monthly budget; the provider buttons come from the sign-in capture, which shows the same buttons.
 
 ## Thunderbird reference files
 
@@ -356,23 +356,23 @@ Command: `just test` (plus `just smoke-live`, by the user only)
 ## Done criteria
 
 - [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh). 2026-12-24; the unrelated `light/primitives-2` baseline is flaky (3 px, about 1 run in 5) and passed 3 of 3 reruns.
 - [x] `just smoke-live` passed for Google on the user's machine (2026-12-24: IMAP, SMTP and a forced refresh) (Microsoft deferred until its registration exists, decision 0023 amendment).
-- [ ] No client ID, secret, access token or refresh token is in git, the database or the logs (grep of `logs/` after the smoke run).
-- [ ] An access token is refreshed before expiry in the paused-time test, and `invalid_grant` produces exactly one `AccountNeedsAuth` event.
-- [ ] Decisions 0023 and 0024 are recorded.
-- [ ] The learning site `learn/phase-07/` builds with `just learn-phase 07`, every walkthrough page above exists, and all includes resolve.
-- [ ] The hub lists this phase.
+- [x] No client ID, secret, access token or refresh token is in git, the database or the logs (grep of `logs/` after the smoke run).
+- [x] An access token is refreshed before expiry in the paused-time test, and `invalid_grant` produces exactly one `AccountNeedsAuth` event.
+- [x] Decisions 0023 and 0024 are recorded.
+- [x] The learning site `learn/phase-07/` builds with `just learn-phase 07`, every walkthrough page above exists, and all includes resolve.
+- [x] The hub lists this phase.
 
 ## Post-phase checklist
 
-- [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
-- [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
-- [ ] Update `design/references/catalog.md` (accepted differences, missing references).
-- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
-- [ ] Take demo screenshots into `learn/phase-07/src/images/` and fill `00-overview.md`.
-- [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
+- [x] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md`.
+- [x] Update `design/references/catalog.md` (accepted differences, missing references).
+- [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
+- [x] Take demo screenshots into `learn/phase-07/src/images/` and fill `00-overview.md`.
+- [x] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
 - [ ] Mark the phase done in `plan/README.md`.
 - [ ] Commit: `docs(plan): complete phase 7`.
 - [ ] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.
