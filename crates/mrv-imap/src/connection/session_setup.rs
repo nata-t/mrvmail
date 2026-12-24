@@ -1,7 +1,8 @@
 //! What follows a login, in `nsImapProtocol::ProcessAfterAuthenticated`
-//! order: NAMESPACE, COMPRESS (8.2.4b), ENABLE, ID.
+//! order: NAMESPACE, COMPRESS, ENABLE, ID.
 use imap_next::imap_types::command::CommandBody;
 use imap_next::imap_types::core::{IString, NString, Vec1};
+use imap_next::imap_types::extensions::compress::CompressionAlgorithm;
 use imap_next::imap_types::extensions::enable::CapabilityEnable;
 use imap_next::imap_types::response::Data;
 
@@ -38,6 +39,8 @@ pub struct SessionInfo {
     pub server_id: Option<String>,
     /// What ENABLE turned on.
     pub enabled: Vec<String>,
+    /// COMPRESS=DEFLATE is on.
+    pub compressed: bool,
 }
 
 impl ImapConnection {
@@ -58,6 +61,9 @@ impl ImapConnection {
                 .optional(CommandBody::Namespace)
                 .await?
                 .and_then(namespace_data);
+        }
+        if settings.use_compress && self.capabilities.has(CapabilityFlags::COMPRESS_DEFLATE) {
+            info.compressed = self.compress().await?;
         }
         let wanted = self.enable_list(*settings);
         if let Some(list) = Vec1::try_from(wanted)
@@ -97,6 +103,21 @@ impl ImapConnection {
         }
         add(CapabilityFlags::UTF8_ACCEPT, "UTF8=ACCEPT");
         list
+    }
+
+    /// COMPRESS DEFLATE after the login, as Thunderbird does so proxies
+    /// that log in for the client don't see compressed bytes.
+    async fn compress(&mut self) -> Result<bool, ImapError> {
+        let algorithm = CompressionAlgorithm::Deflate;
+        if self
+            .optional(CommandBody::Compress { algorithm })
+            .await?
+            .is_none()
+        {
+            return Ok(false);
+        }
+        self.wire.start_compression()?;
+        Ok(true)
     }
 
     /// Runs `body`; a `NO` or `BAD` is only logged.
@@ -170,3 +191,7 @@ fn server_id(completed: super::Completed) -> Option<String> {
 #[cfg(test)]
 #[path = "session_setup_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "compress_tests.rs"]
+mod compress_tests;

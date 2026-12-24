@@ -1,11 +1,16 @@
 use super::Rectifier;
 
+/// The rectifier's output when the bytes arrive in these chunks.
 fn fed(chunks: &[&[u8]]) -> String {
     let mut rectifier = Rectifier::default();
-    let out: Vec<u8> = chunks
-        .iter()
-        .flat_map(|chunk| rectifier.feed(chunk))
-        .collect();
+    let (mut unread, mut out) = (Vec::new(), Vec::new());
+    for chunk in chunks {
+        unread.extend_from_slice(chunk);
+        while let Some((used, unit)) = rectifier.take_unit(&unread) {
+            unread.drain(..used);
+            out.extend(unit);
+        }
+    }
     String::from_utf8(out).unwrap()
 }
 

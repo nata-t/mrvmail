@@ -10,37 +10,27 @@
 //! - `* XLIST`: read as `* LIST`, its attributes are the same;
 //! - `* ID` with nothing after it (`test_imapIDNoParenGroup.js`): `* ID NIL`.
 
-/// Feeds bytes through, line by line.
+/// Takes whole lines and literal data off the front of the bytes read.
 #[derive(Default)]
 pub(crate) struct Rectifier {
-    line: Vec<u8>,
     literal_left: usize,
 }
 
 impl Rectifier {
-    /// The bytes ready for the codec: complete lines (rewritten if needed)
-    /// and literal data. A partial line waits for the next read.
-    pub(crate) fn feed(&mut self, mut input: &[u8]) -> Vec<u8> {
-        let mut out = Vec::with_capacity(input.len() + 16);
-        while !input.is_empty() {
-            if self.literal_left > 0 {
-                let take = self.literal_left.min(input.len());
-                out.extend_from_slice(&input[..take]);
-                self.literal_left -= take;
-                input = &input[take..];
-                continue;
-            }
-            let Some(end) = input.iter().position(|&b| b == b'\n') else {
-                self.line.extend_from_slice(input);
-                break;
-            };
-            self.line.extend_from_slice(&input[..=end]);
-            input = &input[end + 1..];
-            let line = std::mem::take(&mut self.line);
-            self.literal_left = literal_length(&line);
-            out.extend(rectify_line(line));
+    /// The next unit for the codec, a complete line (rewritten if needed) or
+    /// a run of literal data, with the number of bytes it used; `None` until
+    /// a line is complete. One unit at a time, so whatever follows stays
+    /// unread: COMPRESS must inflate the bytes after its `OK`.
+    pub(crate) fn take_unit(&mut self, input: &[u8]) -> Option<(usize, Vec<u8>)> {
+        if self.literal_left > 0 {
+            let take = self.literal_left.min(input.len());
+            self.literal_left -= take;
+            return (take > 0).then(|| (take, input[..take].to_vec()));
         }
-        out
+        let end = input.iter().position(|&b| b == b'\n')?;
+        let line = input[..=end].to_vec();
+        self.literal_left = literal_length(&line);
+        Some((end + 1, rectify_line(line)))
     }
 }
 

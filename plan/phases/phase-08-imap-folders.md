@@ -228,13 +228,14 @@ session the way Thunderbird does.
   before UTF8=ACCEPT, so namespace prefixes are decoded as modified UTF-7.
   Dovecot sends the first DEFLATE bytes in the same packet as the `OK` to
   COMPRESS. **Check:** `cargo nextest run -p mrv-imap session_setup`.
-- [ ] **8.2.4b Add COMPRESS.** COMPRESS DEFLATE (RFC 4978) when advertised and
+- [x] **8.2.4b Add COMPRESS.** COMPRESS DEFLATE (RFC 4978) when advertised and
   `imap.use_compress`, right after NAMESPACE: raw DEFLATE both ways with a
   sync flush on every write, and the bytes already read after the `OK`
   inflated first, as `BeginCompressing` does for Dovecot. The driver hands
   the client one line or literal at a time so those bytes are still raw.
   Fake extension `compress.rs`, which sends its first DEFLATE block with the
-  `OK` as Dovecot does. Port `test_imapCompress.js`.
+  `OK` as Dovecot does. Port `test_imapCompress.js`, and run the whole setup
+  against the local Dovecot in `crates/mrv-imap/tests/real_dovecot_session.rs`.
   **Check:** `cargo nextest run -p mrv-imap compress`.
 - [ ] **8.2.5 Add timeouts.** `connection/timeouts.rs`: inactivity limits
   (time since the last byte read or written), as `nsImapProtocol.cpp` sets

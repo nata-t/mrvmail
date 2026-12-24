@@ -4,6 +4,7 @@
 
 mod cert;
 mod conn;
+mod deflate_conn;
 mod oauth2;
 #[cfg(test)]
 mod oauth2_tests;

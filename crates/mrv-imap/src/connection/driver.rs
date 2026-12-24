@@ -6,6 +6,7 @@ use imap_next::client::{Client, Error as ClientError, Event, Options};
 use imap_next::{Interrupt, Io, State};
 use mrv_net::TlsPolicy;
 
+use super::deflate::Deflate;
 use super::rectify::Rectifier;
 use super::transport::Transport;
 use crate::ImapError;
@@ -16,7 +17,11 @@ pub(crate) struct Wire {
     client: Client,
     transport: Transport,
     buffer: Vec<u8>,
+    /// Bytes read but not yet given to the client, from `start` on.
+    unread: Vec<u8>,
+    start: usize,
     rectifier: Rectifier,
+    deflate: Option<Deflate>,
 }
 
 /// Thunderbird splits lines on LF alone too (`nsMsgLineStreamBuffer`).
@@ -33,7 +38,10 @@ impl Wire {
             client: Client::new(options(false)),
             transport,
             buffer: vec![0; READ_CHUNK],
+            unread: Vec::new(),
+            start: 0,
             rectifier: Rectifier::default(),
+            deflate: None,
         }
     }
 
@@ -56,7 +64,25 @@ impl Wire {
         self.transport.start_tls(host, policy).await?;
         self.client = Client::new(options(true));
         self.rectifier = Rectifier::default();
+        (self.unread, self.start) = (Vec::new(), 0);
         Ok(())
+    }
+
+    // ANCHOR: start_compression
+    /// Switches both directions to DEFLATE after the `OK` to COMPRESS. What
+    /// was already read after that `OK` is compressed too: Dovecot sends its
+    /// first block in the same packet (`BeginCompressing`).
+    pub(crate) fn start_compression(&mut self) -> Result<(), ImapError> {
+        let mut deflate = Deflate::new();
+        let pending = self.unread.split_off(self.start);
+        (self.unread, self.start) = (deflate.inflate(&pending)?, 0);
+        self.deflate = Some(deflate);
+        Ok(())
+    }
+    // ANCHOR_END: start_compression
+
+    pub(crate) fn is_compressed(&self) -> bool {
+        self.deflate.is_some()
     }
 
     /// The next event of the client, reading and writing as it needs.
@@ -64,21 +90,43 @@ impl Wire {
         loop {
             match self.client.next() {
                 Ok(event) => return Ok(event),
-                Err(Interrupt::Io(Io::Output(bytes))) => self.transport.write_all(&bytes).await?,
+                Err(Interrupt::Io(Io::Output(bytes))) => self.write(&bytes).await?,
                 Err(Interrupt::Io(Io::NeedMoreInput)) => self.read_more().await?,
                 Err(Interrupt::Error(error)) => skip_or_fail(&error)?,
             }
         }
     }
 
-    async fn read_more(&mut self) -> Result<(), ImapError> {
-        let read = self.transport.read(&mut self.buffer).await?;
-        if read == 0 {
-            return Err(ImapError::Network(io::ErrorKind::UnexpectedEof.into()));
+    async fn write(&mut self, bytes: &[u8]) -> Result<(), ImapError> {
+        match &mut self.deflate {
+            Some(deflate) => {
+                let compressed = deflate.deflate(bytes)?;
+                Ok(self.transport.write_all(&compressed).await?)
+            }
+            None => Ok(self.transport.write_all(bytes).await?),
         }
-        let bytes = self.rectifier.feed(&self.buffer[..read]);
-        self.client.enqueue_input(&bytes);
-        Ok(())
+    }
+
+    /// Gives the client its next line or literal run, reading from the
+    /// server only when no whole one is waiting.
+    async fn read_more(&mut self) -> Result<(), ImapError> {
+        loop {
+            if let Some((used, unit)) = self.rectifier.take_unit(&self.unread[self.start..]) {
+                self.start += used;
+                self.client.enqueue_input(&unit);
+                return Ok(());
+            }
+            self.unread.drain(..self.start);
+            self.start = 0;
+            let read = self.transport.read(&mut self.buffer).await?;
+            if read == 0 {
+                return Err(ImapError::Network(io::ErrorKind::UnexpectedEof.into()));
+            }
+            match &mut self.deflate {
+                Some(deflate) => self.unread.extend(deflate.inflate(&self.buffer[..read])?),
+                None => self.unread.extend_from_slice(&self.buffer[..read]),
+            }
+        }
     }
 }
 

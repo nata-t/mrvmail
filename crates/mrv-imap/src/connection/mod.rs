@@ -1,6 +1,7 @@
 mod capabilities;
 mod command;
 mod connect;
+mod deflate;
 mod driver;
 mod endpoint;
 mod rectify;

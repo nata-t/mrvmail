@@ -4,6 +4,7 @@
 //! handlers run when no extension does.
 
 mod advertise;
+mod compress;
 mod enable;
 mod id;
 mod oauth2;
@@ -13,6 +14,7 @@ use std::io;
 use imap_codec::imap_types::command::Command;
 
 pub use advertise::Advertise;
+pub use compress::Compress;
 pub use enable::Enable;
 pub use id::Id;
 pub use oauth2::OAuth2;

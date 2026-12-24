@@ -72,6 +72,12 @@ impl ImapConnection {
         self.wire.is_tls()
     }
 
+    /// COMPRESS=DEFLATE is on.
+    #[must_use]
+    pub fn is_compressed(&self) -> bool {
+        self.wire.is_compressed()
+    }
+
     /// The capabilities the server last announced.
     #[must_use]
     pub fn capabilities(&self) -> &Capabilities {
