@@ -33,6 +33,7 @@ record and ticks it here.
 - [x] **OAUTHBEARER.** Prefer it over XOAUTH2 when a server offers both? *Yes.* **Answered 2026-12-21:** yes (7.4.1 already orders `[OAUTHBEARER, XOAUTH2]`).
 - [x] **Connection limits.** Gmail *10*, Microsoft *4*. **Answered 2026-12-21:** Gmail 10 (8.3.2), Microsoft 4 (19.5.1), as planned.
 - [x] **Body prefetch defaults** (0028). *365 days, 5 MB per message.* **Answered 2026-12-21:** all mail, no size limit, as Thunderbird does (decision 0028).
+- [ ] **Create Trash on the server** (8.5.2, found in the Thunderbird study 2026-12-24). When an IMAP account has no Trash, Thunderbird creates one on the server (`test_imapTrashDiscovery.js`): `CREATE Trash`, plus SUBSCRIBE. *Copy it, only while the account deletes by moving to Trash (the default).*
 
 ## Phase 10–14 (live updates, actions, compose)
 - [ ] **Close to tray** *off*, **new-mail sound** *on* (Thunderbird's Linux defaults).

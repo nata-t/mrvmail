@@ -143,13 +143,31 @@ with mailboxes, messages and an extension mechanism.
   `mailbox.rs` (`FakeMailbox { name, attributes, subscribed, uid_validity, uid_next, highest_modseq, messages }`),
   `message.rs` (`FakeMessage { uid, flags, internal_date, raw, modseq }`), from
   `ImapDaemon`, `ImapMailbox`, `ImapMessage`. **Check:** `cargo nextest run -p mrv-testkit fake_imap::model`.
-- [ ] **8.1a.2 Add the base command handler.** `fake_imap/handler/`:
-  `state.rs` (allowed commands per state, `_enabledCommands`), `mailbox_cmds.rs`
-  (SELECT, EXAMINE, CREATE, DELETE, RENAME, SUBSCRIBE, UNSUBSCRIBE, LIST, LSUB,
-  STATUS), `message_cmds.rs` (FETCH with UID, FLAGS, INTERNALDATE, RFC822.SIZE,
-  ENVELOPE, BODYSTRUCTURE, BODY[…] and BODY.PEEK[…]; STORE; SEARCH; EXPUNGE;
-  CLOSE; APPEND; COPY; the UID prefix). Commands are parsed with the codec chosen
-  in 0009 where it supports the server side. **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.
+- [ ] **8.1a.2a Move the server onto the codec.** `fake_imap/handler/`:
+  `session.rs` reads commands with `imap_codec::CommandCodec` (literals
+  through `imap_next::server::Server`) and writes responses;
+  `state.rs` lists the commands allowed per state (not authenticated,
+  authenticated, selected, logout), as `_enabledCommands` does. The Phase 6
+  commands (CAPABILITY, STARTTLS, LOGIN, AUTHENTICATE, NOOP, LOGOUT) move onto
+  it unchanged, and `fake_imap_tests.rs` keeps passing.
+  **Check:** `cargo nextest run -p mrv-testkit fake_imap`.
+- [ ] **8.1a.2b Add the mailbox commands.** `handler/mailbox_cmds.rs`: SELECT
+  and EXAMINE (FLAGS, EXISTS, RECENT, `[UIDVALIDITY]`, `[UIDNEXT]`,
+  `[UNSEEN]`, `[PERMANENTFLAGS]`, `[READ-WRITE]`/`[READ-ONLY]`), CREATE,
+  DELETE, RENAME, SUBSCRIBE, UNSUBSCRIBE, LIST and LSUB (`*` and `%`, the
+  `LIST "" ""` delimiter query, names in modified UTF-7), STATUS. LSUB
+  replies carry no attributes, as in `Imapd.sys.mjs`.
+  **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.
+- [ ] **8.1a.2c Add the message commands.** `handler/message_cmds.rs` and
+  `handler/fetch.rs`: FETCH with UID, FLAGS, INTERNALDATE, RFC822.SIZE,
+  BODY[…] and BODY.PEEK[…] (partial `<n.m>` too; a non-PEEK fetch sets
+  `\Seen`); STORE (`+FLAGS`, `-FLAGS`, `FLAGS`, `.SILENT`); SEARCH (ALL,
+  UID, SEEN/UNSEEN, DELETED, HEADER, SINCE/BEFORE); EXPUNGE; CLOSE; APPEND;
+  COPY; the UID prefix. **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.
+- [ ] **8.1a.2d Add ENVELOPE and BODYSTRUCTURE.** `handler/structure.rs`
+  builds both from the raw message with `mail-parser`, including multipart
+  and `message/rfc822` parts (`_FETCH_BODYSTRUCTURE`, RFC 3501 §7.4.2).
+  **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.
 - [ ] **8.1a.3 Add extensions and the transcript.** `fake_imap/extensions/mod.rs`:
   `trait ImapExtension { fn capabilities(&self) -> &[&str]; fn handle(&self, cmd: &Command, ctx: &mut SessionCtx) -> Option<Vec<Response>>; }`
   and `FakeImapServer::builder().extension(…)` (`mixinExtension`). Move the
@@ -191,11 +209,21 @@ session the way Thunderbird does.
   (only what is advertised; `imap.use_condstore` turns the first two off),
   `ID ("name" "mrvmail" "version" "<ver>")` (RFC 2971) saved to `imap.server_id`.
   Add fake extensions `id.rs`, `enable.rs`, `compress.rs`. Port `test_imapID.js`,
-  `test_imapIDNoParenGroup.js`, `test_imapCompress.js`. **Check:** `cargo nextest run -p mrv-imap session_setup`.
-- [ ] **8.2.5 Add timeouts.** `connection/timeouts.rs`: 100 s per command
-  (`mailnews.tcptimeout`), a longer limit for APPEND (slow-APPEND quirk), and a
-  dropped connection when a tagged reply doesn't match the command in flight
-  (`test_imapOutOfStepResponse.js`). **Check:** `cargo nextest run -p mrv-imap timeouts` with paused time.
+  `test_imapIDNoParenGroup.js`, `test_imapCompress.js`. **TB study note:**
+  Thunderbird sends `ENABLE CONDSTORE` and `ENABLE UTF8=ACCEPT` as two
+  commands with ID between them, and its `use_condstore` defaults to false.
+  One combined ENABLE with CONDSTORE and QRESYNC on is a deliberate departure
+  for Phase 9's QRESYNC sync; write it down in the walkthrough. NAMESPACE runs
+  before UTF8=ACCEPT, so namespace prefixes are decoded as modified UTF-7.
+  Dovecot sends the first DEFLATE bytes in the same packet as the `OK` to
+  COMPRESS. **Check:** `cargo nextest run -p mrv-imap session_setup`.
+- [ ] **8.2.5 Add timeouts.** `connection/timeouts.rs`: inactivity limits
+  (time since the last byte read or written), as `nsImapProtocol.cpp` sets
+  them on the socket: 160 s to connect, 100 s per command
+  (`mailnews.tcptimeout`), 20 s for APPEND (`gAppendTimeout`, a fifth of it,
+  because APPEND should answer at once), `max(100, count / 40)` s for a COPY
+  or MOVE of more than 2400 messages. Also a dropped connection when a tagged
+  reply doesn't match the command in flight (`test_imapOutOfStepResponse.js`). **Check:** `cargo nextest run -p mrv-imap timeouts` with paused time.
 - [ ] **8.2.6 Commit.** `feat(imap): connect, authenticate and set up sessions`.
 
 ### 8.3 Connection pool
@@ -214,7 +242,10 @@ by Thunderbird's rules.
   Gmail (`X-GM-EXT-1`) defaults to 10, below Google's limit of about 15 per
   account shared with other clients. Drop connections idle for 29 minutes
   (`ConnectionTimeOut`) and send `NOOP` before reusing one idle for over 5
-  minutes. **Check:** `cargo nextest run -p mrv-imap pool_limits` with paused time.
+  minutes. **TB study note:** the Gmail default of 10 (an answered user
+  decision) and the NOOP before reuse are mrvmail additions; Thunderbird uses
+  5 for every server and only drops connections after 29 minutes.
+  **Check:** `cargo nextest run -p mrv-imap pool_limits` with paused time.
 - [ ] **8.3.3 Commit.** `feat(imap): add a per-server connection pool`.
 
 ### 8.4 Namespaces and LIST
@@ -238,7 +269,15 @@ subscription state, decoded names and the right delimiter.
   is on; keep the raw name for commands; drop a trailing delimiter
   (`PossibleImapMailbox`). Fake extension `list_extended.rs`. Port
   `test_listSubscribed.js`, `test_lsub.js`, `test_ignoreSubscription.js`,
-  `test_imapMailboxNameRoundTrip.js`. **Check:** `cargo nextest run -p mrv-imap list`.
+  `test_imapMailboxNameRoundTrip.js`. **TB study note:** Thunderbird sends
+  `LIST (SUBSCRIBED) "" "<pat>" RETURN (SPECIAL-USE)` (a selection option),
+  which also returns subscribed names that no longer exist, as `\NonExistent`;
+  `test_listSubscribed.js` and `test_lsub.js` expect them kept as Noselect
+  folders. The `RETURN (SUBSCRIBED …)` form above lists unsubscribed folders
+  too (needed by 8.8.4) but drops those names, so pick the commands that keep
+  both and record the choice in `03-thunderbird.md`. Special-use attributes
+  are read from every LIST, LSUB and XLIST reply, advertised or not.
+  **Check:** `cargo nextest run -p mrv-imap list`.
 - [ ] **8.4.3 Build the tree.** `folders/tree.rs`:
   `build_folder_tree(Vec<RemoteMailbox>, &NamespaceList) -> Vec<RemoteFolder>`
   splits names on the delimiter, adds missing parents as `\Noselect`, treats
@@ -265,7 +304,12 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   `Deleted Items`, `Deleted Messages`; `Junk`, `Spam`, `Junk E-mail`; `Archive`,
   `Archives`; `Templates` (`nsMsgDBFolder.cpp` defaults). One folder per role;
   Trash only if none has it yet; folders chosen in the identity's copies settings
-  win. Port `test_imapTrashDiscovery.js`, `test_folderNamesImap.js`.
+  win. **TB study note:** Thunderbird only matches Inbox and Trash (the
+  `trash_folder_name` pref) by name; the other names come from the display
+  aliases in `GetLocalizedNameInternal`, so this list is an mrvmail extension.
+  Thunderbird also creates Trash on the server when none is found
+  (`test_imapTrashDiscovery.js`); see "Create Trash" in `OPEN-QUESTIONS.md`.
+  Port `test_imapTrashDiscovery.js`, `test_folderNamesImap.js`.
   **Check:** `cargo nextest run -p mrv-imap special_names`.
 - [ ] **8.5.3 Keep Gmail's INBOX selectable.** A mailbox with `\Inbox` under a
   localized name keeps `remote_path = "INBOX"` for SELECT
@@ -289,7 +333,9 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   keyed by NFC-normalized `remote_path`. Never delete `Virtual` or local-only
   (`remote_path IS NULL`) folders; update flags, subscription, delimiter and
   parent; keep user-chosen special roles (`mLockedFlags`) (`FolderDatabase::Reconcile`).
-  Pure function. Port `test_reconcile.js`, `test_mailboxes.js`,
+  Pure function, run only on a complete listing: a failed or cut-off
+  discovery never deletes folders (`test_imapOutOfStepResponse.js`).
+  Port `test_reconcile.js`, `test_mailboxes.js`,
   `test_imapDeleteFolderDotDelimiter.js`. Write
   `plan/decisions/0026-folder-reconciliation.md`: the server is the source of
   truth for IMAP folders; a server-side rename shows as delete plus insert until
