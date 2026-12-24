@@ -1,11 +1,13 @@
+#[cfg(test)]
+mod discovery_tests;
+#[cfg(test)]
+mod gmail_inbox_tests;
 mod list;
 mod mutf7;
 mod namespace;
 mod remote_mailbox;
 mod special_names;
 mod special_use;
-#[cfg(test)]
-mod test_session;
 mod trash;
 mod tree;
 mod zimbra;

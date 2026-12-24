@@ -4,7 +4,7 @@ use mrv_testkit::fake_imap::model::{FakeDaemon, FakeNamespace, NamespaceKind as 
 use mrv_types::{FolderFlags, RemoteFolder};
 
 use super::{RoleChoices, assign_special_roles};
-use crate::folders::test_session::session;
+use crate::folders::discovery_tests::session;
 use crate::{NamespaceList, build_folder_tree};
 
 fn folder(path: &str, flags: FolderFlags) -> RemoteFolder {

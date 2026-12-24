@@ -2,7 +2,7 @@ use mrv_testkit::fake_imap::FakeImap;
 use mrv_testkit::fake_imap::extensions::{ListExtended, SpecialUse};
 use mrv_types::{FolderFlags, RemoteFolder};
 
-use crate::folders::test_session::discovered;
+use crate::folders::discovery_tests::discovered;
 
 fn flags_of(folders: &[RemoteFolder], path: &str) -> FolderFlags {
     folders

@@ -37,6 +37,14 @@ impl RemoteMailbox {
         if raw_name.eq_ignore_ascii_case("INBOX") {
             "INBOX".clone_into(&mut raw_name);
         }
+        // XLIST lists INBOX under a localized name with `\Inbox`; SELECT
+        // needs `INBOX` (nsImapServerResponseParser::mailbox, Gmail).
+        if items
+            .iter()
+            .any(|item| item.to_string().eq_ignore_ascii_case("\\Inbox"))
+        {
+            "INBOX".clone_into(&mut raw_name);
+        }
         let name = if utf8 {
             raw_name.clone()
         } else {

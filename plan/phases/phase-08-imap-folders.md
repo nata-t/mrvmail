@@ -350,10 +350,13 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   CREATE on the first discovery and none on the second).
   Port `test_imapTrashDiscovery.js`, `test_folderNamesImap.js`.
   **Check:** `cargo nextest run -p mrv-imap special_names`.
-- [ ] **8.5.3 Keep Gmail's INBOX selectable.** A mailbox with `\Inbox` under a
+- [x] **8.5.3 Keep Gmail's INBOX selectable.** A mailbox with `\Inbox` under a
   localized name keeps `remote_path = "INBOX"` for SELECT
-  (`nsImapIncomingServer.cpp`). Phase 19 does the rest of Gmail; this step only
-  keeps Gmail working. **Check:** `cargo nextest run -p mrv-imap gmail_inbox` with the Gmail profile.
+  (`nsImapIncomingServer.cpp`), set in `RemoteMailbox::from_reply`. Phase 19
+  does the rest of Gmail; this step only keeps Gmail working. Tested against
+  an XLIST-only Gmail built from the fake's `Xlist` extension (pulled forward
+  from 8.7.1) until 8.7.2 adds the Gmail profile.
+  **Check:** `cargo nextest run -p mrv-imap gmail_inbox` with the Gmail profile.
 - [ ] **8.5.4 Commit.** `feat(imap): detect special-use folders`.
 
 ### 8.6 Folder reconciliation

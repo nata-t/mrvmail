@@ -12,6 +12,7 @@ mod namespace;
 mod oauth2;
 mod raw_args;
 mod special_use;
+mod xlist;
 
 use std::io;
 
@@ -25,6 +26,7 @@ pub use list_extended::ListExtended;
 pub use namespace::Namespace;
 pub use oauth2::OAuth2;
 pub use special_use::SpecialUse;
+pub use xlist::Xlist;
 
 use super::{Flow, SessionCtx};
 
