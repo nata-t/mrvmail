@@ -406,7 +406,7 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   on the account's token manager (7.3.3) and cancels it when the account is
   removed; Phase 7 built and tested the refresher but nothing runs it yet. CLI:
   `mrv sync folders <account-id>`. **Check:** `cargo nextest run -p mrv-sync supervisor` (paused time, fake server restarts).
-- [ ] **8.6.6 Commit.** `feat(sync): reconcile folders through the account supervisor`.
+- [x] **8.6.6 Commit.** `feat(sync): reconcile folders through the account supervisor`.
 
 ### 8.7 Fake IMAP server in mrv-testkit
 
