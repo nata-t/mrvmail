@@ -6,7 +6,7 @@ use imap_next::imap_types::core::Tag;
 use imap_next::imap_types::response::{Code, Data, Status, StatusBody, StatusKind, Tagged};
 
 use super::connect::{ImapConnection, from_list};
-use super::timeouts;
+use super::{selection, timeouts};
 use crate::ImapError;
 
 /// What a command got back.
@@ -34,9 +34,25 @@ impl ImapConnection {
     /// doesn't belong to this command.
     pub async fn execute(&mut self, body: CommandBody<'static>) -> Result<Completed, ImapError> {
         self.wire.set_limit(timeouts::for_command(&body));
+        let change = selection::selection_change(&body);
         let result = self.run(body).await;
-        if let Err(ImapError::Timeout | ImapError::Protocol(_)) = &result {
-            self.wire.close();
+        match (&result, change) {
+            (Ok(completed), Some(change)) => {
+                self.selected = selection::after(change, completed.status.kind);
+            }
+            // The session can't be trusted after any of these.
+            (
+                Err(
+                    ImapError::Timeout
+                    | ImapError::Protocol(_)
+                    | ImapError::Network(_)
+                    | ImapError::Bye,
+                ),
+                _,
+            ) => {
+                self.wire.close();
+            }
+            _ => {}
         }
         result
     }

@@ -16,7 +16,7 @@ imap-next.workspace = true
 mrv-net.workspace = true
 mrv-types.workspace = true
 thiserror.workspace = true
-tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "time"] }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
 tracing.workspace = true
 zeroize.workspace = true
 

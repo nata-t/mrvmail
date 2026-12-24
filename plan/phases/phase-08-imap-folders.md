@@ -254,12 +254,16 @@ session the way Thunderbird does.
 **Outcome:** Each account opens a bounded number of connections and reuses them
 by Thunderbird's rules.
 
-- [ ] **8.3.1 Add the pool.** `connection/pool.rs`: `ImapPool::checkout(Purpose) -> PooledConn`
-  where `Purpose::{Mailbox(name), AnyAuthenticated}`. Order from
-  `GetImapConnection`: a free connection already selected on that mailbox; else a
-  free one in authenticated state; else a new one while under the limit; else
-  wait in a FIFO queue. When the limit is above 1, one connection is kept for
-  INBOX (for IDLE in Phase 10). **Check:** `cargo nextest run -p mrv-imap pool`.
+- [x] **8.3.1 Add the pool.** `connection/pool.rs`: `ImapPool::new(impl Connector, limit)`
+  and `ImapPool::checkout(Purpose) -> PooledConn` where `Purpose::{Mailbox(name), AnyAuthenticated}`;
+  `Connector` opens a signed-in connection (8.6.5 implements it). Order from
+  `GetImapConnection` (`connection/pool_state.rs`): a free connection already
+  selected on that mailbox; wait if a busy one is; open a new one while under
+  the limit (for a mailbox even when a free one exists, so the other stays
+  selected); else a free one, preferring no selected mailbox; else wait in a
+  FIFO queue, handed the connection directly. When the limit is above 1, the
+  INBOX connection is kept for INBOX (for IDLE in Phase 10). A broken
+  connection is never given back. **Check:** `cargo nextest run -p mrv-imap pool`.
 - [ ] **8.3.2 Set the limits.** `connection/pool_limits.rs`: limit from
   `imap.max_connections` (0 → 5, negative → 1, as `GetMaximumConnectionsNumber`);
   Gmail (`X-GM-EXT-1`) defaults to 10, below Google's limit of about 15 per

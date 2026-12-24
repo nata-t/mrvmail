@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-24 | 8.3.1: the pool takes a `Connector` trait and follows `GetImapConnection` exactly (wait behind a busy connection on the same mailbox; open a new one for a mailbox before reusing a free one) | The plan's order differed from Thunderbird's; the pool must open signed-in connections without knowing accounts |
 | 2026-12-24 | 8.2.4 split into 8.2.4a (NAMESPACE, ENABLE, ID; fake `id`, `enable`, `advertise`) and 8.2.4b (COMPRESS, client and fake) | COMPRESS needs the driver to feed the client line by line and a DEFLATE stream in the fake server: a sitting of its own |
 | 2026-12-24 | 8.2.3: logins take a `Login` with an `AccessTokens` trait instead of `mrv-accounts`' `Credential`, and the response rectifier moves forward from 8.7.4 (8.7.4 keeps the quirk test ports) | `mrv-accounts` depends on `mrv-store`, which protocol clients must not; the CRAM-MD5 no-challenge port needs a bare `OK` read, which the codec refuses |
 | 2026-12-24 | 8.2.1: `ImapConnection::connect` takes a `&impl Dialer`, `ImapError` gains `StartTlsUnavailable`, and the fake IMAP server gets a `greeting` option (BYE and PREAUTH tests) | Tests route host names to fake servers as `mrv-accounts` does; a missing or refused STARTTLS needs its own error that never falls back to plain text |

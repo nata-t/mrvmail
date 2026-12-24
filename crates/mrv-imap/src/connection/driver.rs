@@ -90,6 +90,10 @@ impl Wire {
         self.deflate.is_some()
     }
 
+    pub(crate) fn is_open(&self) -> bool {
+        !matches!(self.transport, Transport::Closed)
+    }
+
     pub(crate) fn set_limit(&mut self, limit: Duration) {
         self.limit = limit;
     }

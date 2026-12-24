@@ -22,6 +22,7 @@ pub struct ImapConnection {
     preauth: bool,
     pub(crate) host: String,
     pub(crate) port: u16,
+    pub(crate) selected: Option<String>,
 }
 
 impl ImapConnection {
@@ -52,6 +53,7 @@ impl ImapConnection {
             preauth: false,
             host: endpoint.host.clone(),
             port: endpoint.port,
+            selected: None,
         };
         connection.read_greeting().await?;
         if endpoint.security == Security::StartTls {
@@ -83,6 +85,19 @@ impl ImapConnection {
     #[must_use]
     pub fn is_tls(&self) -> bool {
         self.wire.is_tls()
+    }
+
+    /// The mailbox a SELECT or EXAMINE opened, as sent (INBOX uppercase).
+    #[must_use]
+    pub fn selected(&self) -> Option<&str> {
+        self.selected.as_deref()
+    }
+
+    /// `false` once the connection was dropped after a timeout, a reply
+    /// out of step or a lost socket: it can't be used again.
+    #[must_use]
+    pub fn is_usable(&self) -> bool {
+        self.wire.is_open()
     }
 
     /// COMPRESS=DEFLATE is on.
