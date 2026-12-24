@@ -52,16 +52,39 @@ export function useFolderTree(): FolderTrees {
   const transport = useTransport();
   const accounts = useAccounts();
   const list = useMemo(() => accounts.data ?? [], [accounts.data]);
+  const showAll = useShowUnsubscribed(list);
   const trees = useQueries({
-    queries: list.map((account) => ({
+    queries: list.map((account, index) => ({
       queryKey: folderKeys.account(account.id),
       queryFn: () => transport.foldersTree(account.id),
       select: (rows: Awaited<ReturnType<typeof transport.foldersTree>>) =>
-        buildNestedTree(rows, account.id),
+        buildNestedTree(rows, account.id, { showUnsubscribed: showAll[index] ?? false }),
     })),
   });
   return useMemo(() => combine(accounts, list, trees), [accounts, list, trees]);
 }
+
+// ANCHOR: show_unsubscribed
+/**
+ * Per account: whether unsubscribed folders show (`imap.use_subscription`
+ * off, Thunderbird's "Show only subscribed folders" unticked). Read from
+ * the account's settings; Local Folders has no setting and shows all.
+ */
+function useShowUnsubscribed(list: AccountSummary[]): boolean[] {
+  const transport = useTransport();
+  const details = useQueries({
+    queries: list.map((account) => ({
+      queryKey: folderKeys.subscription(account.id),
+      queryFn: () => transport.accountDetails(account.id),
+      enabled: account.kind !== "local",
+    })),
+  });
+  return list.map((account, index) => {
+    if (account.kind === "local") return true;
+    return details[index]?.data?.settings["imap.use_subscription"] === false;
+  });
+}
+// ANCHOR_END: show_unsubscribed
 
 function combine(
   accounts: UseQueryResult<AccountSummary[]>,

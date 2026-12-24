@@ -1,6 +1,8 @@
 // design-ref: app-frame, sidebar, reader-split | composes three-pane.tsx, sidebar.tsx, folder-tree.tsx, message-pane.tsx and reader.tsx; reader-split__selected__light__01 arrangement
 import { useCallback, useEffect, useState } from "react";
 
+import { useAccounts } from "@/features/account-setup";
+
 import {
   findFolder,
   firstInbox,
@@ -11,7 +13,7 @@ import {
 } from "@/features/folder-tree";
 import { MessagePane, type MessageOpener } from "@/features/message-list";
 import { messageTabType, Reader } from "@/features/reader";
-import { Sidebar, type SidebarSectionData } from "@/features/sidebar";
+import { AccountMenu, Sidebar, type SidebarSectionData } from "@/features/sidebar";
 import { useTabsStore, type TabRenderProps } from "@/features/tabs";
 import { toCoreError, useTransport, type FolderNode, type MessageRow } from "@/shared/core-client";
 import { toast } from "@/shared/design-system";
@@ -24,6 +26,7 @@ import type { MailTabState } from "../three-pane.types";
 /** A mail tab: sidebar, the folder's messages and the reader, kept in the tab's state. */
 export function MailTab({ state, updateState, active }: TabRenderProps<MailTabState>) {
   const folders = useFolderTree();
+  const accounts = useAccounts();
   const transport = useTransport();
   const roots = folders.data ?? [];
   const [message, setMessage] = useState<MessageRow | null>(null);
@@ -61,13 +64,17 @@ export function MailTab({ state, updateState, active }: TabRenderProps<MailTabSt
     },
     [transport],
   );
-  const sections: SidebarSectionData[] = roots.map((account) => ({
-    id: `account:${String(account.account_id)}`,
-    title: account.name,
-    content: (
-      <FolderTree account={account} selectedId={folder?.id ?? null} onSelect={selectFolder} />
-    ),
-  }));
+  const sections: SidebarSectionData[] = roots.map((account) => {
+    const summary = accounts.data?.find((a) => a.id === account.account_id);
+    return {
+      id: `account:${String(account.account_id)}`,
+      title: account.name,
+      actions: summary && summary.kind !== "local" ? <AccountMenu account={summary} /> : undefined,
+      content: (
+        <FolderTree account={account} selectedId={folder?.id ?? null} onSelect={selectFolder} />
+      ),
+    };
+  });
   return (
     <ThreePane
       layout={paneLayoutOf(state, defaultPaneLayout.mode)}

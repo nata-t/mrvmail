@@ -9,6 +9,8 @@ export interface SidebarSectionData {
   /** Stable id, saved when the section is collapsed: `account:<id>`. */
   id: string;
   title: string;
+  /** Header controls, such as the account menu. */
+  actions?: ReactNode;
   content: ReactNode;
 }
 
@@ -32,6 +34,7 @@ export function Sidebar({ sections }: { sections: SidebarSectionData[] }) {
           key={section.id}
           title={section.title}
           collapsed={isCollapsed(section.id)}
+          actions={section.actions}
           onToggle={() => {
             toggle(section.id);
           }}

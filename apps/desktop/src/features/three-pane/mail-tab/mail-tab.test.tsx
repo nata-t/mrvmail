@@ -71,6 +71,21 @@ describe("MailTab folders without local messages", () => {
   });
 });
 
+describe("MailTab account menu", () => {
+  it("shows unsubscribed folders once the menu turns them on", async () => {
+    renderWorkspace();
+    await screen.findByRole("tree", { name: "me@larkspur.example folders" });
+    expect(screen.queryByRole("treeitem", { name: /^Unsubscribed/ })).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("button", { name: "Options for me@larkspur.example" }), {
+      key: "Enter",
+    });
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: "Show unsubscribed folders" }),
+    );
+    expect(await screen.findByRole("treeitem", { name: /^Unsubscribed/ })).toBeInTheDocument();
+  });
+});
+
 describe("MailTab selection", () => {
   it("shows the picked message in the reader, and clears it with another folder", async () => {
     renderWorkspace();

@@ -463,7 +463,7 @@ counts, expand state and subscription filtering.
   message list for it, which shows "Messages for this folder haven't been
   downloaded yet" until Phase 9. **Design refs:** `sidebar`, `sidebar-section`,
   `folder-tree`, `empty-state`. **Check:** component test.
-- [ ] **8.8.4 Add the account menu.** `accounts-section/account-menu.tsx`:
+- [x] **8.8.4 Add the account menu.** `accounts-section/account-menu.tsx`:
   **Refresh folders** and **Show unsubscribed folders** (`imap.use_subscription`).
   Subscribing and unsubscribing come in Phase 18. **Design refs:** `dropdown-menu`,
   `sidebar-section`. **Check:** component test.

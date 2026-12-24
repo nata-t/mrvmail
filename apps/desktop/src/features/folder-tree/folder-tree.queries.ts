@@ -5,6 +5,8 @@ export const folderKeys = defineQueryKeys("folders", {
   tree: () => [],
   /** One account's rows from `folders_tree`. */
   account: (accountId: number) => ["account", accountId],
+  /** The account's settings, for `imap.use_subscription`. */
+  subscription: (accountId: number) => ["subscription", accountId],
 });
 
 // ANCHOR: folder_tree_rules
