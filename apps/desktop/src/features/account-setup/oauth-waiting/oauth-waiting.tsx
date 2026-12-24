@@ -49,9 +49,13 @@ function IssueAlert({ step }: { step: OAuthWaitingStep }) {
   );
 }
 
+function title(step: OAuthWaitingStep): string {
+  return step.issue ? "The sign-in didn't finish" : "Continue in your browser";
+}
+
 function subtitle(step: OAuthWaitingStep, provider: OAuthProvider): string {
   if (step.verifying) return "Checking the sign-in…";
-  if (step.issue) return "The sign-in didn't finish";
+  if (step.issue) return "Try again, or cancel to choose another way";
   return `Sign in to ${providerName(provider)} in the window that opened`;
 }
 
@@ -62,7 +66,7 @@ export function OAuthWaiting({ step, onReopen, onCancel }: OAuthWaitingProps) {
   return (
     <SetupColumn
       art={<Illustration name="browser-sign-in" size="md" />}
-      title="Continue in your browser"
+      title={title(step)}
       subtitle={subtitle(step, step.provider)}
     >
       <IssueAlert step={step} />

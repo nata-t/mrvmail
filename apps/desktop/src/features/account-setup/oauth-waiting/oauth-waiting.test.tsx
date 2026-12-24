@@ -59,6 +59,7 @@ describe("OAuthWaiting", () => {
 
   it("explains a denied consent and a refused login inline", () => {
     show(step({ issue: { kind: "browser", failure: { kind: "denied" } } }));
+    expect(screen.getByRole("heading", { name: "The sign-in didn't finish" })).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Access wasn't allowed");
   });
 });
