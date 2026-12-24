@@ -44,6 +44,7 @@ impl ImapExtension for Xlist {
             pattern: &pattern,
             subscribed_only: false,
             mark_subscribed: false,
+            children: ctx.has_capability("CHILDREN"),
         };
         let lines = ctx.daemon(|daemon| list_lines(daemon, &request));
         let localized = format!("\"{}\"", mutf7::encode(&self.inbox_name));

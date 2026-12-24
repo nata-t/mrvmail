@@ -4,16 +4,19 @@
 //! [`Transcript`] of every line. It backs server guessing (6.4), login checks
 //! (6.5) and the IMAP client tests from Phase 8 on.
 //!
-//! Phase 8.7 adds server profiles and fault injection.
+//! Server profiles (`profiles.rs`) pick the extension sets of real servers;
+//! faults (`faults.rs`, 8.7.3) make the server misbehave on purpose.
 
 pub mod extensions;
 mod handler;
 pub mod model;
 pub mod mutf7;
+mod profiles;
 mod server;
 mod transcript;
 
 pub use handler::{Flow, SessionCtx};
+pub use profiles::{GMAIL_ID, Profile, ZIMBRA_ID};
 pub use server::{CramMd5Reply, FakeImap, SharedDaemon};
 pub use transcript::{Transcript, TranscriptGuard};
 

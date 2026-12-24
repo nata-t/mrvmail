@@ -414,14 +414,14 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
 real server profiles, injects faults and records transcripts. Real-server tests
 run in CI.
 
-- [ ] **8.7.1 Add the remaining extensions** in `fake_imap/extensions/`:
+- [x] **8.7.1 Add the remaining extensions** in `fake_imap/extensions/`:
   `idle.rs` (RFC 2177), `move_.rs` (RFC 6851), `uidplus.rs` (RFC 4315,
   `APPENDUID`, `COPYUID`), `children.rs`, `condstore.rs` and `qresync.rs` (from
   RFC 7162, because `Imapd.sys.mjs` has neither: `HIGHESTMODSEQ`, per-message
   `MODSEQ`, `CHANGEDSINCE`, `VANISHED (EARLIER)`, SELECT parameters), `binary.rs`
   (RFC 3516), `xlist.rs` and `gmail.rs` (`X-GM-EXT-1`; labels are stubbed for
   Phase 19). **Check:** `cargo nextest run -p mrv-testkit fake_imap::extensions`.
-- [ ] **8.7.2 Add server profiles.** `fake_imap/profiles.rs`: `Profile::{Cyrus, Uw, Dovecot, Zimbra, Exchange, Gmail}`
+- [x] **8.7.2 Add server profiles.** `fake_imap/profiles.rs`: `Profile::{Cyrus, Uw, Dovecot, Zimbra, Exchange, Gmail}`
   with the extension sets from `configurations`, plus `ModernDovecot` (CONDSTORE,
   QRESYNC, SPECIAL-USE, LIST-EXTENDED, MOVE, UIDPLUS, COMPRESS, ID, ENABLE, IDLE).
   **Check:** `cargo nextest run -p mrv-testkit profiles`.

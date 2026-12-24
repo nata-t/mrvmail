@@ -13,6 +13,9 @@ pub struct FakeMailbox {
     pub uid_next: u32,
     pub highest_modseq: u64,
     pub messages: Vec<FakeMessage>,
+    /// UIDs removed so far, with the MODSEQ the removal got: what QRESYNC's
+    /// `VANISHED (EARLIER)` reports (RFC 7162 §3.2.5).
+    pub expunged: Vec<(u32, u64)>,
 }
 
 impl FakeMailbox {
@@ -26,6 +29,7 @@ impl FakeMailbox {
             uid_next: 1,
             highest_modseq: 1,
             messages: Vec::new(),
+            expunged: Vec::new(),
         }
     }
 
@@ -67,20 +71,59 @@ impl FakeMailbox {
     /// the `* n EXPUNGE` responses report them: each is counted after the
     /// earlier ones are gone (RFC 3501 §7.4.1), as `ImapMailbox.expunge` does.
     pub fn expunge(&mut self) -> Vec<u32> {
-        let mut expunged = Vec::new();
+        self.remove_deleted()
+            .into_iter()
+            .map(|(seq, _)| seq)
+            .collect()
+    }
+
+    /// EXPUNGE with the UIDs too, for a `VANISHED` reply.
+    pub fn remove_deleted(&mut self) -> Vec<(u32, u32)> {
+        self.remove_where(|m| m.has_flag("\\Deleted"))
+    }
+
+    /// `UID EXPUNGE` (RFC 4315 §2.1): only the `\Deleted` messages in `uids`.
+    pub fn expunge_uids(&mut self, uids: &[u32]) -> Vec<(u32, u32)> {
+        self.remove_where(|m| m.has_flag("\\Deleted") && uids.contains(&m.uid))
+    }
+
+    /// Removes these messages whatever their flags (the source side of MOVE).
+    pub fn remove_uids(&mut self, uids: &[u32]) -> Vec<(u32, u32)> {
+        self.remove_where(|m| uids.contains(&m.uid))
+    }
+
+    /// Removes the messages `gone` picks, logging each UID with one new
+    /// MODSEQ. Returns `(sequence number, uid)` pairs in EXPUNGE order.
+    fn remove_where(&mut self, gone: impl Fn(&FakeMessage) -> bool) -> Vec<(u32, u32)> {
+        let mut removed = Vec::new();
         let mut index = 0;
         while index < self.messages.len() {
-            if self.messages[index].has_flag("\\Deleted") {
-                self.messages.remove(index);
-                expunged.push(seq_number(index));
+            if gone(&self.messages[index]) {
+                let message = self.messages.remove(index);
+                removed.push((seq_number(index), message.uid));
             } else {
                 index += 1;
             }
         }
-        if !expunged.is_empty() {
-            self.bump_modseq();
+        if !removed.is_empty() {
+            let modseq = self.bump_modseq();
+            self.expunged
+                .extend(removed.iter().map(|(_, uid)| (*uid, modseq)));
         }
-        expunged
+        removed
+    }
+
+    /// UIDs removed after `modseq`, in UID order.
+    #[must_use]
+    pub fn vanished_since(&self, modseq: u64) -> Vec<u32> {
+        let mut uids: Vec<u32> = self
+            .expunged
+            .iter()
+            .filter(|(_, at)| *at > modseq)
+            .map(|(uid, _)| *uid)
+            .collect();
+        uids.sort_unstable();
+        uids
     }
 
     /// The 1-based sequence number of the message with this UID.

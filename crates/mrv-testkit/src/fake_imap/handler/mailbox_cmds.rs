@@ -2,12 +2,13 @@
 //! STATUS (`IMAP_RFC3501_handler`, RFC 3501 §6.3).
 use std::io;
 
-use imap_codec::imap_types::command::CommandBody;
+use imap_codec::imap_types::command::{CommandBody, SelectParameter};
 use imap_codec::imap_types::status::StatusDataItemName;
 
 use super::names::{mailbox_name, quoted};
 use super::session::{Flow, SessionCtx};
 use super::state::State;
+use crate::fake_imap::extensions::{condstore, qresync};
 use crate::fake_imap::model::{FakeDaemon, FakeMailbox};
 
 const FLAGS: &str = "\\Seen \\Answered \\Flagged \\Deleted \\Draft";
@@ -20,8 +21,14 @@ impl SessionCtx {
         body: &CommandBody<'static>,
     ) -> io::Result<Option<Flow>> {
         let reply = match body {
-            CommandBody::Select { mailbox, .. } => self.select(&mailbox_name(mailbox), false),
-            CommandBody::Examine { mailbox, .. } => self.select(&mailbox_name(mailbox), true),
+            CommandBody::Select {
+                mailbox,
+                parameters,
+            } => self.select(&mailbox_name(mailbox), false, parameters),
+            CommandBody::Examine {
+                mailbox,
+                parameters,
+            } => self.select(&mailbox_name(mailbox), true, parameters),
             CommandBody::Create { mailbox } => self.change(
                 |d| d.create_mailbox(&mailbox_name(mailbox)).map(drop),
                 "CREATE",
@@ -47,11 +54,20 @@ impl SessionCtx {
 
     /// SELECT and EXAMINE. A failed select leaves no mailbox selected
     /// (RFC 3501 §6.3.1).
-    fn select(&mut self, name: &str, read_only: bool) -> Reply {
+    fn select(&mut self, name: &str, read_only: bool, params: &[SelectParameter]) -> Reply {
         self.state = State::Authenticated;
+        let condstore = self.has_capability("CONDSTORE") || self.has_capability("QRESYNC");
+        let resync = self.is_enabled("QRESYNC");
         let lines = self.daemon(|daemon| {
             let mailbox = daemon.mailbox(name).filter(|m| m.is_selectable())?;
-            Some((mailbox.name.clone(), select_lines(mailbox)))
+            let mut lines = select_lines(mailbox);
+            if condstore {
+                lines.push(condstore::highest_modseq_line(mailbox));
+            }
+            if resync {
+                lines.extend(qresync::select_lines(mailbox, params));
+            }
+            Some((mailbox.name.clone(), lines))
         });
         let Some((name, mut lines)) = lines else {
             return Reply::tagged("NO no such mailbox");

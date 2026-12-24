@@ -61,6 +61,7 @@ impl ImapExtension for ListExtended {
             pattern: &parsed.pattern,
             subscribed_only: parsed.subscribed_only,
             mark_subscribed: parsed.mark_subscribed,
+            children: ctx.has_capability("CHILDREN"),
         };
         let lines = ctx.daemon(|daemon| {
             let mut lines = list_lines(daemon, &request);

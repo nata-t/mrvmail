@@ -23,7 +23,8 @@ impl SessionCtx {
             } => {
                 let (reference, pattern) =
                     (mailbox_name(reference), pattern_text(mailbox_wildcard));
-                self.daemon(|daemon| list(daemon, &reference, &pattern))
+                let children = self.has_capability("CHILDREN");
+                self.daemon(|daemon| list(daemon, &reference, &pattern, children))
             }
             CommandBody::Lsub {
                 reference,
@@ -45,7 +46,7 @@ fn full_pattern(daemon: &FakeDaemon, reference: &str, pattern: &str) -> String {
     daemon.canonical(&format!("{reference}{pattern}"))
 }
 
-fn list(daemon: &FakeDaemon, reference: &str, pattern: &str) -> Reply {
+fn list(daemon: &FakeDaemon, reference: &str, pattern: &str, children: bool) -> Reply {
     let delimiter = daemon.delimiter;
     // RFC 3501 §6.3.8: an empty pattern asks for the delimiter only.
     if pattern.is_empty() {
@@ -58,6 +59,7 @@ fn list(daemon: &FakeDaemon, reference: &str, pattern: &str) -> Reply {
         pattern,
         subscribed_only: false,
         mark_subscribed: false,
+        children,
     };
     let mut lines = list_lines(daemon, &request);
     lines.push("OK LIST completed".to_owned());
@@ -74,6 +76,8 @@ pub(crate) struct ListRequest<'a> {
     pub(crate) subscribed_only: bool,
     /// `RETURN (SUBSCRIBED)`: add `\Subscribed` to subscribed ones.
     pub(crate) mark_subscribed: bool,
+    /// CHILDREN (RFC 3348): add `\HasChildren` or `\HasNoChildren`.
+    pub(crate) children: bool,
 }
 
 /// The `* LIST` lines for `request`.
@@ -98,6 +102,9 @@ pub(crate) fn list_lines(daemon: &FakeDaemon, request: &ListRequest<'_>) -> Vec<
             }
             if (request.mark_subscribed || request.subscribed_only) && m.subscribed {
                 attributes.push("\\Subscribed".to_owned());
+            }
+            if request.children && !m.has_attribute("\\Noinferiors") {
+                attributes.push(children_attribute(daemon.has_children(&m.name)));
             }
             format!(
                 "* {} ({}) \"{delimiter}\" {}",
@@ -140,4 +147,14 @@ pub(crate) fn status_lines_for(
         .filter(|m| !request.subscribed_only || m.subscribed)
         .map(|m| status_line_named(m, items))
         .collect()
+}
+
+/// RFC 3348 §3: whether the mailbox has inferiors now.
+fn children_attribute(has_children: bool) -> String {
+    if has_children {
+        "\\HasChildren"
+    } else {
+        "\\HasNoChildren"
+    }
+    .to_owned()
 }

@@ -18,12 +18,17 @@ mod sections;
 mod seqset;
 mod session;
 mod state;
+mod store_cmds;
 mod structure;
 
+pub(crate) use append_copy::{Copied, append_reply, appended};
 pub(crate) use list::{ListRequest, list_lines, status_lines_for};
+pub(crate) use mailbox_cmds::Reply;
 pub(crate) use sasl::AuthRequest;
+pub(crate) use seqset::{resolve, seq};
 pub(crate) use session::serve;
 pub use session::{Flow, SessionCtx};
+pub(crate) use store_cmds::expunge_lines;
 
 #[cfg(test)]
 #[path = "handler_tests.rs"]

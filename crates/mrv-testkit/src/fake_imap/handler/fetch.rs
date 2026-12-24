@@ -6,6 +6,7 @@ use mail_parser::{Message, MessageParser};
 use super::part_sections::part_section;
 use super::sections::{header, header_fields, partial, text};
 use super::structure::{body_structure, envelope};
+use crate::fake_imap::extensions::binary;
 use crate::fake_imap::model::FakeMessage;
 
 /// The items a FETCH asks for, with macros expanded.
@@ -59,9 +60,9 @@ fn render(name: &MessageDataItemName<'_>, message: &FakeMessage) -> Option<Vec<u
         }
         MessageDataItemName::Rfc822Size => format!("RFC822.SIZE {}", message.size()),
         MessageDataItemName::ModSeq => format!("MODSEQ ({})", message.modseq),
-        MessageDataItemName::Rfc822 => return Some(literal("RFC822", raw)),
-        MessageDataItemName::Rfc822Header => return Some(literal("RFC822.HEADER", header(raw))),
-        MessageDataItemName::Rfc822Text => return Some(literal("RFC822.TEXT", text(raw))),
+        MessageDataItemName::Rfc822
+        | MessageDataItemName::Rfc822Header
+        | MessageDataItemName::Rfc822Text => return rfc822_item(name, raw),
         MessageDataItemName::BodyExt {
             section,
             partial: range,
@@ -74,23 +75,26 @@ fn render(name: &MessageDataItemName<'_>, message: &FakeMessage) -> Option<Vec<u
                 partial(&data, *range),
             ));
         }
-        MessageDataItemName::Envelope => {
-            return structure_item(raw, "ENVELOPE", |m| envelope(&m.root()));
-        }
-        MessageDataItemName::BodyStructure => {
-            return structure_item(raw, "BODYSTRUCTURE", |m| {
-                body_structure(&m.root().root_part(), true)
-            });
-        }
-        MessageDataItemName::Body => {
-            return structure_item(raw, "BODY", |m| {
-                body_structure(&m.root().root_part(), false)
-            });
-        }
-        // BINARY comes in 8.7.1.
-        _ => return None,
+        MessageDataItemName::Envelope
+        | MessageDataItemName::BodyStructure
+        | MessageDataItemName::Body => return structure_items(name, raw),
+        MessageDataItemName::Binary {
+            section, partial, ..
+        } => return binary::render(raw, section, *partial),
+        MessageDataItemName::BinarySize { section } => return binary::render_size(raw, section),
     };
     Some(line.into_bytes())
+}
+
+/// The RFC822 shorthands (RFC 3501 §6.4.5): the whole message, its header
+/// or its text, as literals.
+fn rfc822_item(name: &MessageDataItemName<'_>, raw: &[u8]) -> Option<Vec<u8>> {
+    match name {
+        MessageDataItemName::Rfc822 => Some(literal("RFC822", raw)),
+        MessageDataItemName::Rfc822Header => Some(literal("RFC822.HEADER", header(raw))),
+        MessageDataItemName::Rfc822Text => Some(literal("RFC822.TEXT", text(raw))),
+        _ => None,
+    }
 }
 
 /// The section spec as the response repeats it, and its bytes. `None` for
@@ -129,6 +133,20 @@ fn section_data(section: Option<&Section<'_>>, raw: &[u8]) -> Option<(String, Ve
             return part_section(raw, section, &list);
         }
     })
+}
+
+/// ENVELOPE, BODYSTRUCTURE and BODY, from the parsed message.
+fn structure_items(name: &MessageDataItemName<'_>, raw: &[u8]) -> Option<Vec<u8>> {
+    match name {
+        MessageDataItemName::Envelope => structure_item(raw, "ENVELOPE", |m| envelope(&m.root())),
+        MessageDataItemName::BodyStructure => structure_item(raw, "BODYSTRUCTURE", |m| {
+            body_structure(&m.root().root_part(), true)
+        }),
+        MessageDataItemName::Body => structure_item(raw, "BODY", |m| {
+            body_structure(&m.root().root_part(), false)
+        }),
+        _ => None,
+    }
 }
 
 /// `LABEL <structure>`, from the parsed message; `None` if it won't parse.

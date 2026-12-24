@@ -74,6 +74,22 @@ impl SessionCtx {
         self.send(&format!("{tag} {text}")).await
     }
 
+    /// Whether an extension announces `name`, such as `UIDPLUS`.
+    #[must_use]
+    pub fn has_capability(&self, name: &str) -> bool {
+        self.options
+            .extensions
+            .iter()
+            .flat_map(|e| e.capabilities())
+            .any(|c| c.eq_ignore_ascii_case(name))
+    }
+
+    /// Whether the client turned `name` on with ENABLE (`QRESYNC`).
+    #[must_use]
+    pub fn is_enabled(&self, name: &str) -> bool {
+        self.enabled.iter().any(|e| e.eq_ignore_ascii_case(name))
+    }
+
     /// Runs `f` on the shared account. The lock is never held across an
     /// `await`.
     pub fn daemon<R>(&self, f: impl FnOnce(&mut FakeDaemon) -> R) -> R {

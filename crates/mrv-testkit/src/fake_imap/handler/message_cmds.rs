@@ -1,10 +1,11 @@
-//! FETCH, STORE, EXPUNGE, CLOSE, UNSELECT and CHECK on the selected mailbox
-//! (RFC 3501 §6.4).
+//! FETCH, CLOSE, UNSELECT and CHECK on the selected mailbox (RFC 3501
+//! §6.4); STORE and EXPUNGE sit in `store_cmds.rs`. CONDSTORE and QRESYNC
+//! (RFC 7162) change what FETCH says when the server announces them.
 use std::io;
 
-use imap_codec::imap_types::command::CommandBody;
+use imap_codec::imap_types::command::{CommandBody, FetchModifier};
 use imap_codec::imap_types::fetch::{MacroOrMessageDataItemNames, MessageDataItemName};
-use imap_codec::imap_types::flag::{Flag, StoreResponse, StoreType};
+use imap_codec::imap_types::flag::StoreResponse;
 use imap_codec::imap_types::sequence::SequenceSet;
 
 use super::fetch::{fetch_line, item_names, sets_seen};
@@ -12,7 +13,9 @@ use super::mailbox_cmds::Reply;
 use super::seqset::{resolve, seq};
 use super::session::{Flow, SessionCtx};
 use super::state::State;
-use crate::fake_imap::model::{FakeMailbox, FakeMessage};
+use super::store_cmds::FlagChange;
+use crate::fake_imap::extensions::{condstore, qresync};
+use crate::fake_imap::model::FakeMailbox;
 
 impl SessionCtx {
     /// Runs `body` if it's one of these commands; `None` otherwise.
@@ -26,20 +29,26 @@ impl SessionCtx {
                 sequence_set,
                 macro_or_item_names,
                 uid,
-                ..
-            } => self.fetch(sequence_set, macro_or_item_names, *uid),
+                modifiers,
+            } => self.fetch(&FetchRequest {
+                set: sequence_set,
+                names: macro_or_item_names,
+                uid: *uid,
+                modifiers,
+            }),
             CommandBody::Store {
                 sequence_set,
                 kind,
                 response,
                 flags,
                 uid,
-                ..
+                modifiers,
             } => {
                 let change = FlagChange {
                     kind: *kind,
                     flags,
                     answer: *response == StoreResponse::Answer,
+                    unchanged_since: condstore::unchanged_since(modifiers),
                 };
                 self.store(sequence_set, &change, *uid)
             }
@@ -61,24 +70,34 @@ impl SessionCtx {
         }
     }
 
-    fn fetch(
-        &self,
-        set: &SequenceSet,
-        names: &MacroOrMessageDataItemNames<'static>,
-        uid: bool,
-    ) -> Reply {
+    /// Whether FETCH lines carry `MODSEQ`: CONDSTORE or QRESYNC enabled.
+    pub(crate) fn reports_modseq(&self) -> bool {
+        self.is_enabled("CONDSTORE") || self.is_enabled("QRESYNC")
+    }
+
+    fn fetch(&self, request: &FetchRequest<'_>) -> Reply {
+        let (set, uid, modifiers) = (request.set, request.uid, request.modifiers);
         let Some((name, read_only)) = self.selected() else {
             return Reply::tagged("BAD no mailbox selected");
         };
-        let mut names = item_names(names);
+        let mut names = item_names(request.names);
         let mark_seen = sets_seen(&names) && !read_only;
         if mark_seen && !names.contains(&MessageDataItemName::Flags) {
             names.push(MessageDataItemName::Flags);
         }
+        let since = condstore::changed_since(modifiers);
+        let modseq = since.is_some() || self.reports_modseq();
+        if modseq && !names.contains(&MessageDataItemName::ModSeq) {
+            names.push(MessageDataItemName::ModSeq);
+        }
+        let vanished = qresync::wants_vanished(modifiers) && self.is_enabled("QRESYNC");
         let lines = self.daemon(|daemon| {
             let mailbox = daemon.mailbox_mut(&name)?;
-            let mut lines = Vec::new();
+            let mut lines = vanished_first(mailbox, since.filter(|_| vanished));
             for index in resolve(mailbox, set, uid) {
+                if since.is_some_and(|s| mailbox.messages[index].modseq <= s) {
+                    continue;
+                }
                 if mark_seen && mailbox.messages[index].set_flag("\\Seen") {
                     mailbox.messages[index].modseq = mailbox.bump_modseq();
                 }
@@ -93,101 +112,30 @@ impl SessionCtx {
         });
         finish(lines, "FETCH")
     }
+}
 
-    fn store(&self, set: &SequenceSet, change: &FlagChange<'_>, uid: bool) -> Reply {
-        let Some((name, read_only)) = self.selected() else {
-            return Reply::tagged("BAD no mailbox selected");
-        };
-        if read_only {
-            return Reply::tagged("NO mailbox is read-only");
-        }
-        let names = [MessageDataItemName::Flags];
-        let lines = self.daemon(|daemon| {
-            let mailbox = daemon.mailbox_mut(&name)?;
-            let mut lines = Vec::new();
-            for index in resolve(mailbox, set, uid) {
-                if change.apply(&mut mailbox.messages[index]) {
-                    mailbox.messages[index].modseq = mailbox.bump_modseq();
-                }
-                if change.answer {
-                    lines.push(fetch_line(
-                        seq(index),
-                        &mailbox.messages[index],
-                        &names,
-                        uid,
-                    ));
-                }
-            }
-            Some(lines)
-        });
-        finish(lines, "STORE")
-    }
+/// One FETCH as parsed.
+struct FetchRequest<'a> {
+    set: &'a SequenceSet,
+    names: &'a MacroOrMessageDataItemNames<'static>,
+    uid: bool,
+    modifiers: &'a [FetchModifier],
+}
 
-    fn expunge(&self) -> Reply {
-        let Some((name, read_only)) = self.selected() else {
-            return Reply::tagged("BAD no mailbox selected");
-        };
-        if read_only {
-            return Reply::tagged("NO mailbox is read-only");
-        }
-        let expunged = self.daemon(|daemon| daemon.mailbox_mut(&name).map(FakeMailbox::expunge));
-        let lines = expunged.map(|seqs| {
-            seqs.iter()
-                .map(|n| format!("* {n} EXPUNGE").into_bytes())
-                .collect()
-        });
-        finish(lines, "EXPUNGE")
-    }
-
-    /// CLOSE expunges silently unless the mailbox is read-only (RFC 3501
-    /// §6.4.2); UNSELECT (RFC 3691) never does.
-    fn close(&mut self, expunge: bool) -> Reply {
-        if let Some((name, false)) = self.selected().filter(|_| expunge) {
-            self.daemon(|daemon| daemon.mailbox_mut(&name).map(FakeMailbox::expunge));
-        }
-        self.state = State::Authenticated;
-        Reply::tagged(if expunge {
-            "OK CLOSE completed"
-        } else {
-            "OK UNSELECT completed"
-        })
-    }
+/// `* VANISHED (EARLIER) …` before the FETCH lines, when asked (RFC 7162 §3.2.6).
+fn vanished_first(mailbox: &FakeMailbox, since: Option<u64>) -> Vec<Vec<u8>> {
+    since
+        .and_then(|s| qresync::vanished_line(mailbox, s, true))
+        .map(String::into_bytes)
+        .into_iter()
+        .collect()
 }
 
 /// The FETCH lines, then the tagged OK; `NO` if the mailbox went away.
-fn finish(lines: Option<Vec<Vec<u8>>>, command: &str) -> Reply {
+pub(crate) fn finish(lines: Option<Vec<Vec<u8>>>, command: &str) -> Reply {
     let Some(mut lines) = lines else {
         return Reply::tagged("NO mailbox no longer exists");
     };
     lines.push(format!("OK {command} completed").into_bytes());
     Reply(lines)
-}
-
-/// What a STORE does to each message's flags.
-struct FlagChange<'a> {
-    kind: StoreType,
-    flags: &'a [Flag<'static>],
-    answer: bool,
-}
-
-impl FlagChange<'_> {
-    /// Applies the change; `true` if the flags changed.
-    fn apply(&self, message: &mut FakeMessage) -> bool {
-        let names: Vec<String> = self.flags.iter().map(ToString::to_string).collect();
-        let before = message.flags.clone();
-        match self.kind {
-            StoreType::Add => {
-                for flag in &names {
-                    message.set_flag(flag);
-                }
-            }
-            StoreType::Remove => {
-                for flag in &names {
-                    message.clear_flag(flag);
-                }
-            }
-            StoreType::Replace => message.flags = names,
-        }
-        message.flags != before
-    }
 }
