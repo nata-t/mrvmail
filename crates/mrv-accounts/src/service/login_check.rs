@@ -42,7 +42,10 @@ impl AccountService {
     }
     // ANCHOR_END: check_login
 
-    async fn credential_for(&self, server: &ServerRow) -> Result<Credential, AccountsError> {
+    pub(super) async fn credential_for(
+        &self,
+        server: &ServerRow,
+    ) -> Result<Credential, AccountsError> {
         match server.auth {
             AuthMethod::None => Ok(Credential::Password(Secret::new(String::new()))),
             AuthMethod::OAuth2 => Ok(Credential::OAuth(self.token_manager(server)?)),

@@ -1,4 +1,4 @@
-use mrv_types::{AccountId, FolderId};
+use mrv_types::{AccountId, AccountStatus, FolderId};
 
 // ANCHOR: sync_events
 /// Where the sync engine announces changes. `mrv-core` implements it on its
@@ -11,6 +11,15 @@ pub trait SyncEvents: Send + Sync {
 
     /// These folders' total or unread counts changed.
     fn folder_counts_changed(&self, folder_ids: &[FolderId]);
+
+    /// The account's supervisor changed state; `error` says why it is
+    /// offline or needs a sign-in.
+    fn account_status_changed(
+        &self,
+        account: AccountId,
+        status: AccountStatus,
+        error: Option<&str>,
+    );
 }
 // ANCHOR_END: sync_events
 
@@ -22,4 +31,12 @@ impl SyncEvents for NoSyncEvents {
     fn folder_tree_changed(&self, _account: AccountId) {}
 
     fn folder_counts_changed(&self, _folder_ids: &[FolderId]) {}
+
+    fn account_status_changed(
+        &self,
+        _account: AccountId,
+        _status: AccountStatus,
+        _error: Option<&str>,
+    ) {
+    }
 }

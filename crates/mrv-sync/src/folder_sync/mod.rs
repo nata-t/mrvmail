@@ -2,7 +2,7 @@
 //! plan the difference (`reconcile.rs`), write it (`apply.rs`), then fetch
 //! the counts (`counts.rs`).
 
-mod apply;
+pub(crate) mod apply;
 mod counts;
 mod local_folder;
 mod reconcile;

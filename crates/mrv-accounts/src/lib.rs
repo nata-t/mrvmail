@@ -46,8 +46,8 @@ pub use oauth::{
     parse_redirect, random_state, refresh, spawn_refresher, token_endpoint,
 };
 pub use service::{
-    AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, MAX_ACCOUNT_NAME,
-    NewAccount, OAuthContext, RemoveOptions, ServerPatch, ServerView, SetupEnv,
+    AccountDetails, AccountService, AccountSetup, IdentityPatch, IdentityView, ImapLogin,
+    MAX_ACCOUNT_NAME, NewAccount, OAuthContext, RemoveOptions, ServerPatch, ServerView, SetupEnv,
 };
 pub use settings::{
     AccountSettingKey, AccountSettings, DELETE_MODELS, DeleteModel, GUESS_SSL_ONLY,

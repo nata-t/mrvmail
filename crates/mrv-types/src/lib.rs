@@ -1,6 +1,7 @@
 //! Types shared by every mrv-core crate.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod account_status;
 mod accounts;
 mod cancel;
 mod flags;
@@ -13,6 +14,7 @@ mod setup;
 mod version;
 mod views;
 
+pub use account_status::AccountStatus;
 pub use accounts::AccountSummary;
 pub use cancel::CancelToken;
 pub use flags::{FolderFlags, MessageFlags};

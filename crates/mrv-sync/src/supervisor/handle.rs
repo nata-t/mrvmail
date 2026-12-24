@@ -1,0 +1,109 @@
+//! Talking to a running supervisor.
+use mrv_types::{AccountId, AccountStatus, CancelToken};
+use tokio::sync::{mpsc, oneshot, watch};
+use tokio::task::JoinHandle;
+
+use crate::{RefreshReport, SyncError};
+
+/// What a supervisor can be asked to do.
+pub enum SyncCommand {
+    /// List the server's folders again and reconcile. The reply says what
+    /// happened; dropping the sender is fine.
+    RefreshFolders {
+        reply: Option<oneshot::Sender<Result<RefreshReport, SyncError>>>,
+    },
+}
+
+/// The last reported state and the error behind it, if any.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StatusReport {
+    pub status: AccountStatus,
+    pub error: Option<String>,
+}
+
+/// The handle to one account's supervisor. Dropping it stops the task.
+pub struct SupervisorHandle {
+    pub(crate) account: AccountId,
+    pub(crate) commands: mpsc::Sender<SyncCommand>,
+    pub(crate) status: watch::Receiver<StatusReport>,
+    pub(crate) cancel: CancelToken,
+    pub(crate) task: JoinHandle<()>,
+    /// The `OAuth2` token refresher, for accounts that have one.
+    pub(crate) refresher: Option<JoinHandle<()>>,
+}
+
+/// A way to ask a supervisor for work without holding its handle: cheap
+/// to clone, usable while the handle sits behind a lock.
+#[derive(Clone)]
+pub struct SyncRequester {
+    commands: mpsc::Sender<SyncCommand>,
+}
+
+impl SyncRequester {
+    /// Asks for a folder refresh and waits for its outcome.
+    ///
+    /// # Errors
+    ///
+    /// What the refresh failed with, or `Backend(Protocol)` when the
+    /// supervisor is gone.
+    pub async fn refresh_folders(&self) -> Result<RefreshReport, SyncError> {
+        let (reply, answer) = oneshot::channel();
+        let command = SyncCommand::RefreshFolders { reply: Some(reply) };
+        let gone = || crate::BackendError::Protocol("the account supervisor stopped".into());
+        self.commands.send(command).await.map_err(|_| gone())?;
+        answer.await.map_err(|_| gone())?
+    }
+}
+
+impl SupervisorHandle {
+    #[must_use]
+    pub fn account(&self) -> AccountId {
+        self.account
+    }
+
+    /// A requester for this supervisor.
+    #[must_use]
+    pub fn requester(&self) -> SyncRequester {
+        SyncRequester {
+            commands: self.commands.clone(),
+        }
+    }
+
+    /// Asks for a folder refresh and waits for its outcome.
+    ///
+    /// # Errors
+    ///
+    /// As [`SyncRequester::refresh_folders`].
+    pub async fn refresh_folders(&self) -> Result<RefreshReport, SyncError> {
+        self.requester().refresh_folders().await
+    }
+
+    /// The state last reported.
+    #[must_use]
+    pub fn status(&self) -> StatusReport {
+        self.status.borrow().clone()
+    }
+
+    /// Waits until the status is `wanted`, or the supervisor stops.
+    pub async fn wait_for(&self, wanted: AccountStatus) -> bool {
+        let mut status = self.status.clone();
+        loop {
+            if status.borrow().status == wanted {
+                return true;
+            }
+            if status.changed().await.is_err() {
+                return false;
+            }
+        }
+    }
+}
+
+impl Drop for SupervisorHandle {
+    fn drop(&mut self) {
+        self.cancel.cancel();
+        self.task.abort();
+        if let Some(refresher) = &self.refresher {
+            refresher.abort();
+        }
+    }
+}

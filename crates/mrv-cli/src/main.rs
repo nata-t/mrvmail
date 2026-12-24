@@ -62,6 +62,11 @@ enum Command {
         #[command(subcommand)]
         command: commands::corpus::CorpusCommand,
     },
+    /// Talk to an account's server
+    Sync {
+        #[command(subcommand)]
+        command: commands::sync::SyncCommand,
+    },
 }
 
 #[tokio::main]
@@ -76,6 +81,7 @@ async fn main() -> anyhow::Result<()> {
         Command::Threads { command } => commands::threads::run(config()?, command).await,
         Command::Account { command } => commands::account::run(config()?, command).await,
         Command::Corpus { command } => commands::corpus::run(command),
+        Command::Sync { command } => commands::sync::run(config()?, command).await,
     }
 }
 

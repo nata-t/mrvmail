@@ -393,13 +393,15 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   folders only (`test_dontStatNoSelect.js`); write `total_count` and
   `unread_count` (Phase 9 recomputes them from local data after a sync) and emit
   `FolderCountsChanged`. **Check:** `cargo nextest run -p mrv-sync counts`.
-- [ ] **8.6.5 Add the supervisor skeleton.** `src/supervisor/account_supervisor.rs`:
+- [x] **8.6.5 Add the supervisor skeleton.** `src/supervisor/account_supervisor.rs`:
   one tokio task per account that owns the `ImapPool`, refreshes folders on start
   and on `SyncCommand::RefreshFolders`, restarts with backoff (1 s doubling to
   5 min) and reports `SupervisorState::{Connecting, Online, Offline, NeedsAuth}`
   as `CoreEvent::AccountStatusChanged`. `crates/mrv-core/src/sync_service.rs`:
-  `Core::sync()` with `start_all()` (called from `Core::open`, replacing the
-  Phase 7.4.3a startup check, `Core::check_logins`) and `refresh_folders(account)`.
+  `Core::sync()` with `start_all()` (called by the app at launch, as `Core::open`
+  runs outside a runtime; it replaces the Phase 7.4.3a startup check,
+  `Core::check_logins`, and follows `AccountsChanged` so new and removed
+  accounts start and stop their supervisors) and `refresh_folders(account)`.
   For an `OAuth2` account the supervisor also starts `mrv_accounts::spawn_refresher`
   on the account's token manager (7.3.3) and cancels it when the account is
   removed; Phase 7 built and tested the refresher but nothing runs it yet. CLI:

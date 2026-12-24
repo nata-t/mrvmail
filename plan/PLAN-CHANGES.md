@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-24 | 8.6.5: `SyncService::start_all` is called by the app and the CLI instead of `Core::open` (open is synchronous and runs outside a runtime); it also follows `AccountsChanged` to start and stop supervisors. 8.6.3 adds LIST-STATUS to the fake server's `ListExtended` (`with_status`) and `icu_collator` for `compareFolders`; `AccountStatus` lives in `mrv-types` and is re-exported as `SupervisorState` | A supervisor is a tokio task; accounts come and go while the app runs; the status enum crosses to the webview |
 | 2026-12-24 | 8.5.2: only Trash is limited to one folder when roles come from attributes; the name fallback assigns one folder per role | `test_folderNamesImap.js` expects Archives and All Mail both to keep Archive, as `SetBoxFlags` only limits Trash |
 | 2026-12-24 | 8.4.2: LIST-EXTENDED `RETURN (SUBSCRIBED …)` is followed by LSUB, whose extra names become `\NonExistent` Noselect entries; INBOX is listed on its own; raw commands through `execute_raw`; the fake gets `handle_unparsed` | Keeps unsubscribed folders (8.8.4) and subscribed-but-gone ones (Thunderbird's tests) both; `imap-types` has no LIST-EXTENDED options |
 | 2026-12-24 | 8.3.1: the pool takes a `Connector` trait and follows `GetImapConnection` exactly (wait behind a busy connection on the same mailbox; open a new one for a mailbox before reusing a free one) | The plan's order differed from Thunderbird's; the pool must open signed-in connections without knowing accounts |

@@ -34,13 +34,13 @@ pub fn start_jobs(core: &Arc<Core>) {
     });
 }
 
-/// Checks every account's logins once in the background (7.4.3a), so a
-/// revoked sign-in shows at startup.
-pub fn check_logins(core: &Arc<Core>) {
+/// Starts every account's supervisor in the background (8.6.5): folders
+/// refresh, and a revoked sign-in shows as "needs sign-in" at startup.
+pub fn start_sync(core: &Arc<Core>) {
     let core = Arc::clone(core);
     tauri::async_runtime::spawn(async move {
-        if let Err(error) = core.check_logins().await {
-            tracing::warn!(%error, "could not run the startup login check");
+        if let Err(error) = core.sync().start_all().await {
+            tracing::warn!(%error, "could not start the account supervisors");
         }
     });
 }

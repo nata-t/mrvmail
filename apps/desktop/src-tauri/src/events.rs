@@ -1,5 +1,7 @@
 use mrv_core::CoreEvent;
-use mrv_types::{AccountId, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
+use mrv_types::{
+    AccountId, AccountStatus, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle,
+};
 use serde::Serialize;
 use tauri::AppHandle;
 use tauri_specta::Event;
@@ -52,6 +54,12 @@ pub enum CoreEventPayload {
     AccountNeedsAuth {
         account: AccountId,
     },
+    /// The account's status dot: connecting, online, offline or needs sign-in.
+    AccountStatusChanged {
+        account: AccountId,
+        status: AccountStatus,
+        error: Option<String>,
+    },
 }
 
 impl CoreEventPayload {
@@ -61,6 +69,36 @@ impl CoreEventPayload {
     /// `FolderCountsChanged` that follows instead.
     #[must_use]
     pub fn from_core(event: CoreEvent) -> Option<Self> {
+        match event {
+            CoreEvent::MessagesIngested { .. } => None,
+            CoreEvent::JobProgress {
+                job_id,
+                kind,
+                done,
+                total,
+            } => Some(Self::JobProgress {
+                job_id,
+                job_kind: kind,
+                done,
+                total,
+            }),
+            CoreEvent::JobFinished {
+                job_id,
+                kind,
+                ok,
+                error,
+            } => Some(Self::JobFinished {
+                job_id,
+                job_kind: kind,
+                ok,
+                error,
+            }),
+            other => Self::mirror(other),
+        }
+    }
+
+    /// The variants that carry the same fields on both sides.
+    fn mirror(event: CoreEvent) -> Option<Self> {
         Some(match event {
             CoreEvent::Started => Self::Started,
             CoreEvent::SettingChanged { scope, key } => Self::SettingChanged { scope, key },
@@ -69,28 +107,6 @@ impl CoreEventPayload {
                 Self::FolderCountsChanged { folder_ids }
             }
             CoreEvent::FolderTreeChanged { account } => Self::FolderTreeChanged { account },
-            CoreEvent::JobProgress {
-                job_id,
-                kind,
-                done,
-                total,
-            } => Self::JobProgress {
-                job_id,
-                job_kind: kind,
-                done,
-                total,
-            },
-            CoreEvent::JobFinished {
-                job_id,
-                kind,
-                ok,
-                error,
-            } => Self::JobFinished {
-                job_id,
-                job_kind: kind,
-                ok,
-                error,
-            },
             CoreEvent::RemoteContentChanged { message_ids } => {
                 Self::RemoteContentChanged { message_ids }
             }
@@ -99,7 +115,19 @@ impl CoreEventPayload {
                 Self::AccountSetupProgress { setup_id, stage }
             }
             CoreEvent::AccountNeedsAuth { account } => Self::AccountNeedsAuth { account },
-            CoreEvent::MessagesIngested { .. } => return None,
+            CoreEvent::AccountStatusChanged {
+                account,
+                status,
+                error,
+            } => Self::AccountStatusChanged {
+                account,
+                status,
+                error,
+            },
+            // Handled by `from_core` before it gets here.
+            CoreEvent::MessagesIngested { .. }
+            | CoreEvent::JobProgress { .. }
+            | CoreEvent::JobFinished { .. } => return None,
         })
     }
 }
@@ -134,73 +162,5 @@ fn emit(app: &AppHandle, event: CoreEvent) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn payloads_mirror_core_events_with_a_kind_tag() {
-        let event = CoreEvent::SettingChanged {
-            scope: "app".into(),
-            key: "ui.tabs".into(),
-        };
-        let json = serde_json::to_value(CoreEventPayload::from_core(event).unwrap()).unwrap();
-        assert_eq!(
-            json,
-            serde_json::json!({ "kind": "SettingChanged", "scope": "app", "key": "ui.tabs" })
-        );
-        let started =
-            serde_json::to_value(CoreEventPayload::from_core(CoreEvent::Started).unwrap()).unwrap();
-        assert_eq!(started, serde_json::json!({ "kind": "Started" }));
-        let changed = CoreEvent::MessagesChanged {
-            view_ids: vec![ViewHandle(2)],
-        };
-        let json = serde_json::to_value(CoreEventPayload::from_core(changed).unwrap()).unwrap();
-        assert_eq!(
-            json,
-            serde_json::json!({ "kind": "MessagesChanged", "view_ids": [2] })
-        );
-    }
-
-    #[test]
-    fn job_events_reach_the_webview_with_job_kind() {
-        let progress = CoreEvent::JobProgress {
-            job_id: mrv_types::JobId(4),
-            kind: "import_mailbox".into(),
-            done: 10,
-            total: 20,
-        };
-        let json = serde_json::to_value(CoreEventPayload::from_core(progress).unwrap()).unwrap();
-        assert_eq!(
-            json,
-            serde_json::json!({ "kind": "JobProgress", "job_id": 4, "job_kind": "import_mailbox", "done": 10, "total": 20 })
-        );
-    }
-
-    #[test]
-    fn setup_progress_reaches_the_webview() {
-        let progress = CoreEvent::AccountSetupProgress {
-            setup_id: mrv_types::SetupId(2),
-            stage: SetupStage::Guessing {
-                host: "mail.example.com".into(),
-                port: 993,
-            },
-        };
-        let json = serde_json::to_value(CoreEventPayload::from_core(progress).unwrap()).unwrap();
-        assert_eq!(
-            json,
-            serde_json::json!({
-                "kind": "AccountSetupProgress",
-                "setup_id": 2,
-                "stage": { "kind": "guessing", "host": "mail.example.com", "port": 993 }
-            })
-        );
-    }
-
-    #[test]
-    fn ingested_ids_stay_in_the_core() {
-        let ingested = CoreEvent::MessagesIngested {
-            ids: vec![mrv_types::MessageId(1)],
-        };
-        assert_eq!(CoreEventPayload::from_core(ingested), None);
-    }
-}
+#[path = "events_tests.rs"]
+mod tests;

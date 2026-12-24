@@ -14,6 +14,9 @@ pub enum CoreError {
     #[error(transparent)]
     Accounts(#[from] mrv_accounts::AccountsError),
 
+    #[error(transparent)]
+    Sync(#[from] mrv_sync::SyncError),
+
     #[error("could not create the data folder {path}: {source}")]
     DataDir {
         path: PathBuf,

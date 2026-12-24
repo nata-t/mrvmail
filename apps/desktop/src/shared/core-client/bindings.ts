@@ -242,6 +242,20 @@ export type AccountSettings = {
 	"smtp.description": string,
 };
 
+/**
+ *  What an account's supervisor is doing (8.6.5), as the sidebar's status
+ *  dot shows it. The full sync status comes in Phase 9.9.
+ */
+export type AccountStatus = 
+/**  Opening the first connection, or trying again after a failure. */
+"connecting" | 
+/**  The last refresh worked. */
+"online" | 
+/**  The server can't be reached; the supervisor retries with backoff. */
+"offline" | 
+/**  The login was refused: a new password or grant is needed. */
+"needs_auth";
+
 /**  One account as the sidebar and the welcome screen list it. */
 export type AccountSummary = {
 	id: AccountId,
@@ -339,7 +353,9 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 /**  Empty `message_ids` means every open body. */
 { kind: "RemoteContentChanged"; message_ids: MessageId[] } | { kind: "AccountsChanged" } | { kind: "AccountSetupProgress"; setup_id: SetupId; stage: SetupStage } | 
 /**  The account's sign-in stopped working: badge it and offer "Sign in again". */
-{ kind: "AccountNeedsAuth"; account: AccountId };
+{ kind: "AccountNeedsAuth"; account: AccountId } | 
+/**  The account's status dot: connecting, online, offline or needs sign-in. */
+{ kind: "AccountStatusChanged"; account: AccountId; status: AccountStatus; error: string | null };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {

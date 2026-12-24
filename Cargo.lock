@@ -3178,6 +3178,7 @@ dependencies = [
  "base64 0.23.1",
  "insta",
  "mrv-accounts",
+ "mrv-imap",
  "mrv-import",
  "mrv-jobs",
  "mrv-mailbox",
@@ -3339,6 +3340,7 @@ dependencies = [
  "icu_collator",
  "imap-codec",
  "imap-next",
+ "mrv-accounts",
  "mrv-imap",
  "mrv-net",
  "mrv-store",
@@ -3350,6 +3352,7 @@ dependencies = [
  "tokio",
  "tracing",
  "unicode-normalization",
+ "zeroize",
 ]
 
 [[package]]

@@ -12,7 +12,7 @@ use tokio::sync::OnceCell;
 
 use crate::account_setup::{AppAccountSetup, open_account_setup};
 use crate::config::create_private_dir;
-use crate::{CoreConfig, CoreError, CoreEvent, CoreInfo, EventBus, SettingsService};
+use crate::{CoreConfig, CoreError, CoreEvent, CoreInfo, EventBus, SettingsService, SyncService};
 
 /// The database file inside the data folder.
 pub const DATABASE_FILE: &str = "mrvmail.sqlite";
@@ -37,6 +37,8 @@ pub struct Core {
     pub(crate) shown_once: Mutex<HashSet<MessageId>>,
     /// Where opened attachments are written (`attachments-cache/`).
     pub(crate) attachment_cache: AttachmentCache,
+    /// One supervisor per mail account (8.6.5); started by `start_sync`.
+    sync: Arc<SyncService>,
 }
 
 impl Core {
@@ -64,12 +66,12 @@ impl Core {
         .with_oauth(oauth_context(&config)?);
         let account_setup = open_account_setup(accounts.clone(), &store)?;
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
-        let attachment_cache = AttachmentCache::new(&config.data_dir);
-        match attachment_cache.prune(std::time::SystemTime::now()) {
-            Ok(0) => {}
-            Ok(removed) => tracing::info!(removed, "pruned old cached attachments"),
-            Err(error) => tracing::warn!(%error, "couldn't prune cached attachments"),
-        }
+        let attachment_cache = open_attachment_cache(&config);
+        let sync = Arc::new(SyncService::new(
+            Arc::clone(&store),
+            accounts.clone(),
+            events.clone(),
+        ));
         tracing::info!(data_dir = %config.data_dir.display(), "core started");
         events.emit(CoreEvent::Started);
         Ok(Self {
@@ -84,6 +86,7 @@ impl Core {
             backfill_checked: AtomicBool::new(false),
             shown_once: Mutex::new(HashSet::new()),
             attachment_cache,
+            sync,
         })
     }
     // ANCHOR_END: core_open
@@ -126,6 +129,12 @@ impl Core {
         &self.mailbox
     }
 
+    /// The account supervisors: folder refreshes and account status.
+    #[must_use]
+    pub fn sync(&self) -> &Arc<SyncService> {
+        &self.sync
+    }
+
     /// Lets SQLite refresh its query planner statistics. Call it when the app
     /// is about to exit, as Panorama does on shutdown.
     ///
@@ -151,10 +160,13 @@ impl Core {
             account_setup,
             mailbox,
             jobs,
+            sync,
             ..
         } = self;
-        // Stops the workers; a job they were running resumes after the next start.
-        drop((jobs, settings, accounts, account_setup, mailbox));
+        // Stops the supervisors and the workers; a job they were running
+        // resumes after the next start.
+        sync.stop_all();
+        drop((sync, jobs, settings, accounts, account_setup, mailbox));
         match Arc::try_unwrap(store) {
             Ok(store) => Ok(store.close()?),
             // Only the services share the store. A job still finishing holds
@@ -162,6 +174,18 @@ impl Core {
             Err(_shared) => Ok(()),
         }
     }
+}
+
+/// The cache of opened attachments, with the stale ones from earlier runs
+/// removed.
+fn open_attachment_cache(config: &CoreConfig) -> AttachmentCache {
+    let cache = AttachmentCache::new(&config.data_dir);
+    match cache.prune(std::time::SystemTime::now()) {
+        Ok(0) => {}
+        Ok(removed) => tracing::info!(removed, "pruned old cached attachments"),
+        Err(error) => tracing::warn!(%error, "couldn't prune cached attachments"),
+    }
+    cache
 }
 
 /// mrvmail's `OAuth2` registrations (decision 0023) and the HTTP client for

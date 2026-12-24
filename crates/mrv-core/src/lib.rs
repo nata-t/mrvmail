@@ -12,9 +12,9 @@ mod events;
 mod info;
 mod jobs;
 mod logging;
-mod login_checks;
 mod remote;
 mod settings;
+mod sync_service;
 mod thread;
 
 pub use crate::core::{Core, DATABASE_FILE};
@@ -32,3 +32,4 @@ pub use info::CoreInfo;
 pub use logging::{LogGuard, init_logging};
 pub use mrv_store::SettingScope;
 pub use settings::{MAX_SETTING_BYTES, SettingKey, SettingsService};
+pub use sync_service::SyncService;

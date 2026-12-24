@@ -1,4 +1,5 @@
 use super::*;
+use mrv_types::AccountStatus;
 
 #[test]
 fn subscribers_receive_emitted_events() {
@@ -45,6 +46,13 @@ fn sync_reports_become_core_events() {
     };
     assert_eq!(events.try_recv().unwrap(), tree);
     assert_eq!(events.try_recv().unwrap(), counts);
+    bus.account_status_changed(AccountId(2), AccountStatus::Offline, Some("refused"));
+    let status = CoreEvent::AccountStatusChanged {
+        account: AccountId(2),
+        status: AccountStatus::Offline,
+        error: Some("refused".into()),
+    };
+    assert_eq!(events.try_recv().unwrap(), status);
 }
 
 #[test]

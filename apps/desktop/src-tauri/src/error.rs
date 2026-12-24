@@ -45,6 +45,7 @@ impl From<CoreError> for CommandError {
             | CoreError::AttachmentFile { .. }
             | CoreError::Logging(_)
             | CoreError::NetworkSetup(_)
+            | CoreError::Sync(_)
             | CoreError::Payload(_) => CommandErrorKind::Internal,
         };
         log_failure(&error, kind);

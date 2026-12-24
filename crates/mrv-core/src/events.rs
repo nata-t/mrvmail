@@ -2,7 +2,9 @@ use mrv_accounts::AccountEvents;
 use mrv_jobs::{JobEvents, JobRef};
 use mrv_mailbox::MailboxEvents;
 use mrv_sync::SyncEvents;
-use mrv_types::{AccountId, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
+use mrv_types::{
+    AccountId, AccountStatus, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle,
+};
 use serde::Serialize;
 use tokio::sync::broadcast;
 
@@ -68,6 +70,13 @@ pub enum CoreEvent {
     AccountNeedsAuth {
         account: AccountId,
     },
+    /// The account's supervisor is connecting, online, offline or waiting
+    /// for a sign-in; `error` says why (8.6.5).
+    AccountStatusChanged {
+        account: AccountId,
+        status: AccountStatus,
+        error: Option<String>,
+    },
 }
 
 /// Fan-out of [`CoreEvent`]s to any number of listeners. A listener that
@@ -127,6 +136,19 @@ impl SyncEvents for EventBus {
     fn folder_counts_changed(&self, folder_ids: &[FolderId]) {
         self.emit(CoreEvent::FolderCountsChanged {
             folder_ids: folder_ids.to_vec(),
+        });
+    }
+
+    fn account_status_changed(
+        &self,
+        account: AccountId,
+        status: AccountStatus,
+        error: Option<&str>,
+    ) {
+        self.emit(CoreEvent::AccountStatusChanged {
+            account,
+            status,
+            error: error.map(str::to_owned),
         });
     }
 }

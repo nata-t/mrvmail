@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use imap_codec::imap_types::command::{Command, CommandBody};
 use mrv_testkit::fake_imap::extensions::ImapExtension;
 use mrv_testkit::fake_imap::{FakeImap, Flow, SessionCtx};
-use mrv_types::{AccountId, FolderId};
+use mrv_types::{AccountId, AccountStatus, FolderId};
 
 use super::apply::tests::{store_with_account, tree};
 use crate::imap_backend::tests::backend;
@@ -24,6 +24,8 @@ impl SyncEvents for Recorded {
     }
 
     fn folder_counts_changed(&self, _folder_ids: &[FolderId]) {}
+
+    fn account_status_changed(&self, _: AccountId, _: AccountStatus, _: Option<&str>) {}
 }
 
 /// The Thunderbird test patches `ID` to answer one command behind; here the

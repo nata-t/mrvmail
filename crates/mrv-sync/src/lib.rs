@@ -9,6 +9,7 @@ mod error;
 mod events;
 mod folder_sync;
 mod imap_backend;
+mod supervisor;
 
 pub use backend::{FolderStatus, MailBackend};
 pub use error::{BackendError, SyncError};
@@ -17,4 +18,10 @@ pub use folder_sync::{
     Applied, FolderUpdate, LocalFolder, ReconcilePlan, RefreshReport, apply_reconcile,
     fetch_counts, plan_reconcile, refresh_folders, write_counts,
 };
-pub use imap_backend::{FolderRules, ImapBackend, SessionFacts};
+pub use imap_backend::{
+    AccountConnector, FolderRules, ImapBackend, LoginSecret, OAuthTokens, SessionFacts,
+};
+pub use supervisor::{
+    AccountSupervisor, Backoff, StatusReport, SupervisorConfig, SupervisorDeps, SupervisorHandle,
+    SupervisorState, SyncCommand, SyncRequester,
+};
