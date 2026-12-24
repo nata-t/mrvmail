@@ -166,7 +166,7 @@ with mailboxes, messages and an extension mechanism.
   `\Seen`); STORE (`+FLAGS`, `-FLAGS`, `FLAGS`, `.SILENT`); SEARCH (ALL,
   UID, SEEN/UNSEEN, DELETED, HEADER, SINCE/BEFORE); EXPUNGE; CLOSE; APPEND;
   COPY; the UID prefix. **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.
-- [ ] **8.1a.2d Add ENVELOPE and BODYSTRUCTURE.** `handler/structure.rs`
+- [x] **8.1a.2d Add ENVELOPE and BODYSTRUCTURE.** `handler/structure.rs`
   builds both from the raw message with `mail-parser`, including multipart
   and `message/rfc822` parts (`_FETCH_BODYSTRUCTURE`, RFC 3501 §7.4.2).
   **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.

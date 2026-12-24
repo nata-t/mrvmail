@@ -13,6 +13,7 @@ encoding_rs.workspace = true
 hmac.workspace = true
 imap-codec.workspace = true
 jiff.workspace = true
+mail-parser.workspace = true
 mail-builder.workspace = true
 md-5.workspace = true
 mrv-core.workspace = true

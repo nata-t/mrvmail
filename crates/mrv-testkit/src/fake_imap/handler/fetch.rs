@@ -1,8 +1,11 @@
 //! Renders `* n FETCH (…)` lines (`_FETCH_*` in `Imapd.sys.mjs`).
 use imap_codec::imap_types::fetch::{MacroOrMessageDataItemNames, MessageDataItemName, Section};
 use jiff::Timestamp;
+use mail_parser::{Message, MessageParser};
 
+use super::part_sections::part_section;
 use super::sections::{header, header_fields, partial, text};
+use super::structure::{body_structure, envelope};
 use crate::fake_imap::model::FakeMessage;
 
 /// The items a FETCH asks for, with macros expanded.
@@ -71,7 +74,20 @@ fn render(name: &MessageDataItemName<'_>, message: &FakeMessage) -> Option<Vec<u
                 partial(&data, *range),
             ));
         }
-        // ENVELOPE, BODYSTRUCTURE and BODY come in 8.1a.2d, BINARY in 8.7.1.
+        MessageDataItemName::Envelope => {
+            return structure_item(raw, "ENVELOPE", |m| envelope(&m.root()));
+        }
+        MessageDataItemName::BodyStructure => {
+            return structure_item(raw, "BODYSTRUCTURE", |m| {
+                body_structure(&m.root().root_part(), true)
+            });
+        }
+        MessageDataItemName::Body => {
+            return structure_item(raw, "BODY", |m| {
+                body_structure(&m.root().root_part(), false)
+            });
+        }
+        // BINARY comes in 8.7.1.
         _ => return None,
     };
     Some(line.into_bytes())
@@ -103,14 +119,28 @@ fn section_data(section: Option<&Section<'_>>, raw: &[u8]) -> Option<(String, Ve
                 header_fields(raw, &list, false),
             )
         }
-        // RFC 3501 §6.4.5: part 1 of a single-part message is its body.
-        Some(Section::Part(part))
-            if part.0.as_ref().len() == 1 && part.0.as_ref()[0].get() == 1 =>
-        {
-            ("1".to_owned(), text(raw).to_vec())
+        Some(section) => {
+            let list = match section {
+                Section::HeaderFields(_, list) | Section::HeaderFieldsNot(_, list) => {
+                    names(list.as_ref())
+                }
+                _ => Vec::new(),
+            };
+            return part_section(raw, section, &list);
         }
-        Some(_) => return None,
     })
+}
+
+/// `LABEL <structure>`, from the parsed message; `None` if it won't parse.
+fn structure_item(
+    raw: &[u8],
+    label: &str,
+    render: impl Fn(&Message<'_>) -> Vec<u8>,
+) -> Option<Vec<u8>> {
+    let message = MessageParser::new().parse(raw)?;
+    let mut out = format!("{label} ").into_bytes();
+    out.extend(render(&message));
+    Some(out)
 }
 
 fn literal(label: &str, data: &[u8]) -> Vec<u8> {
