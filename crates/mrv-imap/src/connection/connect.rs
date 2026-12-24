@@ -1,0 +1,136 @@
+//! Opening a connection: dial, TLS or STARTTLS, the greeting and the
+//! capabilities (`nsImapProtocol::EstablishServerConnection`, `Capability`).
+use imap_next::client::Event;
+use imap_next::imap_types::command::CommandBody;
+use imap_next::imap_types::response::{Capability, Code, Data, GreetingKind};
+use mrv_net::{Dialer, TlsPolicy};
+use mrv_types::Security;
+
+use super::driver::Wire;
+use super::endpoint::Endpoint;
+use super::transport::Transport;
+use crate::ImapError;
+
+/// One IMAP connection, from the greeting on.
+pub struct ImapConnection {
+    pub(crate) wire: Wire,
+    pub(crate) tags: u32,
+    capabilities: Vec<Capability<'static>>,
+    preauth: bool,
+    host: String,
+}
+
+impl ImapConnection {
+    // ANCHOR: connect
+    /// Connects to `endpoint`, reads the greeting and the capabilities and,
+    /// for STARTTLS, upgrades and asks for them again (RFC 9051 §6.2.1).
+    ///
+    /// # Errors
+    ///
+    /// [`ImapError::StartTlsUnavailable`] when STARTTLS is required but not
+    /// offered or refused: the client never goes on in plain text.
+    /// [`ImapError::Bye`] for a `BYE` greeting, [`ImapError::Tls`] for a
+    /// refused certificate, [`ImapError::Network`] when the server is gone.
+    pub async fn connect(
+        dialer: &impl Dialer,
+        endpoint: &Endpoint,
+        tls: TlsPolicy,
+    ) -> Result<Self, ImapError> {
+        let stream = dialer.dial(&endpoint.host, endpoint.port).await?;
+        let transport = match endpoint.security {
+            Security::Tls => Transport::tls(stream, &endpoint.host, tls).await?,
+            Security::StartTls | Security::None => Transport::Plain(stream),
+        };
+        let mut connection = Self {
+            wire: Wire::new(transport),
+            tags: 0,
+            capabilities: Vec::new(),
+            preauth: false,
+            host: endpoint.host.clone(),
+        };
+        connection.read_greeting().await?;
+        if endpoint.security == Security::StartTls {
+            connection.start_tls(tls).await?;
+        }
+        Ok(connection)
+    }
+    // ANCHOR_END: connect
+
+    /// The server greeted with `PREAUTH`: already signed in.
+    #[must_use]
+    pub fn is_preauthenticated(&self) -> bool {
+        self.preauth
+    }
+
+    #[must_use]
+    pub fn is_tls(&self) -> bool {
+        self.wire.is_tls()
+    }
+
+    /// The capabilities the server last announced.
+    #[must_use]
+    pub fn capability_names(&self) -> Vec<String> {
+        self.capabilities.iter().map(ToString::to_string).collect()
+    }
+
+    /// `* OK`, `* PREAUTH` or `* BYE`, maybe with `[CAPABILITY …]`.
+    async fn read_greeting(&mut self) -> Result<(), ImapError> {
+        let greeting = loop {
+            if let Event::GreetingReceived { greeting } = self.wire.next().await? {
+                break greeting;
+            }
+        };
+        match greeting.kind {
+            GreetingKind::Bye => return Err(ImapError::Bye),
+            GreetingKind::PreAuth => self.preauth = true,
+            GreetingKind::Ok => {}
+        }
+        match greeting.code {
+            Some(Code::Capability(list)) => self.capabilities = list.into_inner(),
+            _ => self.refresh_capabilities().await?,
+        }
+        Ok(())
+    }
+
+    /// `CAPABILITY`. Everything else the server sends with it is dropped:
+    /// before the login nothing but the capabilities counts
+    /// (`test_imapPreAuthUntaggedIgnored.js`).
+    pub(crate) async fn refresh_capabilities(&mut self) -> Result<(), ImapError> {
+        let completed = self.execute_ok(CommandBody::Capability).await?;
+        let announced = completed.data.into_iter().find_map(|data| match data {
+            Data::Capability(list) => Some(list.into_inner()),
+            _ => None,
+        });
+        self.capabilities =
+            announced.ok_or_else(|| ImapError::protocol("CAPABILITY without capabilities"))?;
+        Ok(())
+    }
+
+    fn announces(&self, name: &str) -> bool {
+        self.capabilities
+            .iter()
+            .any(|c| c.to_string().eq_ignore_ascii_case(name))
+    }
+
+    /// STARTTLS, then the capabilities again: they may change once TLS is
+    /// on, and the ones read in plain text can't be trusted.
+    async fn start_tls(&mut self, policy: TlsPolicy) -> Result<(), ImapError> {
+        if !self.announces("STARTTLS") {
+            return Err(ImapError::StartTlsUnavailable);
+        }
+        match self.execute_ok(CommandBody::StartTLS).await {
+            Ok(_) => {}
+            Err(ImapError::No { .. } | ImapError::Bad { .. }) => {
+                return Err(ImapError::StartTlsUnavailable);
+            }
+            Err(error) => return Err(error),
+        }
+        let host = self.host.clone();
+        self.wire.start_tls(&host, policy).await?;
+        self.refresh_capabilities().await
+    }
+}
+
+#[cfg(test)]
+#[path = "connect_tests.rs"]
+mod tests;

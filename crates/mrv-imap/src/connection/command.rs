@@ -1,0 +1,107 @@
+//! Running one command: send it, gather the untagged responses, end at its
+//! tagged status.
+use imap_next::client::Event;
+use imap_next::imap_types::command::{Command, CommandBody};
+use imap_next::imap_types::core::Tag;
+use imap_next::imap_types::response::{Data, Status, StatusBody, StatusKind};
+
+use super::connect::ImapConnection;
+use crate::ImapError;
+
+/// What a command got back.
+#[derive(Debug)]
+pub struct Completed {
+    /// Untagged data, such as `* CAPABILITY` or `* LIST`.
+    pub data: Vec<Data<'static>>,
+    /// Untagged `OK`, `NO` and `BAD`, such as `* OK [UIDNEXT 5]`.
+    pub untagged: Vec<StatusBody<'static>>,
+    /// The tagged status.
+    pub status: StatusBody<'static>,
+}
+
+impl ImapConnection {
+    fn next_tag(&mut self) -> Tag<'static> {
+        self.tags += 1;
+        Tag::unvalidated(format!("M{}", self.tags))
+    }
+
+    /// Runs `body` and returns whatever it ended with, `NO` and `BAD` too.
+    ///
+    /// # Errors
+    ///
+    /// When the connection breaks, the server says `BYE`, or a tagged reply
+    /// doesn't belong to this command.
+    pub async fn execute(&mut self, body: CommandBody<'static>) -> Result<Completed, ImapError> {
+        let tag = self.next_tag();
+        self.wire.client_mut().enqueue_command(Command {
+            tag: tag.clone(),
+            body,
+        });
+        let (mut data, mut untagged) = (Vec::new(), Vec::new());
+        loop {
+            match self.wire.next().await? {
+                Event::DataReceived { data: item } => data.push(item),
+                Event::StatusReceived {
+                    status: Status::Untagged(body),
+                } => untagged.push(body),
+                Event::StatusReceived {
+                    status: Status::Tagged(tagged),
+                } if tagged.tag == tag => {
+                    return Ok(Completed {
+                        data,
+                        untagged,
+                        status: tagged.body,
+                    });
+                }
+                // test_imapOutOfStepResponse.js: a reply to a command we
+                // didn't send means the session is lost.
+                Event::StatusReceived {
+                    status: Status::Tagged(tagged),
+                } => {
+                    return Err(ImapError::protocol(format!(
+                        "reply for unknown tag {}",
+                        tagged.tag.as_ref()
+                    )));
+                }
+                Event::StatusReceived {
+                    status: Status::Bye(_),
+                } => return Err(ImapError::Bye),
+                Event::CommandRejected { status, .. } => return rejected(status, data, untagged),
+                _ => {}
+            }
+        }
+    }
+
+    /// Runs `body`; a `NO` or `BAD` becomes an error.
+    ///
+    /// # Errors
+    ///
+    /// As [`ImapConnection::execute`], plus [`ImapError::No`] and
+    /// [`ImapError::Bad`].
+    pub async fn execute_ok(&mut self, body: CommandBody<'static>) -> Result<Completed, ImapError> {
+        let completed = self.execute(body).await?;
+        let text = completed.status.text.to_string();
+        match completed.status.kind {
+            StatusKind::Ok => Ok(completed),
+            StatusKind::No => Err(ImapError::No { text }),
+            StatusKind::Bad => Err(ImapError::Bad { text }),
+        }
+    }
+}
+
+/// The server refused a literal: that ends the command.
+fn rejected(
+    status: Status<'static>,
+    data: Vec<Data<'static>>,
+    untagged: Vec<StatusBody<'static>>,
+) -> Result<Completed, ImapError> {
+    match status {
+        Status::Tagged(tagged) => Ok(Completed {
+            data,
+            untagged,
+            status: tagged.body,
+        }),
+        Status::Bye(_) => Err(ImapError::Bye),
+        Status::Untagged(_) => Err(ImapError::protocol("literal refused without a tag")),
+    }
+}

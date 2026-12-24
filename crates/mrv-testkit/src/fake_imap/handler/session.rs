@@ -30,7 +30,15 @@ pub(crate) async fn serve(session: Session, options: Arc<FakeImap>) -> io::Resul
         options,
         state: State::NotAuthenticated,
     };
-    ctx.send("* OK IMAP4rev1 Fakeserver started up").await?;
+    if ctx.options.greeting.starts_with("* PREAUTH") {
+        ctx.state = State::Authenticated;
+    }
+    let greeting = ctx.options.greeting.clone();
+    ctx.send(&greeting).await?;
+    // A BYE greeting means the server won't talk (RFC 3501 §7.1.5).
+    if greeting.starts_with("* BYE") {
+        return Ok(());
+    }
     while let Some(incoming) = read_command(&mut ctx.session.conn).await? {
         let flow = match incoming {
             Incoming::Command { command, raw } => ctx.dispatch(command, &raw).await?,

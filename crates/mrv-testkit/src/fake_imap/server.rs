@@ -40,6 +40,8 @@ pub struct FakeImap {
     /// Advertise `LOGINDISABLED` and refuse the `LOGIN` command.
     pub login_disabled: bool,
     pub cram_md5_reply: CramMd5Reply,
+    /// The first line sent, such as `* BYE …` or `* PREAUTH …` for tests.
+    pub greeting: String,
     /// The extensions mixed in, in order; see [`FakeImap::extension`].
     pub extensions: Vec<Arc<dyn ImapExtension>>,
     pub daemon: SharedDaemon,
@@ -57,6 +59,7 @@ impl Default for FakeImap {
             mechanisms: ["CRAM-MD5", "PLAIN", "LOGIN"].map(String::from).to_vec(),
             login_disabled: false,
             cram_md5_reply: CramMd5Reply::Challenge,
+            greeting: "* OK IMAP4rev1 Fakeserver started up".to_owned(),
             extensions: Vec::new(),
             daemon: SharedDaemon::default(),
             transcript: Transcript::default(),

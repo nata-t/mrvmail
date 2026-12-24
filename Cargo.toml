@@ -31,6 +31,7 @@ hickory-resolver = "0.26"
 hmac = "0.13"
 idna = "1"
 # Decision 0009: pre-release, so pinned exactly; upgrades are deliberate.
+imap-next = { version = "=0.3.4", default-features = false, features = ["ext_condstore_qresync", "ext_id", "ext_namespace", "ext_utf8", "starttls"] }
 imap-codec = { version = "=2.0.0-alpha.10", features = ["ext_condstore_qresync", "ext_id", "ext_namespace", "ext_utf8", "starttls"] }
 indicatif = "0.18"
 insta = { version = "1", features = ["json"] }

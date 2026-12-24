@@ -184,12 +184,15 @@ with mailboxes, messages and an extension mechanism.
 **Outcome:** `ImapConnection` connects, secures, authenticates and sets up a
 session the way Thunderbird does.
 
-- [ ] **8.2.1 Create `crates/mrv-imap` and connect.** Layout from 03-repo-layout.
-  `connection/connect.rs`: `ImapConnection::connect(Endpoint, TlsPolicy) -> Result<ImapConnection, ImapError>`
+- [x] **8.2.1 Create `crates/mrv-imap` and connect.** Layout from 03-repo-layout.
+  `connection/connect.rs`: `ImapConnection::connect(&impl Dialer, &Endpoint, TlsPolicy) -> Result<ImapConnection, ImapError>`
+  (the `Dialer` lets tests route names to fake servers), driven by
+  `connection/driver.rs` over `connection/transport.rs`; `connection/command.rs`
+  runs one command (`execute`, `execute_ok`, `Completed`)
   with TLS and STARTTLS from `mrv-net` (STARTTLS required but not offered fails,
   `test_imapStartTLS.js`, `test_starttlsFailure.js`); greeting `OK`, `PREAUTH` or
   `BYE`; untagged data that doesn't apply before login is ignored
-  (`test_imapPreAuthUntaggedIgnored.js`). `error.rs`: `ImapError::{Network, Tls, No { text }, Bad { text }, Bye, Auth, Protocol, Timeout}`.
+  (`test_imapPreAuthUntaggedIgnored.js`). `error.rs`: `ImapError::{Network, Tls, StartTlsUnavailable, No { text }, Bad { text }, Bye, Auth, Protocol, Timeout}`.
   **Check:** `cargo nextest run -p mrv-imap connect`.
 - [ ] **8.2.2 Add capabilities.** `connection/capabilities.rs`: `Capabilities`
   (bitflags) for IMAP4rev1, IMAP4rev2, STARTTLS, LOGINDISABLED, the `AUTH=` set,

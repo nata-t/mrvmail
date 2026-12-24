@@ -2424,6 +2424,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "imap-next"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d88dafacf7bec8e7f4baad4518232144beadfa9b4ea3de4911f879ce74b7316a"
+dependencies = [
+ "imap-codec",
+ "thiserror 2.0.21",
+ "tracing",
+]
+
+[[package]]
 name = "imap-types"
 version = "2.0.0-alpha.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3135,6 +3146,20 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "mrv-imap"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "imap-next",
+ "mrv-net",
+ "mrv-testkit",
+ "mrv-types",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
