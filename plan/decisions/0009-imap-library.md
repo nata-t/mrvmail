@@ -1,6 +1,6 @@
 # 0009: IMAP library
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-24
 - Phase: 8.1
 
@@ -26,9 +26,9 @@ Two candidates, both MIT OR Apache-2.0:
    owns the stream and exposes one method per command.
 
 ### The spike
-`spikes/imap-compare/` ran the same session through both against the local
-Dovecot 2.4.5 (`just dovecot-up`): TLS, LOGIN, CAPABILITY, three APPENDs,
-STORE, EXPUNGE, `ENABLE QRESYNC`, STATUS, `SELECT INBOX (QRESYNC (<uidvalidity> 1))`,
+`spikes/imap-compare/` (deleted with this record; see commit 54d473b) ran
+the same session through both against the local Dovecot 2.4.5
+(`just dovecot-up`): TLS, LOGIN, CAPABILITY, three APPENDs, STORE, EXPUNGE, `ENABLE QRESYNC`, STATUS, `SELECT INBOX (QRESYNC (<uidvalidity> 1))`,
 `UID FETCH 1:* (FLAGS) (CHANGEDSINCE 1 VANISHED)`, a raw
 `LIST "" "*" RETURN (SUBSCRIBED SPECIAL-USE)`, IDLE for 5 s, then
 `COMPRESS DEFLATE` followed by NOOP and LIST over the compressed stream.
@@ -149,7 +149,7 @@ raw name stays available for commands.
    COMPRESS ordering.
 
 ## Decision
-*Proposed, waiting for the user's approval (8.1.4):* option 1, `imap-codec`
+Option 1, approved by the user on 2026-12-24: `imap-codec`
 and `imap-next`, pinned with `=` to `2.0.0-alpha.10` and `0.3.4`, with the
 features `ext_condstore_qresync`, `ext_id`, `ext_namespace`, `ext_utf8` and
 `starttls`.
@@ -166,7 +166,8 @@ features `ext_condstore_qresync`, `ext_id`, `ext_namespace`, `ext_utf8` and
 
 ## Consequences
 - 8.2–8.3 build the driver, COMPRESS and timeouts that option 2 would have
-  hidden. The spike's `next_driver.rs` shows the shape.
+  hidden. The spike was deleted with this record; its driver is
+  `spikes/imap-compare/src/next_driver.rs` in commit 54d473b.
 - Upgrading `imap-codec` is a planned task with the fake server and quirk
   tests as the safety net. Revisit this record when 2.0.0 is released, or if
   the crates go a year without a release.

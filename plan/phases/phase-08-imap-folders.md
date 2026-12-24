@@ -29,7 +29,7 @@ Build the full fake IMAP server in `mrv-testkit`.
 
 - [x] Phase 7 is marked done in `plan/README.md`.
 - [x] The local Dovecot from Phase 6.5.7 starts with `just dovecot-up`.
-- [ ] **User decision (made in 8.1.4):** approve decision 0009 (IMAP library) after reading the spike results.
+- [x] **User decision (made in 8.1.4):** approve decision 0009 (IMAP library) after reading the spike results.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 8` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
@@ -124,7 +124,7 @@ coverage, quirk tests and maintenance data.
   fixtures, and can the same codec parse commands for the fake server?) and
   maintenance (releases in the last year, open issues, MSRV, license).
   **Check:** results recorded in the draft decision.
-- [ ] **8.1.4 Write decision 0009** (`plan/decisions/0009-imap-library.md`) and
+- [x] **8.1.4 Write decision 0009** (`plan/decisions/0009-imap-library.md`) and
   get the user's approval. Delete `spikes/imap-compare/` in the same commit.
   **Check:** the decision is Accepted.
 - [ ] **8.1.5 Commit.** `docs(decisions): choose the imap library (0009)`.
