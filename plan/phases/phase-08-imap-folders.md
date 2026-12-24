@@ -27,8 +27,8 @@ Build the full fake IMAP server in `mrv-testkit`.
 
 ## Pre-phase checklist
 
-- [ ] Phase 7 is marked done in `plan/README.md`.
-- [ ] The local Dovecot from Phase 6.5.7 starts with `just dovecot-up`.
+- [x] Phase 7 is marked done in `plan/README.md`.
+- [x] The local Dovecot from Phase 6.5.7 starts with `just dovecot-up`.
 - [ ] **User decision (made in 8.1.4):** approve decision 0009 (IMAP library) after reading the spike results.
 - [ ] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
@@ -102,7 +102,7 @@ quirks), `imap.namespaces` (JSON), `imap.use_compress` (true), `imap.use_condsto
 **Outcome:** Decision 0009 names the IMAP library, backed by measured extension
 coverage, quirk tests and maintenance data.
 
-- [ ] **8.1.1 Build two spike clients.** `spikes/imap-compare/` (listed in the
+- [x] **8.1.1 Build two spike clients.** `spikes/imap-compare/` (listed in the
   root `Cargo.toml` `exclude`): `bin/next.rs` uses `imap-codec` + `imap-next`
   (sans-IO), `bin/async.rs` uses `async-imap`. Each connects to the local Dovecot
   over TLS, logs in, runs `CAPABILITY`, `ENABLE QRESYNC`, `SELECT INBOX (QRESYNC (…))`,
