@@ -5,6 +5,8 @@ export interface FolderTreeNode extends Omit<FolderNode, "children"> {
   /** False for a `\Noselect` level: shown, never opened. */
   selectable: boolean;
   subscribed: boolean;
+  /** The server's name for it, as the copies settings store it. */
+  remote_path: string | null;
   sort_order: number | null;
   children: FolderTreeNode[];
 }

@@ -1032,11 +1032,17 @@ Missing states: all (`missing-reference`)
 
 ## sync-status
 
-Sync indicator and per-account status. First used in Phase 9.
+Sync indicator and per-account status. First used in Phase 8 (the account
+status dot, 8.8.5); the full indicator in Phase 9.
 
 References:
 - Figma: Wikis (`fig:SMhKvO:2:28233`, U5,U19,U21); Enterprise (`fig:SMhKvO:2:29089`, U9,U11,U21); Page 2 (`fig:Ml8zBe:1:174`, U4,U5,U6,U19,U20,U21)
-- `missing-reference`: no screenshot shows this surface yet.
+- `missing-reference`: no screenshot shows this surface yet. The 8.8.5 dot
+  (`accounts-section/account-status-dot.tsx`) is derived: an 8px circle in
+  the colored view-icon colors of `sidebar-item__default__light__01`
+  (`--success`, `--danger`, `--warning`, `--text-muted`), at the row's end.
+  **To capture:** Notion Mail's account or sync status indicator, if it has
+  one, light and dark.
 
 Measurements (at 1x):
 - Colors: no reference yet; built from the shared groups (L-base, L-text-primary, D-raised, …) until captured.

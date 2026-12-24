@@ -18,6 +18,9 @@ pub struct FolderNodeDto {
     pub id: FolderId,
     pub parent_id: Option<FolderId>,
     pub name: String,
+    /// The server's name for the folder; what the copies settings store
+    /// (`copies.fcc_folder`). `None` for a local-only folder.
+    pub remote_path: Option<String>,
     pub flags: u32,
     pub total: u32,
     pub unread: u32,
@@ -35,6 +38,7 @@ impl From<RemoteFolderRow> for FolderNodeDto {
             id: row.id,
             parent_id: row.parent_id,
             name: row.name,
+            remote_path: row.remote_path,
             flags: row.flags.bits(),
             total: row.total_count,
             unread: row.unread_count,
@@ -89,6 +93,7 @@ mod tests {
         let dto = FolderNodeDto::from(row);
         assert!(!dto.selectable && !dto.subscribed);
         assert_eq!(dto.sort_order, Some(2));
+        assert_eq!(dto.remote_path.as_deref(), Some("[Gmail]"));
         let json = serde_json::to_value(&dto).unwrap();
         assert_eq!(json["parent_id"], 1);
     }

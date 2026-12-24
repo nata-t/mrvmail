@@ -467,7 +467,7 @@ counts, expand state and subscription filtering.
   **Refresh folders** and **Show unsubscribed folders** (`imap.use_subscription`).
   Subscribing and unsubscribing come in Phase 18. **Design refs:** `dropdown-menu`,
   `sidebar-section`. **Check:** component test.
-- [ ] **8.8.5 Show the account status.** `accounts-section/account-status-dot.tsx`
+- [x] **8.8.5 Show the account status.** `accounts-section/account-status-dot.tsx`
   shows online, offline or needs-sign-in from `AccountStatusChanged`, with a
   tooltip for the last error. The full sync status comes in 9.9. **Design refs:**
   `sync-status`. **Check:** component test.

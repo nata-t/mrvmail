@@ -89,6 +89,7 @@ function nodeOf(row: FolderNodeDto, accountId: number): FolderTreeNode {
     unread_count: row.unread,
     selectable: row.selectable,
     subscribed: row.subscribed,
+    remote_path: row.remote_path,
     sort_order: row.sort_order,
     children: [],
   };

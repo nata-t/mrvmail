@@ -1,4 +1,4 @@
-// design-ref: sidebar, sidebar-section, sidebar-item, toast | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows (an account row shows its name, its address on hover, and opens its settings page); U1 user, plus, warning (an account that needs sign-in, in --danger at the row's end, where the reference puts counts); the "Sign in again" toast (toast.tsx action)
+// design-ref: sidebar, sidebar-section, sidebar-item, sync-status, toast | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows (an account row shows its name, its address on hover, and opens its settings page); U1 user, plus, warning (an account that needs sign-in, in --danger at the row's end, where the reference puts counts); account-status-dot.tsx before it; the "Sign in again" toast (toast.tsx action)
 import { openAccountSetup, useAccounts } from "@/features/account-setup";
 import {
   openAccountSettings,
@@ -9,6 +9,8 @@ import { Icon } from "@/shared/design-system";
 
 import { SidebarItem } from "../sidebar-item/sidebar-item";
 import { SidebarSection } from "../sidebar-section/sidebar-section";
+import { AccountStatusDot } from "./account-status-dot";
+import { useAccountStatusFeed } from "./account-status.store";
 
 export interface AccountsSectionProps {
   collapsed: boolean;
@@ -34,6 +36,7 @@ export function AccountsSection({ collapsed, onToggle }: AccountsSectionProps) {
   const accounts = useAccounts();
   const needing = useAccountsNeedingAuth().data ?? [];
   useNeedsAuthToast();
+  useAccountStatusFeed();
   const mail = (accounts.data ?? []).filter((account) => account.kind !== "local");
   return (
     <div className="mt-auto flex flex-col gap-2">
@@ -49,7 +52,12 @@ export function AccountsSection({ collapsed, onToggle }: AccountsSectionProps) {
                   onClick={() => {
                     openAccountSettings(account.id);
                   }}
-                  trailing={needing.includes(account.id) && <NeedsSignIn />}
+                  trailing={
+                    <>
+                      <AccountStatusDot account={account.id} />
+                      {needing.includes(account.id) && <NeedsSignIn />}
+                    </>
+                  }
                 />
               </li>
             ))}

@@ -18,14 +18,14 @@ function row(
   flags = 0,
   extra: Partial<FolderNodeDto> = {},
 ): FolderNodeDto {
-  const base = { id, parent_id: null, name, flags, total: 0, unread: 0 };
+  const base = { id, parent_id: null, name, remote_path: name, flags, total: 0, unread: 0 };
   return { ...base, subscribed: true, selectable: true, sort_order: null, ...extra };
 }
 
 function folder(id: number, name: string, flags = 0): FolderTreeNode {
   const base = { id, account_id: 1, parent_id: null, name, flags, total_count: 0 };
-  const more = { unread_count: 0, selectable: true, subscribed: true, sort_order: null };
-  return { ...base, ...more, children: [] };
+  const more = { unread_count: 0, selectable: true, subscribed: true, remote_path: name };
+  return { ...base, ...more, sort_order: null, children: [] };
 }
 
 const names = (nodes: readonly FolderTreeNode[]) => nodes.map((node) => node.name);

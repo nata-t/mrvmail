@@ -8,6 +8,8 @@ interface Row {
   id: number;
   parent: number | null;
   name: string;
+  /** The server path; defaults to the name (top level) or `parent/name`. */
+  path?: string;
   flags?: number;
   subscribed?: boolean;
   unread?: number;
@@ -15,10 +17,15 @@ interface Row {
 }
 
 function rows(list: Row[]): FolderNodeDto[] {
+  const pathOf = (row: Row): string => {
+    const parent = list.find((other) => other.id === row.parent);
+    return row.path ?? (parent ? `${pathOf(parent)}/${row.name}` : row.name);
+  };
   return list.map((row, index) => ({
     id: row.id,
     parent_id: row.parent,
     name: row.name,
+    remote_path: pathOf(row),
     flags: row.flags ?? 0,
     total: row.total ?? 0,
     unread: row.unread ?? 0,
@@ -34,7 +41,7 @@ function rows(list: Row[]): FolderNodeDto[] {
  * `Projects/Launch`, a non-ASCII name and an unsubscribed folder.
  */
 export const DOVECOT_TREE: readonly FolderNodeDto[] = rows([
-  { id: 105, parent: null, name: "Inbox", flags: Inbox, total: 812, unread: 14 },
+  { id: 105, parent: null, name: "Inbox", path: "INBOX", flags: Inbox, total: 812, unread: 14 },
   { id: 108, parent: null, name: "Drafts", flags: Drafts, total: 3 },
   { id: 104, parent: null, name: "Sent", flags: SentMail, total: 140 },
   { id: 106, parent: null, name: "Archives", flags: Archive, total: 240 },
@@ -52,7 +59,7 @@ export const DOVECOT_TREE: readonly FolderNodeDto[] = rows([
  * Trash recognized by their roles.
  */
 export const GMAIL_TREE: readonly FolderNodeDto[] = rows([
-  { id: 201, parent: null, name: "Inbox", flags: Inbox, total: 440, unread: 9 },
+  { id: 201, parent: null, name: "Inbox", path: "INBOX", flags: Inbox, total: 440, unread: 9 },
   { id: 210, parent: null, name: "[Gmail]", flags: NOSELECT },
   { id: 211, parent: 210, name: "All Mail", flags: Archive | AllMail, total: 1200 },
   { id: 204, parent: 210, name: "Drafts", flags: Drafts, total: 1 },

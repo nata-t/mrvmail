@@ -410,6 +410,11 @@ export type FolderNodeDto = {
 	id: FolderId,
 	parent_id: FolderId | null,
 	name: string,
+	/**
+	 *  The server's name for the folder; what the copies settings store
+	 *  (`copies.fcc_folder`). `None` for a local-only folder.
+	 */
+	remote_path: string | null,
 	flags: number,
 	total: number,
 	unread: number,

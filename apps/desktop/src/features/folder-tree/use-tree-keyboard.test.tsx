@@ -10,7 +10,7 @@ import { buildNestedTree } from "./folder-tree.logic";
 import { accountRoot } from "./use-folder-tree";
 
 function row(id: number, name: string, extra: Partial<FolderNodeDto> = {}): FolderNodeDto {
-  const base = { id, parent_id: null, name, flags: 0, total: 0, unread: 0 };
+  const base = { id, parent_id: null, name, remote_path: name, flags: 0, total: 0, unread: 0 };
   return { ...base, subscribed: true, selectable: true, sort_order: id, ...extra };
 }
 

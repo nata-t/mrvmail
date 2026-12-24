@@ -33,6 +33,7 @@ export function accountRoot(account: AccountSummary, children: FolderTreeNode[])
     unread_count: 0,
     selectable: false,
     subscribed: true,
+    remote_path: null,
     sort_order: null,
     children,
   };

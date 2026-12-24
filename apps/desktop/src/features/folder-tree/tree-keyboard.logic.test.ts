@@ -7,7 +7,7 @@ import { treeKeyMove } from "./tree-keyboard.logic";
 function folder(id: number, children: FolderTreeNode[] = []): FolderTreeNode {
   const base = { id, account_id: 1, parent_id: null, name: `f${String(id)}`, flags: 0 };
   const more = { total_count: 0, unread_count: 0, selectable: true, subscribed: true };
-  return { ...base, ...more, sort_order: null, children };
+  return { ...base, ...more, remote_path: null, sort_order: null, children };
 }
 
 // 1
