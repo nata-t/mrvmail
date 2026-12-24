@@ -56,14 +56,51 @@ impl Conn {
         Ok(Some(line.trim_end_matches(['\r', '\n']).to_owned()))
     }
 
-    /// Sends `line` with CRLF.
-    pub(crate) async fn write_line(&mut self, line: &str) -> io::Result<()> {
-        let bytes = format!("{line}\r\n");
+    /// The next line with its line ending, as bytes; `None` when the client
+    /// hung up.
+    pub(crate) async fn read_raw_line(&mut self) -> io::Result<Option<Vec<u8>>> {
+        let mut line = Vec::new();
+        let read = match self {
+            Self::Plain(reader) => {
+                (&mut *reader)
+                    .take(MAX_LINE)
+                    .read_until(b'\n', &mut line)
+                    .await?
+            }
+            Self::Tls(reader) => {
+                (&mut **reader)
+                    .take(MAX_LINE)
+                    .read_until(b'\n', &mut line)
+                    .await?
+            }
+            Self::Closed => 0,
+        };
+        Ok((read > 0).then_some(line))
+    }
+
+    /// Exactly `len` bytes: the data of a literal.
+    pub(crate) async fn read_bytes(&mut self, len: usize) -> io::Result<Vec<u8>> {
+        let mut bytes = vec![0; len];
         match self {
-            Self::Plain(reader) => write_all(reader.get_mut(), bytes.as_bytes()).await,
-            Self::Tls(reader) => write_all(reader.get_mut(), bytes.as_bytes()).await,
+            Self::Plain(reader) => reader.read_exact(&mut bytes).await?,
+            Self::Tls(reader) => reader.read_exact(&mut bytes).await?,
+            Self::Closed => return Err(io::ErrorKind::NotConnected.into()),
+        };
+        Ok(bytes)
+    }
+
+    /// Sends bytes as they are.
+    pub(crate) async fn write_bytes(&mut self, bytes: &[u8]) -> io::Result<()> {
+        match self {
+            Self::Plain(reader) => write_all(reader.get_mut(), bytes).await,
+            Self::Tls(reader) => write_all(reader.get_mut(), bytes).await,
             Self::Closed => Err(io::ErrorKind::NotConnected.into()),
         }
+    }
+
+    /// Sends `line` with CRLF.
+    pub(crate) async fn write_line(&mut self, line: &str) -> io::Result<()> {
+        self.write_bytes(format!("{line}\r\n").as_bytes()).await
     }
 }
 

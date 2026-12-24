@@ -6,8 +6,7 @@
 //! Phase 8.1a turns it into the full server with mailboxes and messages, and
 //! Phase 8.7 adds server profiles and fault injection.
 
-mod auth_handler;
-mod command;
+mod handler;
 pub mod model;
 mod server;
 

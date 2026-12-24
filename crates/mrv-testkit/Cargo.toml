@@ -11,6 +11,7 @@ publish.workspace = true
 base64.workspace = true
 encoding_rs.workspace = true
 hmac.workspace = true
+imap-codec.workspace = true
 jiff.workspace = true
 mail-builder.workspace = true
 md-5.workspace = true

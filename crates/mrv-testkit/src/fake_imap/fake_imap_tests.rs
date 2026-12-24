@@ -101,6 +101,11 @@ async fn authenticate_plain_and_login() {
     assert_eq!(client.ask("1 AUTHENTICATE PLAIN", "+").await, ["+"]);
     let done = client.ask(&b64("\0user\0password"), "1 ").await;
     assert_eq!(done, ["1 OK Hello friend!"]);
+    // RFC 3501 §6.2: AUTHENTICATE is only allowed before a login.
+    let again = client.ask("2 AUTHENTICATE LOGIN", "2 ").await;
+    assert!(again[0].starts_with("2 BAD"));
+    let mut client = TestClient::plain(&server).await;
+    greeted(&mut client).await;
     client.ask("2 AUTHENTICATE LOGIN", "+").await;
     client.ask(&b64("user"), "+").await;
     let done = client.ask(&b64("nope"), "2 ").await;

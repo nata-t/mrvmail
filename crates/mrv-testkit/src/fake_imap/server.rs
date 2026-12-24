@@ -1,7 +1,7 @@
 use std::io;
 use std::sync::Arc;
 
-use super::auth_handler::serve;
+use super::handler::serve;
 use crate::fake_server::{
     Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, OAuthLogins, TlsMode, listen,
 };

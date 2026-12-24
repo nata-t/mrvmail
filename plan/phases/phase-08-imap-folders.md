@@ -143,11 +143,13 @@ with mailboxes, messages and an extension mechanism.
   `mailbox.rs` (`FakeMailbox { name, attributes, subscribed, uid_validity, uid_next, highest_modseq, messages }`),
   `message.rs` (`FakeMessage { uid, flags, internal_date, raw, modseq }`), from
   `ImapDaemon`, `ImapMailbox`, `ImapMessage`. **Check:** `cargo nextest run -p mrv-testkit fake_imap::model`.
-- [ ] **8.1a.2a Move the server onto the codec.** `fake_imap/handler/`:
-  `session.rs` reads commands with `imap_codec::CommandCodec` (literals
-  through `imap_next::server::Server`) and writes responses;
+- [x] **8.1a.2a Move the server onto the codec.** `fake_imap/handler/`:
+  `reader.rs` reads commands with `imap_codec::CommandCodec`, answering its
+  `LiteralFound` with a `+` continuation for synchronizing literals;
+  `session.rs` runs them and writes response lines as text, so the fault
+  injection of 8.7.3 can change any byte;
   `state.rs` lists the commands allowed per state (not authenticated,
-  authenticated, selected, logout), as `_enabledCommands` does. The Phase 6
+  authenticated, selected; LOGOUT closes), as `_enabledCommands` does. The Phase 6
   commands (CAPABILITY, STARTTLS, LOGIN, AUTHENTICATE, NOOP, LOGOUT) move onto
   it unchanged, and `fake_imap_tests.rs` keeps passing.
   **Check:** `cargo nextest run -p mrv-testkit fake_imap`.

@@ -1,0 +1,97 @@
+//! One connection: read a command, check the state allows it, run it.
+use std::io;
+use std::sync::Arc;
+
+use imap_codec::imap_types::command::{Command, CommandBody};
+
+use super::reader::{Incoming, read_command};
+use super::state::State;
+use crate::fake_imap::FakeImap;
+use crate::fake_server::Session;
+
+/// What to do after a command.
+pub(crate) enum Flow {
+    Continue,
+    Close,
+}
+
+/// Everything a command handler may read or change.
+pub(crate) struct SessionCtx {
+    pub(crate) session: Session,
+    pub(crate) options: Arc<FakeImap>,
+    pub(crate) state: State,
+}
+
+/// Runs one IMAP connection until `LOGOUT` or the client hangs up.
+pub(crate) async fn serve(session: Session, options: Arc<FakeImap>) -> io::Result<()> {
+    let mut ctx = SessionCtx {
+        session,
+        options,
+        state: State::NotAuthenticated,
+    };
+    ctx.send("* OK IMAP4rev1 Fakeserver started up").await?;
+    while let Some(incoming) = read_command(&mut ctx.session.conn).await? {
+        let flow = match incoming {
+            Incoming::Command(command) => ctx.dispatch(command).await?,
+            Incoming::Unparsed { tag, line } => ctx.unparsed(&tag, &line).await?,
+        };
+        if let Flow::Close = flow {
+            break;
+        }
+    }
+    Ok(())
+}
+
+/// The name the command log records (Thunderbird's `_lastCommand`): the
+/// mechanism for AUTHENTICATE (never the initial response), `UID` for UID
+/// commands.
+fn logged_name(body: &CommandBody<'_>) -> String {
+    match body {
+        CommandBody::Authenticate { mechanism, .. } => {
+            format!("AUTHENTICATE {}", mechanism.as_ref().to_uppercase())
+        }
+        CommandBody::Fetch { uid: true, .. }
+        | CommandBody::Store { uid: true, .. }
+        | CommandBody::Search { uid: true, .. }
+        | CommandBody::Copy { uid: true, .. }
+        | CommandBody::Move { uid: true, .. }
+        | CommandBody::ExpungeUid { .. } => format!("UID {}", body.name()),
+        _ => body.name().to_owned(),
+    }
+}
+
+impl SessionCtx {
+    pub(crate) async fn send(&mut self, line: &str) -> io::Result<()> {
+        self.session.conn.write_line(line).await
+    }
+
+    /// Sends `<tag> <text>`.
+    pub(crate) async fn tagged(&mut self, tag: &str, text: &str) -> io::Result<()> {
+        self.send(&format!("{tag} {text}")).await
+    }
+
+    async fn unparsed(&mut self, tag: &str, line: &str) -> io::Result<Flow> {
+        let name = line.split(' ').nth(1).unwrap_or_default().to_uppercase();
+        self.session.log.push(name);
+        self.tagged(tag, "BAD parse error").await?;
+        Ok(Flow::Continue)
+    }
+
+    async fn dispatch(&mut self, command: Command<'static>) -> io::Result<Flow> {
+        self.session.log.push(logged_name(&command.body));
+        let tag = command.tag.as_ref().to_owned();
+        if !self.state.allows(&command.body) {
+            let text = format!(
+                "BAD illegal command for current state {}",
+                self.state.number()
+            );
+            self.tagged(&tag, &text).await?;
+            return Ok(Flow::Continue);
+        }
+        if let Some(flow) = self.auth_command(&tag, command.body).await? {
+            return Ok(flow);
+        }
+        self.tagged(&tag, "BAD not implemented").await?;
+        Ok(Flow::Continue)
+    }
+}
