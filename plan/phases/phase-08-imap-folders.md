@@ -450,12 +450,12 @@ counts, expand state and subscription filtering.
   `sync_refresh_folders(account_id)`; forward `FolderTreeChanged`,
   `FolderCountsChanged` and `AccountStatusChanged`; fixtures for a Dovecot-like
   and a Gmail-like tree. **Check:** `just bindings && just test-web`.
-- [ ] **8.8.2 Create `features/folder-tree/`** in the standard feature layout:
+- [x] **8.8.2 Create `features/folder-tree/`** in the standard feature layout:
   `folder-tree.logic.ts` (`buildNestedTree(rows)` by `sort_order`),
   `folder-icon.logic.ts` (flags → icon names: inbox, drafts, sent, archive, junk,
   trash, templates, all mail, folder), `use-folder-tree.ts` (query per account,
-  invalidated by events), `folder-tree.store.ts` (expanded IDs, saved in
-  `settings` key `ui.folder_tree.expanded`), `folder-node/folder-node.tsx`
+  invalidated by events), `folder-tree.store.ts` (collapsed IDs, saved in
+  `settings` key `ui.folder_tree.collapsed`, so new folders start open), `folder-node/folder-node.tsx`
   (indent, chevron, icon, name, unread `count-badge`, not clickable when not
   selectable). **Design refs:** `folder-tree`, `sidebar-item`. **Check:** `pnpm -C apps/desktop vitest run folder-tree`.
 - [ ] **8.8.3 Put the tree in the sidebar.** Each account in `accounts-section`

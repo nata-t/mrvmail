@@ -1,13 +1,13 @@
-// design-ref: sidebar-item | sidebar-item__default__light__01, sidebar-item__hover-row__light__01, sidebar-item__selected__light__01; U4 fig:Ml8zBe:1:132 Left sidebar (row 30 tall, padding-x 16, 20px icon 12 from a 14px / 542 --text-secondary label, radius 4, selected --surface-selected-nav, hover --surface-hover); U4 page-tree caret on hover for folders with subfolders; U1 Notion Icons; count-badge
+// design-ref: sidebar-item, folder-tree | sidebar-item__default__light__01, sidebar-item__hover-row__light__01, sidebar-item__selected__light__01; U4 fig:Ml8zBe:1:132 Left sidebar (row 32 tall, padding-x 16, 20px icon 12 from a 14px / 542 --text-secondary label, radius 4, selected --surface-selected-nav, hover --surface-hover); U4 page-tree caret on hover for folders with subfolders ("Favourites ⌄", "Team ›"); sidebar__views-and-mail__light__02 (Mail rows with role icons); U1 Notion Icons; count-badge
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 
-import type { FolderNode } from "@/shared/core-client";
 import { cn, CountBadge, Icon } from "@/shared/design-system";
 
-import { folderIcon } from "./folder-row.logic";
+import { folderIcon } from "../folder-icon.logic";
+import type { FolderTreeNode } from "../folder-tree.types";
 
-export interface FolderRowProps {
-  node: FolderNode;
+export interface FolderNodeProps {
+  node: FolderTreeNode;
   depth: number;
   hasChildren: boolean;
   expanded: boolean;
@@ -19,24 +19,33 @@ export interface FolderRowProps {
   onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined;
 }
 
-// ANCHOR: folder_row
-/** One folder: icon, name and unread count. Subfolders indent by 12px a level. */
-export function FolderRow(props: FolderRowProps) {
-  const { node, depth, hasChildren, expanded, selected, focusable, onSelect, onKeyDown } = props;
+// ANCHOR: folder_node
+/**
+ * One folder: icon, name and unread count. Subfolders indent by 12px a
+ * level. A `\Noselect` level (Gmail's `[Gmail]`) only groups its children:
+ * it shows muted and clicking it opens nothing.
+ */
+export function FolderNode(props: FolderNodeProps) {
+  const { node, depth, hasChildren, expanded, selected, focusable, onKeyDown } = props;
+  const selectable = node.selectable;
   return (
     <div
       role="treeitem"
       aria-level={depth + 1}
-      aria-selected={selected}
+      aria-selected={selectable ? selected : undefined}
+      aria-disabled={selectable ? undefined : true}
       aria-expanded={hasChildren ? expanded : undefined}
       tabIndex={focusable ? 0 : -1}
       data-folder-id={node.id}
-      onClick={onSelect}
+      onClick={selectable ? props.onSelect : props.onToggle}
       onKeyDown={onKeyDown}
       style={indent(depth)}
       className={cn(
         "group flex h-(--sidebar-row-height) cursor-default items-center gap-3 rounded-sm ps-(--row-indent) pe-2 text-sm font-label tracking-label text-text-secondary outline-none select-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring",
-        selected && "bg-surface-selected-nav text-text-primary hover:bg-surface-selected-nav",
+        selected &&
+          selectable &&
+          "bg-surface-selected-nav text-text-primary hover:bg-surface-selected-nav",
+        !selectable && "text-text-muted",
       )}
     >
       <FolderIcon {...props} />
@@ -45,7 +54,7 @@ export function FolderRow(props: FolderRowProps) {
     </div>
   );
 }
-// ANCHOR_END: folder_row
+// ANCHOR_END: folder_node
 
 /** Row padding: 16 at the top level, plus 12 (the icon gap) for each level down. */
 function indent(depth: number): CSSProperties {
@@ -55,7 +64,7 @@ function indent(depth: number): CSSProperties {
 }
 
 /** The folder's icon; for a folder with subfolders it turns into the caret on hover. */
-function FolderIcon({ node, hasChildren, expanded, onToggle }: FolderRowProps) {
+function FolderIcon({ node, hasChildren, expanded, onToggle }: FolderNodeProps) {
   const icon = <Icon name={folderIcon(node.flags)} size="md" />;
   if (!hasChildren) {
     return <span className="flex size-5 shrink-0 items-center justify-center">{icon}</span>;

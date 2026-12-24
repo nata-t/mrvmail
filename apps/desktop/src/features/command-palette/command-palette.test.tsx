@@ -39,7 +39,7 @@ async function openPalette() {
 describe("CommandPalette", () => {
   it("goes to a folder: type 'arch', press Enter, and Archives is selected", async () => {
     const input = await openPalette();
-    await screen.findByRole("option", { name: /^Archives — Work/ });
+    await screen.findByRole("option", { name: /^Archives — me@larkspur/ });
     fireEvent.change(input, { target: { value: "arch" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => {

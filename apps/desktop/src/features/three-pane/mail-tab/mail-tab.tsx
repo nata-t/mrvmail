@@ -92,7 +92,7 @@ function sidebarFor(folders: ReturnType<typeof useFolderTree>, sections: Sidebar
   if (folders.isPending) return <FoldersLoading />;
   if (folders.isError) {
     const retry = () => {
-      void folders.refetch();
+      folders.refetch();
     };
     return <FoldersError message={toCoreError(folders.error).message} onRetry={retry} />;
   }

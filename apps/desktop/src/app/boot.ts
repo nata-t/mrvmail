@@ -40,13 +40,21 @@ export async function boot(window: WindowRoute["kind"] = "main"): Promise<Boot> 
   const queryClient = createQueryClient();
   // A reader window shows no folders, and may not ask for them (reader-window.json).
   if (window === "main") {
-    // A failure here is left for the component's own query to show.
-    queryClient
-      .query({ queryKey: folderKeys.tree(), queryFn: () => transport.listFolders() })
-      .catch(() => undefined);
-    // The welcome screen shows instead of the tabs when there is no mail account.
+    // The welcome screen shows instead of the tabs when there is no mail
+    // account; each account's tree follows at once. A failure here is left
+    // for the component's own query to show.
     queryClient
       .query({ queryKey: accountKeys.list(), queryFn: () => transport.accountsList() })
+      .then((accounts) => {
+        for (const account of accounts) {
+          queryClient
+            .query({
+              queryKey: folderKeys.account(account.id),
+              queryFn: () => transport.foldersTree(account.id),
+            })
+            .catch(() => undefined);
+        }
+      })
       .catch(() => undefined);
   }
   const [theme] = FIRST_SCREEN_SETTINGS.map((key) =>

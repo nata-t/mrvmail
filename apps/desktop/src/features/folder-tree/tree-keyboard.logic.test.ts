@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { FolderNode } from "@/shared/core-client";
-
 import { flattenVisible } from "./folder-tree.logic";
+import type { FolderTreeNode } from "./folder-tree.types";
 import { treeKeyMove } from "./tree-keyboard.logic";
 
-function folder(id: number, children: FolderNode[] = []): FolderNode {
+function folder(id: number, children: FolderTreeNode[] = []): FolderTreeNode {
   const base = { id, account_id: 1, parent_id: null, name: `f${String(id)}`, flags: 0 };
-  return { ...base, total_count: 0, unread_count: 0, children };
+  const more = { total_count: 0, unread_count: 0, selectable: true, subscribed: true };
+  return { ...base, ...more, sort_order: null, children };
 }
 
 // 1
@@ -16,8 +16,8 @@ function folder(id: number, children: FolderNode[] = []): FolderNode {
 //     4
 // 5
 const tree = [folder(1), folder(2, [folder(3, [folder(4)])]), folder(5)];
-const open = flattenVisible(tree, new Set([2, 3]));
-const closed = flattenVisible(tree, new Set());
+const open = flattenVisible(tree, new Set());
+const closed = flattenVisible(tree, new Set([2, 3]));
 
 describe("treeKeyMove", () => {
   it("moves up and down through visible rows and stops at the ends", () => {

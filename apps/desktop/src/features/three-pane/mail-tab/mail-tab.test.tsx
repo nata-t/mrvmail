@@ -39,7 +39,7 @@ describe("MailTab", () => {
   it("opens on the first account's Inbox", async () => {
     renderWorkspace();
     expect(await screen.findByRole("heading", { name: "Inbox" })).toBeInTheDocument();
-    const work = await screen.findByRole("tree", { name: "Work folders" });
+    const work = await screen.findByRole("tree", { name: "me@larkspur.example folders" });
     expect(work.querySelector('[aria-selected="true"]')).toHaveTextContent(/^Inbox/);
   });
 
@@ -80,8 +80,8 @@ describe("MailTab while folders load", () => {
   it("shows the error, then the tree after Try again", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const transport = createMockTransport();
-    const list = transport.listFolders.bind(transport);
-    vi.spyOn(transport, "listFolders")
+    const list = transport.foldersTree.bind(transport);
+    vi.spyOn(transport, "foldersTree")
       .mockRejectedValueOnce(
         new CoreRequestError({ kind: "Internal", message: "database is locked" }),
       )
@@ -89,28 +89,32 @@ describe("MailTab while folders load", () => {
     renderWorkspace(transport);
     expect(await screen.findByRole("alert")).toHaveTextContent("database is locked");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("tree", { name: "Work folders" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("tree", { name: "me@larkspur.example folders" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("shows folder placeholders until the tree arrives", async () => {
     const transport = createMockTransport();
-    const list = transport.listFolders.bind(transport);
-    let arrive = () => undefined as unknown;
-    vi.spyOn(transport, "listFolders").mockImplementation(
-      () =>
+    const list = transport.foldersTree.bind(transport);
+    const waiting: (() => void)[] = [];
+    vi.spyOn(transport, "foldersTree").mockImplementation(
+      (accountId) =>
         new Promise((resolve) => {
-          arrive = () => {
-            void list().then(resolve);
-          };
+          waiting.push(() => {
+            void list(accountId).then(resolve);
+          });
         }),
     );
     renderWorkspace(transport);
     expect(await screen.findByRole("status", { name: "Loading folders" })).toBeInTheDocument();
     act(() => {
-      arrive();
+      for (const arrive of waiting) arrive();
     });
-    expect(await screen.findByRole("tree", { name: "Work folders" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("tree", { name: "me@larkspur.example folders" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("status", { name: "Loading folders" })).not.toBeInTheDocument();
   });
 });

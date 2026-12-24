@@ -1,14 +1,13 @@
 import { useCallback, useRef, type KeyboardEvent } from "react";
 
-import type { FolderNode } from "@/shared/core-client";
-
 import type { VisibleFolder } from "./folder-tree.logic";
+import type { FolderTreeNode } from "./folder-tree.types";
 import { treeKeyMove } from "./tree-keyboard.logic";
 
 export interface TreeKeyboardOptions {
   rows: readonly VisibleFolder[];
   /** Arrow keys select as they move, as in Thunderbird's folder pane. */
-  select: (node: FolderNode) => void;
+  select: (node: FolderTreeNode) => void;
   setOpen: (id: number, open: boolean) => void;
 }
 
