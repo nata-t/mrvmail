@@ -307,8 +307,10 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   win. **TB study note:** Thunderbird only matches Inbox and Trash (the
   `trash_folder_name` pref) by name; the other names come from the display
   aliases in `GetLocalizedNameInternal`, so this list is an mrvmail extension.
-  Thunderbird also creates Trash on the server when none is found
-  (`test_imapTrashDiscovery.js`); see "Create Trash" in `OPEN-QUESTIONS.md`.
+  When no folder has the Trash role and the account deletes by moving to
+  Trash, create `Trash` in the personal namespace and subscribe it, as
+  Thunderbird does (decision 0090; `test_imapTrashDiscovery.js` expects one
+  CREATE on the first discovery and none on the second).
   Port `test_imapTrashDiscovery.js`, `test_folderNamesImap.js`.
   **Check:** `cargo nextest run -p mrv-imap special_names`.
 - [ ] **8.5.3 Keep Gmail's INBOX selectable.** A mailbox with `\Inbox` under a

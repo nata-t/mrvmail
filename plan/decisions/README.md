@@ -125,5 +125,6 @@ the user has to choose before that step can be done.
 | 0087 | Hybrid ranking (weighted RRF) | 38 | To write |
 | 0088 | AI evaluation harness | 38 | To write |
 | 0089 | Chat guardrails | 39 | User |
+| 0090 | Create a missing Trash folder on the server (Thunderbird's discovery rule) | 8.5 | Accepted |
 
 Free numbers: none.

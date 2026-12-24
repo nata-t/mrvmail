@@ -29,11 +29,11 @@ record and ticks it here.
   - **Google.** Stay in "Testing" (up to 100 named test users, sign-in again every 7 days), or pay for verification with a yearly CASA security assessment?
   - **Microsoft.** Publisher verification: yes or no?
   - **Scopes you'll add:** Gmail, CardDAV, Calendar, EWS, Graph.
-- [ ] **Microsoft directory** (0023 amendment, 2026-12-23). Entra no longer lets a personal account register apps outside a directory. Get one by signing up for Azure (card and phone verification) or the M365 Developer Program, then follow `docs/dev/oauth-providers.md` § Microsoft. *Deferred: Phase 7 ships with the Microsoft button hidden; needed before the live Microsoft checks and before Phase 21.*
+- [ ] **Microsoft directory** (0023 amendment, 2026-12-23). Entra no longer lets a personal account register apps outside a directory. Get one by signing up for Azure (card and phone verification) or the M365 Developer Program, then follow `docs/dev/oauth-providers.md` § Microsoft. *Deferred: Phase 7 ships with the Microsoft button hidden; needed before the live Microsoft checks and before Phase 21.* *Still deferred (checked 2026-12-24).*
 - [x] **OAUTHBEARER.** Prefer it over XOAUTH2 when a server offers both? *Yes.* **Answered 2026-12-21:** yes (7.4.1 already orders `[OAUTHBEARER, XOAUTH2]`).
 - [x] **Connection limits.** Gmail *10*, Microsoft *4*. **Answered 2026-12-21:** Gmail 10 (8.3.2), Microsoft 4 (19.5.1), as planned.
 - [x] **Body prefetch defaults** (0028). *365 days, 5 MB per message.* **Answered 2026-12-21:** all mail, no size limit, as Thunderbird does (decision 0028).
-- [ ] **Create Trash on the server** (8.5.2, found in the Thunderbird study 2026-12-24). When an IMAP account has no Trash, Thunderbird creates one on the server (`test_imapTrashDiscovery.js`): `CREATE Trash`, plus SUBSCRIBE. *Copy it, only while the account deletes by moving to Trash (the default).*
+- [x] **Create Trash on the server** (8.5.2, found in the Thunderbird study 2026-12-24). When an IMAP account has no Trash, Thunderbird creates one on the server (`test_imapTrashDiscovery.js`): `CREATE Trash`, plus SUBSCRIBE. *Copy it, only while the account deletes by moving to Trash (the default).* **Answered 2026-12-24:** copy Thunderbird, only in move-to-Trash mode (decision 0090).
 
 ## Phase 10–14 (live updates, actions, compose)
 - [ ] **Close to tray** *off*, **new-mail sound** *on* (Thunderbird's Linux defaults).
