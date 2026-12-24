@@ -355,7 +355,7 @@ Command: `just test` (plus `just smoke-live`, by the user only)
 
 ## Done criteria
 
-- [ ] The visible result works as described, checked by hand.
+- [x] The visible result works as described, checked by hand.
 - [x] Every step above is ticked.
 - [x] `just ci` passes (lint, sizes, tests, bindings fresh). 2026-12-24; the unrelated `light/primitives-2` baseline is flaky (3 px, about 1 run in 5) and passed 3 of 3 reruns.
 - [x] `just smoke-live` passed for Google on the user's machine (2026-12-24: IMAP, SMTP and a forced refresh) (Microsoft deferred until its registration exists, decision 0023 amendment).
@@ -373,6 +373,6 @@ Command: `just test` (plus `just smoke-live`, by the user only)
 - [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
 - [x] Take demo screenshots into `learn/phase-07/src/images/` and fill `00-overview.md`.
 - [x] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark the phase done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 7`.
-- [ ] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.
+- [x] Mark the phase done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 7`.
+- [x] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.
