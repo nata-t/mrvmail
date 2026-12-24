@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<!-- derived: drawn four-tile outline; see tools/design-refs/icon-recipes.mjs -->
+<path d="M5 4H10A1 1 0 0 1 11 5V10A1 1 0 0 1 10 11H5A1 1 0 0 1 4 10V5A1 1 0 0 1 5 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 4H19A1 1 0 0 1 20 5V10A1 1 0 0 1 19 11H14A1 1 0 0 1 13 10V5A1 1 0 0 1 14 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 13H10A1 1 0 0 1 11 14V19A1 1 0 0 1 10 20H5A1 1 0 0 1 4 19V14A1 1 0 0 1 5 13Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 13H19A1 1 0 0 1 20 14V19A1 1 0 0 1 19 20H14A1 1 0 0 1 13 19V14A1 1 0 0 1 14 13Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

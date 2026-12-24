@@ -1,8 +1,13 @@
-// design-ref: account-connect | U7 screenshots/onboarding-welcome__sign-in__light__01 (the full-width outlined "Continue with Google / Microsoft" buttons: icon at the left, label centred); U1 browser (the library has no provider marks, so the browser icon stands in)
+// design-ref: account-connect | U7 screenshots/onboarding-welcome__sign-in__light__01 (the full-width outlined "Continue with Google / Microsoft" buttons: icon at the left, label centred); U1 provider-google, provider-microsoft (the provider marks redrawn in the library's line style)
 import type { OAuthProvider } from "@/shared/core-client";
-import { Button, Icon } from "@/shared/design-system";
+import { Button, Icon, type IconName } from "@/shared/design-system";
 
 import { providerName } from "../oauth-waiting/oauth-waiting.logic";
+
+const marks: Record<OAuthProvider, IconName> = {
+  google: "provider-google",
+  microsoft: "provider-microsoft",
+};
 
 export interface ProviderButtonProps {
   provider: OAuthProvider;
@@ -13,7 +18,7 @@ export interface ProviderButtonProps {
 export function ProviderButton({ provider, onClick }: ProviderButtonProps) {
   return (
     <Button variant="secondary" className="relative w-full" onClick={onClick}>
-      <Icon name="browser" size="sm" className="absolute start-3" />
+      <Icon name={marks[provider]} size="sm" className="absolute start-3" />
       Sign in with {providerName(provider)}
     </Button>
   );

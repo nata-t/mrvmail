@@ -27,6 +27,11 @@ const chevron = (name) => [
   { icon: name, pick: vInCircle, at: `translate(12 12) scale(1.5) translate(-12 -12.4)`, scale: 1.5 },
 ];
 
+// A rounded square outline, for the Microsoft mark's four tiles.
+const tile = (x, y, w = 7) =>
+  `M${x + 1} ${y}H${x + w - 1}A1 1 0 0 1 ${x + w} ${y + 1}V${y + w - 1}A1 1 0 0 1 ${x + w - 1} ${y + w}` +
+  `H${x + 1}A1 1 0 0 1 ${x} ${y + w - 1}V${y + 1}A1 1 0 0 1 ${x + 1} ${y}Z`;
+
 // ANCHOR: recipes
 export const recipes = {
   "chevron-down": chevron("chevron-down-circle"),
@@ -85,6 +90,19 @@ export const recipes = {
   settings: [
     { draw: gear() },
     { icon: "chevron-down-circle", pick: largest, at: "translate(12 12) scale(0.24) translate(-11.3 -10.9)", scale: 0.24, alpha: true },
+  ],
+  // The provider marks, redrawn as one-colour outlines in the sample's weight
+  // (decision 0013's accepted difference): the G as an open arc with its bar,
+  // and Microsoft's four tiles.
+  "provider-google": [
+    { draw: "M18.1 6.2A8.5 8.5 0 1 0 20.5 12" },
+    { draw: "M20.5 12H12.5", alpha: true },
+  ],
+  "provider-microsoft": [
+    { draw: tile(4, 4) },
+    { draw: tile(13, 4), alpha: true },
+    { draw: tile(4, 13), alpha: true },
+    { draw: tile(13, 13) },
   ],
   attachment: [
     { draw: "M15.8 7.2L8.9 14.1C8.1 14.9 8.1 16.2 8.9 17C9.7 17.8 11 17.8 11.8 17L19 9.8C20.6 8.2 20.6 5.7 19 4.1C17.4 2.5 14.9 2.5 13.3 4.1L5.6 11.8C3.2 14.2 3.2 18 5.6 20.4C8 22.8 11.8 22.8 14.2 20.4L20.5 14.1" },

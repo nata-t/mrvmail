@@ -56,6 +56,9 @@ export const iconSources = {
   folder: { set: "folder" },
   link: { set: "link" },
   browser: { set: "browser" },
+  // Sign-in provider marks, redrawn in the library's line style
+  "provider-google": { derived: true, from: "drawn G outline" },
+  "provider-microsoft": { derived: true, from: "drawn four-tile outline" },
   file: { set: "file" },
   // File types, for attachment chips (5.6.4)
   "file-text": { set: "file-text" },
