@@ -247,7 +247,7 @@ session the way Thunderbird does.
   a timeout drops it too. Tests pause the clock once the session is up (a
   paused clock jumps ahead while sockets wait).
   **Check:** `cargo nextest run -p mrv-imap timeouts` with paused time.
-- [ ] **8.2.6 Commit.** `feat(imap): connect, authenticate and set up sessions`.
+- [x] **8.2.6 Commit.** `feat(imap): connect, authenticate and set up sessions`.
 
 ### 8.3 Connection pool
 

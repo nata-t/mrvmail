@@ -74,6 +74,7 @@ pub struct Capabilities {
 }
 
 impl Capabilities {
+    // ANCHOR: from_names
     /// From capability names as sent; unknown ones are ignored.
     pub fn from_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Self {
         let mut capabilities = Self::default();
@@ -89,6 +90,7 @@ impl Capabilities {
         }
         capabilities
     }
+    // ANCHOR_END: from_names
 
     #[must_use]
     pub fn has(&self, flag: CapabilityFlags) -> bool {

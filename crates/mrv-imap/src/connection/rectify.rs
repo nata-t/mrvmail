@@ -16,6 +16,7 @@ pub(crate) struct Rectifier {
     literal_left: usize,
 }
 
+// ANCHOR: take_unit
 impl Rectifier {
     /// The next unit for the codec, a complete line (rewritten if needed) or
     /// a run of literal data, with the number of bytes it used; `None` until
@@ -33,6 +34,7 @@ impl Rectifier {
         Some((end + 1, rectify_line(line)))
     }
 }
+// ANCHOR_END: take_unit
 
 /// The length of a literal announced at the end of a line: `{12}`, `{12+}`
 /// or `~{12}` for literal8.
