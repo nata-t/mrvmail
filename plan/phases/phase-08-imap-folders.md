@@ -370,7 +370,7 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   `ImapBackend` on top of `ImapPool`. `RemoteFolder { remote_path, name, parent_path, delimiter, flags, subscribed }`
   is defined in `mrv-types`. (Plan change: 02-architecture created `mrv-sync` in
   Phase 9.) **Check:** `cargo nextest run -p mrv-sync backend`.
-- [ ] **8.6.2 Plan the reconcile.** `src/folder_sync/reconcile.rs`:
+- [x] **8.6.2 Plan the reconcile.** `src/folder_sync/reconcile.rs`:
   `plan_reconcile(local: &[LocalFolder], remote: &[RemoteFolder]) -> ReconcilePlan { inserts, updates, deletes }`,
   keyed by NFC-normalized `remote_path`. Never delete `Virtual` or local-only
   (`remote_path IS NULL`) folders; update flags, subscription, delimiter and

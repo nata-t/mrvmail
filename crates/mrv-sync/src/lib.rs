@@ -6,8 +6,10 @@
 
 mod backend;
 mod error;
+mod folder_sync;
 mod imap_backend;
 
 pub use backend::{FolderStatus, MailBackend};
 pub use error::BackendError;
+pub use folder_sync::{FolderUpdate, LocalFolder, ReconcilePlan, plan_reconcile};
 pub use imap_backend::{FolderRules, ImapBackend, SessionFacts};

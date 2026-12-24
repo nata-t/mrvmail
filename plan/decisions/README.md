@@ -61,7 +61,7 @@ the user has to choose before that step can be done.
 | 0023 | OAuth app registration and verification level | 7.1 | Accepted |
 | 0024 | OAuth implementation | 7.2 | Accepted |
 | 0025 | Self-signed certificates: per-server pinning | 6.4 | Accepted |
-| 0026 | Folder reconciliation: the server is the source of truth | 8.6 | To write |
+| 0026 | Folder reconciliation: the server is the source of truth | 8.6 | Accepted |
 | 0027 | Sync strategy order; CONDSTORE/QRESYNC on by default | 9.1 | To write |
 | 0028 | Prefetch default limits | 9.8 | Accepted |
 | 0029 | Light muted text darkened to `#706f6c` for WCAG AA contrast | 2.6 | Accepted |

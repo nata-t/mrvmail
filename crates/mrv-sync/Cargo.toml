@@ -17,6 +17,7 @@ mrv-types.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 tracing.workspace = true
+unicode-normalization.workspace = true
 
 [dev-dependencies]
 mrv-net = { workspace = true, features = ["test-support"] }
