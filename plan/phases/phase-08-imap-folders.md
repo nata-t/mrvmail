@@ -438,7 +438,7 @@ run in CI.
   the folder set from the visible result. `crates/mrv-sync/tests/real_folders.rs`
   refreshes folders against each server. Add the `integration` job to
   `.github/workflows/ci.yml` (04-tooling-and-ci). **Check:** `cargo nextest run --profile integration -p mrv-sync`.
-- [ ] **8.7.6 Commit.** `test(testkit): add imap profiles, faults and real-server tests`.
+- [x] **8.7.6 Commit.** `test(testkit): add imap profiles, faults and real-server tests`.
 
 ### 8.8 Folder tree UI on real data
 
