@@ -119,6 +119,18 @@ export const commands = {
 	 *  setup; the core then emits `AccountsChanged`.
 	 */
 	accountSetupFinish: (setupId: SetupId, options?: InvokeOptions) => typedError<AccountId, CommandError>(__TAURI_INVOKE("account_setup_finish", { setupId }, options)),
+	/**
+	 *  The provider whose sign-in button the found config shows; `null` when it
+	 *  doesn't use `OAuth2` or this build has no client for the provider.
+	 */
+	accountSetupOauthProvider: (setupId: SetupId, options?: InvokeOptions) => typedError<OAuthProvider | null, CommandError>(__TAURI_INVOKE("account_setup_oauth_provider", { setupId }, options)),
+	/**
+	 *  Opens the provider's sign-in page in the browser and returns at once.
+	 *  Calling it again ("Open the browser again") replaces the waiting one.
+	 */
+	accountSetupOauthStart: (setupId: SetupId, edited: AccountConfig | null, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setup_oauth_start", { setupId, edited }, options)),
+	/**  Stops a waiting browser sign-in; its local port closes. */
+	accountSetupOauthCancel: (setupId: SetupId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setup_oauth_cancel", { setupId }, options)),
 	/**  One account's servers, identities and settings, defaults filled in. */
 	accountDetails: (accountId: AccountId, options?: InvokeOptions) => typedError<AccountDetails, CommandError>(__TAURI_INVOKE("account_details", { accountId }, options)),
 	/**
@@ -545,6 +557,24 @@ export type MessageRow = {
 	has_attachments: boolean,
 };
 
+/**  Why a browser sign-in failed, for the inline error. */
+export type OAuthFailure = 
+/**  The user clicked Cancel (or No) on the provider's page. */
+{ kind: "denied" } | 
+/**  Nobody came back from the browser within five minutes. */
+{ kind: "timedOut" } | 
+/**  No browser could be opened. */
+{ kind: "noBrowser" } | 
+/**  The browser was opened moments ago; try again shortly. */
+{ kind: "tooSoon" } | 
+/**  The provider refused, with its own words. */
+{ kind: "refused"; message: string } | 
+/**  The provider couldn't be reached. */
+{ kind: "network" };
+
+/**  The providers mrvmail signs in to with `OAuth2`. */
+export type OAuthProvider = "google" | "microsoft";
+
 /**  What asking to open an attachment did. */
 export type OpenAttachmentOutcome = 
 /**  Handed to the system app. */
@@ -713,7 +743,12 @@ export type SetupFailure =
 /**  The server couldn't be reached or broke the protocol. */
 { kind: "network" } | 
 /**  The server didn't answer in time. */
-{ kind: "timeout" };
+{ kind: "timeout" } | 
+/**
+ *  The server refused a fresh `OAuth2` token too, with its words: for
+ *  example SMTP AUTH disabled in a Microsoft 365 tenant.
+ */
+{ kind: "oAuthRejected"; server_text: string };
 
 export type SetupId = number;
 
@@ -732,7 +767,14 @@ export type SetupStage =
 /**  Both logins worked; the account can be saved. */
 { kind: "verified" } | 
 /**  A login failed on the `role` server. */
-{ kind: "failed"; role: ServerRole; failure: SetupFailure };
+{ kind: "failed"; role: ServerRole; failure: SetupFailure } | 
+/**
+ *  The provider's sign-in page is open in the browser. "Open the browser
+ *  again" may be offered after `reopen_after_ms` (the cooldown).
+ */
+{ kind: "waitingForBrowser"; provider: OAuthProvider; reopen_after_ms: number } | 
+/**  The browser sign-in didn't give tokens. */
+{ kind: "oAuthFailed"; failure: OAuthFailure };
 
 /**  `nsILiveView::SortColumn`. */
 export type SortColumn = "Date" | "Subject" | "Sender" | "Recipients" | 

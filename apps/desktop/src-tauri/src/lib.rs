@@ -12,6 +12,7 @@ mod error;
 mod events;
 mod features;
 mod navigation;
+mod platform;
 mod protocol;
 
 pub use bindings::export_bindings;

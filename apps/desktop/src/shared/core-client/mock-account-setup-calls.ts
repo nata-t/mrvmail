@@ -16,6 +16,7 @@ import {
   mockSetupScript,
   type MockSetupScript,
 } from "./mock-account-setup.fixtures";
+import { oauthCalls } from "./mock-account-oauth-calls";
 import type { Transport } from "./transport";
 
 type AccountCalls = Pick<
@@ -28,6 +29,9 @@ type AccountCalls = Pick<
   | "accountSetupVerify"
   | "accountSetupTrustCertificate"
   | "accountSetupFinish"
+  | "accountSetupOAuthProvider"
+  | "accountSetupOAuthStart"
+  | "accountSetupOAuthCancel"
 >;
 
 export interface MockAccountOptions {
@@ -38,7 +42,7 @@ export interface MockAccountOptions {
   stepMs: number;
 }
 
-interface MockSetup {
+export interface MockSetup {
   email: string;
   script: MockSetupScript;
   config: AccountConfig | null;
@@ -46,6 +50,8 @@ interface MockSetup {
   certPending: boolean;
   certTrusted: boolean;
   verified: boolean;
+  /** Bumped by each browser sign-in start or cancel; a stale run goes quiet. */
+  oauthRun?: number;
 }
 
 /** Rejects as the core would: these are all `InvalidInput` there. */
@@ -69,7 +75,7 @@ function verifyOutcome(setup: MockSetup, config: AccountConfig, password: string
 }
 
 /** What the lookup half and the verify half share. */
-interface MockSetups {
+export interface MockSetups {
   setups: Map<SetupId, MockSetup>;
   options: MockAccountOptions;
   report: (id: SetupId, stage: SetupStage) => void;
@@ -221,6 +227,7 @@ export function accountCalls(options: MockAccountOptions): AccountCalls {
         setup.certTrusted = true;
       }),
     accountSetupFinish: (id) => later(() => finish(state, id)),
+    ...oauthCalls(state),
   };
 }
 // ANCHOR_END: mock_account_setup

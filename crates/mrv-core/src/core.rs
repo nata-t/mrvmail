@@ -61,7 +61,7 @@ impl Core {
             Arc::new(KeyringStore::new()),
             Arc::new(events.clone()),
         )
-        .with_oauth(oauth_context()?);
+        .with_oauth(oauth_context(&config)?);
         let account_setup = open_account_setup(accounts.clone(), &store)?;
         let mailbox = MailboxService::new(Arc::clone(&store), Arc::new(events.clone()));
         let attachment_cache = AttachmentCache::new(&config.data_dir);
@@ -166,7 +166,11 @@ impl Core {
 
 /// mrvmail's `OAuth2` registrations (decision 0023) and the HTTP client for
 /// token requests.
-fn oauth_context() -> Result<OAuthContext, CoreError> {
+fn oauth_context(config: &CoreConfig) -> Result<OAuthContext, CoreError> {
     let http = HttpClient::new().map_err(|e| CoreError::NetworkSetup(e.to_string()))?;
-    Ok(OAuthContext::new(ClientIds::load(), http))
+    let context = OAuthContext::new(ClientIds::load(), http);
+    Ok(match &config.browser {
+        Some(browser) => context.with_browser(Arc::clone(&browser.0)),
+        None => context,
+    })
 }

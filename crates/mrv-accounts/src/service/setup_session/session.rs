@@ -1,6 +1,9 @@
 use mrv_net::{CertProblem, CertProblemKind};
 use mrv_types::{CancelToken, CertIssue, ServerRole, SetupFailure};
 use tokio::sync::watch;
+use tokio::task::JoinHandle;
+
+use super::oauth::SetupTokens;
 
 use crate::{AccountConfig, Pins, Secret, ServerConfig, VerifyError};
 
@@ -10,6 +13,12 @@ pub(super) struct PendingCert {
     pub role: ServerRole,
     pub host: String,
     pub problem: CertProblem,
+}
+
+/// A browser sign-in waiting in the background.
+pub(super) struct OAuthRun {
+    pub cancel: CancelToken,
+    pub task: JoinHandle<()>,
 }
 
 /// One account setup in memory, from the email step to `finish_setup`.
@@ -23,6 +32,9 @@ pub(super) struct Session {
     pub pending_cert: Option<PendingCert>,
     /// The config as it signed in, and the password that did.
     pub verified: Option<(AccountConfig, Secret)>,
+    pub oauth: Option<OAuthRun>,
+    /// The tokens of a browser sign-in that verified.
+    pub oauth_tokens: Option<SetupTokens>,
 }
 
 impl Session {
@@ -34,6 +46,8 @@ impl Session {
             pins: Pins::default(),
             pending_cert: None,
             verified: None,
+            oauth: None,
+            oauth_tokens: None,
         }
     }
 
@@ -67,10 +81,10 @@ pub(super) fn server_in(config: &AccountConfig, role: ServerRole) -> &ServerConf
 /// What the UI hears about a failed login on `server`.
 pub(super) fn failure_of(error: &VerifyError, server: &ServerConfig) -> SetupFailure {
     match error {
-        // TODO(phase-7.5.1): an OAuth refusal gets its own stage with the server's text.
-        VerifyError::AuthFailed | VerifyError::OAuthRejected { .. } | VerifyError::OAuth(_) => {
-            SetupFailure::AuthFailed
-        }
+        VerifyError::AuthFailed | VerifyError::OAuth(_) => SetupFailure::AuthFailed,
+        VerifyError::OAuthRejected { server_text } => SetupFailure::OAuthRejected {
+            server_text: server_text.clone(),
+        },
         VerifyError::StartTlsMissing => SetupFailure::StartTlsMissing,
         VerifyError::NotTls => SetupFailure::NoTlsOnPort { port: server.port },
         VerifyError::NoGreeting => SetupFailure::NoGreeting { port: server.port },

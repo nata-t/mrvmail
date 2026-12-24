@@ -5,6 +5,8 @@
 
 mod finish;
 mod lookup;
+mod oauth;
+mod oauth_stages;
 mod session;
 mod verify;
 
@@ -103,6 +105,9 @@ where
             .remove(&id)
             .ok_or(AccountsError::UnknownSetup(id))?;
         session.cancel.cancel();
+        if let Some(run) = session.oauth {
+            run.cancel.cancel();
+        }
         Ok(())
     }
 

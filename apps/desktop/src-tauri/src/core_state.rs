@@ -3,6 +3,8 @@ use std::sync::Arc;
 use mrv_core::{Core, CoreConfig, LogGuard};
 use tauri::{App, Manager};
 
+use crate::platform::browser::SystemBrowser;
+
 /// The one core instance, shared by every command.
 pub struct CoreState(pub Arc<Core>);
 
@@ -14,7 +16,8 @@ pub struct LogState(#[allow(dead_code)] pub LogGuard);
 pub fn open_core(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     let config = CoreConfig::from_env_or(app.path().app_data_dir()?);
     let logs = mrv_core::init_logging(&config.data_dir)?;
-    let core = Core::open(config)?;
+    let browser = Arc::new(SystemBrowser(app.handle().clone()));
+    let core = Core::open(config.with_browser(browser))?;
     app.manage(LogState(logs));
     app.manage(CoreState(Arc::new(core)));
     Ok(())

@@ -86,6 +86,15 @@ async fn ispdb() -> (MockSite, Autoconfig<FakeMxResolver>) {
 }
 
 pub async fn harness(dialer: MapDialer, servers: Vec<FakeServer>) -> Harness {
+    harness_with(dialer, servers, None).await
+}
+
+/// As [`harness`], with `OAuth2` sign-in turned on.
+pub async fn harness_with(
+    dialer: MapDialer,
+    servers: Vec<FakeServer>,
+    oauth: Option<mrv_accounts::OAuthContext>,
+) -> Harness {
     let dir = tempfile::tempdir().unwrap();
     let store = Arc::new(Store::open(&dir.path().join("db.sqlite"), "test").unwrap());
     let keychain = Arc::new(MemoryStore::new());
@@ -95,6 +104,10 @@ pub async fn harness(dialer: MapDialer, servers: Vec<FakeServer>) -> Harness {
         Arc::clone(&keychain) as Arc<dyn CredentialStore>,
         Arc::clone(&events) as Arc<dyn AccountEvents>,
     );
+    let accounts = match oauth {
+        Some(context) => accounts.with_oauth(context),
+        None => accounts,
+    };
     let (site, autoconfig) = ispdb().await;
     let env = SetupEnv {
         autoconfig,

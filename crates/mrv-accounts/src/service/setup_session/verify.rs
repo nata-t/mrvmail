@@ -54,7 +54,7 @@ where
     // ANCHOR_END: verify_setup
 
     /// Records a failed verification and announces it.
-    fn failed(&self, id: SetupId, failure: VerifyFailure) -> AccountsError {
+    pub(super) fn failed(&self, id: SetupId, failure: VerifyFailure) -> AccountsError {
         let role = failure.role;
         let reported = self.with_session(id, |session| {
             let server = server_in(session.config.as_ref()?, role);

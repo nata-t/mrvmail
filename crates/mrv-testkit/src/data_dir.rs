@@ -30,9 +30,7 @@ impl TempDataDir {
     /// A core configuration that uses this folder.
     #[must_use]
     pub fn config(&self) -> CoreConfig {
-        CoreConfig {
-            data_dir: self.path().to_path_buf(),
-        }
+        CoreConfig::new(self.path().to_path_buf())
     }
 }
 

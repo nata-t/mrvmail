@@ -11,6 +11,7 @@ import type {
   IdentityPatch,
   IdentitySettingKey,
   ImportSource,
+  OAuthProvider,
   JobId,
   JobSummary,
   MessageDetail,
@@ -87,6 +88,12 @@ export interface Transport {
   accountSetupTrustCertificate(setupId: SetupId, sha256: string): Promise<void>;
   /** Saves the verified account; `AccountsChanged` follows. */
   accountSetupFinish(setupId: SetupId): Promise<AccountId>;
+  /** The provider whose sign-in button the config shows, or `null` (no `OAuth2`, or no client in this build). */
+  accountSetupOAuthProvider(setupId: SetupId): Promise<OAuthProvider | null>;
+  /** Opens the provider's sign-in page; `waitingForBrowser`, then `verifying` and `verified` or `failed`, or `oAuthFailed`. */
+  accountSetupOAuthStart(setupId: SetupId, edited: AccountConfig | null): Promise<void>;
+  /** Stops a waiting browser sign-in. */
+  accountSetupOAuthCancel(setupId: SetupId): Promise<void>;
   /** One account's servers, identities and settings, defaults filled in. */
   accountDetails(accountId: AccountId): Promise<AccountDetails>;
   /** Saves a server; a changed login is signed in to first, and a failure keeps the old values. */

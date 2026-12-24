@@ -29,9 +29,13 @@ where
     /// [`AccountsError::Credentials`], [`AccountsError::Store`] or
     /// [`AccountsError::UnknownSetup`].
     pub async fn finish_setup(&self, id: SetupId) -> Result<AccountId, AccountsError> {
-        let (verified, pins) = self.with_session(id, |s| (s.verified.clone(), s.pins))?;
+        let (verified, pins, tokens) =
+            self.with_session(id, |s| (s.verified.clone(), s.pins, s.oauth_tokens.clone()))?;
         let (config, secret) = verified.ok_or(AccountsError::NotVerified)?;
         let account = self.accounts.save_verified(config, secret, pins).await?;
+        if let Some(tokens) = tokens {
+            self.accounts.save_setup_grant(account, tokens).await?;
+        }
         self.lock().remove(&id);
         Ok(account)
     }
@@ -112,3 +116,44 @@ fn save_pins(tx: &Connection, account: AccountId, pins: Pins) -> Result<(), mrv_
     Ok(())
 }
 // ANCHOR_END: save_pins
+
+impl AccountService {
+    // ANCHOR: save_setup_grant
+    /// Keeps the sign-in's refresh token for the new account and names its
+    /// keychain entry on the `OAuth2` servers (`oauth://<issuer>/<user>`).
+    async fn save_setup_grant(
+        &self,
+        account: AccountId,
+        saved: super::oauth::SetupTokens,
+    ) -> Result<(), AccountsError> {
+        let key = crate::GrantKey {
+            account,
+            issuer: saved.issuer,
+            username: saved.username,
+        };
+        let refresh_token = saved.tokens.refresh_token.as_ref();
+        self.token_store()
+            .save(&key, refresh_token, &saved.tokens.scope)
+            .await?;
+        let credential_ref = key.credential_key().as_ref_str().to_owned();
+        self.store
+            .writer()
+            .write(move |tx| link_oauth(tx, account, &credential_ref))
+            .await?;
+        Ok(())
+    }
+    // ANCHOR_END: save_setup_grant
+}
+
+fn link_oauth(
+    tx: &Connection,
+    account: AccountId,
+    credential_ref: &str,
+) -> Result<(), mrv_store::StoreError> {
+    for server in list_servers(tx, account)? {
+        if server.auth == mrv_types::AuthMethod::OAuth2 {
+            set_credential_ref(tx, server.id, Some(credential_ref))?;
+        }
+    }
+    Ok(())
+}

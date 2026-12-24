@@ -1,4 +1,4 @@
-import type { AccountConfig, ServerConfig, SetupStage } from "./bindings";
+import type { AccountConfig, OAuthProvider, ServerConfig, SetupStage } from "./bindings";
 
 /*
  * How MockTransport's Add Account flow answers, picked by what the user
@@ -6,6 +6,9 @@ import type { AccountConfig, ServerConfig, SetupStage } from "./bindings";
  *
  * - `<anyone>@example.invalid` (e.g. `nobody@example.invalid`): the lookup
  *   finds nothing, guessing probes a few hosts, then `notFound` (manual form).
+ * - `<anyone>@gmail.com` (or `@outlook.com`, `@hotmail.com`): an `OAuth2`
+ *   config with a "Sign in with Google/Microsoft" button; the browser
+ *   sign-in verifies, or `denied@…` gets "access denied".
  * - `selfsigned@<domain>` (e.g. `selfsigned@mrv.test`): found; the first
  *   verify is refused for an untrusted, overridable certificate whose
  *   fingerprint is `MOCK_CERT_SHA256`. Trusting it lets the next verify pass.
@@ -20,6 +23,21 @@ import type { AccountConfig, ServerConfig, SetupStage } from "./bindings";
 export const MOCK_NOT_FOUND_DOMAIN = "example.invalid";
 export const MOCK_SELF_SIGNED_USER = "selfsigned";
 export const MOCK_WRONG_PASSWORD = "wrong";
+/** A provider address with this user name gets "access denied" from the browser. */
+export const MOCK_DENIED_USER = "denied";
+
+/** The browser sign-in each provider domain gets, as `OAuth2Providers` maps them. */
+const MOCK_OAUTH_DOMAINS: Record<string, OAuthProvider> = {
+  "gmail.com": "google",
+  "googlemail.com": "google",
+  "outlook.com": "microsoft",
+  "hotmail.com": "microsoft",
+};
+
+/** The provider whose button an address's config shows, if any. */
+export function mockOAuthProvider(email: string): OAuthProvider | null {
+  return MOCK_OAUTH_DOMAINS[email.split("@")[1]?.toLowerCase() ?? ""] ?? null;
+}
 /** The self-signed certificate's SHA-256, as the core prints a `Fingerprint`. */
 export const MOCK_CERT_SHA256 = Array.from({ length: 32 }, (_, i) =>
   ((i * 37 + 11) % 256).toString(16).toUpperCase().padStart(2, "0"),
@@ -38,10 +56,10 @@ export function mockSetupScript(email: string): MockSetupScript {
 function mockServer(protocol: ServerConfig["protocol"], domain: string, email: string) {
   const server: ServerConfig = {
     protocol,
-    host: `mail.${domain}`,
+    host: mockOAuthProvider(email) ? `${protocol}.${domain}` : `mail.${domain}`,
     port: protocol === "imap" ? 993 : 465,
     security: "tls",
-    auth: "password",
+    auth: mockOAuthProvider(email) ? "oauth2" : "password",
     auth_alternatives: [],
     username: email,
   };

@@ -85,6 +85,11 @@ function baseCopy(failure: SetupFailure): FailureCopy {
         title: "no answer in time",
         body: "It may be busy, or a firewall may be in the way. Try again in a moment.",
       };
+    case "oAuthRejected":
+      return {
+        title: "the sign-in was refused",
+        body: `The server said: "${failure.server_text}". Your provider may have turned this kind of access off; ask your administrator, or use an app password instead.`,
+      };
     default:
       return securityCopy(failure);
   }

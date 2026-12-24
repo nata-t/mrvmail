@@ -27,8 +27,42 @@ pub enum SetupStage {
         role: ServerRole,
         failure: SetupFailure,
     },
+    /// The provider's sign-in page is open in the browser. "Open the browser
+    /// again" may be offered after `reopen_after_ms` (the cooldown).
+    WaitingForBrowser {
+        provider: OAuthProvider,
+        reopen_after_ms: u32,
+    },
+    /// The browser sign-in didn't give tokens.
+    OAuthFailed { failure: OAuthFailure },
 }
 // ANCHOR_END: setup_stage
+
+/// The providers mrvmail signs in to with `OAuth2`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum OAuthProvider {
+    Google,
+    Microsoft,
+}
+
+/// Why a browser sign-in failed, for the inline error.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum OAuthFailure {
+    /// The user clicked Cancel (or No) on the provider's page.
+    Denied,
+    /// Nobody came back from the browser within five minutes.
+    TimedOut,
+    /// No browser could be opened.
+    NoBrowser,
+    /// The browser was opened moments ago; try again shortly.
+    TooSoon,
+    /// The provider refused, with its own words.
+    Refused { message: String },
+    /// The provider couldn't be reached.
+    Network,
+}
 
 /// Why a login failed, for the error copy and the certificate dialog.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -59,6 +93,9 @@ pub enum SetupFailure {
     Network,
     /// The server didn't answer in time.
     Timeout,
+    /// The server refused a fresh `OAuth2` token too, with its words: for
+    /// example SMTP AUTH disabled in a Microsoft 365 tenant.
+    OAuthRejected { server_text: String },
 }
 
 /// What is wrong with a certificate (`mrv_net::CertProblemKind`).

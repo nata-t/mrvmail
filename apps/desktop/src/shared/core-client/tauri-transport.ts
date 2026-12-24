@@ -99,6 +99,9 @@ type AccountSetupCalls = Pick<
   | "accountSetupVerify"
   | "accountSetupTrustCertificate"
   | "accountSetupFinish"
+  | "accountSetupOAuthProvider"
+  | "accountSetupOAuthStart"
+  | "accountSetupOAuthCancel"
 >;
 
 /** The Add Account flow; the password goes straight to the core, which wraps it in a `Secret`. */
@@ -119,6 +122,14 @@ function accountSetupCommands(): AccountSetupCalls {
       unwrap(await commands.accountSetupTrustCertificate(setupId, sha256));
     },
     accountSetupFinish: async (setupId) => unwrap(await commands.accountSetupFinish(setupId)),
+    accountSetupOAuthProvider: async (setupId) =>
+      unwrap(await commands.accountSetupOauthProvider(setupId)),
+    accountSetupOAuthStart: async (setupId, edited) => {
+      unwrap(await commands.accountSetupOauthStart(setupId, edited));
+    },
+    accountSetupOAuthCancel: async (setupId) => {
+      unwrap(await commands.accountSetupOauthCancel(setupId));
+    },
   };
 }
 

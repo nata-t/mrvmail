@@ -82,7 +82,7 @@ async fn main() -> anyhow::Result<()> {
 /// `--data-dir` wins, then `MRV_DATA_DIR`, then the desktop app's folder.
 fn resolve_config(flag: Option<PathBuf>) -> anyhow::Result<CoreConfig> {
     if let Some(data_dir) = flag {
-        return Ok(CoreConfig { data_dir });
+        return Ok(CoreConfig::new(data_dir));
     }
     let default = dirs::data_dir()
         .ok_or_else(|| anyhow::anyhow!("no home folder; pass --data-dir"))?

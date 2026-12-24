@@ -25,7 +25,7 @@ pub use reader::{
     SavedAttachments, ThreadDetail,
 };
 pub use server::{AccountKind, AuthMethod, Protocol, Security, ServerRole};
-pub use setup::{CertIssue, SetupFailure, SetupStage};
+pub use setup::{CertIssue, OAuthFailure, OAuthProvider, SetupFailure, SetupStage};
 pub use version::CORE_VERSION;
 pub use views::{
     FolderNode, GroupHeaderRow, Grouping, MessageRow, SortColumn, ThreadRow, ViewHandle,

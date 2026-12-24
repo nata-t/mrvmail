@@ -32,9 +32,7 @@ pub fn bench_data() -> anyhow::Result<PathBuf> {
 ///
 /// If the database can't be opened.
 pub fn open_core(data: &Path) -> anyhow::Result<Core> {
-    Ok(Core::open(CoreConfig {
-        data_dir: data.to_owned(),
-    })?)
+    Ok(Core::open(CoreConfig::new(data.to_owned()))?)
 }
 
 fn flatten(nodes: &[FolderNode], out: &mut Vec<(FolderId, u32)>) {

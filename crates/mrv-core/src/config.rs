@@ -1,4 +1,7 @@
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use mrv_accounts::BrowserOpener;
 
 use crate::CoreError;
 
@@ -10,17 +13,53 @@ pub const DATA_DIR_ENV: &str = "MRV_DATA_DIR";
 pub struct CoreConfig {
     /// Holds `mrvmail.sqlite`, the blob store and `logs/`.
     pub data_dir: PathBuf,
+    /// Opens the system browser for `OAuth2` sign-ins; without it, sign-in
+    /// with Google or Microsoft fails with a clear error.
+    pub browser: Option<Browser>,
 }
 
+/// The app's browser opener. Compared by identity, so `CoreConfig` stays
+/// comparable.
+#[derive(Clone)]
+pub struct Browser(pub Arc<dyn BrowserOpener>);
+
+impl std::fmt::Debug for Browser {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Browser")
+    }
+}
+
+impl PartialEq for Browser {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl Eq for Browser {}
+
 impl CoreConfig {
+    /// Data in `data_dir`, no browser.
+    #[must_use]
+    pub fn new(data_dir: PathBuf) -> Self {
+        Self {
+            data_dir,
+            browser: None,
+        }
+    }
+
+    /// Lets the core open the system browser for sign-ins.
+    #[must_use]
+    pub fn with_browser(mut self, opener: Arc<dyn BrowserOpener>) -> Self {
+        self.browser = Some(Browser(opener));
+        self
+    }
+
     /// Uses `MRV_DATA_DIR` when it is set and not empty, otherwise `default`
     /// (the app passes Tauri's `app_data_dir`, the CLI its `--data-dir`).
     #[must_use]
     pub fn from_env_or(default: PathBuf) -> Self {
         let from_env = std::env::var_os(DATA_DIR_ENV).filter(|dir| !dir.is_empty());
-        Self {
-            data_dir: from_env.map_or(default, PathBuf::from),
-        }
+        Self::new(from_env.map_or(default, PathBuf::from))
     }
 }
 

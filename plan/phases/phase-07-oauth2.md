@@ -269,16 +269,26 @@ one, and report a server-side refusal clearly.
 **Outcome:** Users sign in with a provider button, can choose an app password
 instead, and are prompted when a grant stops working.
 
-- [ ] **7.5.1 Provider sign-in in setup.** Openers first (moved from 7.2.7):
-  `BrowserOpener` passed in through `CoreConfig`, implemented with
-  `tauri-plugin-opener` in `src-tauri/src/platform/browser.rs` and with the
-  `open` crate in `mrv-cli`. Core: `AccountService::setup_oauth_start(setup_id)`
-  and `setup_oauth_cancel`, with stages `WaitingForBrowser` and `OAuthFailed`.
-  UI: in `features/account-setup/config-found/`, an OAuth config shows **Sign in
-  with Google** or **Sign in with Microsoft** (from the issuer); `oauth-waiting/oauth-waiting.tsx`
-  shows "Continue in your browser", **Cancel**, and **Open the browser again**
-  once the 3 s cooldown ends. Denied or failed sign-ins show an inline error.
-  Remove the 6.6.5 TODO. **Design refs:** `account-connect`, `oauth-waiting`, `error-state`.
+- [x] **7.5.1a Provider sign-in in the core.** (Split from 7.5.1.) Openers
+  (moved from 7.2.7): `BrowserOpener` passed in through `CoreConfig::with_browser`,
+  implemented with `tauri-plugin-opener` in `src-tauri/src/platform/browser.rs`
+  (the CLI opener comes with a CLI sign-in command; `mrv account` has no add
+  flow yet). Core: `AccountSetup::setup_oauth_start(setup_id, edited)`,
+  `setup_oauth_cancel` and `oauth_provider` (the button to show; none without a
+  client ID), stages `WaitingForBrowser { provider, reopen_after_ms }` and
+  `OAuthFailed { failure }`, `SetupFailure::OAuthRejected`; the tokens wait in
+  the session and `finish_setup` saves the grant and the servers'
+  `oauth://` `credential_ref`. Commands `account_setup_oauth_{provider,start,cancel}`,
+  the transport and the mock (`gmail.com`, `outlook.com`, `denied@…`).
+  **Check:** `cargo nextest run -p mrv-accounts --test setup_oauth` and
+  `pnpm -C apps/desktop exec vitest run src/shared/core-client`.
+- [ ] **7.5.1b Provider sign-in in the setup UI.** (Split from 7.5.1.) In
+  `features/account-setup/config-found/`, an OAuth config shows **Sign in
+  with Google** or **Sign in with Microsoft** (from `accountSetupOAuthProvider`);
+  `oauth-waiting/oauth-waiting.tsx` shows "Continue in your browser", **Cancel**,
+  and **Open the browser again** once `reopen_after_ms` has passed. Denied or
+  failed sign-ins show an inline error. Remove the 6.6.5 TODO. **Design refs:**
+  `account-connect`, `oauth-waiting`, `error-state`.
   **Check:** component tests and `apps/desktop/e2e/oauth-setup.spec.ts`.
 - [ ] **7.5.2 App-password fallback.** `config-found/app-password-link.tsx`:
   **Use an app password instead** switches incoming and outgoing auth to
