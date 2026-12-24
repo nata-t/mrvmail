@@ -1,6 +1,7 @@
 //! Drives `imap-next`'s sans-IO client over the transport: hands it the
 //! bytes read, writes the bytes it produces, and returns its events.
 use std::io;
+use std::time::Duration;
 
 use imap_next::client::{Client, Error as ClientError, Event, Options};
 use imap_next::{Interrupt, Io, State};
@@ -8,6 +9,7 @@ use mrv_net::TlsPolicy;
 
 use super::deflate::Deflate;
 use super::rectify::Rectifier;
+use super::timeouts;
 use super::transport::Transport;
 use crate::ImapError;
 
@@ -22,6 +24,8 @@ pub(crate) struct Wire {
     start: usize,
     rectifier: Rectifier,
     deflate: Option<Deflate>,
+    /// How long one read or write may wait (`timeouts.rs`).
+    limit: Duration,
 }
 
 /// Thunderbird splits lines on LF alone too (`nsMsgLineStreamBuffer`).
@@ -42,6 +46,7 @@ impl Wire {
             start: 0,
             rectifier: Rectifier::default(),
             deflate: None,
+            limit: timeouts::CONNECT,
         }
     }
 
@@ -85,6 +90,16 @@ impl Wire {
         self.deflate.is_some()
     }
 
+    pub(crate) fn set_limit(&mut self, limit: Duration) {
+        self.limit = limit;
+    }
+
+    /// Drops the connection: after a timeout or a reply out of step, the
+    /// session can't be trusted.
+    pub(crate) fn close(&mut self) {
+        self.transport = Transport::Closed;
+    }
+
     /// The next event of the client, reading and writing as it needs.
     pub(crate) async fn next(&mut self) -> Result<Event, ImapError> {
         loop {
@@ -101,9 +116,9 @@ impl Wire {
         match &mut self.deflate {
             Some(deflate) => {
                 let compressed = deflate.deflate(bytes)?;
-                Ok(self.transport.write_all(&compressed).await?)
+                within(self.limit, self.transport.write_all(&compressed)).await
             }
-            None => Ok(self.transport.write_all(bytes).await?),
+            None => within(self.limit, self.transport.write_all(bytes)).await,
         }
     }
 
@@ -118,7 +133,7 @@ impl Wire {
             }
             self.unread.drain(..self.start);
             self.start = 0;
-            let read = self.transport.read(&mut self.buffer).await?;
+            let read = within(self.limit, self.transport.read(&mut self.buffer)).await?;
             if read == 0 {
                 return Err(ImapError::Network(io::ErrorKind::UnexpectedEof.into()));
             }
@@ -127,6 +142,17 @@ impl Wire {
                 None => self.unread.extend_from_slice(&self.buffer[..read]),
             }
         }
+    }
+}
+
+/// `io` within `limit`, or [`ImapError::Timeout`].
+async fn within<T>(
+    limit: Duration,
+    io: impl Future<Output = io::Result<T>>,
+) -> Result<T, ImapError> {
+    match tokio::time::timeout(limit, io).await {
+        Ok(result) => Ok(result?),
+        Err(_) => Err(ImapError::Timeout),
     }
 }
 

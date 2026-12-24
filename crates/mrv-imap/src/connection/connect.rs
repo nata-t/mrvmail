@@ -9,6 +9,7 @@ use mrv_types::Security;
 use super::capabilities::{Capabilities, CapabilityFlags};
 use super::driver::Wire;
 use super::endpoint::Endpoint;
+use super::timeouts;
 use super::transport::Transport;
 use crate::ImapError;
 
@@ -39,11 +40,10 @@ impl ImapConnection {
         endpoint: &Endpoint,
         tls: TlsPolicy,
     ) -> Result<Self, ImapError> {
-        let stream = dialer.dial(&endpoint.host, endpoint.port).await?;
-        let transport = match endpoint.security {
-            Security::Tls => Transport::tls(stream, &endpoint.host, tls).await?,
-            Security::StartTls | Security::None => Transport::Plain(stream),
-        };
+        let opening = Self::open(dialer, endpoint, tls);
+        let transport = tokio::time::timeout(timeouts::CONNECT, opening)
+            .await
+            .map_err(|_| ImapError::Timeout)??;
         let mut connection = Self {
             wire: Wire::new(transport),
             tags: 0,
@@ -60,6 +60,19 @@ impl ImapConnection {
         Ok(connection)
     }
     // ANCHOR_END: connect
+
+    /// The dialed stream, with TLS already on for IMAPS.
+    async fn open(
+        dialer: &impl Dialer,
+        endpoint: &Endpoint,
+        tls: TlsPolicy,
+    ) -> Result<Transport, ImapError> {
+        let stream = dialer.dial(&endpoint.host, endpoint.port).await?;
+        match endpoint.security {
+            Security::Tls => Transport::tls(stream, &endpoint.host, tls).await,
+            Security::StartTls | Security::None => Ok(Transport::Plain(stream)),
+        }
+    }
 
     /// The server greeted with `PREAUTH`: already signed in.
     #[must_use]

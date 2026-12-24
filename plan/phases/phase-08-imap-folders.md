@@ -237,13 +237,16 @@ session the way Thunderbird does.
   `OK` as Dovecot does. Port `test_imapCompress.js`, and run the whole setup
   against the local Dovecot in `crates/mrv-imap/tests/real_dovecot_session.rs`.
   **Check:** `cargo nextest run -p mrv-imap compress`.
-- [ ] **8.2.5 Add timeouts.** `connection/timeouts.rs`: inactivity limits
+- [x] **8.2.5 Add timeouts.** `connection/timeouts.rs`: inactivity limits
   (time since the last byte read or written), as `nsImapProtocol.cpp` sets
   them on the socket: 160 s to connect, 100 s per command
   (`mailnews.tcptimeout`), 20 s for APPEND (`gAppendTimeout`, a fifth of it,
   because APPEND should answer at once), `max(100, count / 40)` s for a COPY
   or MOVE of more than 2400 messages. Also a dropped connection when a tagged
-  reply doesn't match the command in flight (`test_imapOutOfStepResponse.js`). **Check:** `cargo nextest run -p mrv-imap timeouts` with paused time.
+  reply doesn't match the command in flight (`test_imapOutOfStepResponse.js`);
+  a timeout drops it too. Tests pause the clock once the session is up (a
+  paused clock jumps ahead while sockets wait).
+  **Check:** `cargo nextest run -p mrv-imap timeouts` with paused time.
 - [ ] **8.2.6 Commit.** `feat(imap): connect, authenticate and set up sessions`.
 
 ### 8.3 Connection pool

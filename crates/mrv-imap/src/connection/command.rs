@@ -6,6 +6,7 @@ use imap_next::imap_types::core::Tag;
 use imap_next::imap_types::response::{Code, Data, Status, StatusBody, StatusKind, Tagged};
 
 use super::connect::{ImapConnection, from_list};
+use super::timeouts;
 use crate::ImapError;
 
 /// What a command got back.
@@ -32,6 +33,15 @@ impl ImapConnection {
     /// When the connection breaks, the server says `BYE`, or a tagged reply
     /// doesn't belong to this command.
     pub async fn execute(&mut self, body: CommandBody<'static>) -> Result<Completed, ImapError> {
+        self.wire.set_limit(timeouts::for_command(&body));
+        let result = self.run(body).await;
+        if let Err(ImapError::Timeout | ImapError::Protocol(_)) = &result {
+            self.wire.close();
+        }
+        result
+    }
+
+    async fn run(&mut self, body: CommandBody<'static>) -> Result<Completed, ImapError> {
         let tag = self.next_tag();
         self.wire.client_mut().enqueue_command(Command {
             tag: tag.clone(),

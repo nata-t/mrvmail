@@ -12,7 +12,7 @@ use imap_next::imap_types::response::{CommandContinuationRequest, Status, Status
 use imap_next::imap_types::secret::Secret;
 use mrv_net::{SaslClient, SaslMechanism};
 
-use crate::connection::CapabilityFlags;
+use crate::connection::{COMMAND_TIMEOUT, CapabilityFlags};
 use crate::{ImapConnection, ImapError};
 
 impl ImapConnection {
@@ -94,6 +94,7 @@ impl ImapConnection {
                 .transpose()?,
         };
         let tag = self.next_tag();
+        self.wire.set_limit(COMMAND_TIMEOUT);
         self.wire
             .client_mut()
             .enqueue_command(Command { tag, body });
