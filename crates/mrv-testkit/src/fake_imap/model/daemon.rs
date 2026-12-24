@@ -4,6 +4,7 @@ use super::{FakeMailbox, FakeNamespace, ModelError, NamespaceKind};
 
 pub const INBOX: &str = "INBOX";
 
+// ANCHOR: fake_daemon
 /// Every mailbox of one fake account, keyed by full name
 /// (`Imapd.sys.mjs` `ImapDaemon`, flattened: no parent pointers).
 #[derive(Debug, Clone)]
@@ -13,6 +14,7 @@ pub struct FakeDaemon {
     pub namespaces: Vec<FakeNamespace>,
     next_uid_validity: u32,
 }
+// ANCHOR_END: fake_daemon
 
 impl Default for FakeDaemon {
     fn default() -> Self {

@@ -48,6 +48,7 @@ impl SessionCtx {
         Ok(Flow::Continue)
     }
 
+    // ANCHOR: dispatch
     pub(crate) async fn dispatch(
         &mut self,
         command: Command<'static>,
@@ -73,6 +74,7 @@ impl SessionCtx {
         }
         self.base_command(&tag, &command.body).await
     }
+    // ANCHOR_END: dispatch
 
     async fn base_command(&mut self, tag: &str, body: &CommandBody<'static>) -> io::Result<Flow> {
         if let Some(flow) = self.auth_command(tag, body).await? {

@@ -177,7 +177,7 @@ with mailboxes, messages and an extension mechanism.
   Phase 7 OAuth code into `extensions/oauth2.rs`. `fake_imap/transcript.rs`:
   records every `C:` and `S:` line; `TranscriptGuard` prints it when the test
   panics. **Check:** `cargo nextest run -p mrv-testkit fake_imap::extensions`.
-- [ ] **8.1a.4 Commit.** `test(testkit): grow the fake imap server into a full imap4rev1 server`.
+- [x] **8.1a.4 Commit.** `test(testkit): grow the fake imap server into a full imap4rev1 server`.
 
 ### 8.2 Connection, TLS and capabilities
 

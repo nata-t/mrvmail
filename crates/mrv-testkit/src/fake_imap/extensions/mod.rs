@@ -13,6 +13,7 @@ pub use oauth2::OAuth2;
 
 use super::{Flow, SessionCtx};
 
+// ANCHOR: imap_extension
 /// One extension of the fake server.
 #[async_trait::async_trait]
 pub trait ImapExtension: Send + Sync {
@@ -35,3 +36,4 @@ pub trait ImapExtension: Send + Sync {
 #[cfg(test)]
 #[path = "extensions_tests.rs"]
 mod tests;
+// ANCHOR_END: imap_extension

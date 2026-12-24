@@ -22,6 +22,7 @@ pub(crate) enum Incoming {
     Unparsed { tag: String, line: String },
 }
 
+// ANCHOR: read_command
 /// The next command, or `None` when the client hung up.
 pub(crate) async fn read_command(conn: &mut Conn) -> io::Result<Option<Incoming>> {
     let Some(mut buffer) = conn.read_raw_line().await? else {
@@ -49,6 +50,7 @@ pub(crate) async fn read_command(conn: &mut Conn) -> io::Result<Option<Incoming>
         buffer.extend(more);
     }
 }
+// ANCHOR_END: read_command
 
 fn unparsed(buffer: &[u8]) -> Incoming {
     let line = String::from_utf8_lossy(buffer).trim_end().to_owned();
