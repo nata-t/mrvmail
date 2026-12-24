@@ -15,6 +15,8 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::settings::commands::settings_get,
             crate::features::settings::commands::settings_set,
             crate::features::mailbox::commands::list_folders,
+            crate::features::folders::commands::folders_tree,
+            crate::features::folders::commands::sync_refresh_folders,
             crate::features::mailbox::commands::open_view,
             crate::features::mailbox::commands::update_view,
             crate::features::mailbox::commands::set_thread_expanded,

@@ -19,6 +19,13 @@ export const commands = {
 	settingsSet: (scope: string, key: string, value: Value, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("settings_set", { scope, key, value }, options)),
 	/**  The sidebar's folders: one root per account, with its folders below. */
 	listFolders: (options?: InvokeOptions) => typedError<FolderNode[], CommandError>(__TAURI_INVOKE("list_folders", undefined, options)),
+	/**  Every folder of one account, as rows; the webview builds the tree. */
+	foldersTree: (accountId: AccountId, options?: InvokeOptions) => typedError<FolderNodeDto[], CommandError>(__TAURI_INVOKE("folders_tree", { accountId }, options)),
+	/**
+	 *  "Refresh folders": lists the server again and reconciles; the tree
+	 *  arrives through `FolderTreeChanged`.
+	 */
+	syncRefreshFolders: (accountId: AccountId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("sync_refresh_folders", { accountId }, options)),
 	/**  Opens a message list and returns its handle. */
 	openView: (spec: ViewSpec, options: ViewOptions, _options?: InvokeOptions) => typedError<ViewHandle, CommandError>(__TAURI_INVOKE("open_view", { spec, options }, _options)),
 	/**  Changes a list's sort or grouping; returns its new row count. */
@@ -393,6 +400,26 @@ export type FolderNode = {
 	total_count: number,
 	unread_count: number,
 	children: FolderNode[],
+};
+
+/**
+ *  One folder row as the webview nests it. `flags` are `nsMsgFolderFlags`
+ *  bits; `selectable` is false for `\Noselect` levels, which open nothing.
+ */
+export type FolderNodeDto = {
+	id: FolderId,
+	parent_id: FolderId | null,
+	name: string,
+	flags: number,
+	total: number,
+	unread: number,
+	subscribed: boolean,
+	selectable: boolean,
+	/**
+	 *  The position among siblings the server order gave it; `None` for a
+	 *  folder never placed (local accounts).
+	 */
+	sort_order: number | null,
 };
 
 /**

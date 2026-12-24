@@ -153,6 +153,18 @@ function transportContract(name: string, make: () => MockTransport) {
       expect(await transport.setAllThreadsExpanded(handle, false)).toBe(closed);
     });
 
+    it("lists one account's folders as rows that nest and refresh on request", async () => {
+      const transport = make();
+      const rows = await transport.foldersTree(2);
+      const gmail = rows.find((row) => row.name === "[Gmail]");
+      expect(gmail?.selectable).toBe(false);
+      expect(rows.filter((row) => row.parent_id === gmail?.id).length).toBeGreaterThan(2);
+      const events: string[] = [];
+      transport.onEvent((event) => events.push(event.kind));
+      await transport.syncRefreshFolders(2);
+      expect(events).toEqual(["AccountStatusChanged", "AccountStatusChanged", "FolderTreeChanged"]);
+    });
+
     it("rejects a closed view as InvalidInput", async () => {
       const transport = make();
       const handle = await transport.openView({ kind: "Unread" }, newestFirst);

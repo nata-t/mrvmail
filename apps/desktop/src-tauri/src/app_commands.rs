@@ -10,6 +10,8 @@ pub const APP_COMMANDS: &[&str] = &[
     "settings_get",
     "settings_set",
     "list_folders",
+    "folders_tree",
+    "sync_refresh_folders",
     "open_view",
     "update_view",
     "set_thread_expanded",

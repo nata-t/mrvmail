@@ -39,6 +39,8 @@ export type {
   SetupId,
   SetupStage,
   FolderNode,
+  FolderNodeDto,
+  AccountStatus,
   GroupHeaderRow,
   Grouping,
   ImportSource,
@@ -74,6 +76,7 @@ export {
   MOCK_WRONG_PASSWORD,
 } from "./mock-account-setup.fixtures";
 export { defaultMockFixtures, mockCoreInfo, type MockFixtures } from "./mock-fixtures";
+export { DOVECOT_TREE, GMAIL_TREE, mockFolderRows } from "./mock-folder-fixtures";
 export { demoMessages } from "./demo/demo-mail-source";
 export {
   createMockTransport,

@@ -3,6 +3,7 @@ import { reauthCalls } from "./mock-account-reauth-calls";
 import { accountSettingsCalls } from "./mock-account-settings-calls";
 import { accountCalls } from "./mock-account-setup-calls";
 import { CoreRequestError } from "./core-error";
+import { folderCalls } from "./mock-folder-calls";
 import { jobCalls, type MockJobs } from "./mock-job-calls";
 import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-source";
 import { defaultMockFixtures, type MockFixtures } from "./mock-fixtures";
@@ -131,6 +132,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       return () => listeners.delete(listener);
     },
     ...mailCalls(mail, removed, renamed),
+    ...folderCalls({ emit, removed }),
     ...readerCalls(mail, emit),
     ...jobCalls(picked),
     ...attachmentCalls(picked),

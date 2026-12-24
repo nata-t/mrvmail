@@ -9,6 +9,7 @@ mod content;
 mod core;
 mod error;
 mod events;
+mod folders;
 mod info;
 mod jobs;
 mod logging;

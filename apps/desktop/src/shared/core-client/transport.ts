@@ -7,6 +7,7 @@ import type {
   CoreEventPayload,
   CoreInfo,
   FolderNode,
+  FolderNodeDto,
   IdentityId,
   IdentityPatch,
   IdentitySettingKey,
@@ -121,6 +122,10 @@ export interface Transport {
   onEvent(listener: (event: CoreEventPayload) => void): Unsubscribe;
   /** One root node per account, named after it, with its folders as children. */
   listFolders(): Promise<FolderNode[]>;
+  /** One account's folders as flat rows (parent, flags, counts, subscription, sort order); refetch on `FolderTreeChanged` and `FolderCountsChanged`. */
+  foldersTree(accountId: AccountId): Promise<FolderNodeDto[]>;
+  /** "Refresh folders": lists the server again; the tree arrives as `FolderTreeChanged`. */
+  syncRefreshFolders(accountId: AccountId): Promise<void>;
   openView(spec: ViewSpec, options: ViewOptions): Promise<ViewHandle>;
   /** New sort or grouping; resolves to the view's new row count. */
   updateView(handle: ViewHandle, options: ViewOptions): Promise<number>;

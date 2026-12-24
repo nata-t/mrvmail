@@ -23,6 +23,7 @@ mrv-accounts.workspace = true
 mrv-core.workspace = true
 mrv-mailbox.workspace = true
 mrv-net.workspace = true
+mrv-store.workspace = true
 mrv-types.workspace = true
 tracing.workspace = true
 specta = { workspace = true, features = ["serde_json"] }

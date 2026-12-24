@@ -47,6 +47,7 @@ export function createTauriTransport(): Transport {
     ...appCommands(),
     onEvent: listenToCoreEvents,
     listFolders: async () => unwrap(await commands.listFolders()),
+    ...folderCommands(),
     openView: async (spec, options) => unwrap(await commands.openView(spec, options)),
     updateView: async (handle, options) => unwrap(await commands.updateView(handle, options)),
     setThreadExpanded: async (handle, thread, expanded) =>
@@ -112,6 +113,16 @@ function accountSetupCommands(): AccountSetupCalls {
       unwrap(await commands.accountSetupTrustCertificate(setupId, sha256));
     },
     accountSetupFinish: async (setupId) => unwrap(await commands.accountSetupFinish(setupId)),
+  };
+}
+
+/** One account's folder rows and the "Refresh folders" request (8.8.1). */
+function folderCommands(): Pick<Transport, "foldersTree" | "syncRefreshFolders"> {
+  return {
+    foldersTree: async (accountId) => unwrap(await commands.foldersTree(accountId)),
+    syncRefreshFolders: async (accountId) => {
+      unwrap(await commands.syncRefreshFolders(accountId));
+    },
   };
 }
 

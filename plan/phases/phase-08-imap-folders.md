@@ -445,7 +445,7 @@ run in CI.
 **Outcome:** The sidebar shows each account's real folder tree with icons,
 counts, expand state and subscription filtering.
 
-- [ ] **8.8.1 Expose folders.** `src-tauri/src/features/folders/commands.rs`:
+- [x] **8.8.1 Expose folders.** `src-tauri/src/features/folders/commands.rs`:
   `folders_tree(account_id) -> Vec<FolderNodeDto { id, parent_id, name, flags, total, unread, subscribed, selectable }>`,
   `sync_refresh_folders(account_id)`; forward `FolderTreeChanged`,
   `FolderCountsChanged` and `AccountStatusChanged`; fixtures for a Dovecot-like

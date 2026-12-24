@@ -1,5 +1,6 @@
 pub mod accounts;
 pub mod app_info;
+pub mod folders;
 pub mod import;
 pub mod jobs;
 pub mod mailbox;

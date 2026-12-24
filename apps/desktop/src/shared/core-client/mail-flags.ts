@@ -7,7 +7,10 @@ export const FolderFlag = {
   Queue: 0x800,
   Inbox: 0x1000,
   Archive: 0x4000,
+  AllMail: 0x8000,
   Templates: 0x400000,
+  /** `ImapNoselect`: a level the server lists but nobody can open. */
+  ImapNoselect: 0x01000000,
   Junk: 0x40000000,
 } as const;
 
