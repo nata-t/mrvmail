@@ -428,7 +428,7 @@ run in CI.
 - [x] **8.7.3 Add fault injection.** `fake_imap/faults.rs`:
   `Fault::{DropAfterBytes(usize), Delay(Duration), SplitCrlf, SplitLiteral, RespondNo(&str), RespondBad(&str), OmitUidNext, TrailingDelimiter, ZimbraUidModseq}`
   applied in the writer. **Check:** `cargo nextest run -p mrv-testkit faults`.
-- [ ] **8.7.4 Port the quirk tests.** `crates/mrv-imap/tests/quirks_framing.rs`
+- [x] **8.7.4 Port the quirk tests.** `crates/mrv-imap/tests/quirks_framing.rs`
   (CRLF and literal split across reads, `nsImapServerResponseParser.cpp`; long
   lines; huge sequence numbers), `quirks_zimbra.rs` (no `LIST (SUBSCRIBED)` for
   old versions), `quirks_trailing_delimiter.rs`, `quirks_gmail_inbox.rs`.
