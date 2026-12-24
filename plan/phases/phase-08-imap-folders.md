@@ -108,7 +108,7 @@ coverage, quirk tests and maintenance data.
   over TLS, logs in, runs `CAPABILITY`, `ENABLE QRESYNC`, `SELECT INBOX (QRESYNC (…))`,
   `UID FETCH 1:* (FLAGS) (CHANGEDSINCE 1)`, `IDLE` for 5 s, and `COMPRESS DEFLATE`.
   **Check:** `cargo run --manifest-path spikes/imap-compare/Cargo.toml --bin next` and `--bin async` both finish.
-- [ ] **8.1.2 Fill the coverage table** in the draft decision: for each library,
+- [x] **8.1.2 Fill the coverage table** in the draft decision: for each library,
   supported / partial / missing for CONDSTORE and QRESYNC (`HIGHESTMODSEQ`,
   `MODSEQ` fetch item, `CHANGEDSINCE`, `VANISHED (EARLIER)`, SELECT parameters),
   IDLE, MOVE, UIDPLUS (`APPENDUID`, `COPYUID`), ENABLE, ID, NAMESPACE,
@@ -116,7 +116,7 @@ coverage, quirk tests and maintenance data.
   COMPRESS=DEFLATE, literals (synchronizing, LITERAL+, `literal8` for BINARY),
   UTF8=ACCEPT, SASL-IR, BINARY. Note how a missing item would be added.
   **Check:** every cell is filled with a source link or a spike result.
-- [ ] **8.1.3 Run the quirk fixtures** through both parsers: a response split in
+- [x] **8.1.3 Run the quirk fixtures** through both parsers: a response split in
   the middle of CRLF and of a literal, Zimbra's `UID 5MODSEQ (7)` without a space,
   an untagged `ID NIL` (`test_imapIDNoParenGroup.js`), a FETCH with a huge
   sequence number (`test_imapHugeFetchIndex.js`), a 100 kB line

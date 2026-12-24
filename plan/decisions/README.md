@@ -44,7 +44,7 @@ the user has to choose before that step can be done.
 | 0006 | Local-first: UI reads only the local DB; writes go through `pending_ops` | plan | Accepted |
 | 0007 | `tauri-specta` for generated IPC types | plan | Accepted |
 | 0008 | Linux first; macOS and Windows later | plan | Accepted |
-| 0009 | IMAP library (`imap-codec`/`imap-next` vs `async-imap`) | 8.1 | Spike |
+| 0009 | IMAP library (`imap-codec`/`imap-next` vs `async-imap`) | 8.1 | Proposed (user) |
 | 0010 | HTML sanitizer (ammonia) and opaque-origin sandboxed frame with a hashed height script | 5.2 | Accepted |
 | 0011 | Project license: MPL-2.0 | 1 | Accepted |
 | 0012 | UI font = Inter, mono = JetBrains Mono | 2.2 | Accepted |
