@@ -273,7 +273,7 @@ by Thunderbird's rules.
   decision) and the NOOP before reuse are mrvmail additions; Thunderbird uses
   5 for every server and only drops connections after 29 minutes.
   **Check:** `cargo nextest run -p mrv-imap pool_limits` with paused time.
-- [ ] **8.3.3 Commit.** `feat(imap): add a per-server connection pool`.
+- [x] **8.3.3 Commit.** `feat(imap): add a per-server connection pool`.
 
 ### 8.4 Namespaces and LIST
 
