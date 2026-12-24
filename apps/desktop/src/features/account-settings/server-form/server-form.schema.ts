@@ -51,9 +51,10 @@ export const SECURITY_OPTIONS = [
   { value: "none", label: "None" },
 ] as const;
 
-/** `am-server.xhtml`'s sign-in methods that the core speaks (OAuth2 joins in Phase 7). */
+/** `am-server.xhtml`'s sign-in methods that the core speaks. */
 export const AUTH_OPTIONS = [
   { value: "password", label: "Normal password" },
   { value: "cram-md5", label: "Encrypted password" },
+  { value: "oauth2", label: "OAuth2 (browser sign-in)" },
   { value: "none", label: "No authentication" },
 ] as const;

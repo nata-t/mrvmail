@@ -57,7 +57,7 @@ export function AccountPage({ account, onBack }: AccountPageProps) {
       <section aria-label="Password and removal" className="flex flex-col gap-2">
         <h2 className="text-base font-semibold text-text-primary">Password and removal</h2>
         <div>
-          <ChangePassword account={account} />
+          {account.incoming.auth !== "oauth2" && <ChangePassword account={account} />}
           <RemoveDialog account={account} onRemoved={onBack} />
         </div>
       </section>

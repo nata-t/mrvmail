@@ -1,6 +1,7 @@
 import type { OAuthProvider, SetupStage } from "@/shared/core-client";
 
 import type { AccountSetupState, OAuthWaitingStep } from "./account-setup.types";
+import { withPasswordSignIn } from "./config-found/config-found.logic";
 
 /** The provider button for the found config (`accountSetupOAuthProvider`). */
 export function providerLoaded(
@@ -69,4 +70,15 @@ export function applyOAuthStage(
 export function oauthCancelled(state: AccountSetupState): AccountSetupState {
   if (state.step.kind !== "oauth-waiting") return state;
   return { ...state, step: { kind: "config-found" } };
+}
+
+/** "Use an app password instead" on the found card: the password step, signing in with a password. */
+export function appPasswordChosen(state: AccountSetupState): AccountSetupState {
+  if (state.step.kind !== "config-found" || !state.config) return state;
+  return {
+    ...state,
+    config: withPasswordSignIn(state.config),
+    error: null,
+    step: { kind: "password", failed: null },
+  };
 }

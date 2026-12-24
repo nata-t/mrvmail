@@ -40,6 +40,20 @@ export function needsBrowserSignIn(config: AccountConfig): boolean {
   return config.incoming.auth === "oauth2";
 }
 
+// ANCHOR: with_password_sign_in
+/** "Use an app password instead": both servers sign in with a password, nothing else changes. */
+export function withPasswordSignIn(config: AccountConfig): AccountConfig {
+  const password = <S extends AccountConfig["incoming"]>(server: S): S =>
+    server.auth === "oauth2" ? { ...server, auth: "password" } : server;
+  return {
+    ...config,
+    incoming: password(config.incoming),
+    outgoing: password(config.outgoing),
+    source: { kind: "user" },
+  };
+}
+// ANCHOR_END: with_password_sign_in
+
 /**
  * Picks incoming server `index` of `[incoming, ...alternatives]`; the one it
  * replaces joins the alternatives in its place (`email-config-found.mjs`).

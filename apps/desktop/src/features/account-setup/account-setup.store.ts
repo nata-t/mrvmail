@@ -25,7 +25,7 @@ import {
 } from "./account-setup.logic";
 import { callFailed, retestStarted } from "./account-setup-requests.logic";
 import type { AccountSetupState, FailedLogin } from "./account-setup.types";
-import { oauthCancelled, oauthStarted, providerLoaded } from "./oauth.logic";
+import { appPasswordChosen, oauthCancelled, oauthStarted, providerLoaded } from "./oauth.logic";
 
 export interface AccountSetupActions {
   lookupStarted: (input: { email: string; realName: string; setupId: SetupId }) => void;
@@ -50,6 +50,8 @@ export interface AccountSetupActions {
   oauthStarted: () => void;
   /** Cancel on the waiting screen: the config card again. */
   oauthCancelled: () => void;
+  /** "Use an app password instead": the password step. */
+  appPasswordChosen: () => void;
   /** Starts over at an empty email step (another account, or the tab closed). */
   reset: () => void;
 }
@@ -67,7 +69,10 @@ type LookupActions = Pick<
   | "continueToPassword"
   | "retestStarted"
 >;
-type OAuthActions = Pick<AccountSetupActions, "providerLoaded" | "oauthStarted" | "oauthCancelled">;
+type OAuthActions = Pick<
+  AccountSetupActions,
+  "providerLoaded" | "oauthStarted" | "oauthCancelled" | "appPasswordChosen"
+>;
 type LoginActions = Omit<AccountSetupActions, keyof LookupActions | keyof OAuthActions | "reset">;
 
 /** The browser sign-in with Google or Microsoft. */
@@ -81,6 +86,9 @@ function oauthActions(step: Step): OAuthActions {
     },
     oauthCancelled: () => {
       step(oauthCancelled);
+    },
+    appPasswordChosen: () => {
+      step(appPasswordChosen);
     },
   };
 }

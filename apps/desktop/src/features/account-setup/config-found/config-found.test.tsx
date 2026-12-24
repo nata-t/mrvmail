@@ -49,6 +49,7 @@ function show(
     onEditManually: vi.fn(),
     onBack: vi.fn(),
     onSignIn: vi.fn(),
+    onUseAppPassword: vi.fn(),
   };
   renderWithCore(
     <ConfigFound
@@ -113,6 +114,13 @@ describe("ConfigFound", () => {
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }));
     expect(handlers.onSignIn).toHaveBeenCalledOnce();
+  });
+
+  it("offers an app password instead, with the provider's advice", () => {
+    const handlers = show({ ...config, incoming: { ...imap, auth: "oauth2" } }, vi.fn(), "google");
+    expect(screen.getByText(/2-Step Verification/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Use an app password instead" }));
+    expect(handlers.onUseAppPassword).toHaveBeenCalledOnce();
   });
 
   it("says so when this build can't sign in to the provider", () => {

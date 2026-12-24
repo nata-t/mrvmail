@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { AccountConfig, ServerConfig } from "@/shared/core-client";
 
-import { chooseIncoming, securityLabel, serverAddress, sourceLabel } from "./config-found.logic";
+import {
+  chooseIncoming,
+  securityLabel,
+  serverAddress,
+  sourceLabel,
+  withPasswordSignIn,
+} from "./config-found.logic";
 
 const server = (host: string, port: number): ServerConfig => ({
   protocol: "imap",
@@ -39,5 +45,20 @@ describe("config found labels", () => {
     ]);
     expect(chooseIncoming(config, 0)).toBe(config);
     expect(chooseIncoming(config, 9)).toBe(config);
+  });
+});
+
+describe("withPasswordSignIn", () => {
+  it("switches OAuth2 servers to a password and keeps the rest", () => {
+    const oauth = { ...config.incoming, auth: "oauth2" as const };
+    const switched = withPasswordSignIn({
+      ...config,
+      incoming: oauth,
+      outgoing: { ...oauth, protocol: "smtp" },
+    });
+    expect(switched.incoming.auth).toBe("password");
+    expect(switched.outgoing.auth).toBe("password");
+    expect(switched.incoming.host).toBe(oauth.host);
+    expect(switched.source).toEqual({ kind: "user" });
   });
 });

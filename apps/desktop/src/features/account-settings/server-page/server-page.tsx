@@ -3,6 +3,7 @@ import type { AccountDetails } from "@/shared/core-client";
 
 import { ServerForm } from "../server-form/server-form";
 import { ServerOptions } from "./server-options";
+import { SignInSection } from "./sign-in-section";
 
 /** Server settings (`am-server.xhtml`): the incoming server, then how and when mail is checked. */
 export function ServerPage({ account }: { account: AccountDetails }) {
@@ -13,6 +14,7 @@ export function ServerPage({ account }: { account: AccountDetails }) {
         title="Incoming server (IMAP)"
         server={account.incoming}
       />
+      <SignInSection account={account} />
       <ServerOptions account={account} />
     </div>
   );

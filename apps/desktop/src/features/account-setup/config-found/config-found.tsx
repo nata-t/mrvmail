@@ -21,6 +21,7 @@ import {
   serverAddress,
   sourceLabel,
 } from "./config-found.logic";
+import { AppPasswordLink } from "./app-password-link";
 import { ProviderButton } from "./provider-button";
 import { ServerRow } from "./server-row";
 
@@ -34,6 +35,7 @@ export interface ConfigFoundProps {
   /** The provider button to show for an `OAuth2` config; `null` when this build has none. */
   provider: OAuthProvider | null;
   onSignIn: () => void;
+  onUseAppPassword: () => void;
   /** A core call failed (a sign-in that couldn't start). */
   error: string | null;
 }
@@ -73,7 +75,10 @@ function BrowserSignIn({
   provider,
   onSignIn,
   error,
-}: Pick<ConfigFoundProps, "provider" | "onSignIn" | "error"> & { oauth: boolean }) {
+  onUseAppPassword,
+}: Pick<ConfigFoundProps, "provider" | "onSignIn" | "onUseAppPassword" | "error"> & {
+  oauth: boolean;
+}) {
   if (!oauth) return null;
   return (
     <>
@@ -93,6 +98,7 @@ function BrowserSignIn({
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
+      <AppPasswordLink provider={provider} onUseAppPassword={onUseAppPassword} />
     </>
   );
 }

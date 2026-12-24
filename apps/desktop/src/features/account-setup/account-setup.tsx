@@ -32,6 +32,7 @@ function LookupSteps({ state, flow }: StepProps) {
         onBack={flow.back}
         provider={state.oauthProvider}
         onSignIn={() => void flow.signInWithBrowser()}
+        onUseAppPassword={state.appPasswordChosen}
         error={state.error}
       />
     );

@@ -290,7 +290,7 @@ instead, and are prompted when a grant stops working.
   failed sign-ins show an inline error. Remove the 6.6.5 TODO. **Design refs:**
   `account-connect`, `oauth-waiting`, `error-state`.
   **Check:** component tests and `apps/desktop/e2e/oauth-setup.spec.ts`.
-- [ ] **7.5.2 App-password fallback.** `config-found/app-password-link.tsx`:
+- [x] **7.5.2 App-password fallback.** `config-found/app-password-link.tsx`:
   **Use an app password instead** switches incoming and outgoing auth to
   `Password` and goes to the password step, with provider help text (Google:
   needs 2-Step Verification; Microsoft: personal accounts with two-step
