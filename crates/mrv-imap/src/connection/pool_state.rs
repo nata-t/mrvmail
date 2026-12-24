@@ -3,8 +3,10 @@
 use std::collections::VecDeque;
 
 use tokio::sync::oneshot;
+use tokio::time::Instant;
 
 use super::connect::ImapConnection;
+use super::pool_limits::PoolLimits;
 
 /// What a checkout is for.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,9 +17,11 @@ pub enum Purpose {
     AnyAuthenticated,
 }
 
-/// A free connection (boxed: a connection is large and moves around).
+/// A free connection (boxed: a connection is large and moves around), with
+/// when it was last used.
 pub(crate) struct Idle {
     pub(crate) conn: Box<ImapConnection>,
+    pub(crate) since: Instant,
 }
 
 /// What a waiting checkout is handed.
@@ -41,6 +45,7 @@ pub(crate) enum Choice {
 
 pub(crate) struct PoolState {
     pub(crate) limit: usize,
+    pub(crate) limits: PoolLimits,
     /// Free connections, oldest first.
     pub(crate) idle: Vec<Idle>,
     /// Connections open, free or checked out.
@@ -63,14 +68,24 @@ fn same_mailbox(a: Option<&str>, b: &str) -> bool {
 }
 
 impl PoolState {
-    pub(crate) fn new(limit: usize) -> Self {
+    pub(crate) fn new(limits: PoolLimits) -> Self {
         Self {
-            limit: limit.max(1),
+            limit: limits.max_connections.max(1),
+            limits,
             idle: Vec::new(),
             open: 0,
             busy: Vec::new(),
             waiters: VecDeque::new(),
         }
+    }
+
+    /// Closes free connections idle for `idle_drop`, checked on each
+    /// checkout as `GetImapConnection` does.
+    pub(crate) fn drop_expired(&mut self) {
+        let before = self.idle.len();
+        let limit = self.limits.idle_drop;
+        self.idle.retain(|idle| idle.since.elapsed() < limit);
+        self.open -= before - self.idle.len();
     }
 
     /// Thunderbird keeps the INBOX connection for INBOX (and IDLE, Phase

@@ -12,6 +12,6 @@ mod error;
 pub use auth::{AccessTokens, Credential, Login};
 pub use connection::{
     AccountImapSettings, Capabilities, CapabilityFlags, Completed, Connector, Endpoint,
-    ImapConnection, ImapPool, PooledConn, Purpose, SessionInfo,
+    ImapConnection, ImapPool, PoolLimits, PooledConn, Purpose, SessionInfo,
 };
 pub use error::ImapError;

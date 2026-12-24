@@ -3,9 +3,12 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use imap_next::imap_types::command::CommandBody;
 use tokio::sync::oneshot;
+use tokio::time::Instant;
 
 use super::connect::ImapConnection;
+use super::pool_limits::PoolLimits;
 use super::pool_state::{Choice, Handoff, Idle, PoolState, Purpose, Waiter};
 use super::pooled::PooledConn;
 use crate::ImapError;
@@ -46,10 +49,10 @@ enum Next {
 }
 
 impl ImapPool {
-    /// A pool that opens at most `limit` connections.
-    pub fn new(connector: impl Connector + 'static, limit: usize) -> Self {
+    /// A pool within `limits`.
+    pub fn new(connector: impl Connector + 'static, limits: PoolLimits) -> Self {
         let shared = Shared {
-            state: Mutex::new(PoolState::new(limit)),
+            state: Mutex::new(PoolState::new(limits)),
             connector: Box::new(connector),
             next_id: AtomicU64::new(1),
         };
@@ -65,24 +68,47 @@ impl ImapPool {
     ///
     /// When a new connection was needed and couldn't be opened.
     pub async fn checkout(&self, purpose: Purpose) -> Result<PooledConn, ImapError> {
-        let next = self.next_step(&purpose);
-        let handoff = match next {
-            Next::Take(idle) => return Ok(self.lease(*idle.conn, &purpose)),
-            Next::Open => return self.open(&purpose).await,
-            Next::Wait(receiver) => receiver.await,
-        };
-        match handoff {
-            Ok(Handoff::Conn(idle)) => Ok(self.lease(*idle.conn, &purpose)),
-            Ok(Handoff::Slot) => self.open(&purpose).await,
-            Err(_) => Err(ImapError::protocol("connection pool closed")),
+        loop {
+            let idle = match self.next_step(&purpose) {
+                Next::Take(idle) => idle,
+                Next::Open => return self.open(&purpose).await,
+                Next::Wait(receiver) => match receiver.await {
+                    Ok(Handoff::Conn(idle)) => idle,
+                    Ok(Handoff::Slot) => return self.open(&purpose).await,
+                    Err(_) => return Err(ImapError::protocol("connection pool closed")),
+                },
+            };
+            if let Some(conn) = self.checked(idle, &purpose).await {
+                return Ok(conn);
+            }
         }
     }
     // ANCHOR_END: checkout
+
+    /// The connection on lease, after a `NOOP` if it sat free for a while;
+    /// `None` when that showed it dead (it's dropped, and the caller tries
+    /// again).
+    async fn checked(&self, idle: Idle, purpose: &Purpose) -> Option<PooledConn> {
+        let stale = idle.since.elapsed() >= self.shared.state().limits.check_after;
+        let mut conn = self.lease(*idle.conn, purpose);
+        if !stale {
+            return Some(conn);
+        }
+        match conn.execute_ok(CommandBody::Noop).await {
+            Ok(_) => Some(conn),
+            Err(error) => {
+                tracing::info!(%error, "a free IMAP connection didn't answer NOOP; dropping it");
+                conn.discard();
+                None
+            }
+        }
+    }
 
     /// Decides under the lock, so a connection given back can't slip past
     /// a checkout that is about to wait.
     fn next_step(&self, purpose: &Purpose) -> Next {
         let mut state = self.shared.state();
+        state.drop_expired();
         match state.choose(purpose) {
             Choice::Take(idle) => Next::Take(idle),
             Choice::Open => Next::Open,
@@ -131,6 +157,7 @@ pub(crate) fn release(shared: &Shared, id: u64, conn: Option<ImapConnection>) {
     match conn.filter(ImapConnection::is_usable) {
         Some(conn) => state.give_back(Idle {
             conn: Box::new(conn),
+            since: Instant::now(),
         }),
         None => state.forget(),
     }

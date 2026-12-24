@@ -264,7 +264,7 @@ by Thunderbird's rules.
   FIFO queue, handed the connection directly. When the limit is above 1, the
   INBOX connection is kept for INBOX (for IDLE in Phase 10). A broken
   connection is never given back. **Check:** `cargo nextest run -p mrv-imap pool`.
-- [ ] **8.3.2 Set the limits.** `connection/pool_limits.rs`: limit from
+- [x] **8.3.2 Set the limits.** `connection/pool_limits.rs` (`PoolLimits::from_setting`, passed to `ImapPool::new`): limit from
   `imap.max_connections` (0 → 5, negative → 1, as `GetMaximumConnectionsNumber`);
   Gmail (`X-GM-EXT-1`) defaults to 10, below Google's limit of about 15 per
   account shared with other clients. Drop connections idle for 29 minutes

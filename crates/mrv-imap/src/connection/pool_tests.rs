@@ -12,8 +12,8 @@ use mrv_testkit::fake_imap::FakeImap;
 use mrv_types::{AuthMethod, Security};
 
 use crate::{
-    Connector, Credential, Endpoint, ImapConnection, ImapError, ImapPool, Login, PooledConn,
-    Purpose,
+    Connector, Credential, Endpoint, ImapConnection, ImapError, ImapPool, Login, PoolLimits,
+    PooledConn, Purpose,
 };
 
 /// Opens signed-in connections to a fake server and counts them.
@@ -50,7 +50,11 @@ async fn pool(limit: usize) -> (FakeServer, ImapPool, Arc<AtomicUsize>) {
         addr: server.addr(),
         opened: Arc::clone(&opened),
     };
-    (server, ImapPool::new(connector, limit), opened)
+    let limits = PoolLimits {
+        max_connections: limit,
+        ..PoolLimits::default()
+    };
+    (server, ImapPool::new(connector, limits), opened)
 }
 
 fn mailbox(name: &str) -> Purpose {
