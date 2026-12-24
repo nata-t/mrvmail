@@ -20,8 +20,11 @@ the login commands. Phase 8 grows it into a full IMAP4rev1 server.
   client uses (decision 0009), so both sides agree on the grammar. It then
   checks the command is allowed in the connection's state and runs it.
 - **Extensions** mix in capabilities and commands, as Thunderbird's
-  `mixinExtension` does. OAuth logins are the first one. ID, ENABLE,
-  COMPRESS, IDLE, CONDSTORE, QRESYNC and the others follow in 8.2 and 8.7.
+  `mixinExtension` does: OAuth logins, ID, ENABLE, COMPRESS, NAMESPACE,
+  LIST-EXTENDED (with LIST-STATUS), SPECIAL-USE, XLIST, IDLE, MOVE, UIDPLUS,
+  CHILDREN, CONDSTORE, QRESYNC, BINARY and Gmail's `X-GM-EXT-1`.
+- **Profiles** pick the extension sets of real servers (`profiles.rs`).
+- **Faults** make the server misbehave on purpose (`faults.rs`).
 - **The transcript** records every line both ways. When a test fails, its
   guard prints the whole conversation.
 
@@ -78,6 +81,55 @@ command.
 **Why it's written this way:** `handle` is async and gets the whole session.
 COMPRESS swaps the stream, IDLE waits for `DONE`, and a SASL exchange reads
 more lines, so a pure "return some lines" function couldn't express them.
+
+## Profiles
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/fake_imap/profiles.rs:profile_extensions}}
+```
+
+`FakeImap::profile(Profile::Gmail)` is the `configurations` table of
+`Imapd.sys.mjs` in Rust: Cyrus, UW, Dovecot, Zimbra (with the ID of a
+version whose `LIST (SUBSCRIBED)` is broken), Exchange and Gmail, plus
+`ModernDovecot` for the 2.4 server `just dovecot-up` runs, which has
+everything Phases 9 and 10 use: CONDSTORE, QRESYNC, MOVE, UIDPLUS, IDLE,
+COMPRESS, LIST-STATUS.
+
+## RFC 7162 without a Thunderbird fake
+
+Thunderbird's fake server has no CONDSTORE or QRESYNC, so `condstore.rs`
+and `qresync.rs` follow the RFC: `HIGHESTMODSEQ` on SELECT, `MODSEQ` in
+FETCH once enabled, `CHANGEDSINCE` and `UNCHANGEDSINCE` with `[MODIFIED]`,
+`VANISHED` instead of `EXPUNGE`, and the replay a `SELECT (QRESYNC (…))`
+asks for:
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/fake_imap/extensions/qresync.rs:qresync_select}}
+```
+
+## Faults
+
+```rust,ignore
+{{#include ../../../../crates/mrv-testkit/src/fake_imap/handler/session.rs:write_out}}
+```
+
+Every byte the server sends passes through one function, so a test can arm
+a `Fault` and watch the client cope: a reply split between CR and LF or in
+the middle of a literal (the parser must read across buffers), a delay, a
+connection cut after so many bytes, a canned `NO` or `BAD` for the next
+command, a SELECT without `UIDNEXT`, LIST names with a trailing delimiter,
+and pre-5.08 Zimbra's `UID 5MODSEQ (7)`. The quirk tests in
+`crates/mrv-imap/tests/quirks_*.rs` use them.
+
+## Real servers
+
+`tools/docker/compose.integration.yml` runs Dovecot, Stalwart and GreenMail
+on 127.0.0.1, `seed-folders.sh` gives each the same folder set, and
+`crates/mrv-sync/tests/real_folders.rs` refreshes folders against all three
+(`just integration-up && just test-integration`). Two things the real
+servers taught the fake: GreenMail's delimiter is `.`, and Stalwart lists
+names in modified UTF-7 even after `UTF8=ACCEPT`, so the client decodes a
+name that still looks encoded.
 
 ## What it checks for us
 

@@ -89,6 +89,22 @@ dovecot-down:
     docker compose -f tools/docker/dovecot/compose.yml down
 # ANCHOR_END: dovecot
 
+# ANCHOR: integration
+# Start Dovecot, Stalwart and GreenMail for the `integration` profile and seed their folders
+integration-up:
+    tools/docker/dovecot/make-cert.sh
+    docker compose -f tools/docker/compose.integration.yml up -d
+    tools/docker/seed-folders.sh
+
+# Stop the integration servers and drop their mail
+integration-down:
+    docker compose -f tools/docker/compose.integration.yml down
+
+# The real-server tests (needs `just integration-up`)
+test-integration:
+    cargo nextest run --profile integration --workspace
+# ANCHOR_END: integration
+
 # ANCHOR: e2e_visual
 # Run the visual baselines in Playwright's image, so every machine renders the same pixels (`just e2e-visual --update-snapshots` rewrites them)
 e2e-visual *args:

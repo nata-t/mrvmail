@@ -92,6 +92,22 @@ jobs:
             apps/desktop/test-results/**/*-diff.png
           if-no-files-found: ignore
 
+  # Real servers in Docker (05-testing-strategy): the same folder flows as
+  # the fake-server tests, against Dovecot, Stalwart and GreenMail.
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-linux-deps
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just,cargo-nextest
+      - run: just integration-up
+      - run: cargo nextest run --profile integration --workspace
+      - if: failure()
+        run: docker compose -f tools/docker/compose.integration.yml logs
+
   bindings-fresh:
     runs-on: ubuntu-latest
     steps:

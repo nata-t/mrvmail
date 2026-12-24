@@ -1,0 +1,41 @@
+# The real servers the `integration` nextest profile runs against
+# (05-testing-strategy): Dovecot 2.4 as `just dovecot-up` runs it, Stalwart
+# 0.13 and GreenMail 2.1. Every port is bound to 127.0.0.1. Start with
+# `just integration-up`, which also seeds the folders.
+name: mrv-integration
+
+services:
+  dovecot:
+    image: dovecot/dovecot:2.4.5
+    ports:
+      - "127.0.0.1:10993:10993"
+      - "127.0.0.1:10587:10587"
+    volumes:
+      - ./dovecot/dovecot.conf:/etc/dovecot/dovecot.conf:ro
+      - ./dovecot/users:/etc/dovecot/users:ro
+      - ./dovecot/certs:/etc/dovecot/certs:ro
+    tmpfs:
+      - /srv/vmail:uid=1000,gid=1000
+
+  # IMAPS on 11993 (cleartext logins are off), the management API on 18080.
+  stalwart:
+    image: stalwartlabs/stalwart:v0.13.0
+    ports:
+      - "127.0.0.1:11993:993"
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./stalwart/config.toml:/opt/stalwart/etc/config.toml:ro
+    tmpfs:
+      - /opt/stalwart/data
+
+  # Plain IMAP on 13143; the login name is `alice` (GreenMail's user format
+  # is login:password@domain).
+  greenmail:
+    image: greenmail/standalone:2.1.4
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.all
+        -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.users=alice:alice-local-test-password@mrv.test
+    ports:
+      - "127.0.0.1:13143:3143"

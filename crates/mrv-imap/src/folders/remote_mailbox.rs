@@ -45,11 +45,7 @@ impl RemoteMailbox {
         {
             "INBOX".clone_into(&mut raw_name);
         }
-        let name = if utf8 {
-            raw_name.clone()
-        } else {
-            mutf7::decode(&raw_name).unwrap_or_else(|| raw_name.clone())
-        };
+        let name = decoded_name(&raw_name, utf8);
         let attributes = items.iter().map(ToString::to_string).collect();
         let mut mailbox = Self {
             raw_name,
@@ -81,5 +77,32 @@ impl RemoteMailbox {
         self.attributes
             .iter()
             .any(|a| a.eq_ignore_ascii_case(attribute))
+    }
+}
+
+/// The name for people. With `UTF8=ACCEPT` on, names come as UTF-8 and are
+/// kept; a name that is still valid modified UTF-7 with an escape in it is
+/// decoded anyway, because Stalwart 0.13 lists in modified UTF-7 whatever
+/// was enabled (RFC 6855 §3 forbids it, so a real UTF-8 name never looks
+/// like that).
+fn decoded_name(raw_name: &str, utf8: bool) -> String {
+    let looks_encoded = raw_name.is_ascii() && raw_name.contains('&');
+    if utf8 && !looks_encoded {
+        return raw_name.to_owned();
+    }
+    mutf7::decode(raw_name).unwrap_or_else(|| raw_name.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::decoded_name;
+
+    #[test]
+    fn utf8_names_are_kept_but_stray_modified_utf7_is_still_decoded() {
+        assert_eq!(decoded_name("Caf\u{e9}", true), "Caf\u{e9}");
+        assert_eq!(decoded_name("Caf&AOk-", true), "Caf\u{e9}");
+        assert_eq!(decoded_name("Caf&AOk-", false), "Caf\u{e9}");
+        assert_eq!(decoded_name("Tom & Jerry", true), "Tom & Jerry");
+        assert_eq!(decoded_name("R&-D", false), "R&D");
     }
 }

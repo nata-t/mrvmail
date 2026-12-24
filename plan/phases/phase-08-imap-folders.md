@@ -433,7 +433,7 @@ run in CI.
   lines; huge sequence numbers), `quirks_zimbra.rs` (no `LIST (SUBSCRIBED)` for
   old versions), `quirks_trailing_delimiter.rs`, `quirks_gmail_inbox.rs`.
   **Check:** `cargo nextest run -p mrv-imap --test 'quirks_*'`.
-- [ ] **8.7.5 Add real-server CI.** `tools/docker/compose.integration.yml` runs
+- [x] **8.7.5 Add real-server CI.** `tools/docker/compose.integration.yml` runs
   Dovecot (6.5.7), Stalwart and GreenMail; `tools/docker/seed-folders.sh` creates
   the folder set from the visible result. `crates/mrv-sync/tests/real_folders.rs`
   refreshes folders against each server. Add the `integration` job to
