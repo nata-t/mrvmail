@@ -28,7 +28,8 @@ Two candidates, both MIT OR Apache-2.0:
 ### The spike
 `spikes/imap-compare/` (deleted with this record; see commit 54d473b) ran
 the same session through both against the local Dovecot 2.4.5
-(`just dovecot-up`): TLS, LOGIN, CAPABILITY, three APPENDs, STORE, EXPUNGE, `ENABLE QRESYNC`, STATUS, `SELECT INBOX (QRESYNC (<uidvalidity> 1))`,
+(`just dovecot-up`): TLS, LOGIN, CAPABILITY, three APPENDs, STORE, EXPUNGE,
+`ENABLE QRESYNC`, STATUS, `SELECT INBOX (QRESYNC (<uidvalidity> 1))`,
 `UID FETCH 1:* (FLAGS) (CHANGEDSINCE 1 VANISHED)`, a raw
 `LIST "" "*" RETURN (SUBSCRIBED SPECIAL-USE)`, IDLE for 5 s, then
 `COMPRESS DEFLATE` followed by NOOP and LIST over the compressed stream.

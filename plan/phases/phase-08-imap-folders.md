@@ -127,7 +127,7 @@ coverage, quirk tests and maintenance data.
 - [x] **8.1.4 Write decision 0009** (`plan/decisions/0009-imap-library.md`) and
   get the user's approval. Delete `spikes/imap-compare/` in the same commit.
   **Check:** the decision is Accepted.
-- [ ] **8.1.5 Commit.** `docs(decisions): choose the imap library (0009)`.
+- [x] **8.1.5 Commit.** `docs(decisions): choose the imap library (0009)`.
 
 ### 8.1a Fake IMAP server core
 
