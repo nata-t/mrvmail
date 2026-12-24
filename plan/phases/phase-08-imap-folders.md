@@ -316,7 +316,7 @@ subscription state, decoded names and the right delimiter.
   splits names on the delimiter, adds missing parents as `\Noselect`, treats
   `\NonExistent` as `\Noselect`, and names INBOX `INBOX` whatever its case.
   **Check:** `cargo nextest run -p mrv-imap folders::tree`.
-- [ ] **8.4.4 Commit.** `feat(imap): list mailboxes across namespaces`.
+- [x] **8.4.4 Commit.** `feat(imap): list mailboxes across namespaces`.
 
 ### 8.5 Special-use folders
 
