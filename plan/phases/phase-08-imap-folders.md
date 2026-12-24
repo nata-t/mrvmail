@@ -331,13 +331,17 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   ImapBox, and ImapPersonal, ImapPublic or ImapOtherUser by namespace
   (`mailbox_list`, `SetBoxFlags`). Fake extension `special_use.rs`.
   **Check:** `cargo nextest run -p mrv-imap special_use`.
-- [ ] **8.5.2 Fall back to names.** `folders/special_names.rs`: for each role with
-  no attribute match, look at top-level mailboxes (inside the personal prefix)
-  case-insensitively: `Drafts`; `Sent`, `Sent Items`, `Sent Messages`; `Trash`,
+- [x] **8.5.2 Fall back to names.** `folders/special_names.rs`:
+  `assign_special_roles(&mut [RemoteFolder], &NamespaceList, &RoleChoices)`: for
+  each role with no attribute match, look at top-level mailboxes (inside the
+  personal prefix) case-insensitively: `Drafts`; `Sent`, `Sent Items`, `Sent Messages`; `Trash`,
   `Deleted Items`, `Deleted Messages`; `Junk`, `Spam`, `Junk E-mail`; `Archive`,
-  `Archives`; `Templates` (`nsMsgDBFolder.cpp` defaults). One folder per role;
-  Trash only if none has it yet; folders chosen in the identity's copies settings
-  win. **TB study note:** Thunderbird only matches Inbox and Trash (the
+  `Archives`; `Templates` (`nsMsgDBFolder.cpp` defaults), one folder per role
+  found by name. Roles from attributes stay as the server gave them, except
+  Trash, which goes to the first folder only (`SetBoxFlags`; Archives and All
+  Mail both keep Archive in `test_folderNamesImap.js`). Folders chosen in the
+  identity's copies settings (`RoleChoices`) win. `folders/trash.rs`:
+  `ImapConnection::ensure_trash`. **TB study note:** Thunderbird only matches Inbox and Trash (the
   `trash_folder_name` pref) by name; the other names come from the display
   aliases in `GetLocalizedNameInternal`, so this list is an mrvmail extension.
   When no folder has the Trash role and the account deletes by moving to
