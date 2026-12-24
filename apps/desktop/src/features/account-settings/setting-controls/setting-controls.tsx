@@ -114,7 +114,7 @@ export function FolderRow({ label, description, folder }: RowText & { folder: st
       label={label}
       {...(description ? { description } : {})}
       control={(labelId) => (
-        // TODO(phase-8.8.6): pick the folder from the account's synced folder tree.
+        // TODO(phase-18.1.5): pick the Trash folder from the synced tree once folder actions exist.
         <Select value="current" disabled>
           <SelectTrigger aria-labelledby={labelId} className="w-56">
             <SelectValue />

@@ -1,10 +1,18 @@
-// design-ref: settings-row, settings-modal | am-copies.inc.xhtml's groups as U5 fig:Ml8zBe:1:174 document sections (16px semibold titles over settings-row.tsx rows); switch.tsx, input.tsx and a disabled select.tsx for folders
+// design-ref: settings-row, settings-modal | am-copies.inc.xhtml's groups as U5 fig:Ml8zBe:1:174 document sections (16px semibold titles over settings-row.tsx rows); switch.tsx, input.tsx and folder-picker.tsx for folders
 import type { ReactNode } from "react";
 
 import type { IdentityView } from "@/shared/core-client";
 
-import { FolderRow, SwitchRow, TextRow } from "../setting-controls/setting-controls";
+/** The identity settings that name a folder. */
+type FolderKey =
+  | "copies.fcc_folder"
+  | "copies.archives_folder"
+  | "copies.drafts_folder"
+  | "copies.templates_folder";
+
+import { SwitchRow, TextRow } from "../setting-controls/setting-controls";
 import { useIdentitySetting } from "../use-account-edits";
+import { FolderPicker } from "./folder-picker";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -15,16 +23,22 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** A chosen folder, or the account's own folder of that kind. */
-function folderName(folder: string | null, fallback: string): string {
-  return folder ?? `${fallback} on this account`;
-}
-
 // ANCHOR: copies_page
 /** Copies & Folders (`am-copies.inc.xhtml`) for the default identity, saved as they change. */
-export function CopiesPage({ identity }: { identity: IdentityView }) {
+export function CopiesPage({ identity, accountId }: { identity: IdentityView; accountId: number }) {
   const save = useIdentitySetting(identity.id);
   const s = identity.settings;
+  const picker = (kind: string, key: FolderKey, label: string) => (
+    <FolderPicker
+      accountId={accountId}
+      label={label}
+      kind={kind}
+      value={s[key]}
+      onChange={(path) => {
+        save(key, path);
+      }}
+    />
+  );
   return (
     <div className="flex flex-col gap-6">
       <Section title="When sending messages">
@@ -35,7 +49,7 @@ export function CopiesPage({ identity }: { identity: IdentityView }) {
             save("copies.fcc_enabled", on);
           }}
         />
-        <FolderRow label="Sent folder" folder={folderName(s["copies.fcc_folder"], "Sent")} />
+        {picker("Sent", "copies.fcc_folder", "Sent folder")}
         <SwitchRow
           label="Place replies in the folder of the message being replied to"
           checked={s["copies.fcc_reply_follows_parent"]}
@@ -75,17 +89,11 @@ export function CopiesPage({ identity }: { identity: IdentityView }) {
             save("copies.archive_enabled", on);
           }}
         />
-        <FolderRow
-          label="Archives folder"
-          folder={folderName(s["copies.archives_folder"], "Archives")}
-        />
+        {picker("Archives", "copies.archives_folder", "Archives folder")}
       </Section>
       <Section title="Drafts and templates">
-        <FolderRow label="Drafts folder" folder={folderName(s["copies.drafts_folder"], "Drafts")} />
-        <FolderRow
-          label="Templates folder"
-          folder={folderName(s["copies.templates_folder"], "Templates")}
-        />
+        {picker("Drafts", "copies.drafts_folder", "Drafts folder")}
+        {picker("Templates", "copies.templates_folder", "Templates folder")}
       </Section>
     </div>
   );

@@ -51,7 +51,7 @@ export function AccountPage({ account, onBack }: AccountPageProps) {
           <OutgoingPage account={account} />
         </TabsContent>
         <TabsContent value="copies" className="pt-4">
-          {identity && <CopiesPage identity={identity} />}
+          {identity && <CopiesPage identity={identity} accountId={account.id} />}
         </TabsContent>
       </Tabs>
       <section aria-label="Password and removal" className="flex flex-col gap-2">

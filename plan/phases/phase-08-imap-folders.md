@@ -471,7 +471,7 @@ counts, expand state and subscription filtering.
   shows online, offline or needs-sign-in from `AccountStatusChanged`, with a
   tooltip for the last error. The full sync status comes in 9.9. **Design refs:**
   `sync-status`. **Check:** component test.
-- [ ] **8.8.6 Enable the folder pickers** in `features/account-settings/copies-page/`
+- [x] **8.8.6 Enable the folder pickers** in `features/account-settings/copies-page/`
   (6.7.3 TODO): `folder-picker.tsx` lists the account's selectable folders.
   **Design refs:** `settings-row`. **Check:** component test.
 - [ ] **8.8.7 Add the e2e test and commit.** `apps/desktop/e2e/folder-tree.spec.ts`
