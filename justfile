@@ -130,6 +130,10 @@ learn-phase phase:
 check-plan:
     tools/check-plan/check-plan.sh
 
+# Sign in to the real Google (and Microsoft) test accounts in .env.local: you click Allow in the browser
+smoke-live:
+    cargo nextest run -p mrv-accounts --test smoke_live_oauth --run-ignored only --no-capture
+
 # Show which .env.local variables are set (names only, never values)
 check-env:
     tools/scripts/check-env.sh
