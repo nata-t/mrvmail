@@ -7,8 +7,10 @@ mod advertise;
 mod compress;
 mod enable;
 mod id;
+mod list_extended;
 mod namespace;
 mod oauth2;
+mod raw_args;
 
 use std::io;
 
@@ -18,6 +20,7 @@ pub use advertise::Advertise;
 pub use compress::Compress;
 pub use enable::Enable;
 pub use id::Id;
+pub use list_extended::ListExtended;
 pub use namespace::Namespace;
 pub use oauth2::OAuth2;
 
@@ -41,6 +44,22 @@ pub trait ImapExtension: Send + Sync {
         command: &Command<'static>,
         ctx: &mut SessionCtx,
     ) -> io::Result<Option<Flow>>;
+
+    /// A line the codec can't parse, such as LIST with `RETURN` options or
+    /// XLIST, which `imap-types` has no command for. `None` leaves it to the
+    /// next extension, and a `BAD` if none takes it.
+    ///
+    /// # Errors
+    ///
+    /// When writing to the connection fails.
+    async fn handle_unparsed(
+        &self,
+        _tag: &str,
+        _line: &str,
+        _ctx: &mut SessionCtx,
+    ) -> io::Result<Option<Flow>> {
+        Ok(None)
+    }
 }
 
 #[cfg(test)]

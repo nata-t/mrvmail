@@ -76,6 +76,10 @@ impl ImapConnection {
                 .optional(CommandBody::Enable { capabilities: list })
                 .await?;
             info.enabled = completed.map_or_else(Vec::new, enabled_names);
+            self.utf8_accept = info
+                .enabled
+                .iter()
+                .any(|name| name.eq_ignore_ascii_case("UTF8=ACCEPT"));
         }
         if self.capabilities.has(CapabilityFlags::ID) {
             let completed = self

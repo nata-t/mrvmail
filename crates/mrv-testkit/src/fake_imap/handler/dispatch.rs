@@ -44,6 +44,11 @@ impl SessionCtx {
         self.options.transcript.client(line);
         let name = line.split(' ').nth(1).unwrap_or_default().to_uppercase();
         self.session.log.push(name);
+        for extension in self.options.extensions.clone() {
+            if let Some(flow) = extension.handle_unparsed(tag, line, self).await? {
+                return Ok(flow);
+            }
+        }
         self.tagged(tag, "BAD parse error").await?;
         Ok(Flow::Continue)
     }

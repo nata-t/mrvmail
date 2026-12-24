@@ -51,21 +51,61 @@ fn list(daemon: &FakeDaemon, reference: &str, pattern: &str) -> Reply {
         let line = format!("* LIST (\\Noselect) \"{delimiter}\" \"\"");
         return Reply::lines(vec![line, "OK LIST completed".to_owned()]);
     }
-    let pattern = full_pattern(daemon, reference, pattern);
-    let mut lines: Vec<String> = daemon
+    let request = ListRequest {
+        verb: "LIST",
+        reference,
+        pattern,
+        subscribed_only: false,
+        mark_subscribed: false,
+    };
+    let mut lines = list_lines(daemon, &request);
+    lines.push("OK LIST completed".to_owned());
+    Reply::lines(lines)
+}
+
+/// One LIST-like listing: plain LIST, LIST-EXTENDED or XLIST.
+pub(crate) struct ListRequest<'a> {
+    pub(crate) verb: &'a str,
+    pub(crate) reference: &'a str,
+    pub(crate) pattern: &'a str,
+    /// The `SUBSCRIBED` selection option (RFC 5258 §3.1): only subscribed
+    /// names, also those with no mailbox (`\NonExistent`).
+    pub(crate) subscribed_only: bool,
+    /// `RETURN (SUBSCRIBED)`: add `\Subscribed` to subscribed ones.
+    pub(crate) mark_subscribed: bool,
+}
+
+/// The `* LIST` lines for `request`.
+pub(crate) fn list_lines(daemon: &FakeDaemon, request: &ListRequest<'_>) -> Vec<String> {
+    let delimiter = daemon.delimiter;
+    let pattern = full_pattern(daemon, request.reference, request.pattern);
+    daemon
         .mailboxes
         .values()
-        .filter(|m| !m.has_attribute("\\NonExistent") && matches(&pattern, &m.name, delimiter))
+        .filter(|m| matches(&pattern, &m.name, delimiter))
+        .filter(|m| {
+            if request.subscribed_only {
+                m.subscribed
+            } else {
+                !m.has_attribute("\\NonExistent")
+            }
+        })
         .map(|m| {
+            let mut attributes = m.attributes.clone();
+            if m.has_attribute("\\NonExistent") && !m.has_attribute("\\Noselect") {
+                attributes.push("\\Noselect".to_owned());
+            }
+            if (request.mark_subscribed || request.subscribed_only) && m.subscribed {
+                attributes.push("\\Subscribed".to_owned());
+            }
             format!(
-                "* LIST ({}) \"{delimiter}\" {}",
-                m.attributes.join(" "),
+                "* {} ({}) \"{delimiter}\" {}",
+                request.verb,
+                attributes.join(" "),
                 quoted(&m.name)
             )
         })
-        .collect();
-    lines.push("OK LIST completed".to_owned());
-    Reply::lines(lines)
+        .collect()
 }
 
 /// Subscribed names, also those with no mailbox left; LSUB attributes are

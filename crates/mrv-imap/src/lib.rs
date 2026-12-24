@@ -17,5 +17,6 @@ pub use connection::{
 };
 pub use error::ImapError;
 pub use folders::{
-    Namespace, NamespaceKind, NamespaceList, decode_mailbox_name, encode_mailbox_name,
+    ListPlan, Namespace, NamespaceKind, NamespaceList, RemoteMailbox, decode_mailbox_name,
+    encode_mailbox_name, list_subscribed_is_broken,
 };

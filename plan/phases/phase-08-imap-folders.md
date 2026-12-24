@@ -289,23 +289,27 @@ subscription state, decoded names and the right delimiter.
   (`folders/mutf7.rs`). Fake extension `namespace.rs`.
   Port `test_imapNamespaceComma.js`, `test_imapNamespaceRootMailbox.js`.
   **Check:** `cargo nextest run -p mrv-imap namespace`.
-- [ ] **8.4.2 List mailboxes.** `folders/list.rs`: `list_mailboxes(conn, &ListPlan) -> Vec<RemoteMailbox>`.
-  With LIST-EXTENDED: `LIST "" "<prefix>*" RETURN (SUBSCRIBED SPECIAL-USE)`, except
-  on servers where `GetListSubscribedIsBrokenOnServer` is true (Zimbra before
-  7.2.3, and 8.0.0 to 8.0.2, read from `imap.server_id`), which use `LSUB`.
-  Without it: `LIST` plus `LSUB`. Use `XLIST` only when XLIST is advertised and
-  SPECIAL-USE isn't. Decode modified UTF-7 (RFC 3501 §5.1.3) unless UTF8=ACCEPT
+- [x] **8.4.2 List mailboxes.** `folders/list.rs`: `ImapConnection::list_mailboxes(&ListPlan) -> Vec<RemoteMailbox>`.
+  Per namespace, `<prefix>*` with LIST-EXTENDED as
+  `LIST "" "<prefix>*" RETURN (SUBSCRIBED SPECIAL-USE)` (SPECIAL-USE only when
+  advertised), except on servers where `GetListSubscribedIsBrokenOnServer` is
+  true (Zimbra before 7.2.3, and 8.0.0 to 8.0.2, read from `imap.server_id`;
+  `folders/zimbra.rs`), which get a plain LIST; `XLIST` only when XLIST is
+  advertised and SPECIAL-USE isn't; plain LIST otherwise. Then `LSUB` on the
+  same pattern: it marks subscriptions without LIST-EXTENDED, and a
+  subscribed name LIST didn't report becomes a `\NonExistent` `\Noselect`
+  entry, as Thunderbird keeps it (`test_listSubscribed.js`, `test_lsub.js`).
+  Then `LIST "" INBOX` on its own (`DiscoverMailboxList`). Each name once,
+  in server order. These forms go out through `ImapConnection::execute_raw`,
+  since `imap-types` has no `RETURN` options (decision 0009).
+  `ImapConnection::hierarchy_delimiter` asks `LIST "" ""` for servers without
+  NAMESPACE. Decode modified UTF-7 (RFC 3501 §5.1.3) unless UTF8=ACCEPT
   is on; keep the raw name for commands; drop a trailing delimiter
-  (`PossibleImapMailbox`). Fake extension `list_extended.rs`. Port
+  (`PossibleImapMailbox`). Fake extension `list_extended.rs`, through a new
+  `ImapExtension::handle_unparsed` hook for lines the codec can't parse. Port
   `test_listSubscribed.js`, `test_lsub.js`, `test_ignoreSubscription.js`,
-  `test_imapMailboxNameRoundTrip.js`. **TB study note:** Thunderbird sends
-  `LIST (SUBSCRIBED) "" "<pat>" RETURN (SPECIAL-USE)` (a selection option),
-  which also returns subscribed names that no longer exist, as `\NonExistent`;
-  `test_listSubscribed.js` and `test_lsub.js` expect them kept as Noselect
-  folders. The `RETURN (SUBSCRIBED …)` form above lists unsubscribed folders
-  too (needed by 8.8.4) but drops those names, so pick the commands that keep
-  both and record the choice in `03-thunderbird.md`. Special-use attributes
-  are read from every LIST, LSUB and XLIST reply, advertised or not.
+  `test_imapMailboxNameRoundTrip.js`. Special-use attributes are read from
+  every LIST, LSUB and XLIST reply, advertised or not.
   **Check:** `cargo nextest run -p mrv-imap list`.
 - [ ] **8.4.3 Build the tree.** `folders/tree.rs`:
   `build_folder_tree(Vec<RemoteMailbox>, &NamespaceList) -> Vec<RemoteFolder>`

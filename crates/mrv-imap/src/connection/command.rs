@@ -63,6 +63,32 @@ impl ImapConnection {
             tag: tag.clone(),
             body,
         });
+        self.collect(&tag).await
+    }
+
+    /// Sends `text` as written, after a tag: for the commands `imap-types`
+    /// can't express, such as LIST with `RETURN` options or XLIST
+    /// (decision 0009). The replies are read as for any command.
+    ///
+    /// # Errors
+    ///
+    /// As [`ImapConnection::execute`].
+    pub async fn execute_raw(&mut self, text: &str) -> Result<Completed, ImapError> {
+        let tag = self.next_tag();
+        self.wire.set_limit(timeouts::COMMAND);
+        let line = format!("{} {text}\r\n", tag.as_ref());
+        let result = match self.wire.write(line.as_bytes()).await {
+            Ok(()) => self.collect(&tag).await,
+            Err(error) => Err(error),
+        };
+        if result.is_err() {
+            self.wire.close();
+        }
+        result
+    }
+
+    /// The responses up to the tagged status for `tag`.
+    async fn collect(&mut self, tag: &Tag<'static>) -> Result<Completed, ImapError> {
         let (mut data, mut untagged) = (Vec::new(), Vec::new());
         loop {
             let event = self.wire.next().await?;
@@ -74,7 +100,7 @@ impl ImapConnection {
                 } => untagged.push(body),
                 Event::StatusReceived {
                     status: Status::Tagged(tagged),
-                } if tagged.tag == tag => {
+                } if tagged.tag == *tag => {
                     return Ok(Completed {
                         data,
                         untagged,

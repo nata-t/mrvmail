@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-24 | 8.4.2: LIST-EXTENDED `RETURN (SUBSCRIBED …)` is followed by LSUB, whose extra names become `\NonExistent` Noselect entries; INBOX is listed on its own; raw commands through `execute_raw`; the fake gets `handle_unparsed` | Keeps unsubscribed folders (8.8.4) and subscribed-but-gone ones (Thunderbird's tests) both; `imap-types` has no LIST-EXTENDED options |
 | 2026-12-24 | 8.3.1: the pool takes a `Connector` trait and follows `GetImapConnection` exactly (wait behind a busy connection on the same mailbox; open a new one for a mailbox before reusing a free one) | The plan's order differed from Thunderbird's; the pool must open signed-in connections without knowing accounts |
 | 2026-12-24 | 8.2.4 split into 8.2.4a (NAMESPACE, ENABLE, ID; fake `id`, `enable`, `advertise`) and 8.2.4b (COMPRESS, client and fake) | COMPRESS needs the driver to feed the client line by line and a DEFLATE stream in the fake server: a sitting of its own |
 | 2026-12-24 | 8.2.3: logins take a `Login` with an `AccessTokens` trait instead of `mrv-accounts`' `Credential`, and the response rectifier moves forward from 8.7.4 (8.7.4 keeps the quirk test ports) | `mrv-accounts` depends on `mrv-store`, which protocol clients must not; the CRAM-MD5 no-challenge port needs a bare `OK` read, which the codec refuses |

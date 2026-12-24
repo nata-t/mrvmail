@@ -3156,6 +3156,7 @@ dependencies = [
  "base64 0.23.1",
  "bitflags",
  "flate2",
+ "imap-codec",
  "imap-next",
  "mrv-net",
  "mrv-testkit",

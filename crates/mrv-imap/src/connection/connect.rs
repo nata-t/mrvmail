@@ -23,6 +23,8 @@ pub struct ImapConnection {
     pub(crate) host: String,
     pub(crate) port: u16,
     pub(crate) selected: Option<String>,
+    /// `ENABLE UTF8=ACCEPT` succeeded: mailbox names are plain UTF-8.
+    pub(crate) utf8_accept: bool,
 }
 
 impl ImapConnection {
@@ -54,6 +56,7 @@ impl ImapConnection {
             host: endpoint.host.clone(),
             port: endpoint.port,
             selected: None,
+            utf8_accept: false,
         };
         connection.read_greeting().await?;
         if endpoint.security == Security::StartTls {

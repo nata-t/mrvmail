@@ -21,6 +21,7 @@ tracing.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]
+imap-codec.workspace = true
 mrv-net = { workspace = true, features = ["test-support"] }
 mrv-testkit.workspace = true
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "time", "test-util"] }

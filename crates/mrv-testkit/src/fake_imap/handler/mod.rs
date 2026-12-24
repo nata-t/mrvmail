@@ -20,6 +20,7 @@ mod session;
 mod state;
 mod structure;
 
+pub(crate) use list::{ListRequest, list_lines};
 pub(crate) use sasl::AuthRequest;
 pub(crate) use session::serve;
 pub use session::{Flow, SessionCtx};

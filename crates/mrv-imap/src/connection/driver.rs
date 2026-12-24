@@ -116,7 +116,7 @@ impl Wire {
         }
     }
 
-    async fn write(&mut self, bytes: &[u8]) -> Result<(), ImapError> {
+    pub(crate) async fn write(&mut self, bytes: &[u8]) -> Result<(), ImapError> {
         match &mut self.deflate {
             Some(deflate) => {
                 let compressed = deflate.deflate(bytes)?;
