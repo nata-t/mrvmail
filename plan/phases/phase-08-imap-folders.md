@@ -357,7 +357,7 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   an XLIST-only Gmail built from the fake's `Xlist` extension (pulled forward
   from 8.7.1) until 8.7.2 adds the Gmail profile.
   **Check:** `cargo nextest run -p mrv-imap gmail_inbox` with the Gmail profile.
-- [ ] **8.5.4 Commit.** `feat(imap): detect special-use folders`.
+- [x] **8.5.4 Commit.** `feat(imap): detect special-use folders`.
 
 ### 8.6 Folder reconciliation
 

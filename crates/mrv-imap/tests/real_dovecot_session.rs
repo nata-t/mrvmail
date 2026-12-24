@@ -5,8 +5,12 @@
 #![allow(clippy::unwrap_used)]
 
 use imap_next::imap_types::command::CommandBody;
-use mrv_imap::{AccountImapSettings, Credential, Endpoint, ImapConnection, ImapError, Login};
+use mrv_imap::{
+    AccountImapSettings, Credential, Endpoint, ImapConnection, ImapError, ListPlan, Login,
+    build_folder_tree,
+};
 use mrv_net::{TcpDialer, TlsError, TlsPolicy};
+use mrv_types::FolderFlags;
 use mrv_types::{AuthMethod, Security};
 
 /// The throwaway password in `tools/docker/dovecot/users`.
@@ -47,7 +51,7 @@ async fn real_dovecot_session_setup_with_compress() {
         .await
         .unwrap();
     assert!(info.compressed);
-    assert!(info.namespaces.is_some());
+    let namespaces = info.namespaces.clone().unwrap();
     assert!(
         info.enabled
             .iter()
@@ -55,7 +59,15 @@ async fn real_dovecot_session_setup_with_compress() {
         "{:?}",
         info.enabled
     );
-    assert!(info.server_id.unwrap().contains("Dovecot"));
+    assert!(info.server_id.clone().unwrap().contains("Dovecot"));
+    let plan = ListPlan {
+        namespaces,
+        server_id: info.server_id,
+    };
+    let mailboxes = connection.list_mailboxes(&plan).await.unwrap();
+    let folders = build_folder_tree(mailboxes, &plan.namespaces);
+    let inbox = folders.iter().find(|f| f.remote_path == "INBOX").unwrap();
+    assert!(inbox.flags.contains(FolderFlags::INBOX));
     let list = CommandBody::list("", "*").unwrap();
     let completed = connection.execute_ok(list).await.unwrap();
     assert_ne!(completed.data.len(), 0);
