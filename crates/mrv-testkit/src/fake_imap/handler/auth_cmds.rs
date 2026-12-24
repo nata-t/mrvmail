@@ -17,7 +17,7 @@ impl SessionCtx {
     pub(crate) async fn auth_command(
         &mut self,
         tag: &str,
-        body: CommandBody<'static>,
+        body: &CommandBody<'static>,
     ) -> io::Result<Option<Flow>> {
         match body {
             CommandBody::Capability => self.capability(tag).await?,
@@ -33,10 +33,13 @@ impl SessionCtx {
                 initial_response,
             } => {
                 // RFC 4959: an empty initial response is sent as `=`.
-                let initial = initial_response.map(|bytes| match bytes.declassify().as_ref() {
-                    [] => "=".to_owned(),
-                    bytes => STANDARD.encode(bytes),
-                });
+                let initial =
+                    initial_response
+                        .as_ref()
+                        .map(|bytes| match bytes.declassify().as_ref() {
+                            [] => "=".to_owned(),
+                            bytes => STANDARD.encode(bytes),
+                        });
                 let mechanism = mechanism.as_ref().to_uppercase();
                 self.authenticate(tag, &mechanism, initial.as_deref())
                     .await?;

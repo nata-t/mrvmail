@@ -6,6 +6,7 @@ use imap_codec::imap_types::command::CommandBody;
 pub(crate) enum State {
     NotAuthenticated,
     Authenticated,
+    Selected { mailbox: String, read_only: bool },
 }
 
 const ANY_STATE: &[&str] = &["CAPABILITY", "NOOP", "LOGOUT", "ID", "ENABLE"];
@@ -26,6 +27,9 @@ const AUTHENTICATED: &[&str] = &[
     "IDLE",
     "COMPRESS",
 ];
+const SELECTED: &[&str] = &[
+    "CHECK", "CLOSE", "UNSELECT", "EXPUNGE", "SEARCH", "FETCH", "STORE", "COPY", "MOVE",
+];
 
 impl State {
     /// `true` when `body` may run now. Extensions add their commands to
@@ -36,6 +40,9 @@ impl State {
         match self {
             Self::NotAuthenticated => in_list(ANY_STATE) || in_list(NOT_AUTHENTICATED),
             Self::Authenticated => in_list(ANY_STATE) || in_list(AUTHENTICATED),
+            Self::Selected { .. } => {
+                in_list(ANY_STATE) || in_list(AUTHENTICATED) || in_list(SELECTED)
+            }
         }
     }
 
@@ -44,6 +51,7 @@ impl State {
         match self {
             Self::NotAuthenticated => 0,
             Self::Authenticated => 1,
+            Self::Selected { .. } => 2,
         }
     }
 }

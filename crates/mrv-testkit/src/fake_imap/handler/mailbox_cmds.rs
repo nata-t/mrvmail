@@ -1,0 +1,150 @@
+//! SELECT, EXAMINE, CREATE, DELETE, RENAME, SUBSCRIBE, UNSUBSCRIBE and
+//! STATUS (`IMAP_RFC3501_handler`, RFC 3501 §6.3).
+use std::io;
+
+use imap_codec::imap_types::command::CommandBody;
+use imap_codec::imap_types::status::StatusDataItemName;
+
+use super::names::{mailbox_name, quoted};
+use super::session::{Flow, SessionCtx};
+use super::state::State;
+use crate::fake_imap::model::{FakeDaemon, FakeMailbox};
+
+const FLAGS: &str = "\\Seen \\Answered \\Flagged \\Deleted \\Draft";
+
+impl SessionCtx {
+    /// Runs `body` if it's one of these commands; `None` otherwise.
+    pub(crate) async fn mailbox_command(
+        &mut self,
+        tag: &str,
+        body: &CommandBody<'static>,
+    ) -> io::Result<Option<Flow>> {
+        let reply = match body {
+            CommandBody::Select { mailbox, .. } => self.select(&mailbox_name(mailbox), false),
+            CommandBody::Examine { mailbox, .. } => self.select(&mailbox_name(mailbox), true),
+            CommandBody::Create { mailbox } => self.change(
+                |d| d.create_mailbox(&mailbox_name(mailbox)).map(drop),
+                "CREATE",
+            ),
+            CommandBody::Delete { mailbox } => {
+                self.change(|d| d.delete_mailbox(&mailbox_name(mailbox)), "DELETE")
+            }
+            CommandBody::Rename { from, to } => self.change(
+                |d| d.rename_mailbox(&mailbox_name(from), &mailbox_name(to)),
+                "RENAME",
+            ),
+            CommandBody::Subscribe { mailbox } => self.subscribe(&mailbox_name(mailbox), true),
+            CommandBody::Unsubscribe { mailbox } => self.subscribe(&mailbox_name(mailbox), false),
+            CommandBody::Status {
+                mailbox,
+                item_names,
+            } => self.status(&mailbox_name(mailbox), item_names),
+            _ => return Ok(None),
+        };
+        self.reply(tag, reply).await?;
+        Ok(Some(Flow::Continue))
+    }
+
+    /// SELECT and EXAMINE. A failed select leaves no mailbox selected
+    /// (RFC 3501 §6.3.1).
+    fn select(&mut self, name: &str, read_only: bool) -> Reply {
+        self.state = State::Authenticated;
+        let lines = self.daemon(|daemon| {
+            let mailbox = daemon.mailbox(name).filter(|m| m.is_selectable())?;
+            Some((mailbox.name.clone(), select_lines(mailbox)))
+        });
+        let Some((name, mut lines)) = lines else {
+            return Reply::tagged("NO no such mailbox");
+        };
+        let (code, command) = if read_only {
+            ("READ-ONLY", "EXAMINE")
+        } else {
+            ("READ-WRITE", "SELECT")
+        };
+        self.state = State::Selected {
+            mailbox: name,
+            read_only,
+        };
+        lines.push(format!("OK [{code}] {command} completed"));
+        Reply(lines)
+    }
+
+    fn change<E: ToString>(
+        &self,
+        edit: impl FnOnce(&mut FakeDaemon) -> Result<(), E>,
+        command: &str,
+    ) -> Reply {
+        match self.daemon(edit) {
+            Ok(()) => Reply::tagged(&format!("OK {command} completed")),
+            Err(error) => Reply::tagged(&format!("NO {}", error.to_string())),
+        }
+    }
+
+    /// `SUBSCRIBE` needs the mailbox; `UNSUBSCRIBE` of an unknown name is
+    /// fine, as in `Imapd.sys.mjs`.
+    fn subscribe(&self, name: &str, subscribed: bool) -> Reply {
+        let found =
+            self.daemon(|daemon| daemon.mailbox_mut(name).map(|m| m.subscribed = subscribed));
+        match (found, subscribed) {
+            (None, true) => Reply::tagged("NO error in subscribing"),
+            (_, true) => Reply::tagged("OK SUBSCRIBE completed"),
+            (_, false) => Reply::tagged("OK UNSUBSCRIBE completed"),
+        }
+    }
+
+    fn status(&self, name: &str, items: &[StatusDataItemName]) -> Reply {
+        let line = self.daemon(|daemon| {
+            let mailbox = daemon.mailbox(name)?;
+            Some(mailbox.is_selectable().then(|| status_line(mailbox, items)))
+        });
+        match line {
+            None => Reply::tagged("NO no such mailbox exists"),
+            Some(None) => Reply::tagged("NO STATUS not allowed on Noselect folder"),
+            Some(Some(line)) => Reply(vec![line, "OK STATUS completed".to_owned()]),
+        }
+    }
+}
+
+/// Response lines; the last one is tagged, the others are sent as they are.
+pub(crate) struct Reply(pub(crate) Vec<String>);
+
+impl Reply {
+    pub(crate) fn tagged(text: &str) -> Self {
+        Self(vec![text.to_owned()])
+    }
+}
+
+fn select_lines(mailbox: &FakeMailbox) -> Vec<String> {
+    let mut lines = vec![
+        format!("* FLAGS ({FLAGS})"),
+        format!("* {} EXISTS", mailbox.messages.len()),
+        "* 0 RECENT".to_owned(),
+    ];
+    if let Some(seq) = mailbox.first_unseen() {
+        lines.push(format!("* OK [UNSEEN {seq}]"));
+    }
+    lines.push(format!("* OK [PERMANENTFLAGS ({FLAGS} \\*)]"));
+    lines.push(format!("* OK [UIDNEXT {}]", mailbox.uid_next));
+    lines.push(format!("* OK [UIDVALIDITY {}]", mailbox.uid_validity));
+    lines
+}
+
+fn status_line(mailbox: &FakeMailbox, items: &[StatusDataItemName]) -> String {
+    let parts: Vec<String> = items
+        .iter()
+        .filter_map(|item| match item {
+            StatusDataItemName::Messages => Some(format!("MESSAGES {}", mailbox.messages.len())),
+            StatusDataItemName::Recent => Some("RECENT 0".to_owned()),
+            StatusDataItemName::UidNext => Some(format!("UIDNEXT {}", mailbox.uid_next)),
+            StatusDataItemName::UidValidity => {
+                Some(format!("UIDVALIDITY {}", mailbox.uid_validity))
+            }
+            StatusDataItemName::Unseen => Some(format!("UNSEEN {}", mailbox.unseen_count())),
+            StatusDataItemName::HighestModSeq => {
+                Some(format!("HIGHESTMODSEQ {}", mailbox.highest_modseq))
+            }
+            _ => None,
+        })
+        .collect();
+    format!("* STATUS {} ({})", quoted(&mailbox.name), parts.join(" "))
+}

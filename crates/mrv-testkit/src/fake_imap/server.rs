@@ -1,10 +1,15 @@
 use std::io;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use super::handler::serve;
+use super::model::FakeDaemon;
 use crate::fake_server::{
     Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, OAuthLogins, TlsMode, listen,
 };
+
+/// The account every connection of one fake server shares; keep a clone to
+/// add mailboxes and messages while tests run (`ImapDaemon`).
+pub type SharedDaemon = Arc<Mutex<FakeDaemon>>;
 
 /// How the server answers `AUTHENTICATE CRAM-MD5`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -38,6 +43,7 @@ pub struct FakeImap {
     /// Accept `OAuth2` tokens for `XOAUTH2` / `OAUTHBEARER` (list them in
     /// `mechanisms` too); also advertises `SASL-IR`.
     pub oauth: Option<OAuthLogins>,
+    pub daemon: SharedDaemon,
 }
 // ANCHOR_END: fake_imap
 
@@ -51,6 +57,7 @@ impl Default for FakeImap {
             login_disabled: false,
             cram_md5_reply: CramMd5Reply::Challenge,
             oauth: None,
+            daemon: SharedDaemon::default(),
         }
     }
 }

@@ -8,9 +8,10 @@
 
 mod handler;
 pub mod model;
+pub mod mutf7;
 mod server;
 
-pub use server::{CramMd5Reply, FakeImap};
+pub use server::{CramMd5Reply, FakeImap, SharedDaemon};
 
 #[cfg(test)]
 #[path = "fake_imap_tests.rs"]

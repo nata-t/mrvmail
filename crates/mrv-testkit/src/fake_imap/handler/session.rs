@@ -1,12 +1,14 @@
 //! One connection: read a command, check the state allows it, run it.
 use std::io;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 
 use imap_codec::imap_types::command::{Command, CommandBody};
 
+use super::mailbox_cmds::Reply;
 use super::reader::{Incoming, read_command};
 use super::state::State;
 use crate::fake_imap::FakeImap;
+use crate::fake_imap::model::FakeDaemon;
 use crate::fake_server::Session;
 
 /// What to do after a command.
@@ -65,6 +67,28 @@ impl SessionCtx {
         self.session.conn.write_line(line).await
     }
 
+    /// Runs `f` on the shared account. The lock is never held across an
+    /// `await`.
+    pub(crate) fn daemon<R>(&self, f: impl FnOnce(&mut FakeDaemon) -> R) -> R {
+        let mut daemon = self
+            .options
+            .daemon
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        f(&mut daemon)
+    }
+
+    /// Sends the untagged lines of `reply`, then its last line tagged.
+    pub(crate) async fn reply(&mut self, tag: &str, reply: Reply) -> io::Result<()> {
+        let Some((last, untagged)) = reply.0.split_last() else {
+            return Ok(());
+        };
+        for line in untagged {
+            self.send(line).await?;
+        }
+        self.tagged(tag, last).await
+    }
+
     /// Sends `<tag> <text>`.
     pub(crate) async fn tagged(&mut self, tag: &str, text: &str) -> io::Result<()> {
         self.send(&format!("{tag} {text}")).await
@@ -88,7 +112,14 @@ impl SessionCtx {
             self.tagged(&tag, &text).await?;
             return Ok(Flow::Continue);
         }
-        if let Some(flow) = self.auth_command(&tag, command.body).await? {
+        let body = &command.body;
+        if let Some(flow) = self.auth_command(&tag, body).await? {
+            return Ok(flow);
+        }
+        if let Some(flow) = self.mailbox_command(&tag, body).await? {
+            return Ok(flow);
+        }
+        if let Some(flow) = self.list_command(&tag, body).await? {
             return Ok(flow);
         }
         self.tagged(&tag, "BAD not implemented").await?;

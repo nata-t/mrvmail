@@ -153,7 +153,7 @@ with mailboxes, messages and an extension mechanism.
   commands (CAPABILITY, STARTTLS, LOGIN, AUTHENTICATE, NOOP, LOGOUT) move onto
   it unchanged, and `fake_imap_tests.rs` keeps passing.
   **Check:** `cargo nextest run -p mrv-testkit fake_imap`.
-- [ ] **8.1a.2b Add the mailbox commands.** `handler/mailbox_cmds.rs`: SELECT
+- [x] **8.1a.2b Add the mailbox commands.** `handler/mailbox_cmds.rs`: SELECT
   and EXAMINE (FLAGS, EXISTS, RECENT, `[UIDVALIDITY]`, `[UIDNEXT]`,
   `[UNSEEN]`, `[PERMANENTFLAGS]`, `[READ-WRITE]`/`[READ-ONLY]`), CREATE,
   DELETE, RENAME, SUBSCRIBE, UNSUBSCRIBE, LIST and LSUB (`*` and `%`, the
