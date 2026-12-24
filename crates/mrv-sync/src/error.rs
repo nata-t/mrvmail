@@ -1,0 +1,28 @@
+use mrv_imap::ImapError;
+
+/// Why a backend call failed. The supervisor (8.6.5) turns these into
+/// account states: a refused login is `NeedsAuth`, anything else `Offline`.
+#[derive(Debug, thiserror::Error)]
+pub enum BackendError {
+    /// The IMAP client failed: network, TLS, a refused command, a lost
+    /// session.
+    #[error(transparent)]
+    Imap(#[from] ImapError),
+
+    /// The server has no folder at this path (`STATUS` said `NO`).
+    #[error("no folder {0} on the server")]
+    NoSuchFolder(String),
+
+    /// The server's reply couldn't be understood.
+    #[error("unexpected reply: {0}")]
+    Protocol(String),
+}
+
+impl BackendError {
+    /// The sign-in was refused: a new password or grant is needed, not a
+    /// retry.
+    #[must_use]
+    pub fn is_auth(&self) -> bool {
+        matches!(self, Self::Imap(ImapError::Auth))
+    }
+}

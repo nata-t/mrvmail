@@ -3280,6 +3280,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "mrv-sync"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "imap-next",
+ "mrv-imap",
+ "mrv-net",
+ "mrv-store",
+ "mrv-testkit",
+ "mrv-types",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "mrv-testkit"
 version = "0.1.0"
 dependencies = [

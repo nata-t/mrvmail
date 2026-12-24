@@ -1,0 +1,28 @@
+[package]
+name = "mrv-sync"
+description = "The sync engine of mrvmail: the MailBackend trait, the IMAP backend, folder reconciliation and the per-account supervisors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+imap-next.workspace = true
+mrv-imap.workspace = true
+mrv-net.workspace = true
+mrv-store.workspace = true
+mrv-types.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+mrv-net = { workspace = true, features = ["test-support"] }
+mrv-testkit.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time", "test-util"] }
+
+[lints]
+workspace = true

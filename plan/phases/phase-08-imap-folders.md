@@ -364,7 +364,7 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
 **Outcome:** `mrv-sync` exists, and each account's supervisor keeps the local
 `folders` table equal to the server's folder list.
 
-- [ ] **8.6.1 Create `crates/mrv-sync` with `MailBackend`.**
+- [x] **8.6.1 Create `crates/mrv-sync` with `MailBackend`.**
   `src/backend/mail_backend.rs`: `#[async_trait] pub trait MailBackend: Send + Sync { async fn list_folders(&self) -> Result<Vec<RemoteFolder>, BackendError>; async fn folder_status(&self, path: &str) -> Result<FolderStatus, BackendError>; }`
   (Phase 9 adds the message methods). `src/imap_backend/imap_backend.rs`:
   `ImapBackend` on top of `ImapPool`. `RemoteFolder { remote_path, name, parent_path, delimiter, flags, subscribed }`

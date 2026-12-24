@@ -45,12 +45,14 @@ md-5 = "0.11"
 mime_guess = "2"
 mrv-accounts = { path = "crates/mrv-accounts" }
 mrv-core = { path = "crates/mrv-core" }
+mrv-imap = { path = "crates/mrv-imap" }
 mrv-import = { path = "crates/mrv-import" }
 mrv-jobs = { path = "crates/mrv-jobs" }
 mrv-mailbox = { path = "crates/mrv-mailbox" }
 mrv-mime = { path = "crates/mrv-mime" }
 mrv-net = { path = "crates/mrv-net" }
 mrv-store = { path = "crates/mrv-store" }
+mrv-sync = { path = "crates/mrv-sync" }
 mrv-testkit = { path = "crates/mrv-testkit" }
 mrv-types = { path = "crates/mrv-types" }
 proptest = "1"
