@@ -3,12 +3,18 @@
 //! Each one advertises capabilities and may take over commands; the base
 //! handlers run when no extension does.
 
+mod advertise;
+mod enable;
+mod id;
 mod oauth2;
 
 use std::io;
 
 use imap_codec::imap_types::command::Command;
 
+pub use advertise::Advertise;
+pub use enable::Enable;
+pub use id::Id;
 pub use oauth2::OAuth2;
 
 use super::{Flow, SessionCtx};

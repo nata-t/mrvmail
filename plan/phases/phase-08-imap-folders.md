@@ -211,15 +211,16 @@ session the way Thunderbird does.
   `XLIST`, a bare `* ID`. Port `test_imapCramMD5NoChallenge.js`, `test_imapAuthStaleChallenge.js`
   and the wrong-password case of `test_imapPasswordFailure.js`.
   **Check:** `cargo nextest run -p mrv-imap auth`.
-- [ ] **8.2.4 Set up the session.** `connection/session_setup.rs`:
-  `after_authenticated(conn, &AccountImapSettings)` in `ProcessAfterAuthenticated`
-  order: NAMESPACE (8.4), COMPRESS DEFLATE when advertised and
-  `imap.use_compress` (inflate the bytes already read first, as
-  `BeginCompressing` does for Dovecot), `ENABLE QRESYNC CONDSTORE UTF8=ACCEPT`
-  (only what is advertised; `imap.use_condstore` turns the first two off),
-  `ID ("name" "mrvmail" "version" "<ver>")` (RFC 2971) saved to `imap.server_id`.
-  Add fake extensions `id.rs`, `enable.rs`, `compress.rs`. Port `test_imapID.js`,
-  `test_imapIDNoParenGroup.js`, `test_imapCompress.js`. **TB study note:**
+- [x] **8.2.4a Set up the session.** `connection/session_setup.rs`:
+  `ImapConnection::after_authenticated(&AccountImapSettings) -> SessionInfo` in
+  `ProcessAfterAuthenticated` order: NAMESPACE (kept raw for 8.4.1), then the
+  place for COMPRESS (8.2.4b), `ENABLE QRESYNC CONDSTORE UTF8=ACCEPT` (only
+  what is advertised; `imap.use_condstore` turns the first two off),
+  `ID ("name" "mrvmail" "version" "<ver>")` (RFC 2971), its reply kept as
+  written for `imap.server_id`. A refusal of any of them is logged, not fatal.
+  Add fake extensions `id.rs`, `enable.rs` and `advertise.rs` (capability
+  names only). Port `test_imapID.js`, `test_imapIDNoParenGroup.js`.
+  **TB study note:**
   Thunderbird sends `ENABLE CONDSTORE` and `ENABLE UTF8=ACCEPT` as two
   commands with ID between them, and its `use_condstore` defaults to false.
   One combined ENABLE with CONDSTORE and QRESYNC on is a deliberate departure
@@ -227,6 +228,14 @@ session the way Thunderbird does.
   before UTF8=ACCEPT, so namespace prefixes are decoded as modified UTF-7.
   Dovecot sends the first DEFLATE bytes in the same packet as the `OK` to
   COMPRESS. **Check:** `cargo nextest run -p mrv-imap session_setup`.
+- [ ] **8.2.4b Add COMPRESS.** COMPRESS DEFLATE (RFC 4978) when advertised and
+  `imap.use_compress`, right after NAMESPACE: raw DEFLATE both ways with a
+  sync flush on every write, and the bytes already read after the `OK`
+  inflated first, as `BeginCompressing` does for Dovecot. The driver hands
+  the client one line or literal at a time so those bytes are still raw.
+  Fake extension `compress.rs`, which sends its first DEFLATE block with the
+  `OK` as Dovecot does. Port `test_imapCompress.js`.
+  **Check:** `cargo nextest run -p mrv-imap compress`.
 - [ ] **8.2.5 Add timeouts.** `connection/timeouts.rs`: inactivity limits
   (time since the last byte read or written), as `nsImapProtocol.cpp` sets
   them on the socket: 160 s to connect, 100 s per command

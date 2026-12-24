@@ -10,5 +10,8 @@ mod connection;
 mod error;
 
 pub use auth::{AccessTokens, Credential, Login};
-pub use connection::{Capabilities, CapabilityFlags, Completed, Endpoint, ImapConnection};
+pub use connection::{
+    AccountImapSettings, Capabilities, CapabilityFlags, Completed, Endpoint, ImapConnection,
+    SessionInfo,
+};
 pub use error::ImapError;

@@ -21,6 +21,8 @@ pub struct SessionCtx {
     pub(crate) session: Session,
     pub(crate) options: Arc<FakeImap>,
     pub(crate) state: State,
+    /// What ENABLE turned on for this connection, such as `QRESYNC`.
+    pub enabled: Vec<String>,
 }
 
 /// Runs one IMAP connection until `LOGOUT` or the client hangs up.
@@ -29,6 +31,7 @@ pub(crate) async fn serve(session: Session, options: Arc<FakeImap>) -> io::Resul
         session,
         options,
         state: State::NotAuthenticated,
+        enabled: Vec::new(),
     };
     if ctx.options.greeting.starts_with("* PREAUTH") {
         ctx.state = State::Authenticated;
