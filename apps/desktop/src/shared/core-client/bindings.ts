@@ -131,6 +131,18 @@ export const commands = {
 	accountSetupOauthStart: (setupId: SetupId, edited: AccountConfig | null, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setup_oauth_start", { setupId, edited }, options)),
 	/**  Stops a waiting browser sign-in; its local port closes. */
 	accountSetupOauthCancel: (setupId: SetupId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_setup_oauth_cancel", { setupId }, options)),
+	/**
+	 *  "Sign in again" for an account whose sign-in stopped working: the
+	 *  browser sign-in, then the new grant is kept. Resolves when it's done.
+	 */
+	accountReauth: (accountId: AccountId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_reauth", { accountId }, options)),
+	/**  "Test connection": signs in to both servers with what is stored. */
+	accountCheckLogin: (accountId: AccountId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("account_check_login", { accountId }, options)),
+	/**
+	 *  The accounts whose sign-in stopped working, for the sidebar's badge;
+	 *  refetch on `AccountNeedsAuth` and `AccountsChanged`.
+	 */
+	accountsNeedingAuth: (options?: InvokeOptions) => typedError<AccountId[], CommandError>(__TAURI_INVOKE("accounts_needing_auth", undefined, options)),
 	/**  One account's servers, identities and settings, defaults filled in. */
 	accountDetails: (accountId: AccountId, options?: InvokeOptions) => typedError<AccountDetails, CommandError>(__TAURI_INVOKE("account_details", { accountId }, options)),
 	/**
@@ -323,7 +335,9 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 /**  `job_kind` is the core's `kind`: here `kind` already names the event. */
 { kind: "JobProgress"; job_id: JobId; job_kind: string; done: number; total: number } | { kind: "JobFinished"; job_id: JobId; job_kind: string; ok: boolean; error: string | null } | 
 /**  Empty `message_ids` means every open body. */
-{ kind: "RemoteContentChanged"; message_ids: MessageId[] } | { kind: "AccountsChanged" } | { kind: "AccountSetupProgress"; setup_id: SetupId; stage: SetupStage };
+{ kind: "RemoteContentChanged"; message_ids: MessageId[] } | { kind: "AccountsChanged" } | { kind: "AccountSetupProgress"; setup_id: SetupId; stage: SetupStage } | 
+/**  The account's sign-in stopped working: badge it and offer "Sign in again". */
+{ kind: "AccountNeedsAuth"; account: AccountId };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {

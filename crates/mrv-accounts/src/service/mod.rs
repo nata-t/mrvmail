@@ -8,6 +8,7 @@ mod login_check;
 mod oauth_context;
 mod passwords;
 mod pins;
+mod reauth;
 mod remove;
 mod rename;
 mod setup_session;

@@ -1,5 +1,5 @@
 use mrv_core::CoreEvent;
-use mrv_types::{FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
+use mrv_types::{AccountId, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
 use serde::Serialize;
 use tauri::AppHandle;
 use tauri_specta::Event;
@@ -43,6 +43,10 @@ pub enum CoreEventPayload {
     AccountSetupProgress {
         setup_id: SetupId,
         stage: SetupStage,
+    },
+    /// The account's sign-in stopped working: badge it and offer "Sign in again".
+    AccountNeedsAuth {
+        account: AccountId,
     },
 }
 
@@ -89,8 +93,8 @@ impl CoreEventPayload {
             CoreEvent::AccountSetupProgress { setup_id, stage } => {
                 Self::AccountSetupProgress { setup_id, stage }
             }
-            // TODO(phase-7.5.3): forward AccountNeedsAuth for the sidebar badge and the toast.
-            CoreEvent::MessagesIngested { .. } | CoreEvent::AccountNeedsAuth { .. } => return None,
+            CoreEvent::AccountNeedsAuth { account } => Self::AccountNeedsAuth { account },
+            CoreEvent::MessagesIngested { .. } => return None,
         })
     }
 }

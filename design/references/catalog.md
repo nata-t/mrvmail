@@ -431,6 +431,9 @@ Accepted differences (3.3.2, `features/folder-tree/folder-row/`):
 - A folder with subfolders shows the 16px caret in place of its icon on hover, like Notion's page tree (U4). Derived: no capture shows it.
 - Special-folder icons follow the Notion Mail sidebar (Inbox, Sent, Drafts, Spam, Trash). Templates (`file`), Archives (`archive`), Virtual (`views`) and Outbox (`upload`) are derived.
 
+Accepted differences (7.5.3, `features/sidebar/accounts-section/`):
+- An account whose sign-in stopped working ends its row with U1 `warning` in `--danger`, where the references put counts; no capture shows a warning row (`missing-reference` for this state).
+
 ## tab-bar
 
 The tab strip (our addition; follow the closest Notion tab and segmented styles). First used in Phase 3.
@@ -1412,6 +1415,9 @@ Accepted differences (3.7.2–3.7.3, `features/settings/settings-page/settings-r
 
 Missing states: dark theme (`missing-reference`)
 - Account settings (6.7.3): text fields and selects 224 wide (`w-56`) on the right of their row, a field's error under it in 12px `--danger`; switches and selects save as they change, server and identity rows save with a primary **Save** (and a ghost **Undo changes**) at the section's end; folder pickers show the folder in a disabled select until Phase 8.8.6. The row's last divider is dropped per group, so a section ends without a line.
+
+Accepted differences (7.5.2–7.5.3, `account-settings/server-page/sign-in-section.tsx`):
+- A "Sign-in" section on the server page: "Browser sign-in / Sign in again", "Test connection" and "App password / Use an app password instead", each a settings row with a secondary button, as "Change password"; a failed test is the danger text line under its row.
 
 ## notifications-desktop
 

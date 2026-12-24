@@ -2,15 +2,18 @@
 import type { AccountDetails } from "@/shared/core-client";
 
 import { AppPasswordRow } from "../password/app-password-row";
+import { SignInAgainRow, TestConnectionRow } from "../reauth/sign-in-rows";
 
-/** How an `OAuth2` account signs in: the browser, or an app password instead. */
+/** How the account signs in: "Test connection", and for `OAuth2` "Sign in again" or an app password. */
 export function SignInSection({ account }: { account: AccountDetails }) {
-  if (account.incoming.auth !== "oauth2") return null;
+  const oauth = account.incoming.auth === "oauth2";
   return (
     <section aria-label="Sign-in" className="flex flex-col gap-2">
       <h2 className="text-base font-semibold text-text-primary">Sign-in</h2>
       <div>
-        <AppPasswordRow account={account} />
+        {oauth && <SignInAgainRow account={account} />}
+        <TestConnectionRow account={account} />
+        {oauth && <AppPasswordRow account={account} />}
       </div>
     </section>
   );

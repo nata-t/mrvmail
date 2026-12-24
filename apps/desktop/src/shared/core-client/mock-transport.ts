@@ -1,4 +1,5 @@
 import type { CoreEventPayload } from "./bindings";
+import { reauthCalls } from "./mock-account-reauth-calls";
 import { accountSettingsCalls } from "./mock-account-settings-calls";
 import { accountCalls } from "./mock-account-setup-calls";
 import { CoreRequestError } from "./core-error";
@@ -124,6 +125,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
     ...settingCalls(createMockSettings(options.persistSettings ?? false), emit),
     ...accountCalls({ accounts, emit, stepMs: options.setupStepMs ?? 0 }),
     ...accountSettingsCalls({ accounts, emit, removed, renamed, savedPasswords }),
+    ...reauthCalls({ accounts, emit }),
     onEvent: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

@@ -5,6 +5,7 @@ import type {
   IdentitySettings,
   ServerView,
 } from "./bindings";
+import { mockOAuthProvider } from "./mock-account-setup.fixtures";
 
 /** A host that fails the re-check when a server is saved: as if nothing answered there. */
 export const MOCK_UNREACHABLE_HOST_SUFFIX = ".invalid";
@@ -47,9 +48,10 @@ function server(account: AccountSummary, role: ServerView["role"], email: string
     host: `${incoming ? "imap" : "smtp"}.${domain}`,
     port: incoming ? 993 : 587,
     security: incoming ? "tls" : "starttls",
-    auth: "password",
+    // Gmail and Outlook addresses sign in through the browser, as in setup.
+    auth: mockOAuthProvider(email) ? "oauth2" : "password",
     username: email,
-    has_password: true,
+    has_password: !mockOAuthProvider(email),
   };
 }
 

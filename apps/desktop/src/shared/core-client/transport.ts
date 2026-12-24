@@ -94,6 +94,12 @@ export interface Transport {
   accountSetupOAuthStart(setupId: SetupId, edited: AccountConfig | null): Promise<void>;
   /** Stops a waiting browser sign-in. */
   accountSetupOAuthCancel(setupId: SetupId): Promise<void>;
+  /** "Sign in again" in the browser; resolves once the new grant is kept, then `AccountsChanged`. */
+  accountReauth(accountId: AccountId): Promise<void>;
+  /** "Test connection": both logins with what is stored; a refused grant also emits `AccountNeedsAuth`. */
+  accountCheckLogin(accountId: AccountId): Promise<void>;
+  /** The accounts whose sign-in stopped working; refetch on `AccountNeedsAuth` and `AccountsChanged`. */
+  accountsNeedingAuth(): Promise<AccountId[]>;
   /** One account's servers, identities and settings, defaults filled in. */
   accountDetails(accountId: AccountId): Promise<AccountDetails>;
   /** Saves a server; a changed login is signed in to first, and a failure keeps the old values. */

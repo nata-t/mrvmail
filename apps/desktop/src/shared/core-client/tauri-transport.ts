@@ -2,18 +2,10 @@ import type { UnlistenFn } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
 import { commands, events, type CoreEventPayload } from "./bindings";
-import { CoreRequestError, type CoreError } from "./core-error";
 import { attachmentPath, contentUrl, messageBodyPath } from "./content-url";
+import { oauthCommands } from "./tauri-oauth-commands";
+import { unwrap } from "./tauri-unwrap";
 import type { Transport, Unsubscribe } from "./transport";
-
-type CommandResult<T> = { status: "ok"; data: T } | { status: "error"; error: CoreError };
-
-function unwrap<T>(result: CommandResult<T>): T {
-  if (result.status === "error") {
-    throw new CoreRequestError(result.error);
-  }
-  return result.data;
-}
 
 /** Tauri's `listen` is async; this returns a plain unsubscribe that also works before it settles. */
 function listenToCoreEvents(listener: (event: CoreEventPayload) => void): Unsubscribe {
@@ -85,6 +77,7 @@ export function createTauriTransport(): Transport {
       unwrap(await commands.removeRemotePermission(pattern)),
     ...attachmentCommands(),
     ...accountSetupCommands(),
+    ...oauthCommands(),
     ...accountSettingsCommands(),
   };
 }
@@ -99,9 +92,6 @@ type AccountSetupCalls = Pick<
   | "accountSetupVerify"
   | "accountSetupTrustCertificate"
   | "accountSetupFinish"
-  | "accountSetupOAuthProvider"
-  | "accountSetupOAuthStart"
-  | "accountSetupOAuthCancel"
 >;
 
 /** The Add Account flow; the password goes straight to the core, which wraps it in a `Secret`. */
@@ -122,14 +112,6 @@ function accountSetupCommands(): AccountSetupCalls {
       unwrap(await commands.accountSetupTrustCertificate(setupId, sha256));
     },
     accountSetupFinish: async (setupId) => unwrap(await commands.accountSetupFinish(setupId)),
-    accountSetupOAuthProvider: async (setupId) =>
-      unwrap(await commands.accountSetupOauthProvider(setupId)),
-    accountSetupOAuthStart: async (setupId, edited) => {
-      unwrap(await commands.accountSetupOauthStart(setupId, edited));
-    },
-    accountSetupOAuthCancel: async (setupId) => {
-      unwrap(await commands.accountSetupOauthCancel(setupId));
-    },
   };
 }
 

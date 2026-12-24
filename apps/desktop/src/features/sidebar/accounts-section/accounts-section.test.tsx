@@ -31,6 +31,29 @@ describe("AccountsSection", () => {
     );
   });
 
+  it("marks an account whose sign-in stopped working and offers to sign in again", async () => {
+    const revoked = {
+      id: 3,
+      kind: "imap",
+      display_name: "Gmail",
+      email: "revoked@gmail.com",
+    } as const;
+    const transport = createMockTransport({ accounts: [local, revoked] });
+    renderWithCore(<Sidebar sections={[]} />, transport);
+    await screen.findByRole("region", { name: "Accounts" });
+    expect(screen.queryByRole("img", { name: "Needs sign-in" })).toBeNull();
+    await act(async () => {
+      await transport.accountCheckLogin(3).catch(() => undefined);
+    });
+    expect(await screen.findByRole("img", { name: "Needs sign-in" })).toBeVisible();
+    await act(async () => {
+      await transport.accountReauth(3);
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("img", { name: "Needs sign-in" })).toBeNull();
+    });
+  });
+
   it("shows only Add account without mail accounts", async () => {
     renderWithCore(<Sidebar sections={[]} />, createMockTransport({ accounts: [local] }));
     expect(await screen.findByRole("button", { name: "Add account" })).toBeVisible();

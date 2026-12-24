@@ -296,12 +296,12 @@ instead, and are prompted when a grant stops working.
   needs 2-Step Verification; Microsoft: personal accounts with two-step
   verification). The account settings server page offers the same switch.
   **Design refs:** `account-connect`, `settings-row`. **Check:** component test.
-- [ ] **7.5.3 Re-auth prompts.** Forward `AccountNeedsAuth`; the sidebar
+- [x] **7.5.3 Re-auth prompts.** Forward `AccountNeedsAuth`; the sidebar
   `accounts-section` shows a warning badge on that account; a toast offers **Sign
   in again**; the server settings page has a **Sign in again** row and a
   **Test connection** row (moved from 7.3.5) that calls `check_login`. All call
   `account_reauth(account_id)`, which runs the flow with `login_hint` and clears
-  `auth.state`. **Design refs:** `sidebar-item`, `toast`, `error-state`, `settings-row`.
+  `auth.state`; `accounts_needing_auth()` feeds the badge. **Design refs:** `sidebar-item`, `toast`, `error-state`, `settings-row`.
   **Check:** component tests and `apps/desktop/e2e/oauth-reauth.spec.ts`.
 - [ ] **7.5.4 Add `just smoke-live`.** `crates/mrv-accounts/tests/smoke_live_oauth.rs`
   (`#[ignore]`, never in CI) runs the real flow for `MRV_SMOKE_GOOGLE_EMAIL` and
