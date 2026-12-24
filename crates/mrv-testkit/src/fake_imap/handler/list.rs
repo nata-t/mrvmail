@@ -49,7 +49,7 @@ fn list(daemon: &FakeDaemon, reference: &str, pattern: &str) -> Reply {
     // RFC 3501 §6.3.8: an empty pattern asks for the delimiter only.
     if pattern.is_empty() {
         let line = format!("* LIST (\\Noselect) \"{delimiter}\" \"\"");
-        return Reply(vec![line, "OK LIST completed".to_owned()]);
+        return Reply::lines(vec![line, "OK LIST completed".to_owned()]);
     }
     let pattern = full_pattern(daemon, reference, pattern);
     let mut lines: Vec<String> = daemon
@@ -65,7 +65,7 @@ fn list(daemon: &FakeDaemon, reference: &str, pattern: &str) -> Reply {
         })
         .collect();
     lines.push("OK LIST completed".to_owned());
-    Reply(lines)
+    Reply::lines(lines)
 }
 
 /// Subscribed names, also those with no mailbox left; LSUB attributes are
@@ -80,5 +80,5 @@ fn lsub(daemon: &FakeDaemon, reference: &str, pattern: &str) -> Reply {
         .map(|m| format!("* LSUB () \"{delimiter}\" {}", quoted(&m.name)))
         .collect();
     lines.push("OK LSUB completed".to_owned());
-    Reply(lines)
+    Reply::lines(lines)
 }

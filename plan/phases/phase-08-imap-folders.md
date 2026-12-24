@@ -160,7 +160,7 @@ with mailboxes, messages and an extension mechanism.
   `LIST "" ""` delimiter query, names in modified UTF-7), STATUS. LSUB
   replies carry no attributes, as in `Imapd.sys.mjs`.
   **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.
-- [ ] **8.1a.2c Add the message commands.** `handler/message_cmds.rs` and
+- [x] **8.1a.2c Add the message commands.** `handler/message_cmds.rs` and
   `handler/fetch.rs`: FETCH with UID, FLAGS, INTERNALDATE, RFC822.SIZE,
   BODY[…] and BODY.PEEK[…] (partial `<n.m>` too; a non-PEEK fetch sets
   `\Seen`); STORE (`+FLAGS`, `-FLAGS`, `FLAGS`, `.SILENT`); SEARCH (ALL,

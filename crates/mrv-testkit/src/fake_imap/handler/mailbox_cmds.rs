@@ -66,7 +66,7 @@ impl SessionCtx {
             read_only,
         };
         lines.push(format!("OK [{code}] {command} completed"));
-        Reply(lines)
+        Reply::lines(lines)
     }
 
     fn change<E: ToString>(
@@ -100,17 +100,22 @@ impl SessionCtx {
         match line {
             None => Reply::tagged("NO no such mailbox exists"),
             Some(None) => Reply::tagged("NO STATUS not allowed on Noselect folder"),
-            Some(Some(line)) => Reply(vec![line, "OK STATUS completed".to_owned()]),
+            Some(Some(line)) => Reply::lines(vec![line, "OK STATUS completed".to_owned()]),
         }
     }
 }
 
-/// Response lines; the last one is tagged, the others are sent as they are.
-pub(crate) struct Reply(pub(crate) Vec<String>);
+/// Response lines without their CRLF; the last one gets the tag, the others
+/// are sent as they are. Bytes, because a FETCH line can carry a literal.
+pub(crate) struct Reply(pub(crate) Vec<Vec<u8>>);
 
 impl Reply {
     pub(crate) fn tagged(text: &str) -> Self {
-        Self(vec![text.to_owned()])
+        Self(vec![text.as_bytes().to_vec()])
+    }
+
+    pub(crate) fn lines(lines: Vec<String>) -> Self {
+        Self(lines.into_iter().map(String::into_bytes).collect())
     }
 }
 

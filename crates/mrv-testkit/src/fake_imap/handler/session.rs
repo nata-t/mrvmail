@@ -83,10 +83,15 @@ impl SessionCtx {
         let Some((last, untagged)) = reply.0.split_last() else {
             return Ok(());
         };
+        let mut bytes = Vec::new();
         for line in untagged {
-            self.send(line).await?;
+            bytes.extend_from_slice(line);
+            bytes.extend_from_slice(b"\r\n");
         }
-        self.tagged(tag, last).await
+        bytes.extend_from_slice(format!("{tag} ").as_bytes());
+        bytes.extend_from_slice(last);
+        bytes.extend_from_slice(b"\r\n");
+        self.session.conn.write_bytes(&bytes).await
     }
 
     /// Sends `<tag> <text>`.
@@ -120,6 +125,15 @@ impl SessionCtx {
             return Ok(flow);
         }
         if let Some(flow) = self.list_command(&tag, body).await? {
+            return Ok(flow);
+        }
+        if let Some(flow) = self.message_command(&tag, body).await? {
+            return Ok(flow);
+        }
+        if let Some(flow) = self.append_copy_command(&tag, body).await? {
+            return Ok(flow);
+        }
+        if let Some(flow) = self.search_command(&tag, body).await? {
             return Ok(flow);
         }
         self.tagged(&tag, "BAD not implemented").await?;
