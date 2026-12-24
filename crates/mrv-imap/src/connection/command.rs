@@ -20,7 +20,7 @@ pub struct Completed {
 }
 
 impl ImapConnection {
-    fn next_tag(&mut self) -> Tag<'static> {
+    pub(crate) fn next_tag(&mut self) -> Tag<'static> {
         self.tags += 1;
         Tag::unvalidated(format!("M{}", self.tags))
     }
@@ -77,13 +77,17 @@ impl ImapConnection {
     /// Servers announce new capabilities in `* CAPABILITY` or a
     /// `[CAPABILITY …]` code, notably in the `OK` to a login
     /// (`nsImapServerResponseParser::capability_data`).
-    fn note_capabilities(&mut self, event: &Event) {
+    pub(crate) fn note_capabilities(&mut self, event: &Event) {
         let list = match event {
             Event::DataReceived {
                 data: Data::Capability(list),
             } => list.as_ref(),
             Event::StatusReceived {
                 status: Status::Tagged(Tagged { body, .. }) | Status::Untagged(body),
+            }
+            | Event::AuthenticateStatusReceived {
+                status: Status::Tagged(Tagged { body, .. }),
+                ..
             } => match &body.code {
                 Some(Code::Capability(list)) => list.as_ref(),
                 _ => return,
@@ -91,6 +95,7 @@ impl ImapConnection {
             _ => return,
         };
         self.capabilities = from_list(list);
+        self.capability_updates += 1;
     }
 
     /// Runs `body`; a `NO` or `BAD` becomes an error.

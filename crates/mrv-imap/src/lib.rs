@@ -5,8 +5,10 @@
 //! the store.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+mod auth;
 mod connection;
 mod error;
 
+pub use auth::{AccessTokens, Credential, Login};
 pub use connection::{Capabilities, CapabilityFlags, Completed, Endpoint, ImapConnection};
 pub use error::ImapError;

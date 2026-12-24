@@ -8,6 +8,8 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+async-trait.workspace = true
+base64.workspace = true
 bitflags.workspace = true
 imap-next.workspace = true
 mrv-net.workspace = true
@@ -15,9 +17,9 @@ mrv-types.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "time"] }
 tracing.workspace = true
+zeroize.workspace = true
 
 [dev-dependencies]
-async-trait.workspace = true
 mrv-net = { workspace = true, features = ["test-support"] }
 mrv-testkit.workspace = true
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "time", "test-util"] }

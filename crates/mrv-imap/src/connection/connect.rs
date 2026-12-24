@@ -17,8 +17,10 @@ pub struct ImapConnection {
     pub(crate) wire: Wire,
     pub(crate) tags: u32,
     pub(crate) capabilities: Capabilities,
+    pub(crate) capability_updates: u32,
     preauth: bool,
-    host: String,
+    pub(crate) host: String,
+    pub(crate) port: u16,
 }
 
 impl ImapConnection {
@@ -46,8 +48,10 @@ impl ImapConnection {
             wire: Wire::new(transport),
             tags: 0,
             capabilities: Capabilities::default(),
+            capability_updates: 0,
             preauth: false,
             host: endpoint.host.clone(),
+            port: endpoint.port,
         };
         connection.read_greeting().await?;
         if endpoint.security == Security::StartTls {

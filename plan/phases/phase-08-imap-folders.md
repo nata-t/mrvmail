@@ -201,10 +201,14 @@ session the way Thunderbird does.
   UTF8=ACCEPT, LITERAL+, LITERAL-, BINARY, CHILDREN, QUOTA, ACL (`nsImapCore.h`).
   Read from `CAPABILITY` and `[CAPABILITY …]` codes; refresh after STARTTLS and
   after login. **Check:** `cargo nextest run -p mrv-imap capabilities`.
-- [ ] **8.2.3 Authenticate.** `auth/login.rs`: `authenticate(conn, &Credential)`
+- [x] **8.2.3 Authenticate.** `auth/login.rs`: `ImapConnection::authenticate(&Login { username, auth, credential })`
   uses `mrv_net::sasl::mechanisms_for` in `ChooseAuthMethod` order, skipping
-  failed mechanisms; OAuth goes through the Phase 7 `TokenManager` and recovery
-  steps. Port `test_imapCramMD5NoChallenge.js`, `test_imapAuthStaleChallenge.js`
+  failed mechanisms; OAuth tokens come through the `AccessTokens` trait
+  (`auth/credential.rs`), which 8.6.5 implements on the Phase 7 `TokenManager`
+  so `mrv-imap` never depends on the store, with recovery step 1 (one fresh
+  token). `connection/rectify.rs` (pulled forward from 8.7.4) rewrites the
+  lines the codec can't read: a status with no text, Zimbra's `UID 5MODSEQ`,
+  `XLIST`, a bare `* ID`. Port `test_imapCramMD5NoChallenge.js`, `test_imapAuthStaleChallenge.js`
   and the wrong-password case of `test_imapPasswordFailure.js`.
   **Check:** `cargo nextest run -p mrv-imap auth`.
 - [ ] **8.2.4 Set up the session.** `connection/session_setup.rs`:

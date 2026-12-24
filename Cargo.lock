@@ -3153,6 +3153,7 @@ name = "mrv-imap"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "base64 0.23.1",
  "bitflags",
  "imap-next",
  "mrv-net",
@@ -3161,6 +3162,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "zeroize",
 ]
 
 [[package]]

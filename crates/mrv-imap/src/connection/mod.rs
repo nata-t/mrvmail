@@ -3,6 +3,7 @@ mod command;
 mod connect;
 mod driver;
 mod endpoint;
+mod rectify;
 mod transport;
 
 pub use capabilities::{Capabilities, CapabilityFlags};
