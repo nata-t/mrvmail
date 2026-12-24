@@ -311,7 +311,10 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   5 min) and reports `SupervisorState::{Connecting, Online, Offline, NeedsAuth}`
   as `CoreEvent::AccountStatusChanged`. `crates/mrv-core/src/sync_service.rs`:
   `Core::sync()` with `start_all()` (called from `Core::open`, replacing the
-  Phase 7.3.5 startup check) and `refresh_folders(account)`. CLI:
+  Phase 7.4.3a startup check, `Core::check_logins`) and `refresh_folders(account)`.
+  For an `OAuth2` account the supervisor also starts `mrv_accounts::spawn_refresher`
+  on the account's token manager (7.3.3) and cancels it when the account is
+  removed; Phase 7 built and tested the refresher but nothing runs it yet. CLI:
   `mrv sync folders <account-id>`. **Check:** `cargo nextest run -p mrv-sync supervisor` (paused time, fake server restarts).
 - [ ] **8.6.6 Commit.** `feat(sync): reconcile folders through the account supervisor`.
 
