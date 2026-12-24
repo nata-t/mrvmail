@@ -42,6 +42,7 @@ export function MessagePane({ folder, selectedId, onSelect, onOpen, active }: Me
           onSelect={onSelect}
           onOpen={onOpen}
           active={active}
+          remoteTotal={folder.total_count}
         />
       </div>
     </div>

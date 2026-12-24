@@ -61,6 +61,16 @@ describe("MailTab", () => {
   });
 });
 
+describe("MailTab folders without local messages", () => {
+  it("shows the not-downloaded state for a synced folder with messages on the server", async () => {
+    renderWorkspace();
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Caf/ }));
+    expect(
+      await screen.findByText("Messages for this folder haven't been downloaded yet"),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("MailTab selection", () => {
   it("shows the picked message in the reader, and clears it with another folder", async () => {
     renderWorkspace();

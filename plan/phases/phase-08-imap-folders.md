@@ -458,7 +458,7 @@ counts, expand state and subscription filtering.
   `settings` key `ui.folder_tree.collapsed`, so new folders start open), `folder-node/folder-node.tsx`
   (indent, chevron, icon, name, unread `count-badge`, not clickable when not
   selectable). **Design refs:** `folder-tree`, `sidebar-item`. **Check:** `pnpm -C apps/desktop vitest run folder-tree`.
-- [ ] **8.8.3 Put the tree in the sidebar.** Each account in `accounts-section`
+- [x] **8.8.3 Put the tree in the sidebar.** Each account in `accounts-section`
   (6.6.8) becomes a `sidebar-section` with its tree. Clicking a folder opens the
   message list for it, which shows "Messages for this folder haven't been
   downloaded yet" until Phase 9. **Design refs:** `sidebar`, `sidebar-section`,

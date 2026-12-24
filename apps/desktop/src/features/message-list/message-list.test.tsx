@@ -94,6 +94,16 @@ describe("MessageList", () => {
     expect(await screen.findByText("Nothing here")).toBeInTheDocument();
   });
 
+  it("says the server still holds messages when none are downloaded", async () => {
+    renderWithCore(
+      <MessageList spec={outbox} options={defaultViewOptions} remoteTotal={2} {...noSelection} />,
+    );
+    expect(
+      await screen.findByText("Messages for this folder haven't been downloaded yet"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/The server holds 2 messages here/)).toBeInTheDocument();
+  });
+
   it("keeps the selected message selected when the view refreshes", async () => {
     const { transport, opened } = spyOnViews();
     function Selecting() {

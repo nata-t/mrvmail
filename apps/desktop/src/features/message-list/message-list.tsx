@@ -1,4 +1,4 @@
-// design-ref: inbox-list, empty-state, loading-state, error-state | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); list-skeleton, empty-state (inbox-zero, U2), error-state
+// design-ref: inbox-list, empty-state, loading-state, error-state | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); list-skeleton, empty-state (inbox-zero and importing, U2), error-state
 import { useState } from "react";
 
 import {
@@ -23,6 +23,8 @@ export interface MessageListProps {
   onSelect: (message: MessageRow) => void;
   onOpen?: MessageOpener | undefined;
   active?: boolean | undefined;
+  /** What the server says the folder holds, when it is a synced folder. */
+  remoteTotal?: number | undefined;
 }
 
 // ANCHOR: message_list
@@ -34,6 +36,7 @@ export function MessageList({
   onSelect,
   onOpen,
   active,
+  remoteTotal,
 }: MessageListProps) {
   const handle = useMessageView(spec, options);
   const page = useMessageWindow(handle);
@@ -56,9 +59,7 @@ export function MessageList({
     return <ListSkeleton className="px-3" />;
   }
   if (page.total === 0) {
-    return (
-      <EmptyState moment="inbox-zero" title="Nothing here" body="This folder has no messages." />
-    );
+    return <EmptyFolder remoteTotal={remoteTotal ?? 0} />;
   }
   return (
     <MessageRows
@@ -78,3 +79,23 @@ export function MessageList({
   );
 }
 // ANCHOR_END: message_list
+
+/**
+ * Nothing local: either the folder is empty, or the server has messages
+ * that message sync (Phase 9) hasn't downloaded yet.
+ */
+function EmptyFolder({ remoteTotal }: { remoteTotal: number }) {
+  if (remoteTotal === 0) {
+    return (
+      <EmptyState moment="inbox-zero" title="Nothing here" body="This folder has no messages." />
+    );
+  }
+  const count = remoteTotal === 1 ? "1 message" : `${String(remoteTotal)} messages`;
+  return (
+    <EmptyState
+      moment="importing"
+      title="Messages for this folder haven't been downloaded yet"
+      body={`The server holds ${count} here. They appear once message sync starts.`}
+    />
+  );
+}
