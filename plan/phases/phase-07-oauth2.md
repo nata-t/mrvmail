@@ -262,7 +262,7 @@ one, and report a server-side refusal clearly.
   server settings page's **Test connection** row is built in 7.5.3. Leave
   `TODO(phase-8.6.5): the account supervisor replaces the startup check`.
   **Check:** `cargo nextest run -p mrv-accounts login_check`.
-- [ ] **7.4.4 Commit.** `feat(accounts): authenticate imap and smtp with oauth2`.
+- [x] **7.4.4 Commit.** `feat(accounts): authenticate imap and smtp with oauth2`.
 
 ### 7.5 Sign-in UI and re-auth prompts
 
