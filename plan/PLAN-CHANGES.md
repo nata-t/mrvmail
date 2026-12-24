@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-24 | 8.1a.2a reads commands with its own `CommandCodec` loop instead of `imap_next::server::Server`; 8.1a.3's `ImapExtension::handle` is async and returns `Option<Flow>`, and extensions are added with `FakeImap::extension` (the existing options struct) instead of a new `FakeImapServer::builder()` | The fake writes response bytes itself (needed by 8.7.3 faults); COMPRESS, IDLE and SASL need connection I/O; `FakeImap` has 60 call sites |
 | 2026-12-24 | 8.5.2 creates a missing Trash on the server in move-to-Trash mode (decision 0090, new number after the planned 0001–0089) | The user chose to copy Thunderbird's discovery rule |
 | 2026-12-24 | Phase 8: 8.1a.2 split into 8.1a.2a–d (codec loop, mailbox commands, message commands, ENVELOPE/BODYSTRUCTURE); 8.2.5 timeouts follow `nsImapProtocol.cpp` (inactivity limits, APPEND 20 s, connect 160 s, large COPY/MOVE); Thunderbird study notes added to 8.2.4, 8.3.2, 8.4.2 and 8.5.2; 8.6.2 reconciles only after a complete listing; new open question "Create Trash" | One step was several sittings; the Thunderbird study found the plan's APPEND timeout reversed and other departures to record |
 | 2026-12-24 | 8.6.5: the account supervisor also starts and stops `spawn_refresher` (7.3.3) for `OAuth2` accounts, and the startup check it replaces is named 7.4.3a | Phase 7's verify found the refresher built and tested but started by nothing; tokens still refresh on demand until then |

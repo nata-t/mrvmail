@@ -170,9 +170,10 @@ with mailboxes, messages and an extension mechanism.
   builds both from the raw message with `mail-parser`, including multipart
   and `message/rfc822` parts (`_FETCH_BODYSTRUCTURE`, RFC 3501 §7.4.2).
   **Check:** `cargo nextest run -p mrv-testkit fake_imap::handler`.
-- [ ] **8.1a.3 Add extensions and the transcript.** `fake_imap/extensions/mod.rs`:
-  `trait ImapExtension { fn capabilities(&self) -> &[&str]; fn handle(&self, cmd: &Command, ctx: &mut SessionCtx) -> Option<Vec<Response>>; }`
-  and `FakeImapServer::builder().extension(…)` (`mixinExtension`). Move the
+- [x] **8.1a.3 Add extensions and the transcript.** `fake_imap/extensions/mod.rs`:
+  `#[async_trait] trait ImapExtension { fn capabilities(&self) -> Vec<String>; async fn handle(&self, cmd: &Command, ctx: &mut SessionCtx) -> io::Result<Option<Flow>>; }`
+  (async, because COMPRESS, IDLE and SASL read and write the connection) and
+  `FakeImap::default().extension(…)` (`mixinExtension`). Move the
   Phase 7 OAuth code into `extensions/oauth2.rs`. `fake_imap/transcript.rs`:
   records every `C:` and `S:` line; `TranscriptGuard` prints it when the test
   panics. **Check:** `cargo nextest run -p mrv-testkit fake_imap::extensions`.

@@ -3,6 +3,7 @@
 
 mod append_copy;
 mod auth_cmds;
+mod dispatch;
 mod fetch;
 mod imap_string;
 mod list;
@@ -11,6 +12,7 @@ mod message_cmds;
 mod names;
 mod part_sections;
 mod reader;
+mod sasl;
 mod search;
 mod sections;
 mod seqset;
@@ -18,7 +20,9 @@ mod session;
 mod state;
 mod structure;
 
+pub(crate) use sasl::AuthRequest;
 pub(crate) use session::serve;
+pub use session::{Flow, SessionCtx};
 
 #[cfg(test)]
 #[path = "handler_tests.rs"]

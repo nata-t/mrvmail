@@ -15,6 +15,7 @@ use mrv_accounts::{
 use mrv_net::testing::MapDialer;
 use mrv_net::{HttpClient, Url};
 use mrv_testkit::fake_imap::FakeImap;
+use mrv_testkit::fake_imap::extensions::OAuth2;
 use mrv_testkit::fake_oauth::{Decision, FakeOAuth, FakeOAuthOptions};
 use mrv_testkit::fake_smtp::FakeSmtp;
 use mrv_testkit::{Credentials, FakeServer, OAuthLogins};
@@ -90,9 +91,9 @@ async fn mail_fakes(oauth: &FakeOAuth) -> (Vec<FakeServer>, MapDialer) {
     let imap = FakeImap {
         accepted: accepted(),
         mechanisms: mechanisms(),
-        oauth: logins(),
         ..FakeImap::default()
-    };
+    }
+    .extension(OAuth2::new(logins().unwrap()));
     let smtp = FakeSmtp {
         accepted: accepted(),
         mechanisms: mechanisms(),

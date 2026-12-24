@@ -3,6 +3,7 @@ use std::sync::Arc;
 use mrv_net::HttpClient;
 use mrv_testkit::OAuthLogins;
 use mrv_testkit::fake_imap::FakeImap;
+use mrv_testkit::fake_imap::extensions::OAuth2;
 use mrv_testkit::fake_oauth::{FakeOAuth, FakeOAuthOptions};
 use mrv_testkit::fake_smtp::FakeSmtp;
 use mrv_types::{AccountId, AuthMethod, Protocol, Security, ServerRole};
@@ -134,9 +135,9 @@ async fn oauth_fakes(
     let imap = FakeImap {
         accepted: accepted(),
         mechanisms: mechanisms(),
-        oauth: logins(),
         ..FakeImap::default()
-    };
+    }
+    .extension(OAuth2::new(logins().unwrap()));
     let smtp = FakeSmtp {
         accepted: accepted(),
         mechanisms: mechanisms(),

@@ -4,6 +4,7 @@ use base64::engine::general_purpose::STANDARD;
 
 use super::OAuthLogins;
 use crate::fake_imap::FakeImap;
+use crate::fake_imap::extensions::OAuth2;
 use crate::fake_oauth::TokenRegistry;
 use crate::fake_server::test_client::TestClient;
 use crate::fake_smtp::FakeSmtp;
@@ -43,9 +44,9 @@ fn error_status(challenge: &str) -> String {
 async fn imap() -> (crate::FakeServer, TestClient) {
     let options = FakeImap {
         mechanisms: mechanisms(),
-        oauth: Some(logins()),
         ..FakeImap::default()
-    };
+    }
+    .extension(OAuth2::new(logins()));
     let server = options.start().await.unwrap();
     let mut client = TestClient::plain(&server).await;
     client.line().await;

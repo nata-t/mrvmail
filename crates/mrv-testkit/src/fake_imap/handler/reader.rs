@@ -13,12 +13,13 @@ use crate::fake_server::Conn;
 const MAX_LITERAL: u32 = 64 * 1024 * 1024;
 
 pub(crate) enum Incoming {
-    Command(Command<'static>),
-    /// A line the codec can't parse; answered with `<tag> BAD`.
-    Unparsed {
-        tag: String,
-        line: String,
+    /// A command and its text as received, for the transcript.
+    Command {
+        command: Command<'static>,
+        raw: String,
     },
+    /// A line the codec can't parse; answered with `<tag> BAD`.
+    Unparsed { tag: String, line: String },
 }
 
 /// The next command, or `None` when the client hung up.
@@ -28,7 +29,10 @@ pub(crate) async fn read_command(conn: &mut Conn) -> io::Result<Option<Incoming>
     };
     loop {
         match CommandCodec::default().decode_static(&buffer) {
-            Ok((_, command)) => return Ok(Some(Incoming::Command(command))),
+            Ok((_, command)) => {
+                let raw = String::from_utf8_lossy(&buffer).into_owned();
+                return Ok(Some(Incoming::Command { command, raw }));
+            }
             Err(CommandDecodeError::LiteralFound { length, mode, .. }) if length <= MAX_LITERAL => {
                 if mode == LiteralMode::Sync {
                     conn.write_line("+ Ready for literal data").await?;

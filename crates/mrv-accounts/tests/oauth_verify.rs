@@ -13,6 +13,7 @@ use mrv_net::testing::MapDialer;
 use mrv_net::{HttpClient, TlsPolicy};
 use mrv_store::Store;
 use mrv_testkit::fake_imap::FakeImap;
+use mrv_testkit::fake_imap::extensions::OAuth2;
 use mrv_testkit::fake_oauth::{FakeOAuth, FakeOAuthOptions};
 use mrv_testkit::fake_smtp::FakeSmtp;
 use mrv_testkit::{FakeServer, OAuthLogins};
@@ -120,9 +121,9 @@ async fn login(fake: &FakeServer, world: &World, role: ServerRole) -> Result<(),
 async fn imap(world: &World, names: &[&str], scope: &str) -> FakeServer {
     let options = FakeImap {
         mechanisms: mechanisms(names),
-        oauth: Some(logins(world, scope)),
         ..FakeImap::default()
-    };
+    }
+    .extension(OAuth2::new(logins(world, scope)));
     options.start().await.unwrap()
 }
 

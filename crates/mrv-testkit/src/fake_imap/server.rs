@@ -1,11 +1,11 @@
 use std::io;
 use std::sync::{Arc, Mutex};
 
+use super::extensions::ImapExtension;
 use super::handler::serve;
 use super::model::FakeDaemon;
-use crate::fake_server::{
-    Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, OAuthLogins, TlsMode, listen,
-};
+use super::transcript::Transcript;
+use crate::fake_server::{Credentials, DEFAULT_CERT_NAMES, FakeCert, FakeServer, TlsMode, listen};
 
 /// The account every connection of one fake server shares; keep a clone to
 /// add mailboxes and messages while tests run (`ImapDaemon`).
@@ -40,10 +40,11 @@ pub struct FakeImap {
     /// Advertise `LOGINDISABLED` and refuse the `LOGIN` command.
     pub login_disabled: bool,
     pub cram_md5_reply: CramMd5Reply,
-    /// Accept `OAuth2` tokens for `XOAUTH2` / `OAUTHBEARER` (list them in
-    /// `mechanisms` too); also advertises `SASL-IR`.
-    pub oauth: Option<OAuthLogins>,
+    /// The extensions mixed in, in order; see [`FakeImap::extension`].
+    pub extensions: Vec<Arc<dyn ImapExtension>>,
     pub daemon: SharedDaemon,
+    /// Every line read and written, for [`Transcript::guard`].
+    pub transcript: Transcript,
 }
 // ANCHOR_END: fake_imap
 
@@ -56,8 +57,9 @@ impl Default for FakeImap {
             mechanisms: ["CRAM-MD5", "PLAIN", "LOGIN"].map(String::from).to_vec(),
             login_disabled: false,
             cram_md5_reply: CramMd5Reply::Challenge,
-            oauth: None,
+            extensions: Vec::new(),
             daemon: SharedDaemon::default(),
+            transcript: Transcript::default(),
         }
     }
 }
@@ -70,6 +72,14 @@ impl FakeImap {
             tls,
             ..Self::default()
         }
+    }
+
+    /// Mixes in an extension (`mixinExtension`): it advertises its
+    /// capabilities and sees each command before the base handlers.
+    #[must_use]
+    pub fn extension(mut self, extension: impl ImapExtension + 'static) -> Self {
+        self.extensions.push(Arc::new(extension));
+        self
     }
 
     /// Listens on 127.0.0.1 with a free port.
