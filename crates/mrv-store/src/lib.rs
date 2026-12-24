@@ -25,7 +25,10 @@ pub use repos::attachments::{
     count_missing_snippets, messages_missing_snippet, save_body_summary,
 };
 pub use repos::folders::{
-    NewFolder, find_folder, folder_tree, insert_folder, recount_folder, set_folder_counts,
+    NewFolder, NewRemoteFolder, RemoteFolderPatch, RemoteFolderRow, SUBSCRIBED_PROPERTY,
+    delete_folder, find_folder, folder_tree, get_folder_property, insert_folder,
+    insert_remote_folder, list_remote_folders, recount_folder, set_folder_counts,
+    set_folder_property, set_folder_sort_order, update_remote_folder,
 };
 pub use repos::messages::{
     BodyState, Location, NewMessage, insert_location, insert_message, insert_references,

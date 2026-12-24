@@ -4,6 +4,7 @@ use std::io;
 use imap_codec::imap_types::command::CommandBody;
 
 use super::mailbox_cmds::Reply;
+use super::mailbox_cmds::status_line_named;
 use super::names::{mailbox_name, matches, pattern_text, quoted};
 use super::session::{Flow, SessionCtx};
 use crate::fake_imap::model::FakeDaemon;
@@ -121,4 +122,22 @@ fn lsub(daemon: &FakeDaemon, reference: &str, pattern: &str) -> Reply {
         .collect();
     lines.push("OK LSUB completed".to_owned());
     Reply::lines(lines)
+}
+
+/// RFC 5819: a `* STATUS` line for every selectable mailbox the listing
+/// named. `\\Noselect` mailboxes get none, as the RFC says.
+pub(crate) fn status_lines_for(
+    daemon: &FakeDaemon,
+    request: &ListRequest<'_>,
+    items: &[String],
+) -> Vec<String> {
+    let delimiter = daemon.delimiter;
+    let pattern = full_pattern(daemon, request.reference, request.pattern);
+    daemon
+        .mailboxes
+        .values()
+        .filter(|m| matches(&pattern, &m.name, delimiter) && m.is_selectable())
+        .filter(|m| !request.subscribed_only || m.subscribed)
+        .map(|m| status_line_named(m, items))
+        .collect()
 }

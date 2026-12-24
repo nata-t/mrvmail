@@ -9,4 +9,4 @@ pub use session_facts::SessionFacts;
 
 #[cfg(test)]
 #[path = "imap_backend_tests.rs"]
-mod tests;
+pub(crate) mod tests;

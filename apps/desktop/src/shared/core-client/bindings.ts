@@ -332,6 +332,8 @@ export type ConfigSource =
  *  that mrv-core needs no Tauri types; `kind` names the variant.
  */
 export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; scope: string; key: string } | { kind: "MessagesChanged"; view_ids: ViewHandle[] } | { kind: "FolderCountsChanged"; folder_ids: FolderId[] } | 
+/**  The account's folders changed: refetch its tree. */
+{ kind: "FolderTreeChanged"; account: AccountId } | 
 /**  `job_kind` is the core's `kind`: here `kind` already names the event. */
 { kind: "JobProgress"; job_id: JobId; job_kind: string; done: number; total: number } | { kind: "JobFinished"; job_id: JobId; job_kind: string; ok: boolean; error: string | null } | 
 /**  Empty `message_ids` means every open body. */

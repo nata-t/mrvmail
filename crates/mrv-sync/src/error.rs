@@ -1,4 +1,5 @@
 use mrv_imap::ImapError;
+use mrv_store::StoreError;
 
 /// Why a backend call failed. The supervisor (8.6.5) turns these into
 /// account states: a refused login is `NeedsAuth`, anything else `Offline`.
@@ -25,4 +26,14 @@ impl BackendError {
     pub fn is_auth(&self) -> bool {
         matches!(self, Self::Imap(ImapError::Auth))
     }
+}
+
+/// Why a sync step failed: the server, or the store.
+#[derive(Debug, thiserror::Error)]
+pub enum SyncError {
+    #[error(transparent)]
+    Backend(#[from] BackendError),
+
+    #[error(transparent)]
+    Store(#[from] StoreError),
 }

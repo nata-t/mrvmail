@@ -1,6 +1,7 @@
 use mrv_accounts::AccountEvents;
 use mrv_jobs::{JobEvents, JobRef};
 use mrv_mailbox::MailboxEvents;
+use mrv_sync::SyncEvents;
 use mrv_types::{AccountId, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle};
 use serde::Serialize;
 use tokio::sync::broadcast;
@@ -44,6 +45,11 @@ pub enum CoreEvent {
     /// Total or unread counts changed for these folders.
     FolderCountsChanged {
         folder_ids: Vec<FolderId>,
+    },
+    /// Folders were added, changed or removed for this account (a folder
+    /// refresh, 8.6); the sidebar refetches its tree.
+    FolderTreeChanged {
+        account: AccountId,
     },
     /// What these messages may load from the network changed: their open
     /// bodies reload. Empty means every message (a sender or domain rule).
@@ -111,6 +117,19 @@ impl MailboxEvents for EventBus {
     }
 }
 // ANCHOR_END: mailbox_events_for_bus
+
+/// The sync engine reports through this trait, like the mailbox.
+impl SyncEvents for EventBus {
+    fn folder_tree_changed(&self, account: AccountId) {
+        self.emit(CoreEvent::FolderTreeChanged { account });
+    }
+
+    fn folder_counts_changed(&self, folder_ids: &[FolderId]) {
+        self.emit(CoreEvent::FolderCountsChanged {
+            folder_ids: folder_ids.to_vec(),
+        });
+    }
+}
 
 /// Accounts report through this trait, like the mailbox.
 impl AccountEvents for EventBus {

@@ -30,6 +30,7 @@ dotenvy = "0.15"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 hickory-resolver = "0.26"
 hmac = "0.13"
+icu_collator = "2"
 idna = "1"
 # Decision 0009: pre-release, so pinned exactly; upgrades are deliberate.
 imap-next = { version = "=0.3.4", default-features = false, features = ["ext_condstore_qresync", "ext_id", "ext_namespace", "ext_utf8", "starttls"] }

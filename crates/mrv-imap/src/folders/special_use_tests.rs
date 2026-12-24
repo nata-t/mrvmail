@@ -17,7 +17,7 @@ fn flags_of(folders: &[RemoteFolder], path: &str) -> FolderFlags {
 #[tokio::test]
 async fn special_use_attributes_give_each_folder_its_role() {
     let options = FakeImap::default()
-        .extension(ListExtended)
+        .extension(ListExtended::default())
         .extension(SpecialUse);
     {
         let mut account = options.daemon.lock().unwrap();

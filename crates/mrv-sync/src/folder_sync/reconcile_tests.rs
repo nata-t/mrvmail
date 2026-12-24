@@ -14,6 +14,8 @@ fn local(id: i64, path: &str, flags: FolderFlags) -> LocalFolder {
         flags: FolderFlags::MAIL | FolderFlags::IMAP_BOX | flags,
         subscribed: true,
         delimiter: Some('/'),
+        total_count: 0,
+        unread_count: 0,
     }
 }
 

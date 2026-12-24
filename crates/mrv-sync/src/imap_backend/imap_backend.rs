@@ -6,8 +6,8 @@ use imap_next::imap_types::mailbox::Mailbox;
 use imap_next::imap_types::response::Data;
 use imap_next::imap_types::status::{StatusDataItem, StatusDataItemName};
 use mrv_imap::{
-    ImapError, ImapPool, ListPlan, NamespaceList, PooledConn, Purpose, RoleChoices,
-    assign_special_roles, build_folder_tree,
+    CapabilityFlags, ImapError, ImapPool, ListPlan, NamespaceList, PooledConn, Purpose,
+    RoleChoices, assign_special_roles, build_folder_tree,
 };
 use mrv_types::RemoteFolder;
 
@@ -36,6 +36,9 @@ const STATUS_ITEMS: [StatusDataItemName; 4] = [
     StatusDataItemName::UidNext,
     StatusDataItemName::UidValidity,
 ];
+
+/// The same items for `LIST … RETURN (STATUS (…))` (RFC 5819).
+const LIST_STATUS: &str = r#"LIST "" "*" RETURN (STATUS (MESSAGES UNSEEN UIDNEXT UIDVALIDITY))"#;
 
 impl ImapBackend {
     #[must_use]
@@ -97,6 +100,57 @@ impl MailBackend for ImapBackend {
                 _ => None,
             })
             .ok_or_else(|| BackendError::Protocol(format!("STATUS {path} without a reply")))
+    }
+
+    // ANCHOR: folder_statuses
+    /// One `LIST … RETURN (STATUS …)` when the server has LIST-STATUS, else
+    /// a `STATUS` per folder. Either way `\Noselect` folders get no status.
+    async fn folder_statuses(
+        &self,
+        paths: &[String],
+    ) -> Result<Vec<(String, FolderStatus)>, BackendError> {
+        let mut conn = self.pool.checkout(Purpose::AnyAuthenticated).await?;
+        if !conn.capabilities().has(CapabilityFlags::LIST_STATUS) {
+            drop(conn);
+            return one_by_one(self, paths).await;
+        }
+        let completed = conn.execute_raw(LIST_STATUS).await?;
+        let mut statuses = Vec::new();
+        for data in &completed.data {
+            let Data::Status { mailbox, items } = data else {
+                continue;
+            };
+            let name = mailbox_text(mailbox);
+            if let Some(path) = paths.iter().find(|path| path.as_str() == name) {
+                statuses.push((path.clone(), status_from_items(items)));
+            }
+        }
+        Ok(statuses)
+    }
+    // ANCHOR_END: folder_statuses
+}
+
+/// `STATUS` for each path, skipping folders the server won't report.
+async fn one_by_one(
+    backend: &ImapBackend,
+    paths: &[String],
+) -> Result<Vec<(String, FolderStatus)>, BackendError> {
+    let mut statuses = Vec::with_capacity(paths.len());
+    for path in paths {
+        match backend.folder_status(path).await {
+            Ok(status) => statuses.push((path.clone(), status)),
+            Err(BackendError::NoSuchFolder(_)) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(statuses)
+}
+
+/// The mailbox as sent, INBOX in its canonical case.
+fn mailbox_text(mailbox: &Mailbox<'_>) -> String {
+    match mailbox {
+        Mailbox::Inbox => "INBOX".to_owned(),
+        Mailbox::Other(other) => String::from_utf8_lossy(other.as_ref()).into_owned(),
     }
 }
 

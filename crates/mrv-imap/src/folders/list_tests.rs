@@ -86,7 +86,7 @@ fn assert_subscription_tree(mailboxes: &[RemoteMailbox]) {
 async fn list_extended_returns_subscriptions_and_lsub_the_ghosts() {
     let options = subscription_server(
         FakeImap::default()
-            .extension(ListExtended)
+            .extension(ListExtended::default())
             .extension(Id::new("NIL")),
     );
     let (mailboxes, transcript) = listed(options).await;
@@ -104,7 +104,11 @@ async fn list_extended_returns_subscriptions_and_lsub_the_ghosts() {
 #[tokio::test]
 async fn broken_zimbra_gets_a_plain_list() {
     let id = Id::new("(\"NAME\" \"Zimbra\" \"VERSION\" \"7.2.2_GA_2790\")");
-    let options = subscription_server(FakeImap::default().extension(ListExtended).extension(id));
+    let options = subscription_server(
+        FakeImap::default()
+            .extension(ListExtended::default())
+            .extension(id),
+    );
     let (mailboxes, transcript) = listed(options).await;
     assert_subscription_tree(&mailboxes);
     let lines = transcript.lines();

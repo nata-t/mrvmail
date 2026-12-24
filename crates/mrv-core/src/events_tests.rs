@@ -20,7 +20,7 @@ fn mailbox_reports_become_core_events() {
     let bus = EventBus::new(8);
     let mut events = bus.subscribe();
     bus.messages_ingested(&[MessageId(4), MessageId(5)]);
-    bus.folder_counts_changed(&[FolderId(2)]);
+    MailboxEvents::folder_counts_changed(&bus, &[FolderId(2)]);
     let ingested = CoreEvent::MessagesIngested {
         ids: vec![MessageId(4), MessageId(5)],
     };
@@ -28,6 +28,22 @@ fn mailbox_reports_become_core_events() {
         folder_ids: vec![FolderId(2)],
     };
     assert_eq!(events.try_recv().unwrap(), ingested);
+    assert_eq!(events.try_recv().unwrap(), counts);
+}
+
+#[test]
+fn sync_reports_become_core_events() {
+    let bus = EventBus::new(8);
+    let mut events = bus.subscribe();
+    SyncEvents::folder_tree_changed(&bus, AccountId(2));
+    SyncEvents::folder_counts_changed(&bus, &[FolderId(7)]);
+    let tree = CoreEvent::FolderTreeChanged {
+        account: AccountId(2),
+    };
+    let counts = CoreEvent::FolderCountsChanged {
+        folder_ids: vec![FolderId(7)],
+    };
+    assert_eq!(events.try_recv().unwrap(), tree);
     assert_eq!(events.try_recv().unwrap(), counts);
 }
 

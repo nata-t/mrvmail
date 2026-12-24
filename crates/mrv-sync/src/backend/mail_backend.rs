@@ -38,6 +38,29 @@ pub trait MailBackend: Send + Sync {
     /// [`BackendError::NoSuchFolder`] when the server has no such folder or
     /// won't give its status; connection errors as they happen.
     async fn folder_status(&self, path: &str) -> Result<FolderStatus, BackendError>;
+
+    /// The counts of several folders, by path. A folder the server won't
+    /// report is left out; the others still come back
+    /// (`test_dontStatNoSelect.js`). Backends with a bulk command (IMAP
+    /// LIST-STATUS) answer in one round trip.
+    ///
+    /// # Errors
+    ///
+    /// Connection errors only.
+    async fn folder_statuses(
+        &self,
+        paths: &[String],
+    ) -> Result<Vec<(String, FolderStatus)>, BackendError> {
+        let mut statuses = Vec::with_capacity(paths.len());
+        for path in paths {
+            match self.folder_status(path).await {
+                Ok(status) => statuses.push((path.clone(), status)),
+                Err(BackendError::NoSuchFolder(_)) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(statuses)
+    }
 }
 // ANCHOR_END: mail_backend
 
@@ -83,5 +106,9 @@ mod tests {
         let missing = backend.folder_status("Nope").await.unwrap_err();
         assert!(matches!(missing, BackendError::NoSuchFolder(_)));
         assert!(!missing.is_auth());
+        let paths = ["Nope".to_owned(), "INBOX".to_owned()];
+        let statuses = backend.folder_statuses(&paths).await.unwrap();
+        assert_eq!(statuses.len(), 1, "the missing folder is skipped");
+        assert_eq!(statuses[0].0, "INBOX");
     }
 }

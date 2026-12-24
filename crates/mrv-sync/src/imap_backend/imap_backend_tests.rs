@@ -107,7 +107,7 @@ async fn backend_lists_folders_with_roles_and_subscriptions() {
 async fn backend_uses_the_recorded_namespaces_and_special_use() {
     let options = FakeImap::default()
         .extension(Namespace)
-        .extension(ListExtended)
+        .extension(ListExtended::default())
         .extension(SpecialUse);
     {
         let mut daemon = options.daemon.lock().unwrap();

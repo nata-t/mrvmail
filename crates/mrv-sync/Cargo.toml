@@ -9,17 +9,20 @@ publish.workspace = true
 
 [dependencies]
 async-trait.workspace = true
+icu_collator.workspace = true
 imap-next.workspace = true
 mrv-imap.workspace = true
 mrv-net.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true
+rusqlite.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 tracing.workspace = true
 unicode-normalization.workspace = true
 
 [dev-dependencies]
+imap-codec.workspace = true
 mrv-net = { workspace = true, features = ["test-support"] }
 mrv-testkit.workspace = true
 tempfile.workspace = true

@@ -135,19 +135,36 @@ fn select_lines(mailbox: &FakeMailbox) -> Vec<String> {
 }
 
 fn status_line(mailbox: &FakeMailbox, items: &[StatusDataItemName]) -> String {
+    let names: Vec<String> = items
+        .iter()
+        .map(|item| {
+            match item {
+                StatusDataItemName::Messages => "MESSAGES",
+                StatusDataItemName::Recent => "RECENT",
+                StatusDataItemName::UidNext => "UIDNEXT",
+                StatusDataItemName::UidValidity => "UIDVALIDITY",
+                StatusDataItemName::Unseen => "UNSEEN",
+                StatusDataItemName::HighestModSeq => "HIGHESTMODSEQ",
+                _ => "",
+            }
+            .to_owned()
+        })
+        .collect();
+    status_line_named(mailbox, &names)
+}
+
+/// A `* STATUS` line for the item names as written (`MESSAGES`, `UNSEEN`,
+/// …); unknown names are left out. Shared with LIST-STATUS.
+pub(crate) fn status_line_named(mailbox: &FakeMailbox, items: &[String]) -> String {
     let parts: Vec<String> = items
         .iter()
-        .filter_map(|item| match item {
-            StatusDataItemName::Messages => Some(format!("MESSAGES {}", mailbox.messages.len())),
-            StatusDataItemName::Recent => Some("RECENT 0".to_owned()),
-            StatusDataItemName::UidNext => Some(format!("UIDNEXT {}", mailbox.uid_next)),
-            StatusDataItemName::UidValidity => {
-                Some(format!("UIDVALIDITY {}", mailbox.uid_validity))
-            }
-            StatusDataItemName::Unseen => Some(format!("UNSEEN {}", mailbox.unseen_count())),
-            StatusDataItemName::HighestModSeq => {
-                Some(format!("HIGHESTMODSEQ {}", mailbox.highest_modseq))
-            }
+        .filter_map(|item| match item.as_str() {
+            "MESSAGES" => Some(format!("MESSAGES {}", mailbox.messages.len())),
+            "RECENT" => Some("RECENT 0".to_owned()),
+            "UIDNEXT" => Some(format!("UIDNEXT {}", mailbox.uid_next)),
+            "UIDVALIDITY" => Some(format!("UIDVALIDITY {}", mailbox.uid_validity)),
+            "UNSEEN" => Some(format!("UNSEEN {}", mailbox.unseen_count())),
+            "HIGHESTMODSEQ" => Some(format!("HIGHESTMODSEQ {}", mailbox.highest_modseq)),
             _ => None,
         })
         .collect();

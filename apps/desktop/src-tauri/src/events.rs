@@ -22,6 +22,10 @@ pub enum CoreEventPayload {
     FolderCountsChanged {
         folder_ids: Vec<FolderId>,
     },
+    /// The account's folders changed: refetch its tree.
+    FolderTreeChanged {
+        account: AccountId,
+    },
     /// `job_kind` is the core's `kind`: here `kind` already names the event.
     JobProgress {
         job_id: JobId,
@@ -64,6 +68,7 @@ impl CoreEventPayload {
             CoreEvent::FolderCountsChanged { folder_ids } => {
                 Self::FolderCountsChanged { folder_ids }
             }
+            CoreEvent::FolderTreeChanged { account } => Self::FolderTreeChanged { account },
             CoreEvent::JobProgress {
                 job_id,
                 kind,

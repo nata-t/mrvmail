@@ -382,13 +382,13 @@ SPECIAL-USE, XLIST or name, and mapped to Thunderbird's folder flag bits.
   `plan/decisions/0026-folder-reconciliation.md`: the server is the source of
   truth for IMAP folders; a server-side rename shows as delete plus insert until
   Phase 18 matches renames. **Check:** `cargo nextest run -p mrv-sync reconcile`.
-- [ ] **8.6.3 Apply the plan.** `src/folder_sync/apply.rs`:
+- [x] **8.6.3 Apply the plan.** `src/folder_sync/apply.rs`:
   `apply_reconcile(store, account, plan)` in one writer transaction, parents
   before children, deletes last. `sort_order` follows `compareFolders`: Inbox,
   Drafts, Templates, Sent, Archive, Junk, Trash, then names by ICU collation
   (`icu_collator`). Emit `CoreEvent::FolderTreeChanged { account }`.
   **Check:** `cargo nextest run -p mrv-sync folder_sync::apply`.
-- [ ] **8.6.4 Fetch counts.** `src/folder_sync/counts.rs`: `STATUS (MESSAGES UNSEEN UIDNEXT UIDVALIDITY)`,
+- [x] **8.6.4 Fetch counts.** `src/folder_sync/counts.rs`: `STATUS (MESSAGES UNSEEN UIDNEXT UIDVALIDITY)`,
   or `LIST … RETURN (STATUS (…))` with LIST-STATUS (RFC 5819), for selectable
   folders only (`test_dontStatNoSelect.js`); write `total_count` and
   `unread_count` (Phase 9 recomputes them from local data after a sync) and emit
