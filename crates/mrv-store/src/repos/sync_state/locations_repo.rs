@@ -160,3 +160,24 @@ pub fn headers_missing_snippet(
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
 }
+
+/// Drops every location of the folder and returns the messages they
+/// pointed at, for a UIDVALIDITY reset (9.6).
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if a statement fails.
+pub fn remove_all_locations(
+    conn: &Connection,
+    folder_id: FolderId,
+) -> Result<Vec<MessageId>, StoreError> {
+    let mut stmt =
+        conn.prepare_cached("SELECT message_id FROM message_locations WHERE folder_id = ?1")?;
+    let ids = stmt
+        .query_map([folder_id.0], |row| row.get(0))?
+        .map(|id| id.map(MessageId))
+        .collect::<Result<Vec<_>, _>>()?;
+    conn.prepare_cached("DELETE FROM message_locations WHERE folder_id = ?1")?
+        .execute([folder_id.0])?;
+    Ok(ids)
+}

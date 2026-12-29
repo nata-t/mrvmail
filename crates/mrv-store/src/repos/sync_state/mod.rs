@@ -9,8 +9,8 @@ pub use folder_sync_state_repo::{
     FolderSyncState, clear_sync_state, get_sync_state, record_sync_error, upsert_sync_state,
 };
 pub use locations_repo::{
-    LocationFlags, flags_by_uid, headers_missing_snippet, known_uids, remove_uids,
-    set_location_modseq, uid_count,
+    LocationFlags, flags_by_uid, headers_missing_snippet, known_uids, remove_all_locations,
+    remove_uids, set_location_modseq, uid_count,
 };
 
 #[cfg(test)]

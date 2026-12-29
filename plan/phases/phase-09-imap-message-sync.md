@@ -231,14 +231,14 @@ flag scan.
 **Outcome:** A UIDVALIDITY change replaces the folder's local copy without
 duplicates or orphans.
 
-- [ ] **9.6.1 Reset the folder.** `folder_sync/uidvalidity_reset.rs`:
+- [x] **9.6.1 Reset the folder.** `folder_sync/uidvalidity_reset.rs`:
   `reset_folder(&Store, FolderId, new_uid_validity)` deletes the folder's
   `message_locations`, deletes messages left with no location (blobs stay for
   garbage collection), clears `folder_sync_state` except the new UIDVALIDITY, and
   emits `MessagesRemoved` and `FolderCountsChanged`, all in one transaction; the
   initial sync follows (`HandleUidInvalidation`). Leave
   `TODO(phase-11.7.3): drop or remap pending ops for the folder`. **Check:** `cargo nextest run -p mrv-sync uidvalidity_reset` (same messages, new UIDs, no duplicates, threads intact).
-- [ ] **9.6.2 Commit.** `feat(sync): reset a folder on uidvalidity change`.
+- [x] **9.6.2 Commit.** `feat(sync): reset a folder on uidvalidity change`.
 
 ### 9.7 Bodies on demand and partial fetch
 

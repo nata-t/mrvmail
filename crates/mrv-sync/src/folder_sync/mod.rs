@@ -17,6 +17,7 @@ mod refresh;
 mod snippets;
 mod sort_order;
 mod strategy;
+mod uidvalidity_reset;
 
 pub use adaptive_size::AdaptiveSize;
 pub use apply::{Applied, apply_reconcile};
@@ -34,6 +35,7 @@ pub use snippets::{
     BackendSource, PREVIEW_BATCH, PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob, fill_snippets,
 };
 pub use strategy::{FolderSyncSettings, SyncStrategy, choose_strategy};
+pub use uidvalidity_reset::{ResetReport, reset_folder};
 
 #[cfg(test)]
 #[path = "refresh_tests.rs"]
@@ -58,3 +60,7 @@ mod condstore_sync_tests;
 #[cfg(test)]
 #[path = "plain_sync_tests.rs"]
 mod plain_sync_tests;
+
+#[cfg(test)]
+#[path = "uidvalidity_reset_tests.rs"]
+mod uidvalidity_reset_tests;
