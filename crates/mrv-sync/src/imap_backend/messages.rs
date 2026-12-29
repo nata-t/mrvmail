@@ -3,7 +3,7 @@
 //! `FETCH` or `SEARCH` only means something in the selected mailbox.
 use futures_util::StreamExt;
 use mrv_imap::{CapabilityFlags, ImapError, PooledConn, Preview, Purpose};
-use mrv_types::{FetchedHeader, SelectInfo, SelectMode, UidSet};
+use mrv_types::{FetchedHeader, FlagUpdate, SelectInfo, SelectMode, UidSet};
 
 use super::ImapBackend;
 use crate::BackendError;
@@ -87,4 +87,14 @@ pub(crate) async fn fetch_previews(
 ) -> Result<Vec<Preview>, BackendError> {
     let mut conn = selected(backend, path).await?;
     Ok(mrv_imap::fetch_previews(&mut conn, uids, bytes).await?)
+}
+
+pub(crate) async fn fetch_flags(
+    backend: &ImapBackend,
+    path: &str,
+    uids: &UidSet,
+    changed_since: Option<u64>,
+) -> Result<Vec<FlagUpdate>, BackendError> {
+    let mut conn = selected(backend, path).await?;
+    Ok(mrv_imap::fetch_flags(&mut conn, uids, changed_since).await?)
 }

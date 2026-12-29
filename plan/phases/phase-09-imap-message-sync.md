@@ -197,18 +197,18 @@ go through the normal ingest path (threading, events) and survive interruption.
 **Outcome:** Servers with CONDSTORE but no QRESYNC sync flags by MODSEQ and find
 deletions with a UID search.
 
-- [ ] **9.4.1 Fetch changed flags.** `crates/mrv-imap/src/messages/fetch_flags.rs`:
+- [x] **9.4.1 Fetch changed flags.** `crates/mrv-imap/src/messages/fetch_flags.rs`:
   `fetch_flags(conn, &UidSet, changed_since: Option<u64>)` sends
   `UID FETCH 1:* (UID FLAGS) (CHANGEDSINCE m)` (RFC 7162 §3.1.4) or a plain flag
   fetch. **Check:** `cargo nextest run -p mrv-imap fetch_flags`.
-- [ ] **9.4.2 Sync with CONDSTORE.** `crates/mrv-sync/src/folder_sync/condstore_sync.rs`:
+- [x] **9.4.2 Sync with CONDSTORE.** `crates/mrv-sync/src/folder_sync/condstore_sync.rs`:
   SELECT with `(CONDSTORE)`; stop if `HIGHESTMODSEQ`, `EXISTS` and `UIDNEXT` all
   match; otherwise apply `CHANGEDSINCE` flags, fetch headers above the highest
   known UID, and when `EXISTS − new UIDs ≠ local count` (the `ProcessMailboxUpdate`
   expunge test) run `UID SEARCH ALL` and remove the missing UIDs. A `BAD` on
   `CHANGEDSINCE` sets `imap.condstore_broken`. Port `test_syncChanges.js` and
   `test_imapFlagChange.js` on the CONDSTORE profile. **Check:** `cargo nextest run -p mrv-sync condstore_sync`.
-- [ ] **9.4.3 Commit.** `feat(sync): condstore incremental sync`.
+- [x] **9.4.3 Commit.** `feat(sync): condstore incremental sync`.
 
 ### 9.5 Plain-IMAP fallback
 

@@ -21,8 +21,8 @@ pub use folder_sync::{
 };
 pub use folder_sync::{
     BackendSource, CONDSTORE_BROKEN, IncrementalReport, InitialSyncReport, PREVIEW_BATCH,
-    PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob, SyncContext, SyncFolder, fill_snippets, initial_sync,
-    qresync_sync,
+    PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob, SyncContext, SyncFolder, condstore_sync,
+    fill_snippets, initial_sync, qresync_sync,
 };
 pub use imap_backend::{
     AccountConnector, FolderRules, ImapBackend, LoginSecret, OAuthTokens, SessionFacts,

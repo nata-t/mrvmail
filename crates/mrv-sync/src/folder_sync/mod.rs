@@ -4,6 +4,7 @@
 
 mod adaptive_size;
 pub(crate) mod apply;
+mod condstore_sync;
 mod counts;
 mod header_mapping;
 mod incremental;
@@ -18,6 +19,7 @@ mod strategy;
 
 pub use adaptive_size::AdaptiveSize;
 pub use apply::{Applied, apply_reconcile};
+pub use condstore_sync::condstore_sync;
 pub use counts::{fetch_counts, write_counts};
 pub use header_mapping::to_prepared;
 pub use incremental::IncrementalReport;
@@ -41,4 +43,11 @@ pub(crate) mod initial_sync_tests;
 
 #[cfg(test)]
 #[path = "qresync_sync_tests.rs"]
-pub(crate) mod qresync_sync_tests;
+mod qresync_sync_tests;
+
+#[cfg(test)]
+mod sync_rig;
+
+#[cfg(test)]
+#[path = "condstore_sync_tests.rs"]
+mod condstore_sync_tests;

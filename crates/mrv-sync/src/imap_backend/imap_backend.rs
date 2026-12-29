@@ -9,7 +9,7 @@ use mrv_imap::{
     CapabilityFlags, ImapError, ImapPool, ListPlan, NamespaceList, PooledConn, Preview, Purpose,
     RoleChoices, assign_special_roles, build_folder_tree,
 };
-use mrv_types::{FetchedHeader, RemoteFolder, SelectInfo, SelectMode, UidSet};
+use mrv_types::{FetchedHeader, FlagUpdate, RemoteFolder, SelectInfo, SelectMode, UidSet};
 
 use super::SessionFacts;
 use super::messages;
@@ -148,6 +148,15 @@ impl MailBackend for ImapBackend {
 
     async fn search_all_uids(&self, path: &str) -> Result<UidSet, BackendError> {
         messages::search_all_uids(self, path).await
+    }
+
+    async fn fetch_flags(
+        &self,
+        path: &str,
+        uids: &UidSet,
+        changed_since: Option<u64>,
+    ) -> Result<Vec<FlagUpdate>, BackendError> {
+        messages::fetch_flags(self, path, uids, changed_since).await
     }
 
     async fn fetch_previews(
