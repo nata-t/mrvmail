@@ -1,4 +1,5 @@
 use std::fmt::Write;
+use std::time::Duration;
 
 use mrv_mime::PartId;
 use mrv_types::MessageId;
@@ -7,6 +8,9 @@ use super::{
     ContentResponse, ContentRoute, PART_CSP, Theme, body_document, csp_for, reporter_hash,
 };
 use crate::{Core, CoreError};
+
+/// How long a reader waits for a body fetch before "not downloaded".
+pub const BODY_WAIT: Duration = Duration::from_secs(30);
 
 /// The content half of the core, borrowed from [`Core::content`].
 pub struct Content<'a> {
@@ -43,6 +47,13 @@ impl Content<'_> {
     /// The framed body document with its CSP, which follows the message's
     /// remote-content decision.
     async fn body(&self, id: MessageId, theme: Theme) -> Result<ContentResponse, CoreError> {
+        if !self.body_available(id).await {
+            return Ok(ContentResponse::new(
+                503,
+                "text/plain; charset=utf-8",
+                b"This message isn't downloaded yet.".to_vec(),
+            ));
+        }
         let part_url = |part: &PartId| part_url(id, part);
         let Some(body) = self.core.mailbox().message_body(id, &part_url).await? else {
             return Ok(ContentResponse::not_found());
@@ -63,6 +74,30 @@ impl Content<'_> {
     }
     // ANCHOR_END: serve_body
 
+    /// Waits up to [`BODY_WAIT`] for the body to be fetched (9.7.3). A
+    /// message with no server (a local folder) or one the store already
+    /// holds answers at once; offline or too slow is "not available".
+    async fn body_available(&self, id: MessageId) -> bool {
+        let fetch = self
+            .core
+            .bodies()
+            .ensure_body(id, mrv_sync::BodyPriority::Interactive);
+        match tokio::time::timeout(BODY_WAIT, fetch).await {
+            // Fetched, or nothing to fetch: a local folder's message, an
+            // account not yet connected, or no such message. The store
+            // answers either way.
+            Ok(
+                Ok(_)
+                | Err(mrv_sync::SyncError::NoBackend(_) | mrv_sync::SyncError::UnknownMessage(_)),
+            ) => true,
+            Ok(Err(error)) => {
+                tracing::info!(message = id.0, %error, "body fetch failed");
+                false
+            }
+            Err(_) => false,
+        }
+    }
+
     async fn part(&self, id: MessageId, part: &PartId) -> Result<ContentResponse, CoreError> {
         let Some(found) = self.core.mailbox().message_part(id, part).await? else {
             return Ok(ContentResponse::not_found());
@@ -76,8 +111,12 @@ impl Content<'_> {
     /// chips show image thumbnails from here, and nothing renders it as a
     /// page.
     async fn attachment(&self, id: i64) -> Result<ContentResponse, CoreError> {
-        let Some(found) = self.core.mailbox().attachment_content(id).await? else {
-            return Ok(ContentResponse::not_found());
+        let found = match self.core.attachment(id).await {
+            Ok(found) => found,
+            Err(CoreError::UnknownAttachment(_) | CoreError::EmptyAttachment(_)) => {
+                return Ok(ContentResponse::not_found());
+            }
+            Err(error) => return Err(error),
         };
         Ok(ContentResponse::new(200, &found.content_type, found.bytes)
             .with_header("Content-Security-Policy", PART_CSP.to_owned())

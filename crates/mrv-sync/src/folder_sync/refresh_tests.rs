@@ -34,6 +34,8 @@ impl SyncEvents for Recorded {
 
     fn sync_progress(&self, _progress: SyncProgress) {}
 
+    fn message_body_ready(&self, _id: mrv_types::MessageId) {}
+
     fn as_mailbox_events(&self) -> &dyn MailboxEvents {
         self
     }

@@ -2,7 +2,8 @@ use mail_parser::MessageParser;
 use mrv_mime::{BodyChoice, PartNode, build_part_tree, select_body};
 use mrv_store::{BlobHash, StoredAttachment, attachments_of};
 use mrv_types::{
-    AttachmentView, BodyInfo, BodyKind, MessageDetail, MessageId, MessageInfo, PartOutline,
+    AttachmentView, BodyAvailability, BodyInfo, BodyKind, MessageDetail, MessageId, MessageInfo,
+    PartOutline,
 };
 use rusqlite::OptionalExtension;
 
@@ -73,16 +74,29 @@ fn read_row(
 ) -> Result<Option<Row>, mrv_store::StoreError> {
     let found = conn
         .query_row(
-            "SELECT date, blob_hash, size, rfc_message_id FROM messages WHERE id = ?1",
+            "SELECT date, blob_hash, size, rfc_message_id, body_state FROM messages WHERE id = ?1",
             [id.0],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)?, r.get(3)?)),
+            |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get::<_, i64>(2)?,
+                    r.get(3)?,
+                    r.get::<_, i64>(4)?,
+                ))
+            },
         )
         .optional()?;
-    let Some((date, blob_hash, size, message_id)) = found else {
+    let Some((date, blob_hash, size, message_id, body_state)) = found else {
         return Ok(None);
     };
     let info = MessageInfo {
         folders: folder_names(conn, id)?,
+        body: match body_state {
+            0 | 1 => BodyAvailability::Headers,
+            2 => BodyAvailability::Partial,
+            _ => BodyAvailability::Full,
+        },
         size: u64::try_from(size).unwrap_or(0),
         message_id,
     };

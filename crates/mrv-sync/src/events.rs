@@ -23,6 +23,10 @@ pub trait SyncEvents: MailboxEvents {
     /// A folder sync moved on: "Syncing Inbox — 12,400 of 50,000".
     fn sync_progress(&self, progress: SyncProgress);
 
+    /// A message's body is stored now (whole or partial); the reader can
+    /// load it.
+    fn message_body_ready(&self, id: MessageId);
+
     /// The same listener as ingest sees it.
     fn as_mailbox_events(&self) -> &dyn MailboxEvents;
 }
@@ -50,6 +54,8 @@ impl SyncEvents for NoSyncEvents {
     }
 
     fn sync_progress(&self, _progress: SyncProgress) {}
+
+    fn message_body_ready(&self, _id: MessageId) {}
 
     fn as_mailbox_events(&self) -> &dyn MailboxEvents {
         self

@@ -298,6 +298,13 @@ export type AuthMethod =
 /**  No sign-in (an outgoing server that trusts the network). */
 "none";
 
+/**  How much of a message's body is stored (`messages.body_state`). */
+export type BodyAvailability = 
+/**  Only the headers so far; opening it fetches the body (9.7). */
+"headers" | 
+/**  The first part of a large message; attachments fetch on demand. */
+"partial" | "full";
+
 /**  The body part chosen for display. */
 export type BodyInfo = {
 	kind: BodyKind,
@@ -364,7 +371,9 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 /**  The account's status dot: connecting, online, offline or needs sign-in. */
 { kind: "AccountStatusChanged"; account: AccountId; status: AccountStatus; error: string | null } | 
 /**  A folder sync moved on: the status footer shows "Syncing Inbox — n of m". */
-{ kind: "SyncProgress"; progress: SyncProgress };
+{ kind: "SyncProgress"; progress: SyncProgress } | 
+/**  A message's body arrived: the reader loads it. */
+{ kind: "MessageBodyReady"; id: MessageId };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {
@@ -596,6 +605,8 @@ export type MessageId = number;
 export type MessageInfo = {
 	/**  The folders it is filed in (several for a Gmail message with labels). */
 	folders: string[],
+	/**  Whether the body is here, in part, or still on the server. */
+	body: BodyAvailability,
 	/**  Its size in bytes, as stored. */
 	size: number,
 	/**  The `Message-ID` header, without angle brackets. */

@@ -24,6 +24,8 @@ pub struct StatusReport {
 /// The handle to one account's supervisor. Dropping it stops the task.
 pub struct SupervisorHandle {
     pub(crate) account: AccountId,
+    /// The account's server, shared with the body and prefetch services.
+    pub(crate) backend: std::sync::Arc<dyn crate::MailBackend>,
     pub(crate) commands: mpsc::Sender<SyncCommand>,
     pub(crate) status: watch::Receiver<StatusReport>,
     pub(crate) cancel: CancelToken,
@@ -56,6 +58,12 @@ impl SyncRequester {
 }
 
 impl SupervisorHandle {
+    /// The account's server, for fetches outside the supervisor's loop.
+    #[must_use]
+    pub fn backend(&self) -> std::sync::Arc<dyn crate::MailBackend> {
+        std::sync::Arc::clone(&self.backend)
+    }
+
     #[must_use]
     pub fn account(&self) -> AccountId {
         self.account

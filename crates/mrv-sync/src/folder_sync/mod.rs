@@ -2,7 +2,6 @@
 //! (`reconcile.rs`, `apply.rs`, `counts.rs`), and from Phase 9 the messages
 //! inside each folder, starting with the choice of strategy (`strategy.rs`).
 
-mod adaptive_size;
 pub(crate) mod apply;
 mod condstore_sync;
 mod counts;
@@ -19,14 +18,15 @@ mod sort_order;
 mod strategy;
 mod uidvalidity_reset;
 
-pub use adaptive_size::AdaptiveSize;
 pub use apply::{Applied, apply_reconcile};
 pub use condstore_sync::condstore_sync;
 pub use counts::{fetch_counts, write_counts};
+pub(crate) use header_mapping::part_node;
 pub use header_mapping::to_prepared;
 pub use incremental::IncrementalReport;
 pub use initial_sync::{InitialSyncReport, SyncContext, SyncFolder, initial_sync};
 pub use local_folder::LocalFolder;
+pub use mrv_types::AdaptiveSize;
 pub use plain_sync::plain_sync;
 pub use qresync_sync::{CONDSTORE_BROKEN, qresync_sync};
 pub use reconcile::{FolderUpdate, ReconcilePlan, plan_reconcile};
@@ -51,7 +51,7 @@ mod qresync_sync_tests;
 
 #[cfg(test)]
 #[path = "sync_rig_tests.rs"]
-mod sync_rig;
+pub(crate) mod sync_rig;
 
 #[cfg(test)]
 #[path = "condstore_sync_tests.rs"]

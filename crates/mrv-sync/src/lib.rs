@@ -5,6 +5,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 mod backend;
+mod bodies;
 mod error;
 mod events;
 mod folder_sync;
@@ -12,6 +13,10 @@ mod imap_backend;
 mod supervisor;
 
 pub use backend::{FolderStatus, HeaderStream, MailBackend, SelectInfo, SelectMode};
+pub use bodies::{
+    BodyPriority, BodyService, FULL_FETCH_MAX_KB, FULL_FETCH_MAX_KB_DEFAULT, PartCache,
+    attachments_from_structure,
+};
 pub use error::{BackendError, SyncError};
 pub use events::{NoSyncEvents, SyncEvents};
 pub use folder_sync::{

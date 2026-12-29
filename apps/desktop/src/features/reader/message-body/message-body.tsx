@@ -1,9 +1,11 @@
-// design-ref: loading-state, error-state, thread-view | loading: the document-body line skeleton the reader already used (Skeleton primitive, U5 fig:Ml8zBe:1:132 body column); error: ErrorState with the U2 sync-error drawing (illustration-uses.ts); no loading-state or error-state capture (missing-reference)
+// design-ref: loading-state, error-state, message-card, thread-view | the body column of U5 (Page 1 fig:Ml8zBe:1:132); states from body-state/ (BodyLoading, BodyUnavailable) and ErrorState with the U2 sync-error drawing; no loading-state or error-state capture (missing-reference)
 import { useRef, useState } from "react";
 
 import { useTransport } from "@/shared/core-client";
-import { ErrorState, Skeleton, useTheme } from "@/shared/design-system";
+import { ErrorState, useTheme } from "@/shared/design-system";
 
+import { BodyLoading } from "../body-state/body-loading";
+import { BodyUnavailable } from "../body-state/body-unavailable";
 import { MessageFrame } from "../message-frame/message-frame";
 import type { FrameStatus } from "../message-frame/use-frame-height";
 import { useBodyVersion } from "./use-body-version";
@@ -17,6 +19,8 @@ export interface MessageBodyProps {
   hold?: boolean | undefined;
   /** Load only once the body comes near the visible part of the reader. */
   lazy?: boolean | undefined;
+  /** Whether the body is stored locally; `false` means the core fetches it first (9.7). */
+  downloaded?: boolean | undefined;
 }
 
 // ANCHOR: message_body
@@ -25,10 +29,17 @@ export interface MessageBodyProps {
  * an error if it never does. In a conversation, a body can wait (`hold`) or
  * load only near the screen (`lazy`), so the picked message loads alone.
  */
-export function MessageBody({ id, onReady, hold = false, lazy = false }: MessageBodyProps) {
+export function MessageBody({
+  id,
+  onReady,
+  hold = false,
+  lazy = false,
+  downloaded,
+}: MessageBodyProps) {
   const transport = useTransport();
   const { resolvedTheme } = useTheme();
-  const version = useBodyVersion(id);
+  const [retries, setRetries] = useState(0);
+  const version = useBodyVersion(id) + retries;
   const src = transport.messageBodyUrl(id, {
     theme: resolvedTheme,
     ...(version > 0 ? { version } : {}),
@@ -43,17 +54,23 @@ export function MessageBody({ id, onReady, hold = false, lazy = false }: Message
   if (!useBodyStarted(placeholder, hold, lazy)) {
     return (
       <div ref={placeholder} className="px-14 pb-10">
-        <BodySkeleton />
+        <BodyLoading downloading={downloaded === false} />
       </div>
     );
   }
+  const retry = () => {
+    setRetries((n) => n + 1);
+  };
   return (
     <div className="px-14 pb-10">
-      {status === "loading" && <BodySkeleton />}
-      {status === "failed" ? (
+      {status === "loading" && <BodyLoading downloading={downloaded === false} />}
+      {status === "failed" && downloaded === false ? (
+        <BodyUnavailable onRetry={retry} />
+      ) : status === "failed" ? (
         <ErrorState
           title="This message can't be shown"
           body="Its body couldn't be read from the store."
+          onRetry={retry}
         />
       ) : (
         <MessageFrame
@@ -73,14 +90,3 @@ export function MessageBody({ id, onReady, hold = false, lazy = false }: Message
   );
 }
 // ANCHOR_END: message_body
-
-function BodySkeleton() {
-  return (
-    <div role="status" aria-label="Loading the message" className="flex flex-col gap-3">
-      <Skeleton className="h-3 w-11/12" />
-      <Skeleton className="h-3 w-4/5" />
-      <Skeleton className="h-3 w-5/6" />
-      <Skeleton className="h-3 w-2/3" />
-    </div>
-  );
-}

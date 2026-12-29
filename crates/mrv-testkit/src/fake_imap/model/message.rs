@@ -10,6 +10,9 @@ pub struct FakeMessage {
     pub raw: Vec<u8>,
     /// The mailbox's MODSEQ when this message last changed (RFC 7162 §3.1).
     pub modseq: u64,
+    /// A wrong `RFC822.SIZE` to report, as Exchange and Gmail have done
+    /// (`test_imapChunks.js`); `None` reports the real size.
+    pub reported_size: Option<usize>,
 }
 
 impl FakeMessage {
@@ -25,6 +28,7 @@ impl FakeMessage {
             internal_date: Timestamp::UNIX_EPOCH,
             raw: raw.into(),
             modseq: 0,
+            reported_size: None,
         }
     }
 
@@ -62,9 +66,16 @@ impl FakeMessage {
         self.flags.len() != before
     }
 
-    /// `RFC822.SIZE`: the octets of the raw message.
+    /// Lies about `RFC822.SIZE` by this many octets fewer than the truth.
+    #[must_use]
+    pub fn with_size_short_by(mut self, octets: usize) -> Self {
+        self.reported_size = Some(self.raw.len().saturating_sub(octets));
+        self
+    }
+
+    /// `RFC822.SIZE`: the octets of the raw message, or the lie.
     #[must_use]
     pub fn size(&self) -> usize {
-        self.raw.len()
+        self.reported_size.unwrap_or(self.raw.len())
     }
 }

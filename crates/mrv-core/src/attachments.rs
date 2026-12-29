@@ -93,17 +93,42 @@ impl Core {
     }
     // ANCHOR_END: save_all_attachments
 
-    async fn attachment(&self, id: i64) -> Result<AttachmentContent, CoreError> {
-        let content = self
-            .mailbox
-            .attachment_content(id)
-            .await?
-            .ok_or(CoreError::UnknownAttachment(id))?;
+    // ANCHOR: attachment_or_fetch
+    /// The attachment's bytes: from the stored message, or, when the body
+    /// is stored only in part and the attachment lies beyond it, fetched
+    /// from the server through the part cache (9.7.4).
+    pub(crate) async fn attachment(&self, id: i64) -> Result<AttachmentContent, CoreError> {
+        let content = match self.mailbox.attachment_content(id).await? {
+            Some(content) => content,
+            None => self.fetch_attachment(id).await?,
+        };
         if content.bytes.is_empty() {
             return Err(CoreError::EmptyAttachment(content.file_name));
         }
         Ok(content)
     }
+
+    async fn fetch_attachment(&self, id: i64) -> Result<AttachmentContent, CoreError> {
+        let row = self
+            .store
+            .readers()
+            .read(move |conn| mrv_store::attachment_by_id(conn, id))
+            .await
+            .map_err(mrv_mailbox::MailboxError::from)?
+            .ok_or(CoreError::UnknownAttachment(id))?;
+        let bytes = self
+            .bodies()
+            .fetch_part(row.message_id, &row.fields.part_id)
+            .await?;
+        Ok(AttachmentContent {
+            id,
+            message_id: row.message_id,
+            file_name: mrv_mailbox::safe_file_name(&mrv_mailbox::display_name(&row)),
+            content_type: row.fields.mime_type,
+            bytes,
+        })
+    }
+    // ANCHOR_END: attachment_or_fetch
 }
 
 /// `name`, or `name(1).ext`, `name(2).ext`… whichever `dir` doesn't have.

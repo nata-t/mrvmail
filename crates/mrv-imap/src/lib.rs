@@ -24,7 +24,7 @@ pub use folders::{
     folder_flags_for, list_subscribed_is_broken,
 };
 pub use messages::{
-    HEADER_FIELDS, Preview, fetch_flags, fetch_headers, fetch_previews, flags_from_imap,
-    flags_to_imap, search_all_uids, select_mailbox,
+    HEADER_FIELDS, Preview, fetch_flags, fetch_headers, fetch_message, fetch_part, fetch_previews,
+    flags_from_imap, flags_to_imap, search_all_uids, select_mailbox,
 };
 pub use qresync::{QresyncParams, Vanished, parse_vanished, select_qresync};

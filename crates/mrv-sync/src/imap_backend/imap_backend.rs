@@ -9,7 +9,9 @@ use mrv_imap::{
     CapabilityFlags, ImapError, ImapPool, ListPlan, NamespaceList, PooledConn, Preview, Purpose,
     RoleChoices, assign_special_roles, build_folder_tree,
 };
-use mrv_types::{FetchedHeader, FlagUpdate, RemoteFolder, SelectInfo, SelectMode, UidSet};
+use mrv_types::{
+    DecodedPart, FetchedHeader, FlagUpdate, RemoteFolder, SelectInfo, SelectMode, UidSet,
+};
 
 use super::SessionFacts;
 use super::messages;
@@ -30,6 +32,8 @@ pub struct ImapBackend {
     pub(crate) pool: ImapPool,
     facts: SessionFacts,
     rules: FolderRules,
+    /// The body chunk size, learned across messages (`AdjustChunkSize`).
+    pub(crate) body_sizes: std::sync::Mutex<mrv_types::AdaptiveSize>,
 }
 
 const STATUS_ITEMS: [StatusDataItemName; 4] = [
@@ -45,7 +49,12 @@ const LIST_STATUS: &str = r#"LIST "" "*" RETURN (STATUS (MESSAGES UNSEEN UIDNEXT
 impl ImapBackend {
     #[must_use]
     pub fn new(pool: ImapPool, facts: SessionFacts, rules: FolderRules) -> Self {
-        Self { pool, facts, rules }
+        Self {
+            pool,
+            facts,
+            rules,
+            body_sizes: std::sync::Mutex::new(mrv_types::AdaptiveSize::bytes()),
+        }
     }
 
     /// The listing plan: what the session setup recorded, or one personal
@@ -166,5 +175,24 @@ impl MailBackend for ImapBackend {
         bytes: u32,
     ) -> Result<Vec<Preview>, BackendError> {
         messages::fetch_previews(self, path, uids, bytes).await
+    }
+
+    async fn fetch_message(
+        &self,
+        path: &str,
+        uid: u32,
+        limit: Option<u64>,
+    ) -> Result<Vec<u8>, BackendError> {
+        messages::fetch_message(self, path, uid, limit).await
+    }
+
+    async fn fetch_part(
+        &self,
+        path: &str,
+        uid: u32,
+        part: &str,
+    ) -> Result<DecodedPart, BackendError> {
+        let mut conn = messages::selected(self, path).await?;
+        Ok(mrv_imap::fetch_part(&mut conn, uid, part).await?)
     }
 }

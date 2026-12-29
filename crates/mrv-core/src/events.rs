@@ -63,6 +63,10 @@ pub enum CoreEvent {
     SyncProgress {
         progress: SyncProgress,
     },
+    /// A message's body was downloaded (9.7); the reader can load it.
+    MessageBodyReady {
+        id: MessageId,
+    },
     /// What these messages may load from the network changed: their open
     /// bodies reload. Empty means every message (a sender or domain rule).
     RemoteContentChanged {
@@ -162,6 +166,10 @@ impl SyncEvents for EventBus {
 
     fn sync_progress(&self, progress: SyncProgress) {
         self.emit(CoreEvent::SyncProgress { progress });
+    }
+
+    fn message_body_ready(&self, id: MessageId) {
+        self.emit(CoreEvent::MessageBodyReady { id });
     }
 
     fn as_mailbox_events(&self) -> &dyn MailboxEvents {

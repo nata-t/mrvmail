@@ -74,6 +74,7 @@ export function demoDetail(
     part_outline: [],
     remote: remoteSummary(row, allowed),
     info: {
+      body: "full",
       folders,
       // About the size of the demo body page, plus headers.
       size: 4_096 + (row.id % 7) * 512,

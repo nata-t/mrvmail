@@ -142,7 +142,13 @@ function OpenCardContent({ id, detail, hold, lazy, onReady }: OpenCardContentPro
           }}
         />
       )}
-      <MessageBody id={id} onReady={onReady} hold={hold} lazy={lazy} />
+      <MessageBody
+        id={id}
+        onReady={onReady}
+        hold={hold}
+        lazy={lazy}
+        downloaded={detail ? detail.info.body !== "headers" : undefined}
+      />
       {detail && (
         <AttachmentList
           messageId={id}

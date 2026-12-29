@@ -14,6 +14,22 @@ use crate::account_setup::{AppAccountSetup, open_account_setup};
 use crate::config::create_private_dir;
 use crate::{CoreConfig, CoreError, CoreEvent, CoreInfo, EventBus, SettingsService, SyncService};
 
+/// Bodies on demand, fetching through the supervisors' servers and caching
+/// single parts next to opened attachments.
+fn body_service(
+    config: &CoreConfig,
+    store: &Arc<Store>,
+    sync: &Arc<SyncService>,
+    events: &EventBus,
+) -> Arc<mrv_sync::BodyService> {
+    Arc::new(mrv_sync::BodyService::new(
+        Arc::clone(store),
+        Arc::clone(sync) as Arc<dyn mrv_sync::BackendSource>,
+        Arc::new(events.clone()),
+        mrv_sync::PartCache::new(&config.data_dir),
+    ))
+}
+
 /// The database file inside the data folder.
 pub const DATABASE_FILE: &str = "mrvmail.sqlite";
 
@@ -39,6 +55,8 @@ pub struct Core {
     pub(crate) attachment_cache: AttachmentCache,
     /// One supervisor per mail account (8.6.5); started by `start_sync`.
     sync: Arc<SyncService>,
+    /// Bodies on demand (9.7), through the supervisors' servers.
+    bodies: Arc<mrv_sync::BodyService>,
 }
 
 impl Core {
@@ -72,6 +90,7 @@ impl Core {
             accounts.clone(),
             events.clone(),
         ));
+        let bodies = body_service(&config, &store, &sync, &events);
         tracing::info!(data_dir = %config.data_dir.display(), "core started");
         events.emit(CoreEvent::Started);
         Ok(Self {
@@ -87,6 +106,7 @@ impl Core {
             shown_once: Mutex::new(HashSet::new()),
             attachment_cache,
             sync,
+            bodies,
         })
     }
     // ANCHOR_END: core_open
@@ -130,7 +150,12 @@ impl Core {
     }
 
     /// The account supervisors: folder refreshes and account status.
+    /// Bodies on demand: the reader and the prefetch job go through here.
     #[must_use]
+    pub fn bodies(&self) -> &Arc<mrv_sync::BodyService> {
+        &self.bodies
+    }
+
     pub fn sync(&self) -> &Arc<SyncService> {
         &self.sync
     }

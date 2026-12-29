@@ -20,11 +20,11 @@ pub(crate) fn message(n: u32) -> FakeMessage {
 }
 
 pub(crate) struct Rig {
-    pub(crate) _dir: mrv_testkit::TempDataDir,
+    pub(crate) data_dir: mrv_testkit::TempDataDir,
     pub(crate) _server: mrv_testkit::FakeServer,
     pub(crate) store: Arc<Store>,
     pub(crate) folder: SyncFolder,
-    pub(crate) backend: ImapBackend,
+    pub(crate) backend: Arc<ImapBackend>,
     pub(crate) daemon: SharedDaemon,
     pub(crate) events: Recorded,
 }
@@ -54,11 +54,11 @@ impl Rig {
         let (dir, store, folder) = store_with_inbox().await;
         let (server, backend) = backend(options).await;
         let rig = Self {
-            _dir: dir,
+            data_dir: dir,
             _server: server,
             store,
             folder,
-            backend,
+            backend: Arc::new(backend),
             daemon,
             events: Recorded::default(),
         };
@@ -69,14 +69,14 @@ impl Rig {
             prepare: &prepare,
             sizes: &mut sizes,
         };
-        initial_sync(&rig.backend, &rig.store, &rig.folder, &mut cx)
+        initial_sync(rig.backend.as_ref(), &rig.store, &rig.folder, &mut cx)
             .await
             .unwrap();
         rig
     }
 
     pub(crate) async fn run(&self, strategy: Strategy) -> Result<IncrementalReport, SyncError> {
-        self.run_with(&self.backend, strategy).await
+        self.run_with(self.backend.as_ref(), strategy).await
     }
 
     /// The strategy over another backend, such as a misbehaving wrapper.

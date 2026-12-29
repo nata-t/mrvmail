@@ -1,6 +1,7 @@
 //! What a server hands the sync engine about messages, protocol-neutral:
 //! IMAP fills these in Phase 9, POP3 (Phase 20) and Exchange (Phase 21)
 //! later. Nothing here is parsed further than the wire needs.
+mod adaptive_size;
 mod body_part;
 mod fetched_header;
 mod progress;
@@ -8,6 +9,7 @@ mod select;
 
 use crate::MessageFlags;
 
+pub use adaptive_size::AdaptiveSize;
 pub use body_part::BodyPart;
 pub use fetched_header::{Envelope, EnvelopeAddress, FetchedHeader};
 pub use progress::{SyncProgress, SyncStage};

@@ -147,7 +147,7 @@ go through the normal ingest path (threading, events) and survive interruption.
   decoding, `References` parsing, date from ENVELOPE or else INTERNALDATE
   (`test_missingDateUsesReceived.js`), `has_attachments` from BODYSTRUCTURE with
   the Phase 5 attachment rules. **Check:** `cargo nextest run -p mrv-sync header_mapping`.
-- [x] **9.2.4 Adapt the batch size.** `crates/mrv-sync/src/folder_sync/adaptive_size.rs`:
+- [x] **9.2.4 Adapt the batch size.** `crates/mrv-types/src/sync/adaptive_size.rs` (shared with mrv-imap for 9.7.1):
   `AdaptiveSize { current, start, add, fast, ideal }` with `record(elapsed, amount)`
   following `AdjustChunkSize` exactly (fast and full → grow by `add`; within ideal →
   keep; slow → back to `start`, or shrink by `add` but not below `2 × add`).
@@ -245,18 +245,18 @@ duplicates or orphans.
 **Outcome:** Opening a message fetches its body in adaptive chunks; large
 messages fetch only the parts the reader needs.
 
-- [ ] **9.7.1 Fetch whole messages in chunks.** `crates/mrv-imap/src/messages/fetch_body.rs`:
+- [x] **9.7.1 Fetch whole messages in chunks.** `crates/mrv-imap/src/messages/fetch_body.rs`:
   `fetch_message(conn, uid, &mut AdaptiveSize) -> Vec<u8>` sends
   `UID FETCH <uid> BODY.PEEK[]<offset.size>` until a chunk comes back shorter
   than asked, whatever RFC822.SIZE says (`test_imapChunks.js`), handles a chunk
   that ends exactly on LF (`test_chunkLastLF.js`), and fails without writing
   anything when the connection drops mid-literal (`test_imapTruncatedOfflineBody.js`).
   **Check:** `cargo nextest run -p mrv-imap fetch_body`.
-- [ ] **9.7.2 Fetch single parts.** `messages/fetch_part.rs`:
+- [x] **9.7.2 Fetch single parts.** `messages/fetch_part.rs`:
   `fetch_part(conn, uid, &PartId) -> DecodedPart` uses `BINARY.PEEK[<part>]` when
   BINARY is advertised (RFC 3516), otherwise `BODY.PEEK[<part>.MIME]` and
   `BODY.PEEK[<part>]` with a local transfer decode. **Check:** `cargo nextest run -p mrv-imap fetch_part`.
-- [ ] **9.7.3 Add the body service.** `crates/mrv-sync/src/bodies/body_service.rs`:
+- [x] **9.7.3 Add the body service.** `crates/mrv-sync/src/bodies/body_service.rs`:
   `BodyService::ensure_body(MessageId, Priority) -> Result<BodyState, SyncError>` returns at
   once when `blob_hash` is set; otherwise it checks out a pool connection for one
   of the message's locations (interactive requests jump the queue), fetches the
@@ -265,16 +265,16 @@ messages fetch only the parts the reader needs.
   `body_state` and `blob_hash`, and emits `MessageBodyReady { id }`. The `mrv://`
   handler in `src-tauri/src/protocol.rs` awaits it with a 30 s limit.
   **Check:** `cargo nextest run -p mrv-sync body_service`.
-- [ ] **9.7.4 Fetch attachments of partial messages.** `bodies/part_cache.rs`:
+- [x] **9.7.4 Fetch attachments of partial messages.** `bodies/part_cache.rs`:
   opening or saving an attachment of a `body_state = 2` message calls
   `fetch_part` and caches the result in `attachments-cache/`.
   **Check:** `cargo nextest run -p mrv-sync part_cache`.
-- [ ] **9.7.5 Show body states in the reader.** `features/reader/body-state/`:
+- [x] **9.7.5 Show body states in the reader.** `features/reader/body-state/`:
   `body-loading.tsx` while waiting for `MessageBodyReady`, and
   `body-unavailable.tsx` ("This message isn't downloaded yet. Connect to read
   it.", **Retry**) when offline or failed. **Design refs:** `message-card`,
   `loading-state`, `error-state`. **Check:** component tests.
-- [ ] **9.7.6 Commit.** `feat(sync): fetch bodies and parts on demand`.
+- [x] **9.7.6 Commit.** `feat(sync): fetch bodies and parts on demand`.
 
 ### 9.8 Background body prefetch (auto-sync)
 

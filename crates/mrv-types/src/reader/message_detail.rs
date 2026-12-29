@@ -110,11 +110,25 @@ pub struct MessageDetail {
     pub info: MessageInfo,
 }
 
+/// How much of a message's body is stored (`messages.body_state`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, specta::Type)]
+#[serde(rename_all = "snake_case")]
+pub enum BodyAvailability {
+    /// Only the headers so far; opening it fetches the body (9.7).
+    Headers,
+    /// The first part of a large message; attachments fetch on demand.
+    Partial,
+    #[default]
+    Full,
+}
+
 /// Facts about the stored message, for the reader's Details panel.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, specta::Type)]
 pub struct MessageInfo {
     /// The folders it is filed in (several for a Gmail message with labels).
     pub folders: Vec<String>,
+    /// Whether the body is here, in part, or still on the server.
+    pub body: BodyAvailability,
     /// Its size in bytes, as stored.
     pub size: u64,
     /// The `Message-ID` header, without angle brackets.

@@ -104,7 +104,7 @@ fn has_attachments(structure: &BodyPart) -> bool {
 
 /// A `BODYSTRUCTURE` node as the Phase 5 part tree sees it. An embedded
 /// message's parts sit under one `$` body node, as `build_part_tree` does.
-fn part_node(part: &BodyPart, id: PartId) -> PartNode {
+pub(crate) fn part_node(part: &BodyPart, id: PartId) -> PartNode {
     let children = if part.mime_type == "message/rfc822" && !part.children.is_empty() {
         vec![message_body(part, id.rfc822_body())]
     } else {

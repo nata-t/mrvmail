@@ -3,7 +3,7 @@
 **In one sentence:** how much to ask for at once is learned from how long
 the last request took, exactly as Thunderbird's `AdjustChunkSize` does.
 
-**Where it lives:** `crates/mrv-sync/src/folder_sync/adaptive_size.rs`
+**Where it lives:** `crates/mrv-types/src/sync/adaptive_size.rs`
 
 ## The idea
 
@@ -21,10 +21,10 @@ mobile data settles low rather than timing out.
 
 ## The code
 
-**File:** `crates/mrv-sync/src/folder_sync/adaptive_size.rs`
+**File:** `crates/mrv-types/src/sync/adaptive_size.rs`
 
 ```rust
-{{#include ../../../../crates/mrv-sync/src/folder_sync/adaptive_size.rs:adaptive_size}}
+{{#include ../../../../crates/mrv-types/src/sync/adaptive_size.rs:adaptive_size}}
 ```
 
 **What it does:** `record` is the four-way decision from `AdjustChunkSize`;

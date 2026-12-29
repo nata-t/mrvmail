@@ -59,6 +59,8 @@ impl SyncEvents for Statuses {
 
     fn sync_progress(&self, _progress: mrv_types::SyncProgress) {}
 
+    fn message_body_ready(&self, _id: mrv_types::MessageId) {}
+
     fn as_mailbox_events(&self) -> &dyn mrv_mailbox::MailboxEvents {
         self
     }

@@ -84,6 +84,7 @@ pub(crate) async fn store_with_inbox() -> (TempDataDir, Arc<Store>, SyncFolder) 
 pub(crate) struct Recorded {
     ingested: Mutex<Vec<Vec<MessageId>>>,
     progress: Mutex<Vec<SyncProgress>>,
+    pub(crate) bodies_ready: Mutex<Vec<MessageId>>,
 }
 
 impl MailboxEvents for Recorded {
@@ -101,6 +102,10 @@ impl SyncEvents for Recorded {
 
     fn sync_progress(&self, progress: SyncProgress) {
         self.progress.lock().unwrap().push(progress);
+    }
+
+    fn message_body_ready(&self, id: MessageId) {
+        self.bodies_ready.lock().unwrap().push(id);
     }
 
     fn as_mailbox_events(&self) -> &dyn MailboxEvents {

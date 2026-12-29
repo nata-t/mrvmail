@@ -46,6 +46,14 @@ pub enum SyncError {
     #[error("folder {} has no sync state yet", .0.0)]
     NoSyncState(mrv_types::FolderId),
 
+    /// No such message row.
+    #[error("no message {}", .0.0)]
+    UnknownMessage(mrv_types::MessageId),
+
+    /// The account has no running server connection to fetch from.
+    #[error("account {} has no server to fetch from", .0.0)]
+    NoBackend(mrv_types::AccountId),
+
     /// Ingest refused or failed on a fetched message.
     #[error(transparent)]
     Mailbox(#[from] mrv_mailbox::MailboxError),

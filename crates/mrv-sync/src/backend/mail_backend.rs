@@ -142,14 +142,19 @@ pub trait MailBackend: Send + Sync {
         Err(BackendError::Unsupported("fetch_previews"))
     }
 
-    /// The whole raw message (9.7.1).
+    /// The raw message, whole or, with `limit`, its first bytes (9.7.1).
     ///
     /// # Errors
     ///
     /// [`BackendError::Protocol`] when the message is gone or the download
     /// broke off; connection errors as they happen.
-    async fn fetch_message(&self, path: &str, uid: u32) -> Result<Vec<u8>, BackendError> {
-        let _ = (path, uid);
+    async fn fetch_message(
+        &self,
+        path: &str,
+        uid: u32,
+        limit: Option<u64>,
+    ) -> Result<Vec<u8>, BackendError> {
+        let _ = (path, uid, limit);
         Err(BackendError::Unsupported("fetch_message"))
     }
 

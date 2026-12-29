@@ -65,6 +65,10 @@ pub enum CoreEventPayload {
     SyncProgress {
         progress: SyncProgress,
     },
+    /// A message's body arrived: the reader loads it.
+    MessageBodyReady {
+        id: MessageId,
+    },
 }
 
 impl CoreEventPayload {
@@ -121,6 +125,7 @@ impl CoreEventPayload {
             }
             CoreEvent::AccountNeedsAuth { account } => Self::AccountNeedsAuth { account },
             CoreEvent::SyncProgress { progress } => Self::SyncProgress { progress },
+            CoreEvent::MessageBodyReady { id } => Self::MessageBodyReady { id },
             CoreEvent::AccountStatusChanged {
                 account,
                 status,

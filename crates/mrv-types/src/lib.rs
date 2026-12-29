@@ -25,16 +25,16 @@ pub use ids::{
 };
 pub use jobs::{ImportSource, JobState, JobSummary};
 pub use reader::{
-    AttachmentView, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail, MessageInfo,
-    OpenAttachmentOutcome, PartOutline, RemotePermissionView, RemoteScope, RemoteSummary,
-    SavedAttachments, ThreadDetail,
+    AttachmentView, BodyAvailability, BodyInfo, BodyKind, EmailAddress, HeaderView, MessageDetail,
+    MessageInfo, OpenAttachmentOutcome, PartOutline, RemotePermissionView, RemoteScope,
+    RemoteSummary, SavedAttachments, ThreadDetail,
 };
 pub use remote_folder::RemoteFolder;
 pub use server::{AccountKind, AuthMethod, Protocol, Security, ServerRole};
 pub use setup::{CertIssue, OAuthFailure, OAuthProvider, SetupFailure, SetupStage};
 pub use sync::{
-    BodyPart, DecodedPart, Envelope, EnvelopeAddress, FetchedHeader, FlagUpdate, SelectInfo,
-    SelectMode, SyncProgress, SyncStage,
+    AdaptiveSize, BodyPart, DecodedPart, Envelope, EnvelopeAddress, FetchedHeader, FlagUpdate,
+    SelectInfo, SelectMode, SyncProgress, SyncStage,
 };
 pub use uid_set::{UidSet, UidSetParseError};
 pub use version::CORE_VERSION;

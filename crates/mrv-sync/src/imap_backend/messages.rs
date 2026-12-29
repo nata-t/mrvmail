@@ -33,7 +33,10 @@ pub(crate) async fn select(
 // ANCHOR: selected
 /// A connection with `path` selected: the pool prefers one that already
 /// is; otherwise a plain `SELECT` runs first.
-async fn selected(backend: &ImapBackend, path: &str) -> Result<PooledConn, BackendError> {
+pub(crate) async fn selected(
+    backend: &ImapBackend,
+    path: &str,
+) -> Result<PooledConn, BackendError> {
     let mut conn = backend
         .pool
         .checkout(Purpose::Mailbox(path.to_owned()))
@@ -97,4 +100,28 @@ pub(crate) async fn fetch_flags(
 ) -> Result<Vec<FlagUpdate>, BackendError> {
     let mut conn = selected(backend, path).await?;
     Ok(mrv_imap::fetch_flags(&mut conn, uids, changed_since).await?)
+}
+
+/// The whole message (or its first `limit` bytes) in adaptive chunks; the
+/// chunk size learned here carries over to the next message.
+pub(crate) async fn fetch_message(
+    backend: &ImapBackend,
+    path: &str,
+    uid: u32,
+    limit: Option<u64>,
+) -> Result<Vec<u8>, BackendError> {
+    let mut conn = selected(backend, path).await?;
+    let mut sizes = *backend
+        .body_sizes
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let result = mrv_imap::fetch_message(&mut conn, uid, &mut sizes, limit).await;
+    *backend
+        .body_sizes
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = sizes;
+    result.map_err(|error| match error {
+        ImapError::Protocol(text) => BackendError::Protocol(text),
+        other => other.into(),
+    })
 }

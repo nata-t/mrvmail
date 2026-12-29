@@ -31,9 +31,9 @@ pub use repos::folders::{
     set_folder_property, set_folder_sort_order, update_remote_folder,
 };
 pub use repos::messages::{
-    BodyState, Location, NewMessage, apply_server_flags, delete_messages, insert_location,
-    insert_message, insert_references, message_ids_in_folder_with_blob, orphaned_messages,
-    replace_keywords,
+    BodyLocation, BodyState, BodyTarget, Location, NewMessage, apply_server_flags, body_state_from,
+    body_target, delete_messages, insert_location, insert_message, insert_references,
+    message_ids_in_folder_with_blob, orphaned_messages, replace_keywords, set_message_body,
 };
 pub use repos::remote_content::{
     RemoteAction, RemotePermission, list_permissions, permission, remove_permission, set_permission,

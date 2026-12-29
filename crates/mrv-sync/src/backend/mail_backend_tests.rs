@@ -58,7 +58,7 @@ async fn message_methods_default_to_unsupported() {
     assert!(backend.fetch_headers("INBOX", &uids).await.is_err());
     assert!(backend.fetch_flags("INBOX", &uids, None).await.is_err());
     assert!(backend.search_all_uids("INBOX").await.is_err());
-    assert!(backend.fetch_message("INBOX", 1).await.is_err());
+    assert!(backend.fetch_message("INBOX", 1, None).await.is_err());
     let part = backend.fetch_part("INBOX", 1, "1").await.unwrap_err();
     assert_eq!(part.to_string(), "the server can't fetch_part");
     assert!(!part.is_auth());

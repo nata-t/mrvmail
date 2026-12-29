@@ -3217,6 +3217,8 @@ dependencies = [
  "futures-util",
  "imap-codec",
  "imap-next",
+ "mail-parser",
+ "mrv-mime",
  "mrv-net",
  "mrv-testkit",
  "mrv-types",

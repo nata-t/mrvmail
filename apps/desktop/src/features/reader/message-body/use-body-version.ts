@@ -4,9 +4,10 @@ import { useCoreEvent } from "@/shared/core-client";
 
 // ANCHOR: use_body_version
 /**
- * A number that changes when message `id`'s body must load again, such as
- * after remote content is allowed (`RemoteContentChanged`; an empty list
- * means every message). It goes into the body URL as `?v=`.
+ * A number that changes when message `id`'s body must load again: after
+ * remote content is allowed (`RemoteContentChanged`; an empty list means
+ * every message), or once its body arrives from the server
+ * (`MessageBodyReady`, 9.7). It goes into the body URL as `?v=`.
  */
 export function useBodyVersion(id: number): number {
   const [version, setVersion] = useState(0);
@@ -14,6 +15,9 @@ export function useBodyVersion(id: number): number {
     if (event.message_ids.length === 0 || event.message_ids.includes(id)) {
       setVersion((v) => v + 1);
     }
+  });
+  useCoreEvent("MessageBodyReady", (event) => {
+    if (event.id === id) setVersion((v) => v + 1);
   });
   return version;
 }

@@ -75,7 +75,7 @@ async fn refill(rig: &Rig) {
         prepare: &prepare,
         sizes: &mut sizes,
     };
-    initial_sync(&rig.backend, &rig.store, &rig.folder, &mut cx)
+    initial_sync(rig.backend.as_ref(), &rig.store, &rig.folder, &mut cx)
         .await
         .unwrap();
 }

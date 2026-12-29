@@ -138,7 +138,7 @@ async fn a_bad_to_changedsince_marks_the_folder_broken() {
     rig.on_server(|inbox| {
         inbox.add_message(message(4));
     });
-    let refusing = RefusesChangedSince(&rig.backend);
+    let refusing = RefusesChangedSince(rig.backend.as_ref());
     let report = rig.run_with(&refusing, condstore).await.unwrap();
     assert!(report.condstore_broken);
     assert!(rig.condstore_broken().await);

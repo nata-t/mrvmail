@@ -65,6 +65,7 @@ impl AccountSupervisor {
             .clone()
             .map(|manager| spawn_refresher(manager, cancel.clone()));
         let account = deps.account;
+        let backend = Arc::clone(&deps.backend);
         let supervisor = Self {
             deps,
             commands: receiver,
@@ -75,6 +76,7 @@ impl AccountSupervisor {
         let task = tokio::spawn(supervisor.run());
         SupervisorHandle {
             account,
+            backend,
             commands,
             status: status_rx,
             cancel,

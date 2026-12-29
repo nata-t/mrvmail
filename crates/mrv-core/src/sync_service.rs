@@ -8,8 +8,8 @@ use mrv_imap::{AccountImapSettings, ImapPool, PoolLimits};
 use mrv_net::TcpDialer;
 use mrv_store::{SettingScope, Store, get_setting};
 use mrv_sync::{
-    AccountConnector, AccountSupervisor, FolderRules, ImapBackend, RefreshReport, SupervisorConfig,
-    SupervisorDeps, SupervisorHandle,
+    AccountConnector, AccountSupervisor, BackendSource, FolderRules, ImapBackend, MailBackend,
+    RefreshReport, SupervisorConfig, SupervisorDeps, SupervisorHandle,
 };
 use mrv_types::{AccountId, AccountKind, AccountStatus};
 use tokio::task::JoinHandle;
@@ -191,6 +191,14 @@ impl SyncService {
 
     fn lock_watcher(&self) -> std::sync::MutexGuard<'_, Option<JoinHandle<()>>> {
         self.watcher.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// The body and prefetch services fetch through the running supervisors'
+/// servers; an account without one isn't connected.
+impl BackendSource for SyncService {
+    fn backend(&self, account: AccountId) -> Option<Arc<dyn MailBackend>> {
+        self.lock().get(&account).map(SupervisorHandle::backend)
     }
 }
 
