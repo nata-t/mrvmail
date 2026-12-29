@@ -51,10 +51,15 @@ impl Notifier {
     ///
     /// When the notification server refuses the call.
     pub async fn show(&self, notice: &NewMailNotice) -> zbus::Result<()> {
-        let hints: HashMap<&str, Value<'_>> = HashMap::from([
+        let mut hints: HashMap<&str, Value<'_>> = HashMap::from([
             ("category", Value::from("email.arrived")),
             ("desktop-entry", Value::from("mrvmail")),
         ]);
+        // `mail.biff.play_sound` (10.4.6): the server plays the theme's
+        // new-mail sound, once per notice, and stays quiet under Do Not Disturb.
+        if notice.play_sound {
+            hints.insert("sound-name", Value::from("message-new-email"));
+        }
         // TODO(phase-11.8.6): mark-as-read and delete notification actions
         let actions = ["default", "Open"];
         let body = notice.body.as_str();
