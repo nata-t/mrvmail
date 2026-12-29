@@ -73,7 +73,7 @@ Each UI file records the entries it used in its `// design-ref:` line.
 
 None. This phase uses tables that already exist:
 
-- `folder_properties` rows `notify.newest_notified_at` (Unix ms) and
+- `folder_properties` rows `notify.newest_notified_at` (Unix seconds) and
   `sync.check_new` (`1` when the user asked to check that folder for new mail).
 - The `New` bit (`0x00010000`) in `messages.flags`, as in
   `nsMsgMessageFlags.idl`.
@@ -306,7 +306,7 @@ that filters moved away.
   `open_view` on one folder calls it). Batches carry an `Arrival::{Backfill,
   New}`; the first sync and a UIDVALIDITY refill are `Backfill`.
   **Check:** `cargo nextest run -p mrv-sync mark_new` (`tests/mark_new.rs`).
-- [ ] **10.4.3 Decide what notifies.** `crates/mrv-core/src/notify/new_mail_rules.rs`:
+- [x] **10.4.3 Decide what notifies.** `crates/mrv-core/src/notify/new_mail_rules.rs`:
   `fn notifiable_messages(input: &NotifyInput) -> Vec<NotifyBatch>`. A message
   qualifies only if all of these hold:
   - its folder is the Inbox, or is not special-use and not virtual
@@ -321,8 +321,12 @@ that filters moved away.
   16.4.1 inserts its `PostIngestStage` (filters, then junk) before this call, so
   mail that a filter moved to a non-notifying folder is already gone from the
   Inbox and is skipped. After notifying, store the newest date
-  (`_saveNotificationTime`). **Check:** table tests in `new_mail_rules_tests.rs`
-  covering Sent, Junk, a virtual folder, a filtered-away message and a repeat.
+  (`_saveNotificationTime`; Unix seconds of the `Date` header, as
+  `dateInSeconds`). Gmail's All Mail counts as an archive, and a message in two
+  folders is announced once. Loading the input from the store and saving the
+  date run in the core pipeline of 10.4.5. **Check:** table tests in
+  `new_mail_rules_tests.rs` covering Sent, Junk, a virtual folder, a
+  filtered-away message and a repeat.
 - [ ] **10.4.4 Build the notification text.** `crates/mrv-core/src/notify/notice_text.rs`:
   `fn build_notice(batch: &NotifyBatch, opts: &NoticeOptions) -> NewMailNotice`.
   Title: "{account}: 1 new message" or "{account}: N new messages"
