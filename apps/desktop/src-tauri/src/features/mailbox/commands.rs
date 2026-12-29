@@ -35,6 +35,12 @@ pub async fn open_view(
         _ => None,
     };
     core.0.sync().folder_opened(folder);
+    // Looking at a folder ends "new" for its mail (10.4.2).
+    if let Some(id) = folder
+        && let Err(error) = core.0.mailbox().clear_new(id).await
+    {
+        tracing::warn!(%error, "couldn't clear the New flag");
+    }
     Ok(core
         .0
         .mailbox()

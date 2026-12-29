@@ -9,6 +9,7 @@ mod header_mapping;
 mod incremental;
 mod initial_sync;
 mod local_folder;
+mod mark_new;
 mod plain_sync;
 mod qresync_sync;
 mod reconcile;

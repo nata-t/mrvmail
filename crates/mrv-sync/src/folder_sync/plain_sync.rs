@@ -12,6 +12,7 @@ use super::incremental::{
     IncrementalReport, apply_flag_updates, apply_vanished, fetch_new, record_position, stored_state,
 };
 use super::initial_sync::BatchTarget;
+use super::mark_new::Arrival;
 use super::{SyncContext, SyncFolder, SyncStrategy};
 use crate::{MailBackend, SyncError};
 
@@ -78,6 +79,7 @@ async fn fetch_uids(
     let target = BatchTarget {
         folder: run.folder,
         uids,
+        arrival: Arrival::New,
     };
     fetch_new(run.backend, run.store, cx, &target).await
 }

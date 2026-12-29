@@ -8,6 +8,7 @@ mod events;
 mod folders;
 mod ingest;
 mod live_view;
+mod new_flag;
 mod reader;
 mod remote_content;
 mod service;

@@ -13,6 +13,7 @@ use super::incremental::{
     IncrementalReport, apply_flag_updates, apply_vanished, fetch_new, record_position, stored_state,
 };
 use super::initial_sync::BatchTarget;
+use super::mark_new::Arrival;
 use super::qresync_sync::CONDSTORE_BROKEN;
 use super::{SyncContext, SyncFolder, SyncStrategy};
 use crate::{BackendError, MailBackend, SyncError};
@@ -110,6 +111,7 @@ async fn catch_up(
     let target = BatchTarget {
         folder: run.folder,
         uids: &new_uids,
+        arrival: Arrival::New,
     };
     let added = fetch_new(run.backend, run.store, cx, &target).await?;
     let expected = Expected {
@@ -177,6 +179,7 @@ pub(crate) async fn remove_missing(
     let target = BatchTarget {
         folder,
         uids: &missing,
+        arrival: Arrival::New,
     };
     fetch_new(backend, store, cx, &target).await?;
     apply_vanished(store, folder, gone, cx.events).await

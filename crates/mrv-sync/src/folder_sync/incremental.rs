@@ -159,6 +159,7 @@ pub(crate) async fn fetch_new(
         let piece = BatchTarget {
             folder: target.folder,
             uids: &batch,
+            arrival: target.arrival,
         };
         added += fetch_batch(backend, store, cx, &piece).await?;
     }

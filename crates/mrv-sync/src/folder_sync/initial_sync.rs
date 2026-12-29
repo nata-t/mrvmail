@@ -1,6 +1,7 @@
 //! The first sync of a folder: every header, newest first, in batches the
 //! connection's speed decides, through the normal ingest path. Interrupted
 //! half-way, it resumes: what is already stored is never fetched again.
+use super::mark_new::{Arrival, mark_new};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -73,6 +74,7 @@ pub async fn initial_sync(
         let target = BatchTarget {
             folder,
             uids: &batch,
+            arrival: Arrival::Backfill,
         };
         fetch_batch(backend, store, cx, &target).await?;
         cx.sizes.record(started.elapsed(), batch.len());
@@ -128,6 +130,8 @@ fn progress(folder: &SyncFolder, done: u64, total: u64) -> SyncProgress {
 pub(crate) struct BatchTarget<'a> {
     pub(crate) folder: &'a SyncFolder,
     pub(crate) uids: &'a UidSet,
+    /// Whether these messages get `New` (10.4.2).
+    pub(crate) arrival: Arrival,
 }
 
 /// One batch: fetch, map, commit. The commit threads the messages and
@@ -151,7 +155,9 @@ pub(crate) async fn fetch_batch(
             remote_uid: Some(header.uid),
             modseq: header.modseq,
         };
-        batch.push(to_prepared(header, cx.prepare), location);
+        let mut prepared = to_prepared(header, cx.prepare);
+        mark_new(&mut prepared, target.arrival);
+        batch.push(prepared, location);
     }
     drop(stream);
     let report = batch

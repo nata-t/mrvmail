@@ -299,11 +299,13 @@ that filters moved away.
   `zbus` 6; `notify-rust`'s blocking call hung); only GNOME was available, and
   the click itself is confirmed in manual check 2. **Check:** the decision names
   the API that delivers click callbacks on both desktops.
-- [ ] **10.4.2 Mark new arrivals.** In `crates/mrv-sync/src/folder_sync/mark_new.rs`
+- [x] **10.4.2 Mark new arrivals.** In `crates/mrv-sync/src/folder_sync/mark_new.rs`
   set `MessageFlags::NEW` on messages ingested by IDLE, NOTIFY or polling, but not
   on the first sync of a folder or on imports. Add `MailboxService::clear_new(folder)`,
-  called when the user opens a folder (Thunderbird clears `New` the same way).
-  **Check:** `cargo nextest run -p mrv-sync mark_new`.
+  called when the user opens a folder (Thunderbird clears `New` the same way;
+  `open_view` on one folder calls it). Batches carry an `Arrival::{Backfill,
+  New}`; the first sync and a UIDVALIDITY refill are `Backfill`.
+  **Check:** `cargo nextest run -p mrv-sync mark_new` (`tests/mark_new.rs`).
 - [ ] **10.4.3 Decide what notifies.** `crates/mrv-core/src/notify/new_mail_rules.rs`:
   `fn notifiable_messages(input: &NotifyInput) -> Vec<NotifyBatch>`. A message
   qualifies only if all of these hold:
