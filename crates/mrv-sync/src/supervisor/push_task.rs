@@ -145,7 +145,8 @@ impl PushSlot {
     }
 
     fn retry_later(&mut self) {
-        self.slot = Slot::Waiting(Instant::now() + self.backoff.next_wait());
+        let wait = self.backoff.next_delay(&mut rand::rng());
+        self.slot = Slot::Waiting(Instant::now() + wait);
     }
 }
 

@@ -173,7 +173,7 @@ impl AccountSupervisor {
             return self.commands.recv().await.map(Work::from);
         }
         self.report(AccountStatus::Offline, Some(&text));
-        let wait = self.backoff.next_wait();
+        let wait = self.backoff.next_delay(&mut rand::rng());
         let retry_at = mrv_mailbox::unix_now() + i64::try_from(wait.as_secs()).unwrap_or(i64::MAX);
         self.connection(ConnectionState::Reconnecting { retry_at });
         tracing::info!(account = self.deps.account.0, %text, ?wait, "sync failed; retrying");

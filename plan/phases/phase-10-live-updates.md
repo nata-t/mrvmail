@@ -223,9 +223,10 @@ where supported, and F5 checks now.
 **Outcome:** Lost connections come back by themselves with exponential backoff and
 jitter, and the app reacts at once to network and suspend changes.
 
-- [ ] **10.3.1 Write the backoff.** `crates/mrv-sync/src/supervisor/backoff.rs`:
+- [x] **10.3.1 Write the backoff.** `crates/mrv-sync/src/supervisor/backoff.rs`:
   `Backoff { base: 1 s, factor: 2, cap: 300 s }` with
-  `next_delay(&mut self, rng: &mut impl Rng) -> Duration` using full jitter
+  `next_delay(&mut self, rng: &mut impl RngExt) -> Duration` (rand 0.10 keeps
+  `random_range` on `RngExt`) using full jitter
   (a uniform delay between 0 and `min(cap, base × 2^attempt)`) and `reset()`.
   **Check:** seeded-rng tests: delays stay within bounds and grow until the cap.
 - [ ] **10.3.2 Classify errors.** `crates/mrv-sync/src/supervisor/retry_class.rs`:
