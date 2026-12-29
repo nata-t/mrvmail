@@ -46,7 +46,7 @@ Mark a phase ✅ only after its done criteria and post-phase checklist are compl
 | 6 | [Accounts, autoconfig and password sign-in](phases/phase-06-accounts-autoconfig.md) | ✅ |
 | 7 | [OAuth2 for Google and Microsoft](phases/phase-07-oauth2.md) | ✅ |
 | 8 | [IMAP connection and folder sync](phases/phase-08-imap-folders.md) | ✅ |
-| 9 | [IMAP message sync](phases/phase-09-imap-message-sync.md) | ⬜ |
+| 9 | [IMAP message sync](phases/phase-09-imap-message-sync.md) | ✅ |
 | 10 | [Live updates and notifications](phases/phase-10-live-updates.md) | ⬜ |
 | 11 | [Message actions and offline queue](phases/phase-11-actions-offline.md) | ⬜ |
 | 12 | [Multiple accounts, unified inbox and Views](phases/phase-12-unified-views.md) | ⬜ |

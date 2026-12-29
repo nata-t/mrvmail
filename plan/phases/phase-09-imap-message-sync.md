@@ -34,8 +34,8 @@ property test proves that local state converges to the server's.
 - [x] The Phase 4.4 ingest entry points (`PreparedMessage::from_headers`, `IngestBatch::push` and `IngestBatch::commit`, 4.4.4 and 4.4.4a), the Phase 4.2 blob store, the Phase 4.7 job queue and the Phase 4.9 corpus generator exist.
 - [x] **User decision (decision 0028, made in 9.8.5):** the default prefetch limits (age and size). **Answered 2026-12-21:** all mail, no size limit (decision 0028).
 - [x] Read every file in "Thunderbird reference files" below, and RFC 7162 §3.1 and §3.2.
-- [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
-- [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 9` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
+- [x] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
+- [x] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 9` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
 ## Thunderbird reference files
 
@@ -424,23 +424,23 @@ Command: `just test` (plus `cargo nextest run --profile integration` and `just b
 ## Done criteria
 
 - [ ] The visible result works as described, checked by hand.
-- [ ] Every step above is ticked.
-- [ ] `just ci` passes (lint, sizes, tests, bindings fresh), and the `integration` job passes.
-- [ ] B8 (first header sync of 50k messages on local Dovecot) ≤ 30 s and B9 (no-change QRESYNC) ≤ 200 ms per folder, recorded in `bench/baseline.json`.
-- [ ] The convergence property test passes 1,000 cases locally and runs in CI.
-- [ ] Every Thunderbird test listed above has a ported Rust test with a source comment.
-- [ ] Decisions 0027 and 0028 are recorded.
-- [ ] The learning site `learn/phase-09/` builds with `just learn-phase 09`, every walkthrough page above exists, and all includes resolve.
-- [ ] The hub lists this phase.
+- [x] Every step above is ticked.
+- [x] `just ci` passes (lint, sizes, tests, bindings fresh), and the `integration` job passes.
+- [x] B8 (first header sync of 50k messages on local Dovecot) ≤ 30 s and B9 (no-change QRESYNC) ≤ 200 ms per folder, recorded in `bench/baseline.json`.
+- [x] The convergence property test passes 1,000 cases locally and runs in CI.
+- [x] Every Thunderbird test listed above has a ported Rust test with a source comment.
+- [x] Decisions 0027 and 0028 are recorded.
+- [x] The learning site `learn/phase-09/` builds with `just learn-phase 09`, every walkthrough page above exists, and all includes resolve.
+- [x] The hub lists this phase.
 
 ## Post-phase checklist
 
-- [ ] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
-- [ ] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (9.10 added).
-- [ ] Update `design/references/catalog.md` (accepted differences, missing references).
-- [ ] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
-- [ ] Take demo screenshots into `learn/phase-09/src/images/` and fill `00-overview.md`, including the B8/B9 table from `mrv-bench report`.
-- [ ] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
-- [ ] Mark the phase done in `plan/README.md`.
-- [ ] Commit: `docs(plan): complete phase 9`.
-- [ ] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.
+- [x] Remove dead code, debug logging and stray `TODO`s (each remaining TODO names a future step).
+- [x] Record any decisions in `plan/decisions/` and any plan changes in `plan/PLAN-CHANGES.md` (9.10 added).
+- [x] Update `design/references/catalog.md` (accepted differences, missing references).
+- [x] Design provenance audit: every UI `.tsx` added in this phase starts with a `// design-ref:` line naming real surfaces and library entries, `check_work.py` passes, and no screen was invented where the library had a reference.
+- [x] Take demo screenshots into `learn/phase-09/src/images/` and fill `00-overview.md`, including the B8/B9 table from `mrv-bench report`.
+- [x] Build the learning site (`just learn`), add the phase row to `learn/hub/src/phases.md`, and merge the glossary.
+- [x] Mark the phase done in `plan/README.md`.
+- [x] Commit: `docs(plan): complete phase 9`.
+- [x] Demo the visible result to the user. List what was built, anything skipped and why, and any open questions.

@@ -645,6 +645,7 @@ Accepted differences:
 - Skeletons (2.4.5) are still `--surface-hover` blocks with `--radius-sm`: no capture, and pulsing effects are outside the reference look. Progress is a 4px `--surface-hover` track with a `--accent` fill (derived).
 
 Missing states: all (`missing-reference`)
+- Body loading (9.7.5, `reader/body-state/body-loading.tsx`): the body column shows document-body line skeletons (U5, Page 1 `fig:Ml8zBe:1:132`, body column widths from `figma-values.md` § Document body) with the `Skeleton` primitive, announced as "Downloading the message" while the body is fetched from the server and "Loading the message" otherwise. Derived: no capture shows a loading body.
 - Folder rows (3.3.5, `list-skeleton` `shape="folder"`): the sidebar loads with rows at `--sidebar-row-height`, 2 apart, each a 20px icon block 12 from one name bar, inside the sidebar's padding. Derived from `sidebar-item`; no capture shows a loading sidebar.
 
 ## error-state
@@ -666,6 +667,7 @@ Accepted differences:
 
 Missing states: all (`missing-reference`)
 - In the sidebar (3.3.5, `folder-tree-status.tsx`): the inline size (160 drawing, sync-error) with "Folders didn't load", the error's message and "Try again", inside the sidebar's padding. Derived: no capture shows a failing sidebar.
+- In the body column (9.7.5, `reader/body-state/body-unavailable.tsx`): `ErrorState` at the inline size with the U2 `offline` drawing (Notion Club "no answer"), "This message isn't downloaded yet / Connect to read it." offline, "This message couldn't be downloaded" after a refused fetch, and **Retry**. Derived: no capture shows an undownloaded message.
 
 ## inbox-list
 
@@ -1054,6 +1056,7 @@ Tokens used: filled in 2.2.
 
 Accepted differences:
 - Its building blocks (2.4.5) are derived: `Progress`, `Badge` (count and accent) and `Alert`. The indicator itself is checked when sync status is built (Phase 9).
+- Built in 9.9.2–9.9.3 (`features/sync-status/`): the footer row is one more sidebar footer row from Page 1 (`fig:Ml8zBe:1:132`, U4: 32px row, 20px icon, 14px `--text-secondary` label, pinned at the bottom), with a 4px `Progress` under the label while syncing and the last sync time or error in a `tooltip`. The icon says the state with U1 icons (`check`, `refresh`, `warning`, `info`). The popover is a raised `--radius-md` card listing each account as a row (status icon, address, **Sync now** secondary button, then state and last sync in 12px muted), derived from the account rows of the sidebar's Accounts section; no capture shows a status popover.
 
 Missing states: all (`missing-reference`)
 
@@ -1427,6 +1430,9 @@ Missing states: dark theme (`missing-reference`)
 
 Accepted differences (7.5.2–7.5.3, `account-settings/server-page/sign-in-section.tsx`):
 - A "Sign-in" section on the server page: "Browser sign-in / Sign in again", "Test connection" and "App password / Use an app password instead", each a settings row with a secondary button, as "Change password"; a failed test is the danger text line under its row.
+
+Accepted differences (9.8.4, `account-settings/offline-page/`):
+- The Offline page is `am-offline.xhtml`'s groups as two U5 document sections, "Offline use" and "Disk space": a 16px semibold title over settings rows (a switch for keeping messages on this computer, selects for the age and size limits), each with a 12px muted helper line, as the Contact Sales form (U10). Derived: no capture shows an offline or storage settings page.
 
 ## notifications-desktop
 
