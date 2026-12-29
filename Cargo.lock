@@ -3422,6 +3422,7 @@ dependencies = [
 name = "mrvmail-desktop"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "mrv-accounts",
  "mrv-core",
  "mrv-mailbox",
@@ -3439,6 +3440,7 @@ dependencies = [
  "tauri-specta",
  "tokio",
  "tracing",
+ "zbus",
 ]
 
 [[package]]

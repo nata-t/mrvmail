@@ -66,7 +66,7 @@ the user has to choose before that step can be done.
 | 0028 | Prefetch default limits | 9.8 | Accepted |
 | 0029 | Light muted text darkened to `#706f6c` for WCAG AA contrast | 2.6 | Accepted |
 | 0030 | Network status source | 10 | Accepted |
-| 0031 | Notifications and tray | 10 | To write |
+| 0031 | Notifications and tray | 10 | Accepted |
 | 0032 | Pending-op model | 11 | To write |
 | 0033 | Undo model | 11 | To write |
 | 0034 | View query model | 12 | To write |

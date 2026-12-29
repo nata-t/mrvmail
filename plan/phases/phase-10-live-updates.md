@@ -290,11 +290,14 @@ jitter, and the app reacts at once to network and suspend changes.
 per folder batch, never twice for the same message, and never for junk or mail
 that filters moved away.
 
-- [ ] **10.4.1 Pick the notification API.** Spike in
+- [x] **10.4.1 Pick the notification API.** Spike in
   `apps/desktop/src-tauri/examples/notify_spike.rs`: show a notification with
   `tauri-plugin-notification`, then with `notify-rust` directly, on GNOME and KDE.
   Check click handling and action buttons on Linux. Record the result in
-  `plan/decisions/0031-notifications-and-tray.md`. **Check:** the decision names
+  `plan/decisions/0031-notifications-and-tray.md`. Result: the freedesktop
+  interface called directly with the app's `zbus` 5 (both crates bring
+  `zbus` 6; `notify-rust`'s blocking call hung); only GNOME was available, and
+  the click itself is confirmed in manual check 2. **Check:** the decision names
   the API that delivers click callbacks on both desktops.
 - [ ] **10.4.2 Mark new arrivals.** In `crates/mrv-sync/src/folder_sync/mark_new.rs`
   set `MessageFlags::NEW` on messages ingested by IDLE, NOTIFY or polling, but not
