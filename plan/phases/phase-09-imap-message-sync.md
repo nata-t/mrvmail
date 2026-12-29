@@ -281,7 +281,7 @@ messages fetch only the parts the reader needs.
 **Outcome:** While the app is idle, message bodies download in Thunderbird's
 order, inside the user's age and size limits.
 
-- [ ] **9.8.1 Order and filter candidates.** `crates/mrv-sync/src/prefetch/strategy.rs`:
+- [x] **9.8.1 Order and filter candidates.** `crates/mrv-sync/src/prefetch/strategy.rs`:
   `sort_candidates(&mut [Candidate])` per `nsDefaultAutoSyncMsgStrategy::Sort`
   (≤ 60 KB before larger ones; small ones newest first, then smaller; large ones
   smaller first) and `is_excluded(&Candidate, &PrefetchSettings)` (older than
@@ -289,22 +289,22 @@ order, inside the user's age and size limits.
   `sync.prefetch_max_message_kb`; a limit of 0 is skipped). Folder order: Inbox, Drafts, Sent, other
   folders, then Junk and Trash. Port `test_autosync_date_constraints.js`.
   **Check:** `cargo nextest run -p mrv-sync prefetch::strategy`.
-- [ ] **9.8.2 Group downloads.** `prefetch/groups.rs`: `next_group(&mut Queue, 2 MiB)`
+- [x] **9.8.2 Group downloads.** `prefetch/groups.rs`: `next_group(&mut Queue, 2 MiB)`
   skips deleted and already downloaded messages (`GetNextGroupOfMessages`); one
   `UID FETCH` per group; a failed group is retried 3 times, then skipped
   (`kGroupRetryCount`). **Check:** `cargo nextest run -p mrv-sync prefetch::groups`.
-- [ ] **9.8.3 Run it as a job.** `prefetch/prefetch_job.rs`: durable job
+- [x] **9.8.3 Run it as a job.** `prefetch/prefetch_job.rs`: durable job
   `sync.prefetch` per account (Phase 4.7) with progress; starts after 10 s of
   user inactivity (`kIdleTimeInSec`, reported by the UI through
   `sync_set_user_idle`) while the account is online; pauses for interactive body
   requests; new headers enqueue themselves; a folder deleted mid-run is skipped
   (`test_autosync_stops.js`). Port `test_imapAutoSync.js` and
   `test_downloadOffline.js`. **Check:** `cargo nextest run -p mrv-sync prefetch_job`.
-- [ ] **9.8.4 Add the offline settings page.** `features/account-settings/offline-page/`
+- [x] **9.8.4 Add the offline settings page.** `features/account-settings/offline-page/`
   (from `am-offline`): keep messages on this computer, don't download messages
   older than N days, or larger than N KB. **Design refs:** `settings-row`.
   **Check:** component test.
-- [ ] **9.8.5 Record decision 0028 and commit.** `plan/decisions/0028-prefetch-defaults.md`
+- [x] **9.8.5 Record decision 0028 and commit.** `plan/decisions/0028-prefetch-defaults.md`
   is already Accepted (2026-12-21: no age or size limit); check the shipped
   defaults match it. Commit
   `feat(sync): prefetch bodies in the background`. **Check:** decision is Accepted.

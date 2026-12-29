@@ -41,6 +41,14 @@ pub struct AccountSettings {
     pub empty_trash_on_exit: bool,
     #[serde(rename = "smtp.description")]
     pub smtp_description: String,
+    #[serde(rename = "sync.prefetch_enabled")]
+    pub prefetch_enabled: bool,
+    #[serde(rename = "sync.prefetch_max_age_days")]
+    pub prefetch_max_age_days: u32,
+    #[serde(rename = "sync.prefetch_max_message_kb")]
+    pub prefetch_max_message_kb: u32,
+    #[serde(rename = "sync.full_fetch_max_kb")]
+    pub full_fetch_max_kb: u32,
 }
 // ANCHOR_END: account_settings
 
@@ -130,6 +138,10 @@ impl AccountSettings {
             cleanup_inbox_on_exit: flag(&get(K::CleanupInboxOnExit)),
             empty_trash_on_exit: flag(&get(K::EmptyTrashOnExit)),
             smtp_description: text(&get(K::SmtpDescription)),
+            prefetch_enabled: flag(&get(K::PrefetchEnabled)),
+            prefetch_max_age_days: count(&get(K::PrefetchMaxAgeDays)),
+            prefetch_max_message_kb: count(&get(K::PrefetchMaxMessageKb)),
+            full_fetch_max_kb: count(&get(K::FullFetchMaxKb)),
         }
     }
 }

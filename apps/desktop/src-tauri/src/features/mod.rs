@@ -6,4 +6,5 @@ pub mod jobs;
 pub mod mailbox;
 pub mod reader;
 pub mod settings;
+pub mod sync;
 pub mod windows;

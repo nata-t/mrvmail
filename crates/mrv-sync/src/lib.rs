@@ -10,6 +10,7 @@ mod error;
 mod events;
 mod folder_sync;
 mod imap_backend;
+mod prefetch;
 mod supervisor;
 
 pub use backend::{FolderStatus, HeaderStream, MailBackend, SelectInfo, SelectMode};
@@ -31,6 +32,11 @@ pub use folder_sync::{
 };
 pub use imap_backend::{
     AccountConnector, FolderRules, ImapBackend, LoginSecret, OAuthTokens, SessionFacts,
+};
+pub use prefetch::{
+    Candidate, DEFAULT_GROUP_BYTES, FIRST_PASS_SIZE, GROUP_RETRY_COUNT, Group, IDLE_AFTER,
+    PREFETCH_JOB, PrefetchJob, PrefetchSettings, Queue, UserActivity, folder_rank, is_excluded,
+    next_group, sort_candidates,
 };
 pub use supervisor::{
     AccountSupervisor, Backoff, StatusReport, SupervisorConfig, SupervisorDeps, SupervisorHandle,

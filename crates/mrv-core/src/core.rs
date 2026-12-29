@@ -57,6 +57,8 @@ pub struct Core {
     sync: Arc<SyncService>,
     /// Bodies on demand (9.7), through the supervisors' servers.
     bodies: Arc<mrv_sync::BodyService>,
+    /// Whether a person is using the app, as the UI reports it (9.8).
+    pub(crate) activity: Arc<mrv_sync::UserActivity>,
 }
 
 impl Core {
@@ -107,6 +109,7 @@ impl Core {
             attachment_cache,
             sync,
             bodies,
+            activity: Arc::new(mrv_sync::UserActivity::default()),
         })
     }
     // ANCHOR_END: core_open
@@ -154,6 +157,12 @@ impl Core {
     #[must_use]
     pub fn bodies(&self) -> &Arc<mrv_sync::BodyService> {
         &self.bodies
+    }
+
+    /// The UI's word on the user: idle after a quiet spell, active on the
+    /// first click or key. The prefetch job downloads only while idle.
+    pub fn set_user_idle(&self, idle: bool) {
+        self.activity.set_idle(idle);
     }
 
     pub fn sync(&self) -> &Arc<SyncService> {

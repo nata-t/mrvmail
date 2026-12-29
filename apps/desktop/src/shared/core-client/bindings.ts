@@ -26,6 +26,11 @@ export const commands = {
 	 *  arrives through `FolderTreeChanged`.
 	 */
 	syncRefreshFolders: (accountId: AccountId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("sync_refresh_folders", { accountId }, options)),
+	/**
+	 *  The UI reports idleness (`kIdleTimeInSec` of no input) and the first
+	 *  input after it. The prefetch job pauses while the user is active.
+	 */
+	syncSetUserIdle: (idle: boolean, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("sync_set_user_idle", { idle }, options)),
 	/**  Opens a message list and returns its handle. */
 	openView: (spec: ViewSpec, options: ViewOptions, _options?: InvokeOptions) => typedError<ViewHandle, CommandError>(__TAURI_INVOKE("open_view", { spec, options }, _options)),
 	/**  Changes a list's sort or grouping; returns its new row count. */
@@ -230,7 +235,24 @@ export type AccountKind =
  */
 export type AccountSettingKey = "server.check_on_startup" | "server.check_every_minutes" | "imap.use_idle" | "imap.delete_model" | "imap.trash_folder" | "imap.use_subscription" | "imap.max_connections" | "imap.cleanup_inbox_on_exit" | "server.empty_trash_on_exit" | 
 /**  The outgoing server's name in lists (`smtp.description`). */
-"smtp.description";
+"smtp.description" | 
+/**
+ *  Download message bodies for offline use while idle (`am-offline`,
+ *  `autosync_offline_stores`).
+ */
+"sync.prefetch_enabled" | 
+/**
+ *  Don't prefetch messages older than this many days; 0 is no limit
+ *  (`autosync_max_age_days`, decision 0028).
+ */
+"sync.prefetch_max_age_days" | 
+/**  Don't prefetch messages larger than this many KiB; 0 is no limit. */
+"sync.prefetch_max_message_kb" | 
+/**
+ *  Messages up to this many KiB are stored whole when opened; larger
+ *  ones in part (9.7.3).
+ */
+"sync.full_fetch_max_kb";
 
 /**
  *  An account's settings with every default filled in. Fields are named by
@@ -247,6 +269,10 @@ export type AccountSettings = {
 	"imap.cleanup_inbox_on_exit": boolean,
 	"server.empty_trash_on_exit": boolean,
 	"smtp.description": string,
+	"sync.prefetch_enabled": boolean,
+	"sync.prefetch_max_age_days": number,
+	"sync.prefetch_max_message_kb": number,
+	"sync.full_fetch_max_kb": number,
 };
 
 /**

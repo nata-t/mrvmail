@@ -22,6 +22,10 @@ export const mockAccountSettings: AccountSettings = {
   "imap.cleanup_inbox_on_exit": false,
   "server.empty_trash_on_exit": false,
   "smtp.description": "",
+  "sync.prefetch_enabled": true,
+  "sync.prefetch_max_age_days": 0,
+  "sync.prefetch_max_message_kb": 0,
+  "sync.full_fetch_max_kb": 2048,
 };
 
 /** The core's identity defaults (`settings/identity_keys.rs`). */

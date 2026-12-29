@@ -4,6 +4,7 @@
 //! the cache).
 mod folder_sync_state_repo;
 mod locations_repo;
+mod prefetch_repo;
 
 pub use folder_sync_state_repo::{
     FolderSyncState, clear_sync_state, get_sync_state, record_sync_error, upsert_sync_state,
@@ -12,6 +13,7 @@ pub use locations_repo::{
     LocationFlags, flags_by_uid, headers_missing_snippet, known_uids, remove_all_locations,
     remove_uids, set_location_modseq, uid_count,
 };
+pub use prefetch_repo::{HeaderOnlyRow, headers_without_body};
 
 #[cfg(test)]
 #[path = "sync_state_tests.rs"]

@@ -3,7 +3,7 @@ import { CoreRequestError } from "./core-error";
 import { mockFolderRows } from "./mock-folder-fixtures";
 import type { Transport } from "./transport";
 
-type FolderCalls = Pick<Transport, "foldersTree" | "syncRefreshFolders">;
+type FolderCalls = Pick<Transport, "foldersTree" | "syncRefreshFolders" | "syncSetUserIdle">;
 
 export interface MockFolderOptions {
   emit: (event: CoreEventPayload) => void;
@@ -42,5 +42,7 @@ export function folderCalls({ emit, removed, trees }: MockFolderOptions): Folder
         status(accountId, "online");
         emit({ kind: "FolderTreeChanged", account: accountId });
       }),
+    // The demo has no prefetch job to pause.
+    syncSetUserIdle: () => later(() => undefined),
   };
 }

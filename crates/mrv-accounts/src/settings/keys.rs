@@ -66,11 +66,26 @@ pub enum AccountSettingKey {
     /// The outgoing server's name in lists (`smtp.description`).
     #[serde(rename = "smtp.description")]
     SmtpDescription,
+    /// Download message bodies for offline use while idle (`am-offline`,
+    /// `autosync_offline_stores`).
+    #[serde(rename = "sync.prefetch_enabled")]
+    PrefetchEnabled,
+    /// Don't prefetch messages older than this many days; 0 is no limit
+    /// (`autosync_max_age_days`, decision 0028).
+    #[serde(rename = "sync.prefetch_max_age_days")]
+    PrefetchMaxAgeDays,
+    /// Don't prefetch messages larger than this many KiB; 0 is no limit.
+    #[serde(rename = "sync.prefetch_max_message_kb")]
+    PrefetchMaxMessageKb,
+    /// Messages up to this many KiB are stored whole when opened; larger
+    /// ones in part (9.7.3).
+    #[serde(rename = "sync.full_fetch_max_kb")]
+    FullFetchMaxKb,
 }
 // ANCHOR_END: account_setting_key
 
 impl AccountSettingKey {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 14] = [
         Self::CheckOnStartup,
         Self::CheckEveryMinutes,
         Self::UseIdle,
@@ -81,6 +96,10 @@ impl AccountSettingKey {
         Self::CleanupInboxOnExit,
         Self::EmptyTrashOnExit,
         Self::SmtpDescription,
+        Self::PrefetchEnabled,
+        Self::PrefetchMaxAgeDays,
+        Self::PrefetchMaxMessageKb,
+        Self::FullFetchMaxKb,
     ];
 
     /// The key in the `settings` table.
@@ -97,6 +116,10 @@ impl AccountSettingKey {
             Self::CleanupInboxOnExit => "imap.cleanup_inbox_on_exit",
             Self::EmptyTrashOnExit => "server.empty_trash_on_exit",
             Self::SmtpDescription => "smtp.description",
+            Self::PrefetchEnabled => "sync.prefetch_enabled",
+            Self::PrefetchMaxAgeDays => "sync.prefetch_max_age_days",
+            Self::PrefetchMaxMessageKb => "sync.prefetch_max_message_kb",
+            Self::FullFetchMaxKb => "sync.full_fetch_max_kb",
         }
     }
 
@@ -114,11 +137,24 @@ impl AccountSettingKey {
             Self::DeleteModel => ValueKind::OneOf(DELETE_MODELS),
             Self::TrashFolder | Self::SmtpDescription => ValueKind::Text,
             Self::MaxConnections => ValueKind::Int { min: 1, max: 20 },
+            Self::PrefetchMaxAgeDays => ValueKind::Int {
+                min: 0,
+                max: 36_500,
+            },
+            Self::PrefetchMaxMessageKb => ValueKind::Int {
+                min: 0,
+                max: 1_048_576,
+            },
+            Self::FullFetchMaxKb => ValueKind::Int {
+                min: 64,
+                max: 1_048_576,
+            },
             Self::CheckOnStartup
             | Self::UseIdle
             | Self::UseSubscription
             | Self::CleanupInboxOnExit
-            | Self::EmptyTrashOnExit => ValueKind::Bool,
+            | Self::EmptyTrashOnExit
+            | Self::PrefetchEnabled => ValueKind::Bool,
         }
     }
 
@@ -130,7 +166,14 @@ impl AccountSettingKey {
             // `AccountConfig` `loginAtStartup: true` (stored as
             // `login_at_startup` by `CreateInBackend` for every new account),
             // `mail.server.default.use_idle` and `.using_subscription`.
-            Self::CheckOnStartup | Self::UseIdle | Self::UseSubscription => json!(true),
+            // `mail.server.default.autosync_offline_stores` is true as well
+            // (decision 0028 keeps the prefetch on).
+            Self::CheckOnStartup
+            | Self::UseIdle
+            | Self::UseSubscription
+            | Self::PrefetchEnabled => {
+                json!(true)
+            }
             // `mail.server.default.check_time`.
             Self::CheckEveryMinutes => json!(10),
             // `mail.server.default.delete_model` 1 (`MoveToTrash`).
@@ -144,6 +187,10 @@ impl AccountSettingKey {
             Self::CleanupInboxOnExit | Self::EmptyTrashOnExit => json!(false),
             // `SmtpServerEdit.js` leaves a new server's description empty.
             Self::SmtpDescription => json!(""),
+            // Decision 0028: all mail, no age or size limit (Thunderbird's -1).
+            Self::PrefetchMaxAgeDays | Self::PrefetchMaxMessageKb => json!(0),
+            // 9.7.3: 2 MiB stored whole, larger messages in part.
+            Self::FullFetchMaxKb => json!(2_048),
         }
     }
     // ANCHOR_END: account_defaults

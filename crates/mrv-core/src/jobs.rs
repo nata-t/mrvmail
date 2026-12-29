@@ -4,7 +4,8 @@ use std::sync::atomic::Ordering;
 use mrv_import::{IMPORT_JOB, ImportJobHandler};
 use mrv_jobs::{JobHandler, JobRunner, RunnerConfig, list_jobs};
 use mrv_mailbox::{BODY_SUMMARY_JOB, BodySummaryJob};
-use mrv_types::{ImportSource, JobId, JobSummary};
+use mrv_sync::{BackendSource, PREFETCH_JOB, PrefetchJob};
+use mrv_types::{AccountId, ImportSource, JobId, JobSummary};
 
 use crate::{Core, CoreError};
 
@@ -13,6 +14,10 @@ const IMPORT_PRIORITY: i64 = 100;
 
 /// Filling in snippets is routine work: it waits behind imports.
 const BACKFILL_PRIORITY: i64 = 200;
+
+/// Body prefetch runs behind everything else (`nsAutoSyncManager` works
+/// only when the app is idle).
+const PREFETCH_PRIORITY: i64 = 300;
 
 // ANCHOR: core_jobs
 impl Core {
@@ -68,6 +73,12 @@ impl Core {
             let handlers: Vec<Arc<dyn JobHandler>> = vec![
                 Arc::new(ImportJobHandler::new(self.mailbox.clone())),
                 Arc::new(BodySummaryJob::new(self.mailbox.clone())),
+                Arc::new(PrefetchJob::new(
+                    Arc::clone(&self.store),
+                    Arc::clone(self.sync()) as Arc<dyn BackendSource>,
+                    Arc::clone(self.bodies()),
+                    Arc::clone(&self.activity),
+                )),
             ];
             let config = RunnerConfig {
                 events: Arc::new(self.events.clone()),
@@ -79,6 +90,33 @@ impl Core {
         self.queue_backfill(runner).await?;
         Ok(runner)
     }
+
+    // ANCHOR: queue_prefetch
+    /// Queues the body prefetch for an account unless one is already
+    /// queued or running; the sync loop calls it after each header sync.
+    ///
+    /// # Errors
+    ///
+    /// [`CoreError::Store`] if the jobs can't be read or written.
+    pub async fn queue_prefetch(&self, account: AccountId) -> Result<(), CoreError> {
+        let runner = self.jobs().await?;
+        let payload = format!("{{\"account\":{}}}", account.0);
+        let active = self
+            .store
+            .readers()
+            .read(|conn| list_jobs(conn, true))
+            .await?;
+        let queued = active
+            .iter()
+            .any(|job| job.kind == PREFETCH_JOB && job.payload == payload);
+        if !queued {
+            runner
+                .enqueue(PREFETCH_JOB, payload, PREFETCH_PRIORITY)
+                .await?;
+        }
+        Ok(())
+    }
+    // ANCHOR_END: queue_prefetch
 
     // ANCHOR: queue_backfill
     /// Queues the snippet backfill once per run while stored messages lack a

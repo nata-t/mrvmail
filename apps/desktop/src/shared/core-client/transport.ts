@@ -126,6 +126,8 @@ export interface Transport {
   foldersTree(accountId: AccountId): Promise<FolderNodeDto[]>;
   /** "Refresh folders": lists the server again; the tree arrives as `FolderTreeChanged`. */
   syncRefreshFolders(accountId: AccountId): Promise<void>;
+  /** Tells the core whether the user is idle; body prefetch runs only while idle (9.8). */
+  syncSetUserIdle(idle: boolean): Promise<void>;
   openView(spec: ViewSpec, options: ViewOptions): Promise<ViewHandle>;
   /** New sort or grouping; resolves to the view's new row count. */
   updateView(handle: ViewHandle, options: ViewOptions): Promise<number>;

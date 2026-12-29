@@ -1,4 +1,4 @@
-// design-ref: settings-modal, settings-row, tab-bar | U5 fig:Ml8zBe:1:174 document column (back link, a 20px semibold account title, then the page); the account name and, once renamed, its address in --text-muted below; account-name-row.tsx; tabs.tsx segmented tabs for Thunderbird's account sub-pages (am-server, am-identity-edit, SmtpServerEdit, am-copies); settings-row.tsx rows; remove-dialog.tsx
+// design-ref: settings-modal, settings-row, tab-bar | U5 fig:Ml8zBe:1:174 document column (back link, a 20px semibold account title, then the page); the account name and, once renamed, its address in --text-muted below; account-name-row.tsx; tabs.tsx segmented tabs for Thunderbird's account sub-pages (am-server, am-identity-edit, SmtpServerEdit, am-copies, am-offline); settings-row.tsx rows; remove-dialog.tsx
 import type { AccountDetails } from "@/shared/core-client";
 import { Button, Icon, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/design-system";
 
@@ -6,6 +6,7 @@ import { AccountNameRow } from "../account-name/account-name-row";
 import { accountTitle } from "../account-name/account-name.logic";
 import { CopiesPage } from "../copies-page/copies-page";
 import { IdentityPage } from "../identity-page/identity-page";
+import { OfflinePage } from "../offline-page/offline-page";
 import { OutgoingPage } from "../outgoing-page/outgoing-page";
 import { ChangePassword } from "../password/change-password";
 import { RemoveDialog } from "../remove-dialog/remove-dialog";
@@ -40,6 +41,7 @@ export function AccountPage({ account, onBack }: AccountPageProps) {
           <TabsTrigger value="identity">Identity</TabsTrigger>
           <TabsTrigger value="outgoing">Outgoing server</TabsTrigger>
           <TabsTrigger value="copies">Copies & folders</TabsTrigger>
+          <TabsTrigger value="offline">Synchronization & storage</TabsTrigger>
         </TabsList>
         <TabsContent value="server" className="pt-4">
           <ServerPage account={account} />
@@ -52,6 +54,9 @@ export function AccountPage({ account, onBack }: AccountPageProps) {
         </TabsContent>
         <TabsContent value="copies" className="pt-4">
           {identity && <CopiesPage identity={identity} accountId={account.id} />}
+        </TabsContent>
+        <TabsContent value="offline" className="pt-4">
+          <OfflinePage account={account} />
         </TabsContent>
       </Tabs>
       <section aria-label="Password and removal" className="flex flex-col gap-2">
