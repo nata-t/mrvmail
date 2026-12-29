@@ -1,3 +1,5 @@
+use mrv_mailbox::MailboxEvents;
+
 use super::*;
 use mrv_types::AccountStatus;
 
@@ -37,7 +39,7 @@ fn sync_reports_become_core_events() {
     let bus = EventBus::new(8);
     let mut events = bus.subscribe();
     SyncEvents::folder_tree_changed(&bus, AccountId(2));
-    SyncEvents::folder_counts_changed(&bus, &[FolderId(7)]);
+    MailboxEvents::folder_counts_changed(&bus, &[FolderId(7)]);
     let tree = CoreEvent::FolderTreeChanged {
         account: AccountId(2),
     };

@@ -3,11 +3,15 @@
 //! later. Nothing here is parsed further than the wire needs.
 mod body_part;
 mod fetched_header;
+mod progress;
+mod select;
 
 use crate::MessageFlags;
 
 pub use body_part::BodyPart;
 pub use fetched_header::{Envelope, EnvelopeAddress, FetchedHeader};
+pub use progress::{SyncProgress, SyncStage};
+pub use select::{SelectInfo, SelectMode};
 
 // ANCHOR: flag_update
 /// The server-side flags of one message, as a `FETCH (UID FLAGS MODSEQ)`

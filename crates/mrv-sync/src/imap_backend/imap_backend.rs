@@ -4,15 +4,17 @@
 use imap_next::imap_types::command::CommandBody;
 use imap_next::imap_types::mailbox::Mailbox;
 use imap_next::imap_types::response::Data;
-use imap_next::imap_types::status::{StatusDataItem, StatusDataItemName};
+use imap_next::imap_types::status::StatusDataItemName;
 use mrv_imap::{
-    CapabilityFlags, ImapError, ImapPool, ListPlan, NamespaceList, PooledConn, Purpose,
+    CapabilityFlags, ImapError, ImapPool, ListPlan, NamespaceList, PooledConn, Preview, Purpose,
     RoleChoices, assign_special_roles, build_folder_tree,
 };
-use mrv_types::RemoteFolder;
+use mrv_types::{FetchedHeader, RemoteFolder, SelectInfo, SelectMode, UidSet};
 
 use super::SessionFacts;
-use crate::{BackendError, FolderStatus, MailBackend};
+use super::messages;
+use super::status::{mailbox_text, one_by_one, status_from_items};
+use crate::{BackendError, FolderStatus, HeaderStream, MailBackend};
 
 /// How roles are filled in after a listing (`special_names.rs`).
 #[derive(Debug, Clone, Default)]
@@ -25,7 +27,7 @@ pub struct FolderRules {
 
 /// One account's IMAP server as a [`MailBackend`].
 pub struct ImapBackend {
-    pool: ImapPool,
+    pub(crate) pool: ImapPool,
     facts: SessionFacts,
     rules: FolderRules,
 }
@@ -128,43 +130,32 @@ impl MailBackend for ImapBackend {
         Ok(statuses)
     }
     // ANCHOR_END: folder_statuses
-}
 
-/// `STATUS` for each path, skipping folders the server won't report.
-async fn one_by_one(
-    backend: &ImapBackend,
-    paths: &[String],
-) -> Result<Vec<(String, FolderStatus)>, BackendError> {
-    let mut statuses = Vec::with_capacity(paths.len());
-    for path in paths {
-        match backend.folder_status(path).await {
-            Ok(status) => statuses.push((path.clone(), status)),
-            Err(BackendError::NoSuchFolder(_)) => {}
-            Err(error) => return Err(error),
-        }
+    async fn select(&self, path: &str, mode: SelectMode) -> Result<SelectInfo, BackendError> {
+        messages::select(self, path, &mode).await
     }
-    Ok(statuses)
-}
 
-/// The mailbox as sent, INBOX in its canonical case.
-fn mailbox_text(mailbox: &Mailbox<'_>) -> String {
-    match mailbox {
-        Mailbox::Inbox => "INBOX".to_owned(),
-        Mailbox::Other(other) => String::from_utf8_lossy(other.as_ref()).into_owned(),
+    async fn fetch_headers(
+        &self,
+        path: &str,
+        uids: &UidSet,
+    ) -> Result<HeaderStream<'_>, BackendError> {
+        let headers: Vec<FetchedHeader> = messages::fetch_headers(self, path, uids).await?;
+        Ok(Box::pin(futures_util::stream::iter(
+            headers.into_iter().map(Ok),
+        )))
     }
-}
 
-/// The items of a `* STATUS` line; unknown ones are ignored.
-pub(crate) fn status_from_items(items: &[StatusDataItem]) -> FolderStatus {
-    let mut status = FolderStatus::default();
-    for item in items {
-        match item {
-            StatusDataItem::Messages(n) => status.messages = *n,
-            StatusDataItem::Unseen(n) => status.unseen = *n,
-            StatusDataItem::UidNext(n) => status.uid_next = Some(n.get()),
-            StatusDataItem::UidValidity(n) => status.uid_validity = Some(n.get()),
-            _ => {}
-        }
+    async fn search_all_uids(&self, path: &str) -> Result<UidSet, BackendError> {
+        messages::search_all_uids(self, path).await
     }
-    status
+
+    async fn fetch_previews(
+        &self,
+        path: &str,
+        uids: &UidSet,
+        bytes: u32,
+    ) -> Result<Vec<Preview>, BackendError> {
+        messages::fetch_previews(self, path, uids, bytes).await
+    }
 }

@@ -15,9 +15,13 @@ pub use backend::{FolderStatus, HeaderStream, MailBackend, SelectInfo, SelectMod
 pub use error::{BackendError, SyncError};
 pub use events::{NoSyncEvents, SyncEvents};
 pub use folder_sync::{
-    Applied, FolderSyncSettings, FolderUpdate, LocalFolder, ReconcilePlan, RefreshReport,
-    SyncStrategy, apply_reconcile, choose_strategy, fetch_counts, plan_reconcile, refresh_folders,
-    write_counts,
+    AdaptiveSize, Applied, FolderSyncSettings, FolderUpdate, LocalFolder, ReconcilePlan,
+    RefreshReport, SyncStrategy, apply_reconcile, choose_strategy, fetch_counts, plan_reconcile,
+    refresh_folders, to_prepared, write_counts,
+};
+pub use folder_sync::{
+    BackendSource, InitialSyncReport, PREVIEW_BATCH, PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob,
+    SyncContext, SyncFolder, fill_snippets, initial_sync,
 };
 pub use imap_backend::{
     AccountConnector, FolderRules, ImapBackend, LoginSecret, OAuthTokens, SessionFacts,

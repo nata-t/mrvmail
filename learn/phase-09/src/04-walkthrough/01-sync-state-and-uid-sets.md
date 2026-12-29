@@ -5,7 +5,7 @@ a compact tested type, and a planner picks how the next sync will run.
 
 **Where it lives:** `crates/mrv-store/migrations/0901_folder_sync_state.sql` ·
 `crates/mrv-store/src/repos/sync_state/` · `crates/mrv-types/src/uid_set/` ·
-`crates/mrv-sync/src/backend/` · `crates/mrv-sync/src/folder_sync/strategy.rs`
+`crates/mrv-types/src/sync/` · `crates/mrv-sync/src/backend/` · `crates/mrv-sync/src/folder_sync/strategy.rs`
 
 ## The idea
 
@@ -59,6 +59,10 @@ which the property test in `tests/prop_uid_set.rs` leans on.
 {{#include ../../../../crates/mrv-types/src/uid_set.rs:difference}}
 ```
 
+```rust
+{{#include ../../../../crates/mrv-types/src/uid_set/chunks.rs:chunks_descending}}
+```
+
 **What it does:** the UIDs in one set that another lacks: the server's
 `UID SEARCH ALL` minus our `known_uids` is what an interrupted initial sync
 still has to fetch, and the other way round is what was expunged.
@@ -85,14 +89,14 @@ only the server knows the largest UID; callers build open-ended fetches
 `remove_uids` query one range of a set at a time with `BETWEEN`, so a large
 set never hits SQLite's parameter limit.
 
-**File:** `crates/mrv-sync/src/backend/select.rs`
+**File:** `crates/mrv-types/src/sync/select.rs`
 
 ```rust
-{{#include ../../../../crates/mrv-sync/src/backend/select.rs:select_mode}}
+{{#include ../../../../crates/mrv-types/src/sync/select.rs:select_mode}}
 ```
 
 ```rust
-{{#include ../../../../crates/mrv-sync/src/backend/select.rs:select_info}}
+{{#include ../../../../crates/mrv-types/src/sync/select.rs:select_info}}
 ```
 
 **What it does:** the three ways to open a folder and everything a SELECT can

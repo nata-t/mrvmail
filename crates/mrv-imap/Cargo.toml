@@ -12,6 +12,7 @@ flate2.workspace = true
 async-trait.workspace = true
 base64.workspace = true
 bitflags.workspace = true
+futures-util.workspace = true
 imap-next.workspace = true
 mrv-net.workspace = true
 mrv-types.workspace = true

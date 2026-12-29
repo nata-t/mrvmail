@@ -84,4 +84,19 @@ proptest! {
         let full = chunks.iter().filter(|c| c.len() == size as u64).count();
         prop_assert!(chunks.len() <= full + 1, "only the last chunk may be short");
     }
+
+    #[test]
+    fn descending_chunks_partition_the_set_newest_first(model in uids(), size in 1_usize..64) {
+        let set = from_model(&model);
+        let chunks = set.chunks_descending(size);
+        let mut rebuilt = Vec::new();
+        for chunk in &chunks {
+            prop_assert!(!chunk.is_empty() && chunk.len() <= size as u64);
+            prop_assert!(ranges_are_normalized(chunk));
+            rebuilt.extend(chunk.iter().collect::<Vec<_>>().into_iter().rev());
+        }
+        prop_assert_eq!(rebuilt, model.iter().rev().copied().collect::<Vec<_>>());
+        let short = chunks.iter().filter(|c| c.len() < size as u64).count();
+        prop_assert!(short <= 1 && (short == 0 || chunks.last().unwrap().len() < size as u64));
+    }
 }

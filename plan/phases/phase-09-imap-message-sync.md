@@ -129,31 +129,31 @@ planner picks the sync strategy.
 **Outcome:** A new folder's headers arrive newest first in adaptive batches,
 go through the normal ingest path (threading, events) and survive interruption.
 
-- [ ] **9.2.1 Fetch headers.** `crates/mrv-imap/src/messages/fetch_headers.rs`:
+- [x] **9.2.1 Fetch headers.** `crates/mrv-imap/src/messages/fetch_headers.rs`:
   `fetch_headers(conn, &UidSet, with_modseq) -> impl Stream<Item = FetchedHeader>`
   sends `UID FETCH <set> (UID FLAGS INTERNALDATE RFC822.SIZE ENVELOPE BODYSTRUCTURE BODY.PEEK[HEADER.FIELDS (REFERENCES IN-REPLY-TO REPLY-TO PRIORITY X-PRIORITY CONTENT-TYPE LIST-ID LIST-UNSUBSCRIBE)] MODSEQ)`.
   ENVELOPE covers `IMAP_ENV_HEADERS`; the field list is `IMAP_DB_HEADERS` minus
   `Newsgroups` and `Received`, plus the list headers that Views need (Phase 12).
   Unsolicited FETCH responses for other messages are ignored.
   **Check:** `cargo nextest run -p mrv-imap fetch_headers`.
-- [ ] **9.2.2 Map flags.** `crates/mrv-imap/src/messages/flags.rs`:
+- [x] **9.2.2 Map flags.** `crates/mrv-imap/src/messages/flags.rs`:
   `from_imap(&[Flag]) -> (MessageFlags, Vec<Keyword>)` and `to_imap` (used in
   Phase 11): `\Seen` → Read, `\Answered` → Replied, `\Flagged` → Marked,
   `\Deleted` → IMAPDeleted, `$Forwarded` → Forwarded, `$MDNSent` →
   MDNReportSent; other keywords become tag keys (`nsImapCore.h`,
   `NotifyMessageFlags`). **Check:** `cargo nextest run -p mrv-imap flags`.
-- [ ] **9.2.3 Map headers to ingest input.** `crates/mrv-sync/src/folder_sync/header_mapping.rs`:
+- [x] **9.2.3 Map headers to ingest input.** `crates/mrv-sync/src/folder_sync/header_mapping.rs`:
   `to_prepared(FetchedHeader) -> mrv_mailbox::ingest::PreparedMessage` (through `PreparedMessage::from_headers`, 4.4.4a): RFC 2047
   decoding, `References` parsing, date from ENVELOPE or else INTERNALDATE
   (`test_missingDateUsesReceived.js`), `has_attachments` from BODYSTRUCTURE with
   the Phase 5 attachment rules. **Check:** `cargo nextest run -p mrv-sync header_mapping`.
-- [ ] **9.2.4 Adapt the batch size.** `crates/mrv-sync/src/folder_sync/adaptive_size.rs`:
+- [x] **9.2.4 Adapt the batch size.** `crates/mrv-sync/src/folder_sync/adaptive_size.rs`:
   `AdaptiveSize { current, start, add, fast, ideal }` with `record(elapsed, amount)`
   following `AdjustChunkSize` exactly (fast and full → grow by `add`; within ideal →
   keep; slow → back to `start`, or shrink by `add` but not below `2 × add`).
   Header batches use UIDs (start 500, add 250); 9.7 uses bytes (start 65536, add
   8192). Kept per account in memory. **Check:** `cargo nextest run -p mrv-sync adaptive_size`.
-- [ ] **9.2.5 Run the initial sync.** `folder_sync/initial_sync.rs`:
+- [x] **9.2.5 Run the initial sync.** `folder_sync/initial_sync.rs`:
   `initial_sync(&dyn MailBackend, &Store, FolderId)`: SELECT, store UIDVALIDITY,
   `UID SEARCH ALL`, drop UIDs already in `known_uids` (so an interrupted sync
   resumes), fetch in descending UID batches, and pass each batch to
@@ -162,12 +162,13 @@ go through the normal ingest path (threading, events) and survive interruption.
   `MessagesIngested`. Emit `SyncProgress { account, folder, stage: Headers, done, total }`.
   At the end store `uid_next`, `highest_modseq`, `last_full_sync_at`.
   **Design refs:** `inbox-list`. **Check:** `cargo nextest run -p mrv-sync initial_sync` (5,000 messages; kill mid-way and resume).
-- [ ] **9.2.6 Fill snippets.** `folder_sync/snippets.rs`: a low-priority job
-  `sync.snippets` takes messages with no snippet, picks the first text part from
-  BODYSTRUCTURE and fetches `BINARY.PEEK[<part>]<0.2048>` (or `BODY.PEEK` and a
-  local decode), 50 messages per command (the `kBodyStart` preview idea).
-  **Check:** `cargo nextest run -p mrv-sync snippets`.
-- [ ] **9.2.7 Commit.** `feat(sync): first header sync in adaptive batches`.
+- [x] **9.2.6 Fill snippets.** `folder_sync/snippets.rs`: a low-priority job
+  `sync.snippets` takes messages with no snippet and fetches, 50 messages per
+  command, `BODY.PEEK[HEADER.FIELDS (CONTENT-TYPE CONTENT-TRANSFER-ENCODING)]`
+  plus `BODY.PEEK[TEXT]<0.2048>`, Thunderbird's `kBodyStart` preview; the two
+  together parse as a small message, so one command serves every MIME shape
+  and the Phase 4 snippet code decodes the text. **Check:** `cargo nextest run -p mrv-sync snippets`.
+- [x] **9.2.7 Commit.** `feat(sync): first header sync in adaptive batches`.
 
 ### 9.3 Incremental sync with QRESYNC
 

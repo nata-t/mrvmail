@@ -14,10 +14,15 @@ icu_collator.workspace = true
 imap-next.workspace = true
 mrv-accounts.workspace = true
 mrv-imap.workspace = true
+mrv-jobs.workspace = true
+mrv-mailbox.workspace = true
+mrv-mime.workspace = true
 mrv-net.workspace = true
 mrv-store.workspace = true
 mrv-types.workspace = true
 rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 tracing.workspace = true

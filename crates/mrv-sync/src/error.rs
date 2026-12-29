@@ -41,4 +41,8 @@ pub enum SyncError {
 
     #[error(transparent)]
     Store(#[from] StoreError),
+
+    /// Ingest refused or failed on a fetched message.
+    #[error(transparent)]
+    Mailbox(#[from] mrv_mailbox::MailboxError),
 }

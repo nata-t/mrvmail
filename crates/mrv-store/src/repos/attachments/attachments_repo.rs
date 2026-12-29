@@ -154,6 +154,18 @@ pub fn count_missing_snippets(conn: &Connection) -> Result<u64, StoreError> {
     Ok(u64::try_from(count).unwrap_or(0))
 }
 
+/// Sets only the snippet, for a message whose body isn't stored yet: the
+/// attachment rows and `has_attachments` (from `BODYSTRUCTURE`) stay.
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the update fails.
+pub fn set_snippet(conn: &Connection, message: MessageId, snippet: &str) -> Result<(), StoreError> {
+    conn.prepare_cached("UPDATE messages SET snippet = ?2 WHERE id = ?1")?
+        .execute(params![message.0, snippet])?;
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "attachments_tests.rs"]
 mod tests;

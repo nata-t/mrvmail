@@ -20,6 +20,22 @@ pub struct Completed {
     pub status: StatusBody<'static>,
 }
 
+impl Completed {
+    /// The reply itself, or a `NO` or `BAD` as an error.
+    ///
+    /// # Errors
+    ///
+    /// [`ImapError::No`] and [`ImapError::Bad`].
+    pub fn into_ok(self) -> Result<Self, ImapError> {
+        let text = self.status.text.to_string();
+        match self.status.kind {
+            StatusKind::Ok => Ok(self),
+            StatusKind::No => Err(ImapError::No { text }),
+            StatusKind::Bad => Err(ImapError::Bad { text }),
+        }
+    }
+}
+
 impl ImapConnection {
     pub(crate) fn next_tag(&mut self) -> Tag<'static> {
         self.tags += 1;
@@ -157,13 +173,7 @@ impl ImapConnection {
     /// As [`ImapConnection::execute`], plus [`ImapError::No`] and
     /// [`ImapError::Bad`].
     pub async fn execute_ok(&mut self, body: CommandBody<'static>) -> Result<Completed, ImapError> {
-        let completed = self.execute(body).await?;
-        let text = completed.status.text.to_string();
-        match completed.status.kind {
-            StatusKind::Ok => Ok(completed),
-            StatusKind::No => Err(ImapError::No { text }),
-            StatusKind::Bad => Err(ImapError::Bad { text }),
-        }
+        self.execute(body).await?.into_ok()
     }
 }
 

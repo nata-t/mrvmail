@@ -49,7 +49,8 @@ impl PreparedMessage {
     /// (headers) and a NULL `blob_hash`, and the body is fetched later.
     #[must_use]
     pub fn from_headers(message: HeaderOnlyMessage, ctx: &PrepareContext) -> Self {
-        let mut prepared = from_parsed(message.headers, message.flags, ctx.received_at, ctx);
+        let fallback = message.fallback_date.unwrap_or(ctx.received_at);
+        let mut prepared = from_parsed(message.headers, message.flags, fallback, ctx);
         prepared.keywords = message.keywords;
         prepared.size = message.size;
         prepared

@@ -3,8 +3,10 @@ mod account_connector;
 // lays out `src/<kind>_backend/`.
 #[allow(clippy::module_inception)]
 mod imap_backend;
+mod messages;
 mod oauth_tokens;
 mod session_facts;
+mod status;
 
 pub use account_connector::{AccountConnector, LoginSecret};
 pub use imap_backend::{FolderRules, ImapBackend};

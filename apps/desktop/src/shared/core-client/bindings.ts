@@ -362,7 +362,9 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 /**  The account's sign-in stopped working: badge it and offer "Sign in again". */
 { kind: "AccountNeedsAuth"; account: AccountId } | 
 /**  The account's status dot: connecting, online, offline or needs sign-in. */
-{ kind: "AccountStatusChanged"; account: AccountId; status: AccountStatus; error: string | null };
+{ kind: "AccountStatusChanged"; account: AccountId; status: AccountStatus; error: string | null } | 
+/**  A folder sync moved on: the status footer shows "Syncing Inbox — n of m". */
+{ kind: "SyncProgress"; progress: SyncProgress };
 
 /**  What the Core status card and `mrv info` show. */
 export type CoreInfo = {
@@ -846,6 +848,25 @@ export type SortColumn = "Date" | "Subject" | "Sender" | "Recipients" |
 "ReadFlag" | 
 /**  Starred first when ascending. */
 "MarkedFlag";
+
+/**
+ *  One progress report: "Syncing Inbox — 12,400 of 50,000". `total` is 0
+ *  while it isn't known yet.
+ */
+export type SyncProgress = {
+	account: AccountId,
+	folder: FolderId,
+	stage: SyncStage,
+	done: number,
+	total: number,
+};
+
+/**  Which part of a folder sync is running. */
+export type SyncStage = 
+/**  Headers arriving in batches (the first sync of a folder). */
+"headers" | 
+/**  Bodies downloading for offline use (9.8). */
+"bodies";
 
 /**
  *  One conversation for the reader: its subject and every message in it,

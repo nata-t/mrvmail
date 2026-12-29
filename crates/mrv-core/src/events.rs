@@ -3,7 +3,8 @@ use mrv_jobs::{JobEvents, JobRef};
 use mrv_mailbox::MailboxEvents;
 use mrv_sync::SyncEvents;
 use mrv_types::{
-    AccountId, AccountStatus, FolderId, JobId, MessageId, SetupId, SetupStage, ViewHandle,
+    AccountId, AccountStatus, FolderId, JobId, MessageId, SetupId, SetupStage, SyncProgress,
+    ViewHandle,
 };
 use serde::Serialize;
 use tokio::sync::broadcast;
@@ -52,6 +53,10 @@ pub enum CoreEvent {
     /// refresh, 8.6); the sidebar refetches its tree.
     FolderTreeChanged {
         account: AccountId,
+    },
+    /// A folder sync moved on (9.2); the status footer shows it.
+    SyncProgress {
+        progress: SyncProgress,
     },
     /// What these messages may load from the network changed: their open
     /// bodies reload. Empty means every message (a sender or domain rule).
@@ -133,12 +138,6 @@ impl SyncEvents for EventBus {
         self.emit(CoreEvent::FolderTreeChanged { account });
     }
 
-    fn folder_counts_changed(&self, folder_ids: &[FolderId]) {
-        self.emit(CoreEvent::FolderCountsChanged {
-            folder_ids: folder_ids.to_vec(),
-        });
-    }
-
     fn account_status_changed(
         &self,
         account: AccountId,
@@ -150,6 +149,14 @@ impl SyncEvents for EventBus {
             status,
             error: error.map(str::to_owned),
         });
+    }
+
+    fn sync_progress(&self, progress: SyncProgress) {
+        self.emit(CoreEvent::SyncProgress { progress });
+    }
+
+    fn as_mailbox_events(&self) -> &dyn MailboxEvents {
+        self
     }
 }
 

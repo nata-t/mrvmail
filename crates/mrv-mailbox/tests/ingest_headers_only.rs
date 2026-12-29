@@ -46,6 +46,7 @@ fn server_message() -> HeaderOnlyMessage {
         flags: MessageFlags::READ | MessageFlags::MARKED | MessageFlags::NEW,
         keywords: vec!["$label2".into()],
         size: 48_213,
+        fallback_date: None,
     }
 }
 

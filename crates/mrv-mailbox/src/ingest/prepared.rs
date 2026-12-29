@@ -73,6 +73,9 @@ pub struct HeaderOnlyMessage {
     pub flags: MessageFlags,
     pub keywords: Vec<String>,
     pub size: u64,
+    /// The server's arrival date (IMAP `INTERNALDATE`), used when the
+    /// headers have no `Date` (`test_missingDateUsesReceived.js`).
+    pub fallback_date: Option<i64>,
 }
 
 /// Where an ingested message goes. Local import has no UID or modseq.

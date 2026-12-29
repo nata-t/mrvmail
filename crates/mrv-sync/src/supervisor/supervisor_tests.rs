@@ -48,10 +48,20 @@ impl Connector for FlakyConnector {
 #[derive(Default)]
 struct Statuses(Mutex<Vec<(AccountStatus, Option<String>)>>);
 
+impl mrv_mailbox::MailboxEvents for Statuses {
+    fn messages_ingested(&self, _ids: &[mrv_types::MessageId]) {}
+
+    fn folder_counts_changed(&self, _folder_ids: &[FolderId]) {}
+}
+
 impl SyncEvents for Statuses {
     fn folder_tree_changed(&self, _account: AccountId) {}
 
-    fn folder_counts_changed(&self, _folder_ids: &[FolderId]) {}
+    fn sync_progress(&self, _progress: mrv_types::SyncProgress) {}
+
+    fn as_mailbox_events(&self) -> &dyn mrv_mailbox::MailboxEvents {
+        self
+    }
 
     fn account_status_changed(&self, _: AccountId, status: AccountStatus, error: Option<&str>) {
         self.0

@@ -32,7 +32,10 @@ pub use reader::{
 pub use remote_folder::RemoteFolder;
 pub use server::{AccountKind, AuthMethod, Protocol, Security, ServerRole};
 pub use setup::{CertIssue, OAuthFailure, OAuthProvider, SetupFailure, SetupStage};
-pub use sync::{BodyPart, DecodedPart, Envelope, EnvelopeAddress, FetchedHeader, FlagUpdate};
+pub use sync::{
+    BodyPart, DecodedPart, Envelope, EnvelopeAddress, FetchedHeader, FlagUpdate, SelectInfo,
+    SelectMode, SyncProgress, SyncStage,
+};
 pub use uid_set::{UidSet, UidSetParseError};
 pub use version::CORE_VERSION;
 pub use views::{

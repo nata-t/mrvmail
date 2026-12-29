@@ -1,12 +1,14 @@
 //! A set of IMAP UIDs kept as sorted, disjoint, inclusive ranges
 //! (RFC 9051 §2.3.1.1). Sync remembers a folder's known UIDs this way, so a
 //! `UID FETCH` for 50,000 messages is `1:50000`, not a 300 KB list.
+mod chunks;
 mod sequence_set;
 
 #[cfg(test)]
 #[path = "uid_set/uid_set_tests.rs"]
 mod tests;
 
+use chunks::to_uid;
 pub use sequence_set::UidSetParseError;
 
 // ANCHOR: uid_set
@@ -147,38 +149,6 @@ impl UidSet {
         Self { ranges: remaining }
     }
     // ANCHOR_END: difference
-
-    /// Splits the set into sets of at most `size` UIDs, ascending. Reverse
-    /// the result to fetch newest first.
-    #[must_use]
-    pub fn chunks(&self, size: usize) -> Vec<Self> {
-        let size = u64::try_from(size.max(1)).unwrap_or(u64::MAX);
-        let mut chunks = Vec::new();
-        let mut current = Self::new();
-        let mut room = size;
-        for &(low, high) in &self.ranges {
-            let mut next = u64::from(low);
-            while next <= u64::from(high) {
-                let end = (next + room - 1).min(u64::from(high));
-                current.ranges.push((to_uid(next), to_uid(end)));
-                room -= end - next + 1;
-                next = end + 1;
-                if room == 0 {
-                    chunks.push(std::mem::take(&mut current));
-                    room = size;
-                }
-            }
-        }
-        if !current.is_empty() {
-            chunks.push(current);
-        }
-        chunks
-    }
-}
-
-/// A value already bounded by a `u32` range end; the fallback never runs.
-fn to_uid(value: u64) -> u32 {
-    u32::try_from(value).unwrap_or(u32::MAX)
 }
 
 impl FromIterator<u32> for UidSet {

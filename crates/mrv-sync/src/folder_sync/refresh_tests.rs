@@ -6,9 +6,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use imap_codec::imap_types::command::{Command, CommandBody};
+use mrv_mailbox::MailboxEvents;
 use mrv_testkit::fake_imap::extensions::ImapExtension;
 use mrv_testkit::fake_imap::{FakeImap, Flow, SessionCtx};
-use mrv_types::{AccountId, AccountStatus, FolderId};
+use mrv_types::{AccountId, AccountStatus, FolderId, MessageId, SyncProgress};
 
 use super::apply::tests::{store_with_account, tree};
 use crate::imap_backend::tests::backend;
@@ -18,14 +19,24 @@ use crate::{SyncEvents, refresh_folders};
 #[derive(Default)]
 struct Recorded(std::sync::Mutex<Vec<AccountId>>);
 
+impl MailboxEvents for Recorded {
+    fn messages_ingested(&self, _ids: &[MessageId]) {}
+
+    fn folder_counts_changed(&self, _folder_ids: &[FolderId]) {}
+}
+
 impl SyncEvents for Recorded {
     fn folder_tree_changed(&self, account: AccountId) {
         self.0.lock().unwrap().push(account);
     }
 
-    fn folder_counts_changed(&self, _folder_ids: &[FolderId]) {}
-
     fn account_status_changed(&self, _: AccountId, _: AccountStatus, _: Option<&str>) {}
+
+    fn sync_progress(&self, _progress: SyncProgress) {}
+
+    fn as_mailbox_events(&self) -> &dyn MailboxEvents {
+        self
+    }
 }
 
 /// The Thunderbird test patches `ID` to answer one command behind; here the

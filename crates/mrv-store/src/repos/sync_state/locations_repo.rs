@@ -135,3 +135,28 @@ pub fn set_location_modseq(
     .execute(params![folder_id.0, uid, modseq_to_sql(modseq)])?;
     Ok(())
 }
+
+/// Up to `limit` header-only messages of the folder with no snippet yet,
+/// newest UID first, for the preview fetch (9.2.6).
+///
+/// # Errors
+///
+/// [`StoreError::Sqlite`] if the query fails.
+pub fn headers_missing_snippet(
+    conn: &Connection,
+    folder_id: FolderId,
+    limit: usize,
+) -> Result<Vec<(MessageId, u32)>, StoreError> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT m.id, l.remote_uid FROM messages m
+         JOIN message_locations l ON l.message_id = m.id
+         WHERE l.folder_id = ?1 AND l.remote_uid IS NOT NULL
+           AND m.snippet IS NULL AND m.body_state = 1
+         ORDER BY l.remote_uid DESC LIMIT ?2",
+    )?;
+    let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+    let rows = stmt.query_map(params![folder_id.0, limit], |row| {
+        Ok((MessageId(row.get(0)?), row.get(1)?))
+    })?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}

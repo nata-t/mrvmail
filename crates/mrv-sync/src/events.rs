@@ -1,16 +1,15 @@
-use mrv_types::{AccountId, AccountStatus, FolderId};
+use mrv_mailbox::MailboxEvents;
+use mrv_types::{AccountId, AccountStatus, FolderId, MessageId, SyncProgress};
 
 // ANCHOR: sync_events
 /// Where the sync engine announces changes. `mrv-core` implements it on its
 /// event bus as `CoreEvent::FolderTreeChanged` and friends; this crate sits
-/// below the core, so it can't name `CoreEvent` itself (as `MailboxEvents`).
-pub trait SyncEvents: Send + Sync {
+/// below the core, so it can't name `CoreEvent` itself (as `MailboxEvents`,
+/// which it extends: ingest from a sync reports through the same bus).
+pub trait SyncEvents: MailboxEvents {
     /// Folders were added, changed or removed for this account; the sidebar
     /// refetches its tree.
     fn folder_tree_changed(&self, account: AccountId);
-
-    /// These folders' total or unread counts changed.
-    fn folder_counts_changed(&self, folder_ids: &[FolderId]);
 
     /// The account's supervisor changed state; `error` says why it is
     /// offline or needs a sign-in.
@@ -20,6 +19,12 @@ pub trait SyncEvents: Send + Sync {
         status: AccountStatus,
         error: Option<&str>,
     );
+
+    /// A folder sync moved on: "Syncing Inbox — 12,400 of 50,000".
+    fn sync_progress(&self, progress: SyncProgress);
+
+    /// The same listener as ingest sees it.
+    fn as_mailbox_events(&self) -> &dyn MailboxEvents;
 }
 // ANCHOR_END: sync_events
 
@@ -27,10 +32,14 @@ pub trait SyncEvents: Send + Sync {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct NoSyncEvents;
 
-impl SyncEvents for NoSyncEvents {
-    fn folder_tree_changed(&self, _account: AccountId) {}
+impl MailboxEvents for NoSyncEvents {
+    fn messages_ingested(&self, _ids: &[MessageId]) {}
 
     fn folder_counts_changed(&self, _folder_ids: &[FolderId]) {}
+}
+
+impl SyncEvents for NoSyncEvents {
+    fn folder_tree_changed(&self, _account: AccountId) {}
 
     fn account_status_changed(
         &self,
@@ -38,5 +47,11 @@ impl SyncEvents for NoSyncEvents {
         _status: AccountStatus,
         _error: Option<&str>,
     ) {
+    }
+
+    fn sync_progress(&self, _progress: SyncProgress) {}
+
+    fn as_mailbox_events(&self) -> &dyn MailboxEvents {
+        self
     }
 }

@@ -2,11 +2,12 @@
 //! now; POP3 (Phase 20) and Exchange (Phase 21) later. The message methods
 //! default to [`BackendError::Unsupported`], so a backend adds them one at
 //! a time and the sync planner falls back where a server has less.
-use futures_util::stream::BoxStream;
-use mrv_types::{DecodedPart, FetchedHeader, FlagUpdate, RemoteFolder, UidSet};
-
-use super::{SelectInfo, SelectMode};
 use crate::BackendError;
+use futures_util::stream::BoxStream;
+use mrv_imap::Preview;
+use mrv_types::{
+    DecodedPart, FetchedHeader, FlagUpdate, RemoteFolder, SelectInfo, SelectMode, UidSet,
+};
 
 /// Headers as they arrive, batch by batch, so a 50k-message folder shows
 /// rows before the fetch ends.
@@ -123,6 +124,22 @@ pub trait MailBackend: Send + Sync {
     async fn search_all_uids(&self, path: &str) -> Result<UidSet, BackendError> {
         let _ = path;
         Err(BackendError::Unsupported("search_all_uids"))
+    }
+
+    /// The first `bytes` of each message's body with its content headers,
+    /// for list snippets before the body is downloaded (9.2.6).
+    ///
+    /// # Errors
+    ///
+    /// Connection errors as they happen.
+    async fn fetch_previews(
+        &self,
+        path: &str,
+        uids: &UidSet,
+        bytes: u32,
+    ) -> Result<Vec<Preview>, BackendError> {
+        let _ = (path, uids, bytes);
+        Err(BackendError::Unsupported("fetch_previews"))
     }
 
     /// The whole raw message (9.7.1).

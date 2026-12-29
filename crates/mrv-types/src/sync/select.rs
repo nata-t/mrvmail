@@ -1,6 +1,7 @@
 //! Opening a folder for message sync. The mode says how much the server
 //! can tell us in the `SELECT` itself (RFC 7162 §3.2.5).
-use mrv_types::{FlagUpdate, UidSet};
+use super::FlagUpdate;
+use crate::UidSet;
 
 // ANCHOR: select_mode
 /// How to open the folder.

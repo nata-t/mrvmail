@@ -2,21 +2,35 @@
 //! (`reconcile.rs`, `apply.rs`, `counts.rs`), and from Phase 9 the messages
 //! inside each folder, starting with the choice of strategy (`strategy.rs`).
 
+mod adaptive_size;
 pub(crate) mod apply;
 mod counts;
+mod header_mapping;
+mod initial_sync;
 mod local_folder;
 mod reconcile;
 mod refresh;
+mod snippets;
 mod sort_order;
 mod strategy;
 
+pub use adaptive_size::AdaptiveSize;
 pub use apply::{Applied, apply_reconcile};
 pub use counts::{fetch_counts, write_counts};
+pub use header_mapping::to_prepared;
+pub use initial_sync::{InitialSyncReport, SyncContext, SyncFolder, initial_sync};
 pub use local_folder::LocalFolder;
 pub use reconcile::{FolderUpdate, ReconcilePlan, plan_reconcile};
 pub use refresh::{RefreshReport, refresh_folders};
+pub use snippets::{
+    BackendSource, PREVIEW_BATCH, PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob, fill_snippets,
+};
 pub use strategy::{FolderSyncSettings, SyncStrategy, choose_strategy};
 
 #[cfg(test)]
 #[path = "refresh_tests.rs"]
 mod refresh_tests;
+
+#[cfg(test)]
+#[path = "initial_sync_tests.rs"]
+pub(crate) mod initial_sync_tests;
