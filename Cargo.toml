@@ -86,6 +86,8 @@ unicode-normalization = "0.1"
 url = "2"
 wiremock = "0.6"
 zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-async-io-crypto-rust"] }
+# The features the keyring store already builds (decision 0030).
+zbus = { version = "5.19", default-features = false, features = ["async-io"] }
 zeroize = "1.9"
 zstd = "0.13"
 

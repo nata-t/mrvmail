@@ -238,7 +238,7 @@ jitter, and the app reacts at once to network and suspend changes.
   `ImapError::Unavailable`, transient, as Thunderbird's `fServerUnavailable`
   skips the password prompt; `SyncEvents::needs_sign_in` carries
   `AccountNeedsAuth`. **Check:** table tests.
-- [ ] **10.3.3 Watch network status.** Write decision
+- [x] **10.3.3 Watch network status.** Write decision
   `plan/decisions/0030-network-status-source.md`. Create
   `crates/mrv-net/src/connectivity/` with trait `ConnectivityMonitor`
   (`fn subscribe(&self) -> watch::Receiver<Connectivity>`), `nm_monitor.rs`
@@ -246,8 +246,10 @@ jitter, and the app reacts at once to network and suspend changes.
   `NM_STATE_CONNECTED_LOCAL` (50) and above count as online so LAN servers still
   work) and `always_online.rs` (fallback when D-Bus is missing). The core
   forwards changes as `CoreEvent::ConnectivityChanged { online }`. **Check:**
-  unit test with a scripted monitor; by hand, `nmcli networking off` flips the
-  event.
+  unit test with a scripted monitor (`mrv_net::testing::ScriptedConnectivity`,
+  `mrv-core` `forward_connectivity`); the `nmcli networking off` half is
+  manual check 7. `zbus` runs with the `async-io` features the keyring store
+  already builds, and `SyncService::watch_connectivity` keeps the monitor.
 - [ ] **10.3.4 Reconnect after suspend.** `crates/mrv-net/src/connectivity/sleep_watch.rs`
   subscribes to logind `PrepareForSleep`. On wake it sends `SyncCommand::Resumed` and forces a reconnect, because IDLE sockets die silently during sleep. Also set
   TCP keepalive (60 s idle) on IMAP sockets with `socket2` in

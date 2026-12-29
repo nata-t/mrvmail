@@ -44,5 +44,8 @@ pub fn start_sync(core: &Arc<Core>) {
         if let Err(error) = core.sync().start_all().await {
             tracing::warn!(%error, "could not start the account supervisors");
         }
+        // NetworkManager, or "always online" without it (10.3.3, decision 0030).
+        core.sync()
+            .watch_connectivity(mrv_net::system_connectivity().await);
     });
 }

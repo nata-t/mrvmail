@@ -96,6 +96,11 @@ pub enum CoreEvent {
         status: AccountStatus,
         error: Option<String>,
     },
+    /// The computer went online or offline (10.3.3); the sync status says
+    /// "Offline" and nothing is tried until it is back.
+    ConnectivityChanged {
+        online: bool,
+    },
     /// How the account is kept current: in IDLE, polling, offline or
     /// waiting to reconnect (10.1.6); the sync status shows it.
     AccountConnection {

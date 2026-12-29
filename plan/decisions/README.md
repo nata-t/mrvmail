@@ -65,7 +65,7 @@ the user has to choose before that step can be done.
 | 0027 | Sync strategy order; CONDSTORE/QRESYNC on by default | 9.1 | Accepted |
 | 0028 | Prefetch default limits | 9.8 | Accepted |
 | 0029 | Light muted text darkened to `#706f6c` for WCAG AA contrast | 2.6 | Accepted |
-| 0030 | Network status source | 10 | To write |
+| 0030 | Network status source | 10 | Accepted |
 | 0031 | Notifications and tray | 10 | To write |
 | 0032 | Pending-op model | 11 | To write |
 | 0033 | Undo model | 11 | To write |

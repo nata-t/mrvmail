@@ -4,6 +4,7 @@
 //! database.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+pub mod connectivity;
 pub mod dial;
 pub mod dns;
 pub mod http;
@@ -12,6 +13,10 @@ pub mod sasl;
 pub mod testing;
 pub mod tls;
 
+pub use connectivity::{
+    AlwaysOnline, Connectivity, ConnectivityMonitor, NmMonitor, nm_state_is_online,
+    system_connectivity,
+};
 pub use dial::{Dialer, TcpDialer};
 pub use dns::{DnsError, HickoryMxResolver, LazyMxResolver, MxRecord, MxResolver};
 pub use http::{

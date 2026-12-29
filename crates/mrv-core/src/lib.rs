@@ -5,6 +5,7 @@
 mod account_setup;
 mod attachments;
 mod config;
+mod connectivity;
 mod content;
 mod core;
 mod error;
@@ -23,6 +24,7 @@ pub use crate::core::{Core, DATABASE_FILE};
 pub use account_setup::AppAccountSetup;
 pub use attachments::AttachmentOpen;
 pub use config::{Browser, CoreConfig, DATA_DIR_ENV};
+pub use connectivity::forward_connectivity;
 pub use content::{
     BASE_HEADERS, Content, ContentResponse, ContentRoute, FRAME_HEIGHT_REPORTER, FRAME_SCRIPT,
     PART_CSP, Theme, body_document, content_disposition, csp_for, part_url, reader_style,

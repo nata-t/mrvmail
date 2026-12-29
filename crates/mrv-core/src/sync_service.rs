@@ -26,6 +26,8 @@ pub struct SyncService {
     pub(crate) supervisors: Mutex<HashMap<AccountId, SupervisorHandle>>,
     /// Follows `AccountsChanged`, starting and stopping supervisors.
     watcher: Mutex<Option<JoinHandle<()>>>,
+    /// The network monitor and its event forwarder (10.3.3).
+    pub(crate) connectivity: Mutex<Option<crate::connectivity::ConnectivityWatch>>,
 }
 
 impl SyncService {
@@ -36,6 +38,7 @@ impl SyncService {
             events,
             supervisors: Mutex::default(),
             watcher: Mutex::default(),
+            connectivity: Mutex::default(),
         }
     }
 
@@ -98,6 +101,12 @@ impl SyncService {
             watcher.abort();
         }
         self.lock().clear();
+        drop(
+            self.connectivity
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .take(),
+        );
     }
 
     /// Starts supervisors for new mail accounts and drops those of removed

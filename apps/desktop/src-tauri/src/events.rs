@@ -61,6 +61,10 @@ pub enum CoreEventPayload {
         status: AccountStatus,
         error: Option<String>,
     },
+    /// The computer went online or offline (10.3.3).
+    ConnectivityChanged {
+        online: bool,
+    },
     /// How the account is kept current: "Live", "Checking every 10 min",
     /// "Reconnecting in 32 s" (Phase 10).
     AccountConnection {
@@ -133,6 +137,7 @@ impl CoreEventPayload {
             }
             CoreEvent::AccountNeedsAuth { account } => Self::AccountNeedsAuth { account },
             CoreEvent::SyncProgress { progress } => Self::SyncProgress { progress },
+            CoreEvent::ConnectivityChanged { online } => Self::ConnectivityChanged { online },
             CoreEvent::AccountConnection { account, state } => {
                 Self::AccountConnection { account, state }
             }

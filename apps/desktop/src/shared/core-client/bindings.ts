@@ -452,6 +452,8 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 { kind: "AccountNeedsAuth"; account: AccountId } | 
 /**  The account's status dot: connecting, online, offline or needs sign-in. */
 { kind: "AccountStatusChanged"; account: AccountId; status: AccountStatus; error: string | null } | 
+/**  The computer went online or offline (10.3.3). */
+{ kind: "ConnectivityChanged"; online: boolean } | 
 /**
  *  How the account is kept current: "Live", "Checking every 10 min",
  *  "Reconnecting in 32 s" (Phase 10).

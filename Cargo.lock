@@ -3302,6 +3302,7 @@ name = "mrv-net"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
+ "futures-util",
  "hickory-resolver",
  "hmac",
  "md-5",
@@ -3320,6 +3321,7 @@ dependencies = [
  "tracing",
  "url",
  "wiremock",
+ "zbus",
  "zeroize",
 ]
 
