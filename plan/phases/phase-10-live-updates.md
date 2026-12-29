@@ -115,8 +115,14 @@ server's `EXISTS`.
   because RFC 2177 allows them and Thunderbird acts on them. **Check:**
   `cargo nextest run -p mrv-imap idle_done` (an `EXISTS` sent after `DONE` is
   returned).
-- [ ] **10.1.5 Write the IDLE loop.** Create `crates/mrv-sync/src/push/idle_loop.rs`
-  with `pub async fn run_idle_loop(ctx: IdleLoopCtx, shutdown: CancellationToken)`.
+- [x] **10.1.5 Write the IDLE loop.** Create `crates/mrv-sync/src/push/idle_loop.rs`
+  with `pub async fn run_idle_loop(ctx: IdleLoopCtx, shutdown: CancellationToken) -> IdleLoopEnd`
+  (`Unsupported`, `Shutdown` or `Failed(SyncError)`, so the supervisor knows
+  whether to poll or reconnect). The loop's syncs go through a `FolderSyncer`,
+  which the supervisor implements, so a folder is never synced twice at once;
+  one IDLE round (enter, wait, 250 ms batch, `DONE`) is
+  `ImapBackend::wait_for_changes` on a pooled connection kept for IDLE
+  (`imap_backend/push.rs`; `Unsupported` with fewer than 2 connections).
   The cycle is: select Inbox, run the Phase 9 incremental sync, wait 2 s with no
   other work (`kIdleWaitSeconds`), enter IDLE. On an event, wait 250 ms for more
   events to batch, send `DONE`, sync, re-enter. Re-issue IDLE every 29 minutes

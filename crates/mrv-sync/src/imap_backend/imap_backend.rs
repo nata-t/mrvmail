@@ -34,6 +34,8 @@ pub struct ImapBackend {
     rules: FolderRules,
     /// The body chunk size, learned across messages (`AdjustChunkSize`).
     pub(crate) body_sizes: std::sync::Mutex<mrv_types::AdaptiveSize>,
+    /// The connection kept for IDLE (10.1).
+    pub(crate) idle: super::push::IdleSlot,
 }
 
 const STATUS_ITEMS: [StatusDataItemName; 4] = [
@@ -54,6 +56,7 @@ impl ImapBackend {
             facts,
             rules,
             body_sizes: std::sync::Mutex::new(mrv_types::AdaptiveSize::bytes()),
+            idle: super::push::IdleSlot::default(),
         }
     }
 
@@ -199,5 +202,13 @@ impl MailBackend for ImapBackend {
     ) -> Result<DecodedPart, BackendError> {
         let mut conn = messages::selected(self, path).await?;
         Ok(mrv_imap::fetch_part(&mut conn, uid, part).await?)
+    }
+
+    async fn wait_for_changes(
+        &self,
+        path: &str,
+        max_wait: std::time::Duration,
+    ) -> Result<crate::PushOutcome, BackendError> {
+        super::push::wait_for_changes(self, path, max_wait).await
     }
 }

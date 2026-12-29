@@ -148,6 +148,12 @@ impl ImapPool {
     pub fn open_count(&self) -> usize {
         self.shared.state().open
     }
+
+    /// How many connections this server may have now.
+    #[must_use]
+    pub fn max_connections(&self) -> usize {
+        self.shared.state().limit
+    }
 }
 
 /// Gives a connection back when its lease ends, or forgets a broken one.

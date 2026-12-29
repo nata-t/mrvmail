@@ -5,6 +5,7 @@ mod account_connector;
 mod imap_backend;
 mod messages;
 mod oauth_tokens;
+mod push;
 mod session_facts;
 mod status;
 
