@@ -224,4 +224,17 @@ impl FolderSyncer for SupervisorSyncer {
         drop(commands);
         answer.await.map_err(|_| gone())?.map(|_| ())
     }
+
+    async fn sync_paths(&self, paths: Vec<String>) -> Result<(), SyncError> {
+        let gone = || BackendError::Protocol("the account supervisor stopped".into());
+        let commands = self.0.upgrade().ok_or_else(gone)?;
+        let (reply, answer) = tokio::sync::oneshot::channel();
+        let command = SyncCommand::SyncPaths {
+            paths,
+            reply: Some(reply),
+        };
+        commands.send(command).await.map_err(|_| gone())?;
+        drop(commands);
+        answer.await.map_err(|_| gone())?.map(|_| ())
+    }
 }

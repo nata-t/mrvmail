@@ -5,7 +5,10 @@ use std::sync::Arc;
 use mrv_types::FolderId;
 
 use super::account_supervisor::AccountSupervisor;
-use super::sync_loop::{AccountSyncReport, SyncPass, sync_one, synced_folders};
+use super::sync_loop::{AccountSyncReport, SyncPass, sync_folders, sync_one, synced_folders};
+
+/// The poll interval while NOTIFY covers the other folders (10.2.5).
+const NOTIFY_POLL: std::time::Duration = std::time::Duration::from_mins(30);
 use crate::{
     FolderSyncStats, PollSettings, PollTargetInput, PollTick, RefreshReport, SyncError, SyncEvents,
     SyncFolder, poll_account, refresh_folders,
@@ -43,13 +46,37 @@ impl AccountSupervisor {
         Ok(())
     }
 
+    /// The folders NOTIFY named, synced without a probe: the server just
+    /// said they changed.
+    pub(super) async fn paths_pass(
+        &mut self,
+        paths: &[String],
+    ) -> Result<AccountSyncReport, SyncError> {
+        let mut folders = synced_folders(&self.deps.store, self.deps.account).await?;
+        folders.retain(|folder| paths.contains(&folder.path));
+        let current = self.current_setter();
+        let events: Arc<dyn SyncEvents> = Arc::clone(&self.events) as Arc<dyn SyncEvents>;
+        let mut pass = SyncPass {
+            store: &self.deps.store,
+            account: self.deps.account,
+            events: events.as_ref(),
+            sizes: &mut self.sizes,
+            current: &current,
+        };
+        sync_folders(self.deps.backend.as_ref(), &mut pass, folders).await
+    }
+
     /// The folder open in the UI, probed on its own interval.
     pub(super) async fn visible_pass(&mut self) -> Result<AccountSyncReport, SyncError> {
         self.poll_pass(PollTick::Visible).await
     }
 
     async fn poll_pass(&mut self, tick: PollTick) -> Result<AccountSyncReport, SyncError> {
-        let settings = PollSettings::load(&self.deps.store, self.deps.account).await?;
+        let mut settings = PollSettings::load(&self.deps.store, self.deps.account).await?;
+        // NOTIFY reports the other folders; polling is only a safety net.
+        if self.push.idle_folder().is_some() && self.deps.backend.push_covers_other_folders() {
+            settings.check_interval = settings.check_interval.max(NOTIFY_POLL);
+        }
         let input = PollTargetInput {
             tick,
             idle_folder: self.push.idle_folder(),

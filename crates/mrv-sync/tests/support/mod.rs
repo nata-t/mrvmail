@@ -3,7 +3,9 @@
 #![allow(dead_code, unused_imports, clippy::unwrap_used)]
 
 mod jobs;
+mod recorder;
 pub use jobs::prefetch;
+pub use recorder::{Ingested, Recorder, supervise, until, until_idling};
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;

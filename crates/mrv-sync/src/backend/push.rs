@@ -4,10 +4,14 @@
 
 // ANCHOR: push_outcome
 /// How a wait for changes in one folder ended.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PushOutcome {
-    /// The server reported a change; sync the folder now.
-    Changed,
+    /// The server reported changes: in the watched folder, and in these
+    /// other folders by server name (NOTIFY, 10.2.5). Sync them now.
+    Changed {
+        watched: bool,
+        elsewhere: Vec<String>,
+    },
     /// Nothing happened before the wait ran out.
     Timeout,
     /// This backend or server can't push; poll instead.

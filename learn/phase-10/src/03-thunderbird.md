@@ -19,3 +19,25 @@ out. Paths are under `TB/` (`../thunderbird-desktop`).
 Ported test: `test_imapUnsolicitedXDuringIdle.js` →
 `crates/mrv-imap/tests/test_imap_unsolicited_x_during_idle.rs`. The fake
 server's `IdleHub` plays the part of `ImapDaemon.sendUnsolicited`.
+
+## Polling (`nsImapIncomingServer.cpp`, `nsMsgBiffManager.cpp`, `mailnews.js`)
+
+| Thunderbird | mrvmail | Verdict |
+|---|---|---|
+| `check_time` 10 min, `use_status_for_biff`, `add_interval_jitter` | `PollSettings` with the same defaults (`server.check_every_minutes`, `sync.use_status`, `sync.poll_jitter`) | Copied |
+| `SetNextBiffTime`: jitter up to 5% of the interval, 1–30 s | `poll_clock::jittered` | Copied |
+| `UpdateStatus`: `STATUS`, then a sync only when it differs | `status_changed`, `poll_account` | Copied |
+| `check_all_folders_for_new` (off) and the per-folder `CheckNew` flag | Every synced folder is probed | Skipped: every folder is kept in sync, and a probe is cheap |
+| No poll of the open folder | The open folder every 2 min (`sync.visible_folder_interval_s`) | Added |
+| `key_getNewMessages` (F5) | `mail.getNewMessages` → `sync_now_all` | Copied |
+
+Ported test: `test_imapBiff.js` → `crates/mrv-sync/tests/test_imap_biff.rs`:
+new mail in a folder that isn't selected, a message read elsewhere plus new
+mail in one check, a quiet folder not synced. The IDLE half of the original
+is `tests/idle_new_mail.rs`. Its "notify once" half belongs to 10.4.
+
+## NOTIFY (RFC 5465)
+
+Thunderbird has no NOTIFY (`nsImapCore.h` has no capability bit for it).
+Everything in `notify_set`, `ensure_notify` and `notify_hints` follows the
+RFC.

@@ -132,6 +132,7 @@ impl AccountSupervisor {
             Work::FoldersOnly(reply) => answer(reply, self.refresh().await),
             Work::Full(reply) => answer(reply, self.full_pass().await),
             Work::Visible => self.visible_pass().await.map(drop),
+            Work::Paths(paths, reply) => answer(reply, self.paths_pass(&paths).await),
             Work::Focus(folder) => self.focus(folder).await,
             Work::Folder(folder, reply) => answer(reply, self.folder_pass(&folder).await),
             Work::Wake => Ok(()),

@@ -15,6 +15,11 @@ pub(super) enum Work {
         SyncFolder,
         Option<oneshot::Sender<Result<FolderSyncStats, SyncError>>>,
     ),
+    /// Folders by server name, from NOTIFY (10.2.5).
+    Paths(
+        Vec<String>,
+        Option<oneshot::Sender<Result<AccountSyncReport, SyncError>>>,
+    ),
     /// Probe the folder open in the UI (10.2.4).
     Visible,
     /// The UI opened this folder, or one of another account.
@@ -40,6 +45,7 @@ impl From<SyncCommand> for Work {
             SyncCommand::SyncNow { reply } => Self::Full(reply),
             SyncCommand::SyncFolder { folder, reply } => Self::Folder(folder, reply),
             SyncCommand::VisibleFolderChanged(folder) => Self::Focus(folder),
+            SyncCommand::SyncPaths { paths, reply } => Self::Paths(paths, reply),
             // After a suspend every connection may be dead: check it all.
             SyncCommand::Resumed => Self::Full(None),
         }

@@ -3,7 +3,8 @@
 use std::time::Duration;
 
 use imap_next::client::Event;
-use imap_next::imap_types::response::{Data, Status};
+use imap_next::imap_types::mailbox::Mailbox;
+use imap_next::imap_types::response::{Code, Data, Status};
 use mrv_types::UidSet;
 
 use super::IdleSession;
@@ -21,6 +22,12 @@ pub enum IdleEvent {
     Vanished(UidSet),
     /// `* n FETCH (…)`, such as a flag change made elsewhere.
     Fetch(u32),
+    /// `* STATUS <mailbox> (…)`: another mailbox changed (NOTIFY, RFC 5465
+    /// §5). The name is as the server sent it.
+    Status(String),
+    /// `* OK [NOTIFICATIONOVERFLOW]`: the server stopped sending NOTIFY
+    /// events (§5.8); poll from now on.
+    Overflow,
     /// `* BYE`: the server is closing the connection.
     Bye,
     /// Anything else, such as `* OK Still here` or `* 3 RECENT`. Lines the
@@ -66,8 +73,12 @@ pub(super) fn event_of(event: Event) -> Result<Option<IdleEvent>, ImapError> {
     Ok(match event {
         Event::DataReceived { data } => Some(from_data(&data)),
         Event::StatusReceived {
-            status: Status::Untagged(_),
-        } => Some(IdleEvent::Ignored),
+            status: Status::Untagged(body),
+        } => Some(if is_overflow(body.code.as_ref()) {
+            IdleEvent::Overflow
+        } else {
+            IdleEvent::Ignored
+        }),
         Event::StatusReceived {
             status: Status::Bye(_),
         } => Some(IdleEvent::Bye),
@@ -86,9 +97,22 @@ fn from_data(data: &Data<'_>) -> IdleEvent {
         Data::Exists(count) => IdleEvent::Exists(*count),
         Data::Expunge(seq) => IdleEvent::Expunge(seq.get()),
         Data::Fetch { seq, .. } => IdleEvent::Fetch(seq.get()),
+        Data::Status { mailbox, .. } => IdleEvent::Status(mailbox_name(mailbox)),
         Data::Vanished { .. } => {
             parse_vanished(data).map_or(IdleEvent::Ignored, |v| IdleEvent::Vanished(v.uids))
         }
         _ => IdleEvent::Ignored,
+    }
+}
+
+fn is_overflow(code: Option<&Code<'_>>) -> bool {
+    matches!(code, Some(Code::Other(other)) if other.inner().eq_ignore_ascii_case(b"NOTIFICATIONOVERFLOW"))
+}
+
+/// The mailbox as the server named it, INBOX in its canonical case.
+fn mailbox_name(mailbox: &Mailbox<'_>) -> String {
+    match mailbox {
+        Mailbox::Inbox => "INBOX".to_owned(),
+        Mailbox::Other(other) => String::from_utf8_lossy(other.as_ref()).into_owned(),
     }
 }

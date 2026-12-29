@@ -17,6 +17,14 @@ pub trait FolderSyncer: Send + Sync {
     ///
     /// What the sync failed with.
     async fn sync_folder(&self, folder: &SyncFolder) -> Result<(), SyncError>;
+
+    /// Syncs the account's folders with these server names, as NOTIFY
+    /// reported them (10.2.5); unknown names are skipped.
+    ///
+    /// # Errors
+    ///
+    /// What the sync failed with.
+    async fn sync_paths(&self, paths: Vec<String>) -> Result<(), SyncError>;
 }
 
 /// What the IDLE loop works with.

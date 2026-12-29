@@ -23,7 +23,7 @@ mod structure;
 
 pub(crate) use append_copy::{Copied, append_reply, appended};
 pub(crate) use list::{ListRequest, list_lines, status_lines_for};
-pub(crate) use mailbox_cmds::Reply;
+pub(crate) use mailbox_cmds::{Reply, status_line_named};
 pub(crate) use sasl::AuthRequest;
 pub(crate) use seqset::{resolve, seq};
 pub(crate) use session::serve;

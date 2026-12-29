@@ -192,6 +192,12 @@ pub trait MailBackend: Send + Sync {
         let _ = (path, max_wait);
         Ok(PushOutcome::Unsupported)
     }
+
+    /// Whether push also reports the other folders now (IMAP NOTIFY,
+    /// 10.2.5), so their poll can wait longer.
+    fn push_covers_other_folders(&self) -> bool {
+        false
+    }
 }
 // ANCHOR_END: mail_backend
 

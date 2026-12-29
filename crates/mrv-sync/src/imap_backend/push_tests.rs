@@ -33,7 +33,11 @@ async fn a_new_message_ends_the_round_as_changed() {
             .add_message(message);
     };
     let (outcome, ()) = tokio::join!(round, add);
-    assert_eq!(outcome.unwrap(), PushOutcome::Changed);
+    let watched = PushOutcome::Changed {
+        watched: true,
+        elsewhere: vec![],
+    };
+    assert_eq!(outcome.unwrap(), watched);
 }
 
 #[tokio::test]

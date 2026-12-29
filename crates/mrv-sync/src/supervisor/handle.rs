@@ -21,6 +21,12 @@ pub enum SyncCommand {
     VisibleFolderChanged(Option<mrv_types::FolderId>),
     /// The computer woke from sleep: poll everything now (10.3.4).
     Resumed,
+    /// The folders with these server names, as NOTIFY reported them
+    /// (10.2.5).
+    SyncPaths {
+        paths: Vec<String>,
+        reply: Option<oneshot::Sender<Result<AccountSyncReport, SyncError>>>,
+    },
     /// One folder now, as the IDLE loop asks after a change (10.1.6).
     SyncFolder {
         folder: SyncFolder,

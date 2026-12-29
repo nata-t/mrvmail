@@ -55,6 +55,7 @@ async fn wait_for_done(
     mut unsolicited: UnboundedReceiver<String>,
 ) -> io::Result<bool> {
     let mut known = ctx.message_count(selected);
+    let mut others = ctx.other_counts(selected);
     loop {
         tokio::select! {
             line = ctx.session.conn.read_line() => {
@@ -70,6 +71,7 @@ async fn wait_for_done(
                     ctx.send(&format!("* {} EXISTS", now.unwrap_or(0))).await?;
                 }
                 known = now;
+                ctx.notify_others(selected, &mut others).await?;
             }
         }
     }

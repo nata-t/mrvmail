@@ -31,6 +31,7 @@ bitflags::bitflags! {
         const CHILDREN = 1 << 23;
         const QUOTA = 1 << 24;
         const ACL = 1 << 25;
+        const NOTIFY = 1 << 26;
     }
 }
 
@@ -46,6 +47,7 @@ const NAMES: &[(&str, CapabilityFlags)] = &[
     ("CONDSTORE", CapabilityFlags::CONDSTORE),
     ("QRESYNC", CapabilityFlags::QRESYNC),
     ("IDLE", CapabilityFlags::IDLE),
+    ("NOTIFY", CapabilityFlags::NOTIFY),
     ("MOVE", CapabilityFlags::MOVE),
     ("UIDPLUS", CapabilityFlags::UIDPLUS),
     ("LIST-EXTENDED", CapabilityFlags::LIST_EXTENDED),

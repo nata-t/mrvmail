@@ -187,4 +187,8 @@ impl MailBackend for ImapBackend {
     ) -> Result<crate::PushOutcome, BackendError> {
         super::push::wait_for_changes(self, path, max_wait).await
     }
+
+    fn push_covers_other_folders(&self) -> bool {
+        self.idle.covers_other_folders()
+    }
 }

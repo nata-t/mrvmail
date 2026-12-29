@@ -198,7 +198,7 @@ where supported, and F5 checks now.
   (`poll_clock.rs`); `sync_now_polls_at_once_and_skips_unchanged_folders`
   shows an immediate pass on `SyncNow` that syncs no unchanged folder; the
   ported biff tests show a sync only for the changed folder.
-- [ ] **10.2.5 Use NOTIFY when the server has it.** Add
+- [x] **10.2.5 Use NOTIFY when the server has it.** Add
   `crates/mrv-imap/src/notify/notify_set.rs` with
   `notify_set(conn, spec: &NotifySpec) -> Result<(), ImapError>` sending
   `NOTIFY SET (selected (MessageNew (UID FLAGS) MessageExpunge FlagChange)) (personal (MessageNew MessageExpunge))`
@@ -207,10 +207,16 @@ where supported, and F5 checks now.
   stretch the poll interval to 30 minutes as a safety net. On `BAD`, `NO`, or the
   `NOTIFICATIONOVERFLOW` response code (§5.8), turn NOTIFY off for the session and
   poll. Add the extension to the fake server in
-  `crates/mrv-testkit/src/fake_imap/extensions/notify.rs`. **Check:**
+  `crates/mrv-testkit/src/fake_imap/extensions/notify.rs` (`Notify { refuse }`).
+  NOTIFY is set on the IDLE connection (`imap_backend/push_notify.rs`); IDLE
+  gains `IdleEvent::{Status(mailbox), Overflow}`, `PushOutcome::Changed`
+  becomes `Changed { watched, elsewhere }`, `FolderSyncer::sync_paths` and
+  `SyncCommand::SyncPaths` sync the folders named, and
+  `MailBackend::push_covers_other_folders` lets the supervisor stretch the
+  poll. **Check:**
   `crates/mrv-sync/tests/notify_other_folder.rs`: a message added to `Work`
   syncs without a poll.
-- [ ] **10.2.6 Commit.** `feat(sync): poll other folders and use notify`.
+- [x] **10.2.6 Commit.** `feat(sync): poll other folders and use notify`.
 
 ### 10.3 Reconnect and backoff
 
