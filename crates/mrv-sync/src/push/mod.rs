@@ -3,6 +3,8 @@
 mod idle_cycle;
 mod idle_loop;
 mod idle_timing;
+mod poll_settings;
 
 pub use idle_loop::{FolderSyncer, IdleLoopCtx, IdleLoopEnd, run_idle_loop};
 pub use idle_timing::IdleTiming;
+pub use poll_settings::PollSettings;

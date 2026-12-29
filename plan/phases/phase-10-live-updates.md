@@ -151,7 +151,7 @@ Folders other than the IDLE folder are probed with cheap `STATUS` commands on a
 jittered interval, only changed folders are synced, NOTIFY replaces most probing
 where supported, and F5 checks now.
 
-- [ ] **10.2.1 Load the poll settings.** In `crates/mrv-sync/src/push/poll_settings.rs`
+- [x] **10.2.1 Load the poll settings.** In `crates/mrv-sync/src/push/poll_settings.rs`
   define `PollSettings { check_interval: Duration, add_jitter: bool, use_status: bool, visible_folder_interval: Duration }`
   and `PollSettings::load(store, account)`. Keys in scope `account:<id>`:
   `server.check_every_minutes` (Phase 6.7.1, 10, from `mail.server.default.check_time`),
