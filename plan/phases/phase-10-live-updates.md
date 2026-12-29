@@ -24,12 +24,12 @@ with an unread badge, and a message list that updates in place.
 
 ## Pre-phase checklist
 
-- [ ] Phase 9 is marked done in `plan/README.md`.
-- [ ] The fake IMAP server in `mrv-testkit` supports the IDLE extension and fault injection (Phase 8.7). NOTIFY is added in step 10.2.5.
-- [ ] Phase 9 exposes an incremental folder sync entry point that this phase can call (Phase 9.3) and `folder_sync_state` rows exist for synced folders.
-- [ ] The Docker Dovecot server from 05-testing-strategy runs locally (`just dovecot-up`), for the B10 measurement.
-- [ ] **User action:** for the manual checks, an account you can send mail to from another client, and a desktop with a notification server and a StatusNotifierItem tray (GNOME needs the AppIndicator extension; KDE works out of the box).
-- [ ] Read every file in "Thunderbird reference files" below.
+- [x] Phase 9 is marked done in `plan/README.md`.
+- [x] The fake IMAP server in `mrv-testkit` supports the IDLE extension and fault injection (Phase 8.7). NOTIFY is added in step 10.2.5.
+- [x] Phase 9 exposes an incremental folder sync entry point that this phase can call (Phase 9.3) and `folder_sync_state` rows exist for synced folders.
+- [x] The Docker Dovecot server from 05-testing-strategy runs locally (`just dovecot-up`), for the B10 measurement.
+- [x] **User action:** for the manual checks, an account you can send mail to from another client, and a desktop with a notification server and a StatusNotifierItem tray (GNOME needs the AppIndicator extension; KDE works out of the box).
+- [x] Read every file in "Thunderbird reference files" below.
 - [ ] Open every design surface listed in "Notion Mail design reference" in `design/references/catalog.md`.
 - [ ] **Design-first:** run `python3 .claude/skills/mrvmail/scripts/design.py refs 10` and open every Figma frame (Figma tools; `design.py figma <label>` gives fileKey/nodeId) and screenshot it lists. Build from those references, never from memory (rules §6).
 
@@ -87,10 +87,11 @@ None. This phase uses tables that already exist:
 mail is ingested through the Phase 9 incremental sync within a second of the
 server's `EXISTS`.
 
-- [ ] **10.1.1 Add push support to `MailBackend`.** In
+- [x] **10.1.1 Add push support to `MailBackend`.** In
   `crates/mrv-sync/src/backend/push.rs` define
   `pub enum PushOutcome { Changed, Timeout, Unsupported }` and add
-  `async fn wait_for_changes(&self, folder: &FolderRef, max_wait: Duration) -> Result<PushOutcome, BackendError>`
+  `async fn wait_for_changes(&self, path: &str, max_wait: Duration) -> Result<PushOutcome, BackendError>`
+  (folders are named by remote path, like the other `MailBackend` methods)
   to the `MailBackend` trait with a default body returning `Unsupported`, so
   POP3 and later backends compile unchanged. **Check:** `cargo nextest run -p mrv-sync push`
   (a test backend returns `Unsupported`).

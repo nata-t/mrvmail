@@ -36,7 +36,7 @@ record and ticks it here.
 - [x] **Create Trash on the server** (8.5.2, found in the Thunderbird study 2026-12-24). When an IMAP account has no Trash, Thunderbird creates one on the server (`test_imapTrashDiscovery.js`): `CREATE Trash`, plus SUBSCRIBE. *Copy it, only while the account deletes by moving to Trash (the default).* **Answered 2026-12-24:** copy Thunderbird, only in move-to-Trash mode (decision 0090).
 
 ## Phase 10–14 (live updates, actions, compose)
-- [ ] **Close to tray** *off*, **new-mail sound** *on* (Thunderbird's Linux defaults).
+- [x] **Close to tray** *off*, **new-mail sound** *on* (Thunderbird's Linux defaults). **Answered 2026-12-29:** keep Thunderbird's Linux defaults (`general.close_to_tray` false, `notifications.play_sound` true).
 - [ ] **Going back online with queued mail.** *Ask before sending* (as Thunderbird does), or send on its own?
 - [ ] **Undo send** *10 s*. Scheduled send works only while the app is running; overdue mail goes out at the next start. OK? (0039)
 - [ ] **Draft autosave interval.** *5 minutes*, plus a save on close. Shorter?

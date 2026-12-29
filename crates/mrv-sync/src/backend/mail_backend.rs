@@ -2,6 +2,9 @@
 //! now; POP3 (Phase 20) and Exchange (Phase 21) later. The message methods
 //! default to [`BackendError::Unsupported`], so a backend adds them one at
 //! a time and the sync planner falls back where a server has less.
+use std::time::Duration;
+
+use super::{FolderStatus, PushOutcome};
 use crate::BackendError;
 use futures_util::stream::BoxStream;
 use mrv_imap::Preview;
@@ -12,16 +15,6 @@ use mrv_types::{
 /// Headers as they arrive, batch by batch, so a 50k-message folder shows
 /// rows before the fetch ends.
 pub type HeaderStream<'a> = BoxStream<'a, Result<FetchedHeader, BackendError>>;
-
-/// What `STATUS` tells about one folder (RFC 3501 §6.3.10).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct FolderStatus {
-    pub messages: u32,
-    pub unseen: u32,
-    /// `None` when the server left it out (`OmitUidNext`, 8.7.3).
-    pub uid_next: Option<u32>,
-    pub uid_validity: Option<u32>,
-}
 
 // ANCHOR: mail_backend
 /// A mail server as the sync engine sees it: folders now, messages from
@@ -183,6 +176,22 @@ pub trait MailBackend: Send + Sync {
         Err(BackendError::Unsupported("fetch_part"))
     }
     // ANCHOR_END: message_methods
+
+    /// Waits up to `max_wait` for the server to report a change in the
+    /// folder (10.1.1). Backends without push keep this default, so the
+    /// account falls back to polling.
+    ///
+    /// # Errors
+    ///
+    /// Connection errors as they happen.
+    async fn wait_for_changes(
+        &self,
+        path: &str,
+        max_wait: Duration,
+    ) -> Result<PushOutcome, BackendError> {
+        let _ = (path, max_wait);
+        Ok(PushOutcome::Unsupported)
+    }
 }
 // ANCHOR_END: mail_backend
 

@@ -13,7 +13,7 @@ mod imap_backend;
 mod prefetch;
 mod supervisor;
 
-pub use backend::{FolderStatus, HeaderStream, MailBackend, SelectInfo, SelectMode};
+pub use backend::{FolderStatus, HeaderStream, MailBackend, PushOutcome, SelectInfo, SelectMode};
 pub use bodies::{
     BodyPriority, BodyService, FULL_FETCH_MAX_KB, FULL_FETCH_MAX_KB_DEFAULT, PartCache,
     attachments_from_structure,

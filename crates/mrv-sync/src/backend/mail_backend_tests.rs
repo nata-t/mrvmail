@@ -63,3 +63,13 @@ async fn message_methods_default_to_unsupported() {
     assert_eq!(part.to_string(), "the server can't fetch_part");
     assert!(!part.is_auth());
 }
+
+#[tokio::test]
+async fn push_defaults_to_unsupported() {
+    let backend = FixedBackend(vec![]);
+    let outcome = backend
+        .wait_for_changes("INBOX", std::time::Duration::from_secs(1))
+        .await
+        .unwrap();
+    assert_eq!(outcome, PushOutcome::Unsupported);
+}
