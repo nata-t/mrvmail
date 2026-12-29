@@ -46,12 +46,30 @@ pub async fn sync_account(
     pass: &mut SyncPass<'_>,
 ) -> Result<AccountSyncReport, SyncError> {
     refresh_folders(backend, pass.store, pass.account, pass.events).await?;
+    let folders = synced_folders(pass.store, pass.account).await?;
+    let report = sync_folders(backend, pass, folders).await?;
+    pass.events.account_synced(pass.account);
+    Ok(report)
+}
+// ANCHOR_END: sync_account
+
+/// Syncs `folders` in order. A folder that fails is recorded and skipped,
+/// unless the connection itself is lost, which ends the pass.
+///
+/// # Errors
+///
+/// As [`sync_account`].
+pub(crate) async fn sync_folders(
+    backend: &dyn MailBackend,
+    pass: &mut SyncPass<'_>,
+    folders: Vec<SyncFolder>,
+) -> Result<AccountSyncReport, SyncError> {
     let prepare = PrepareContext {
         localized_re: Vec::new(),
         received_at: mrv_mailbox::unix_now(),
     };
     let mut report = AccountSyncReport::default();
-    for folder in synced_folders(pass.store, pass.account).await? {
+    for folder in folders {
         (pass.current)(Some(&folder.path));
         let mut cx = SyncContext {
             events: pass.events,
@@ -68,10 +86,8 @@ pub async fn sync_account(
         }
     }
     (pass.current)(None);
-    pass.events.account_synced(pass.account);
     Ok(report)
 }
-// ANCHOR_END: sync_account
 
 // ANCHOR: sync_one
 /// One folder brought up to date outside a pass, as the IDLE loop asks
@@ -103,7 +119,7 @@ pub async fn sync_one(
 
 /// The account's selectable server folders: Inbox, Drafts, Sent, the rest,
 /// Junk, Trash.
-async fn synced_folders(
+pub(crate) async fn synced_folders(
     store: &Arc<Store>,
     account: AccountId,
 ) -> Result<Vec<SyncFolder>, SyncError> {

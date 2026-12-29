@@ -31,7 +31,7 @@ pub use mrv_types::AdaptiveSize;
 pub use plain_sync::plain_sync;
 pub use qresync_sync::{CONDSTORE_BROKEN, qresync_sync};
 pub use reconcile::{FolderUpdate, ReconcilePlan, plan_reconcile};
-pub use refresh::{RefreshReport, refresh_folders};
+pub use refresh::{RefreshReport, reconcile_tree, refresh_folders};
 pub use snippets::{
     BackendSource, PREVIEW_BATCH, PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob, fill_snippets,
 };

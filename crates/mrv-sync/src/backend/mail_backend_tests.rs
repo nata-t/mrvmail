@@ -18,6 +18,7 @@ impl MailBackend for FixedBackend {
                 unseen: 1,
                 uid_next: Some(4),
                 uid_validity: Some(1),
+                highest_modseq: None,
             });
         }
         Err(BackendError::NoSuchFolder(path.to_owned()))

@@ -24,7 +24,7 @@ pub use events::{NoSyncEvents, SyncEvents};
 pub use folder_sync::{
     AdaptiveSize, Applied, FolderSyncSettings, FolderUpdate, LocalFolder, ReconcilePlan,
     RefreshReport, SyncStrategy, apply_reconcile, choose_strategy, fetch_counts, plan_reconcile,
-    refresh_folders, to_prepared, write_counts,
+    reconcile_tree, refresh_folders, to_prepared, write_counts,
 };
 pub use folder_sync::{
     BackendSource, CONDSTORE_BROKEN, FolderSyncStats, IncrementalReport, InitialSyncReport,
@@ -42,7 +42,7 @@ pub use prefetch::{
 };
 pub use push::{
     FolderSyncer, IdleLoopCtx, IdleLoopEnd, IdleTiming, PollSettings, PollTargetInput, PollTick,
-    folders_to_probe, run_idle_loop,
+    folders_to_probe, poll_account, run_idle_loop, status_changed,
 };
 pub use supervisor::{
     AccountSupervisor, AccountSyncReport, Backoff, PROGRESS_EVERY, StatusReport, SupervisorConfig,

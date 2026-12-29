@@ -1,10 +1,7 @@
 //! [`MailBackend`] over an [`ImapPool`]: the folder discovery of
 //! `nsImapProtocol::DiscoverMailboxList` and the per-folder `STATUS` of
 //! `nsImapMailFolder::UpdateStatus`, on pooled connections.
-use imap_next::imap_types::command::CommandBody;
-use imap_next::imap_types::mailbox::Mailbox;
 use imap_next::imap_types::response::Data;
-use imap_next::imap_types::status::StatusDataItemName;
 use mrv_imap::{
     CapabilityFlags, ImapError, ImapPool, ListPlan, NamespaceList, PooledConn, Preview, Purpose,
     RoleChoices, assign_special_roles, build_folder_tree,
@@ -38,15 +35,14 @@ pub struct ImapBackend {
     pub(crate) idle: super::push::IdleSlot,
 }
 
-const STATUS_ITEMS: [StatusDataItemName; 4] = [
-    StatusDataItemName::Messages,
-    StatusDataItemName::Unseen,
-    StatusDataItemName::UidNext,
-    StatusDataItemName::UidValidity,
-];
-
-/// The same items for `LIST … RETURN (STATUS (…))` (RFC 5819).
-const LIST_STATUS: &str = r#"LIST "" "*" RETURN (STATUS (MESSAGES UNSEEN UIDNEXT UIDVALIDITY))"#;
+/// `STATUS` through LIST (RFC 5819), with `HIGHESTMODSEQ` for CONDSTORE.
+fn list_status(modseq: bool) -> &'static str {
+    if modseq {
+        r#"LIST "" "*" RETURN (STATUS (MESSAGES UNSEEN UIDNEXT UIDVALIDITY HIGHESTMODSEQ))"#
+    } else {
+        r#"LIST "" "*" RETURN (STATUS (MESSAGES UNSEEN UIDNEXT UIDVALIDITY))"#
+    }
+}
 
 impl ImapBackend {
     #[must_use]
@@ -92,28 +88,7 @@ impl MailBackend for ImapBackend {
     // ANCHOR_END: imap_list_folders
 
     async fn folder_status(&self, path: &str) -> Result<FolderStatus, BackendError> {
-        let mailbox = Mailbox::try_from(path.to_owned())
-            .map_err(|_| BackendError::NoSuchFolder(path.to_owned()))?;
-        let command = CommandBody::Status {
-            mailbox,
-            item_names: STATUS_ITEMS.as_slice().into(),
-        };
-        let mut conn = self.pool.checkout(Purpose::AnyAuthenticated).await?;
-        let completed = match conn.execute_ok(command).await {
-            Ok(completed) => completed,
-            Err(ImapError::No { .. } | ImapError::Bad { .. }) => {
-                return Err(BackendError::NoSuchFolder(path.to_owned()));
-            }
-            Err(error) => return Err(error.into()),
-        };
-        completed
-            .data
-            .iter()
-            .find_map(|data| match data {
-                Data::Status { items, .. } => Some(status_from_items(items)),
-                _ => None,
-            })
-            .ok_or_else(|| BackendError::Protocol(format!("STATUS {path} without a reply")))
+        super::status::folder_status(self, path).await
     }
 
     // ANCHOR: folder_statuses
@@ -128,7 +103,8 @@ impl MailBackend for ImapBackend {
             drop(conn);
             return one_by_one(self, paths).await;
         }
-        let completed = conn.execute_raw(LIST_STATUS).await?;
+        let modseq = conn.capabilities().has(CapabilityFlags::CONDSTORE);
+        let completed = conn.execute_raw(list_status(modseq)).await?;
         let mut statuses = Vec::new();
         for data in &completed.data {
             let Data::Status { mailbox, items } = data else {

@@ -17,6 +17,7 @@ pub use handle::{StatusReport, SupervisorHandle, SyncCommand, SyncRequester};
 pub use mrv_types::AccountStatus as SupervisorState;
 pub use progress_throttle::{PROGRESS_EVERY, ThrottledEvents};
 pub use sync_loop::{AccountSyncReport, SyncPass, sync_account, sync_one};
+pub(crate) use sync_loop::{sync_folders, synced_folders};
 
 #[cfg(test)]
 #[path = "supervisor_tests.rs"]

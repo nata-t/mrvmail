@@ -35,6 +35,28 @@ pub async fn refresh_folders(
     account: AccountId,
     events: &dyn SyncEvents,
 ) -> Result<RefreshReport, SyncError> {
+    let (listed, applied) = reconcile_tree(backend, store, account, events).await?;
+    let counted = refresh_counts(backend, store, account, events).await?;
+    Ok(RefreshReport {
+        listed,
+        applied,
+        counted,
+    })
+}
+
+/// The listing half of a refresh, without the counts: the poll loop
+/// (10.2.3) gets those from its own `STATUS` probe. Returns how many
+/// folders were listed and what changed.
+///
+/// # Errors
+///
+/// As [`refresh_folders`].
+pub async fn reconcile_tree(
+    backend: &dyn MailBackend,
+    store: &Arc<Store>,
+    account: AccountId,
+    events: &dyn SyncEvents,
+) -> Result<(usize, Applied), SyncError> {
     let remote = backend.list_folders().await?;
     let listed = remote.len();
     let applied = store
@@ -48,12 +70,7 @@ pub async fn refresh_folders(
     if applied.changed() {
         events.folder_tree_changed(account);
     }
-    let counted = refresh_counts(backend, store, account, events).await?;
-    Ok(RefreshReport {
-        listed,
-        applied,
-        counted,
-    })
+    Ok((listed, applied))
 }
 
 /// STATUS for the selectable folders, written when they differ.

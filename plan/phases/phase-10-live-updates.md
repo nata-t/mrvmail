@@ -167,12 +167,17 @@ where supported, and F5 checks now.
   `visible_folder_interval`. Thunderbird's `check_all_folders_for_new` (default
   off) is not copied: a `STATUS` per folder is cheap, and Phase 9 already keeps
   every folder synced. **Check:** table tests in `poll_targets_tests.rs`.
-- [ ] **10.2.3 Probe with STATUS.** Add
+- [x] **10.2.3 Probe with STATUS.** Add
   `crates/mrv-imap/src/folders/status.rs` with
   `status(conn, mailbox, items: StatusItems) -> Result<MailboxStatus, ImapError>`
   (`MESSAGES UIDNEXT UNSEEN`, plus `HIGHESTMODSEQ` with CONDSTORE, RFC 7162 §3.1.2).
   In `crates/mrv-sync/src/push/status_probe.rs` add
-  `fn status_changed(state: &FolderSyncState, status: &MailboxStatus) -> bool`.
+  `fn status_changed(state: Option<&FolderSyncState>, local: &LocalFolder, status: &FolderStatus) -> bool`
+  (also compares MESSAGES and UNSEEN with the stored counts, so an expunge or
+  a message read elsewhere is seen without CONDSTORE; UIDVALIDITY is asked
+  too), and `poll_account` in `push/poll_pass.rs`, which lists the folders
+  with `reconcile_tree` (the counts half of `refresh_folders` comes from the
+  probe instead).
   Only changed folders get the Phase 9 incremental sync; with `sync.use_status`
   off, every folder is synced as in Phase 9. **Check:** port `test_imapBiff.js`
   as `crates/mrv-sync/tests/test_imap_biff.rs`.
