@@ -10,6 +10,7 @@ mod header_mapping;
 mod incremental;
 mod initial_sync;
 mod local_folder;
+mod plain_sync;
 mod qresync_sync;
 mod reconcile;
 mod refresh;
@@ -25,6 +26,7 @@ pub use header_mapping::to_prepared;
 pub use incremental::IncrementalReport;
 pub use initial_sync::{InitialSyncReport, SyncContext, SyncFolder, initial_sync};
 pub use local_folder::LocalFolder;
+pub use plain_sync::plain_sync;
 pub use qresync_sync::{CONDSTORE_BROKEN, qresync_sync};
 pub use reconcile::{FolderUpdate, ReconcilePlan, plan_reconcile};
 pub use refresh::{RefreshReport, refresh_folders};
@@ -46,8 +48,13 @@ pub(crate) mod initial_sync_tests;
 mod qresync_sync_tests;
 
 #[cfg(test)]
+#[path = "sync_rig_tests.rs"]
 mod sync_rig;
 
 #[cfg(test)]
 #[path = "condstore_sync_tests.rs"]
 mod condstore_sync_tests;
+
+#[cfg(test)]
+#[path = "plain_sync_tests.rs"]
+mod plain_sync_tests;

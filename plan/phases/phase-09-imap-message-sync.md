@@ -215,16 +215,16 @@ deletions with a UID search.
 **Outcome:** Servers without CONDSTORE stay correct, at the cost of a chunked
 flag scan.
 
-- [ ] **9.5.1 Sync without MODSEQ.** `folder_sync/plain_sync.rs`: SELECT; fetch
+- [x] **9.5.1 Sync without MODSEQ.** `folder_sync/plain_sync.rs`: SELECT; fetch
   headers for `UID FETCH <highest+1>:*`, dropping the reply for a lower UID that
   `*` returns on an unchanged mailbox (RFC 9051 §6.4.9); refresh flags of known
   UIDs in adaptive chunks (9.2.4); remove UIDs missing from `UID SEARCH ALL`.
   Port `test_imapHighWater.js` on the Dovecot profile with CONDSTORE off.
   **Check:** `cargo nextest run -p mrv-sync plain_sync`.
-- [ ] **9.5.2 Handle a missing UIDNEXT.** When SELECT has no `[UIDNEXT]`, keep
+- [x] **9.5.2 Handle a missing UIDNEXT.** When SELECT has no `[UIDNEXT]`, keep
   the stored `uid_next` and detect new mail from the highest known UID
   (`UpdateImapMailboxInfo`). Test with `Fault::OmitUidNext`. **Check:** `cargo nextest run -p mrv-sync no_uidnext`.
-- [ ] **9.5.3 Commit.** `feat(sync): plain imap fallback sync`.
+- [x] **9.5.3 Commit.** `feat(sync): plain imap fallback sync`.
 
 ### 9.6 UIDVALIDITY reset
 
