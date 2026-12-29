@@ -74,7 +74,7 @@ the user has to choose before that step can be done.
 | 0036 | SMTP client on `lettre` | 13 | To write |
 | 0037 | Composer editor (TipTap) | 13 | To write |
 | 0038 | Drafts, templates and snippets storage | 14 | To write |
-| 0039 | Undo send and scheduled send | 14 | User |
+| 0039 | Undo send and scheduled send | 14 | Accepted |
 | 0040 | HTML-to-text extraction | 15 | To write |
 | 0041 | FTS5 schema | 15 | To write |
 | 0042 | CJK and substring search | 15 | To write |

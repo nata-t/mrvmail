@@ -37,10 +37,10 @@ record and ticks it here.
 
 ## Phase 10–14 (live updates, actions, compose)
 - [x] **Close to tray** *off*, **new-mail sound** *on* (Thunderbird's Linux defaults). **Answered 2026-12-29:** keep Thunderbird's Linux defaults (`general.close_to_tray` false, `notifications.play_sound` true).
-- [ ] **Going back online with queued mail.** *Ask before sending* (as Thunderbird does), or send on its own?
-- [ ] **Undo send** *10 s*. Scheduled send works only while the app is running; overdue mail goes out at the next start. OK? (0039)
-- [ ] **Draft autosave interval.** *5 minutes*, plus a save on close. Shorter?
-- [ ] **Reply.** Opens inline in the thread (*Notion style*), with a pop-out to a tab or window?
+- [x] **Going back online with queued mail.** *Ask before sending* (as Thunderbird does), or send on its own? **Answered 2026-12-29:** ask before sending (`offline.send_unsent_on_online` = `ask`, 14.4.4).
+- [x] **Undo send** *10 s*. Scheduled send works only while the app is running; overdue mail goes out at the next start. OK? (0039) **Answered 2026-12-29:** yes, as proposed (decision 0039).
+- [x] **Draft autosave interval.** *5 minutes*, plus a save on close. Shorter? **Answered 2026-12-29:** 5 minutes plus a save on close (14.3.4).
+- [x] **Reply.** Opens inline in the thread (*Notion style*), with a pop-out to a tab or window? **Answered 2026-12-29:** inline in the thread with a pop-out (14.8b).
 
 ## Phase 15–18 (search, filters, junk, folders)
 - [ ] **SpamAssassin public corpus.** May it be used for tests? It contains real people's mail and has no explicit license. *No: use generated fixtures.*

@@ -273,7 +273,7 @@ and chooses the transport by account kind.
 
 **Outcome:** Sends wait a short, cancellable delay, and can be scheduled for later.
 
-- [ ] **14.5.1 Undo send.** Write `plan/decisions/0039-undo-and-scheduled-send.md`
+- [ ] **14.5.1 Undo send.** Follow `plan/decisions/0039-undo-and-scheduled-send.md` (recorded 2026-12-29)
   (delay window in the outbox; scheduling is local, so the app must be running;
   overdue rows send on next start). With `compose.undo_send_secs` > 0, `send`
   sets `send_at` = now + delay and the UI shows "Sending in 10 s · Undo" with a

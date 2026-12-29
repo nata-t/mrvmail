@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-29 | Decision 0039 recorded ahead of Phase 14; step 14.5.1 now follows it instead of writing it | The user answered the Phase 10–14 questions at the start of Phase 10 |
 | 2026-12-29 | 10.1.1: `wait_for_changes` takes `path: &str` instead of `&FolderRef` | `MailBackend` names folders by remote path everywhere; there is no `FolderRef` type |
 | 2026-12-29 | 9.10.4: the B8 figure comes from a one-shot `mrv-bench imap-sync` run on the local Dovecot (new `just bench-imap`), and the Criterion bench runs the sync in small on the fake server, as B7 does; check text changed from `just bench imap_sync` | Ten Criterion samples of a 50k-message first sync would take the bench ten minutes; the one-shot run is how B7 is measured already |
 | 2026-12-29 | 9.8.2–9.8.3: a prefetch group is fetched message by message through `BodyService::ensure_body` (one `UID FETCH` each, chunked) rather than one `UID FETCH` for the whole group; grouping, the 2 MB limit and the 3 retries stay | The body service already applies the whole-or-partial rule, the blob write and the events; a group fetch would need a second write path |
