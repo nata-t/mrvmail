@@ -46,6 +46,7 @@ pub use push::{
 };
 pub use supervisor::{
     AccountSupervisor, AccountSyncReport, Backoff, PROGRESS_EVERY, RetryClass, StatusReport,
-    SupervisorConfig, SupervisorDeps, SupervisorHandle, SupervisorState, SyncCommand, SyncPass,
-    SyncRequester, ThrottledEvents, classify, classify_sync, sync_account, sync_one,
+    SupervisorConfig, SupervisorDeps, SupervisorEffect, SupervisorHandle, SupervisorInput,
+    SupervisorState, SyncCommand, SyncPass, SyncRequester, ThrottledEvents, classify,
+    classify_sync, next_state, sync_account, sync_one,
 };

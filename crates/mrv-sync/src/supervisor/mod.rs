@@ -3,6 +3,7 @@
 
 mod account_supervisor;
 mod backoff;
+mod connection_state;
 mod cycle;
 mod handle;
 mod passes;
@@ -15,6 +16,7 @@ mod sync_loop;
 
 pub use account_supervisor::{AccountSupervisor, SupervisorConfig, SupervisorDeps};
 pub use backoff::Backoff;
+pub use connection_state::{SupervisorEffect, SupervisorInput, next_state};
 pub use handle::{StatusReport, SupervisorHandle, SyncCommand, SyncRequester};
 /// The states a supervisor reports (`CoreEvent::AccountStatusChanged`).
 pub use mrv_types::AccountStatus as SupervisorState;
