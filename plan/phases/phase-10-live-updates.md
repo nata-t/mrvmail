@@ -282,7 +282,7 @@ jitter, and the app reacts at once to network and suspend changes.
   status popover, fed by `AccountConnection`.
   **Design refs:** `sync-status`, `tooltip`. **Check:** `connection-state.test.tsx`
   and `connection-state.logic.test.ts`.
-- [ ] **10.3.7 Commit.** `feat(sync): reconnect with backoff and follow network state`.
+- [x] **10.3.7 Commit.** `feat(sync): reconnect with backoff and follow network state`.
 
 ### 10.4 Desktop notifications
 

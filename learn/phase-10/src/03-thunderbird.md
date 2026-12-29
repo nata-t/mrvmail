@@ -41,3 +41,12 @@ is `tests/idle_new_mail.rs`. Its "notify once" half belongs to 10.4.
 Thunderbird has no NOTIFY (`nsImapCore.h` has no capability bit for it).
 Everything in `notify_set`, `ensure_notify` and `notify_hints` follows the
 RFC.
+
+## Reconnecting
+
+| Thunderbird | mrvmail | Verdict |
+|---|---|---|
+| `fServerUnavailable` (`nsImapServerResponseParser.cpp`): a login refused with `[UNAVAILABLE]` skips the password prompt and other mechanisms | `ImapError::Unavailable`, classified transient | Copied |
+| `nsIOService` offline state from the OS network monitor | NetworkManager over D-Bus, `AlwaysOnline` without it (decision 0030) | Simplified |
+| Retries a failed URL once (`RetryUrl`) | Full-jitter backoff, 1 s doubling to 5 min, reset on success | From common practice; Thunderbird has no backoff |
+| No suspend handling; dead sockets time out | logind `PrepareForSleep`, plus TCP keepalive after 60 s | Added |

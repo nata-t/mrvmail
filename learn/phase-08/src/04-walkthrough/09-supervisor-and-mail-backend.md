@@ -56,7 +56,7 @@ for `RefreshFolders` commands, and reports `Connecting`, `Online`,
 token refresher from Phase 7 and cancels it when the supervisor stops.
 
 ```rust,ignore
-{{#include ../../../../crates/mrv-sync/src/supervisor/account_supervisor.rs:failed}}
+{{#include ../../../../crates/mrv-sync/src/supervisor/transitions.rs:failed}}
 ```
 
 A failed refresh means `Offline` and a growing wait: 1 s, 2 s, 4 s, up to
