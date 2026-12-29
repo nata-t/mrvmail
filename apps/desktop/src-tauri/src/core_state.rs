@@ -41,14 +41,15 @@ pub fn start_sync(core: &Arc<Core>) {
     drop(tauri::async_runtime::spawn(core.follow_sync_for_prefetch()));
     let core = Arc::clone(core);
     tauri::async_runtime::spawn(async move {
-        if let Err(error) = core.sync().start_all().await {
-            tracing::warn!(%error, "could not start the account supervisors");
-        }
-        // NetworkManager, or "always online" without it (10.3.3, decision 0030).
+        // NetworkManager, or "always online" without it (10.3.3, decision
+        // 0030); set first, so every supervisor follows it (10.3.5).
         core.sync()
             .watch_connectivity(mrv_net::system_connectivity().await);
         // logind's PrepareForSleep: reconnect after a wake (10.3.4).
         core.sync()
             .watch_sleep(mrv_net::system_sleep_signals().await);
+        if let Err(error) = core.sync().start_all().await {
+            tracing::warn!(%error, "could not start the account supervisors");
+        }
     });
 }

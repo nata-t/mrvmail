@@ -31,6 +31,18 @@ impl SyncService {
             .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(watch);
     }
 
+    /// What each new supervisor follows (10.3.5); `None` before a monitor
+    /// is set, which counts as always online.
+    pub(crate) fn connectivity_receiver(
+        &self,
+    ) -> Option<tokio::sync::watch::Receiver<Connectivity>> {
+        let watch = self
+            .connectivity
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        watch.as_ref().map(|w| w.monitor.subscribe())
+    }
+
     /// Whether the computer is online now; `true` before a monitor is set.
     #[must_use]
     pub fn online(&self) -> bool {

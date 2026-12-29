@@ -28,6 +28,8 @@ pub(super) enum Work {
     Resume,
     /// Nothing to sync: wake up to start the push loop again.
     Wake,
+    /// The network is gone: wait for it (10.3.5).
+    Offline,
 }
 
 impl Work {

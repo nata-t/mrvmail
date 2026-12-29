@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-29 | 10.3.5: `reconnect_backoff.rs` runs in real time with a 50–200 ms backoff instead of paused time; the delay bounds are checked by the seeded backoff tests | Paused time skips ahead while store queries run on their own threads, firing the 100 s command timeouts |
 | 2026-12-29 | 10.3.3: decision 0030 recorded (NetworkManager over `zbus`, `AlwaysOnline` fallback); the by-hand `nmcli` check moved to manual check 7 | Turning the network off from a session would cut the user's own connection |
 | 2026-12-29 | 10.3.2: new `ImapError::Unavailable` for `[UNAVAILABLE]` login refusals; new `ConnectionState::Failed` for the fatal class; `SyncEvents::needs_sign_in` emits `AccountNeedsAuth` | Every login refusal was `Auth`, so a busy server would have asked for a new password (`nsImapProtocol` `fServerUnavailable`); a refused certificate is neither offline nor reconnecting |
 | 2026-12-29 | 10.2.5: NOTIFY runs on the IDLE connection; `PushOutcome::Changed { watched, elsewhere }`, `IdleEvent::{Status, Overflow}`, `FolderSyncer::sync_paths`/`SyncCommand::SyncPaths` and `MailBackend::push_covers_other_folders` added; the fake's `Notify { refuse }` replaces a fault (faults don't reach unparsed commands) | NOTIFY events arrive on the connection that waits; other folders need their own sync path; the poll stretch needs to know NOTIFY is on |

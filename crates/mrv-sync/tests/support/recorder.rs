@@ -3,12 +3,13 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use mrv_mailbox::MailboxEvents;
+use mrv_net::Connectivity;
 use mrv_sync::{
     AccountSupervisor, MailBackend, SupervisorConfig, SupervisorDeps, SupervisorHandle, SyncEvents,
 };
 use mrv_testkit::fake_imap::extensions::IdleHub;
 use mrv_types::{AccountId, AccountStatus, ConnectionState, FolderId, MessageId, SyncProgress};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, watch};
 
 use super::Rig;
 
@@ -49,6 +50,15 @@ pub type Ingested = mpsc::UnboundedReceiver<Vec<MessageId>>;
 
 /// Starts a supervisor on `rig`, recording into a new [`Recorder`].
 pub fn supervise(rig: &Rig) -> (Arc<Recorder>, Ingested, SupervisorHandle) {
+    supervise_with(rig, None, SupervisorConfig::default())
+}
+
+/// [`supervise`] following `connectivity`, with `config`.
+pub fn supervise_with(
+    rig: &Rig,
+    connectivity: Option<watch::Receiver<Connectivity>>,
+    config: SupervisorConfig,
+) -> (Arc<Recorder>, Ingested, SupervisorHandle) {
     let (tx, ingested) = mpsc::unbounded_channel();
     let events = Arc::new(Recorder {
         ingested: tx,
@@ -60,8 +70,9 @@ pub fn supervise(rig: &Rig) -> (Arc<Recorder>, Ingested, SupervisorHandle) {
         store: Arc::clone(&rig.store),
         events: Arc::clone(&events) as Arc<dyn SyncEvents>,
         token_manager: None,
+        connectivity,
     };
-    let handle = AccountSupervisor::spawn(deps, SupervisorConfig::default());
+    let handle = AccountSupervisor::spawn(deps, config);
     (events, ingested, handle)
 }
 

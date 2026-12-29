@@ -259,14 +259,19 @@ jitter, and the app reacts at once to network and suspend changes.
   plus the held IDLE connection) before polling. **Check:** unit test with a fake
   sleep signal source (`ScriptedSleep`, `forward_wakes`) and
   `resumed_reconnects_and_polls`.
-- [ ] **10.3.5 Drive the connection state machine.**
+- [x] **10.3.5 Drive the connection state machine.**
   `crates/mrv-sync/src/supervisor/connection_state.rs`:
   `fn next_state(state: ConnectionState, input: SupervisorInput) -> (ConnectionState, Vec<SupervisorEffect>)`,
   pure and table-tested. Offline means no attempts at all; going online resets
   the backoff and connects immediately; a `DONE` with no answer in 30 s counts as
-  a dead connection. **Check:** `crates/mrv-sync/tests/reconnect_backoff.rs`
-  uses fault injection (drop after N bytes) and paused time to assert the retry
-  delays and a full resync after reconnect.
+  a dead connection (`SupervisorInput::IdleLost`). The supervisor carries the
+  effects out in `supervisor/transitions.rs` and follows
+  `SupervisorDeps::connectivity`, which the app sets before it starts the
+  supervisors. **Check:** `crates/mrv-sync/tests/reconnect_backoff.rs` uses
+  fault injection (drop after N bytes) and a short real-time backoff to show
+  the retry and a full resync after reconnect, and a scripted network to show
+  no attempts while offline and an immediate sync when it is back; the delay
+  bounds are the seeded `backoff.rs` tests.
 - [ ] **10.3.6 Show connection state in the UI.** Extend `features/sync-status/`
   (Phase 9.9) with `connection-state/connection-state.tsx` and
   `connection-state.logic.ts` (`describeConnection(state, now) -> { label, tone, action? }`):

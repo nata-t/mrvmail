@@ -177,6 +177,7 @@ impl SyncService {
             store: Arc::clone(&self.store),
             events: Arc::new(self.events.clone()),
             token_manager,
+            connectivity: self.connectivity_receiver(),
         };
         Ok(AccountSupervisor::spawn(deps, SupervisorConfig::default()))
     }

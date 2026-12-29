@@ -5,7 +5,7 @@
 mod jobs;
 mod recorder;
 pub use jobs::prefetch;
-pub use recorder::{Ingested, Recorder, supervise, until, until_idling};
+pub use recorder::{Ingested, Recorder, supervise, supervise_with, until, until_idling};
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;

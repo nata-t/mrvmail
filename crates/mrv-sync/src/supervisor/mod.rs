@@ -13,6 +13,7 @@ mod push_syncer;
 mod push_task;
 mod retry_class;
 mod sync_loop;
+mod transitions;
 
 pub use account_supervisor::{AccountSupervisor, SupervisorConfig, SupervisorDeps};
 pub use backoff::Backoff;

@@ -130,6 +130,7 @@ async fn rig(mode: Mode) -> Rig {
         store: Arc::clone(&store),
         events: statuses.clone(),
         token_manager: None,
+        connectivity: None,
     };
     let handle = AccountSupervisor::spawn(deps, fast_config());
     Rig {

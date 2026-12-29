@@ -8,17 +8,19 @@
 use std::sync::Arc;
 
 use mrv_accounts::{TokenManager, spawn_refresher};
+use mrv_net::Connectivity;
 use mrv_store::Store;
 use mrv_types::{AccountId, AccountStatus, AdaptiveSize, CancelToken, ConnectionState};
 use tokio::sync::{mpsc, watch};
 
 use super::backoff::Backoff;
+use super::connection_state::SupervisorInput;
 use super::cycle::{Work, answer};
 use super::handle::{StatusReport, SupervisorHandle, SyncCommand};
 use super::poll_clock::PollClock;
 use super::progress_throttle::ThrottledEvents;
 use super::push_task::PushSlot;
-use super::retry_class::{RetryClass, classify_sync};
+use super::transitions::network_change;
 use crate::{IdleTiming, MailBackend, SyncError, SyncEvents};
 
 /// What one supervisor works with.
@@ -29,6 +31,8 @@ pub struct SupervisorDeps {
     pub events: Arc<dyn SyncEvents>,
     /// Set for an `OAuth2` account: the supervisor keeps its token fresh.
     pub token_manager: Option<Arc<TokenManager>>,
+    /// The network state (10.3.3); `None` counts as always online.
+    pub connectivity: Option<watch::Receiver<Connectivity>>,
 }
 
 /// Timings, shorter in tests.
@@ -55,16 +59,19 @@ impl Default for SupervisorConfig {
 pub struct AccountSupervisor {
     pub(super) deps: SupervisorDeps,
     pub(super) events: Arc<ThrottledEvents>,
-    commands: mpsc::Receiver<SyncCommand>,
+    pub(super) commands: mpsc::Receiver<SyncCommand>,
     /// For the IDLE loop's requests; weak, so it never keeps the queue open.
     own_commands: mpsc::WeakSender<SyncCommand>,
     pub(super) status: watch::Sender<StatusReport>,
     cancel: CancelToken,
-    backoff: Backoff,
+    pub(super) backoff: Backoff,
     pub(super) sizes: AdaptiveSize,
     pub(super) push: PushSlot,
     /// When the next polls are due, and the folder open in the UI.
     pub(super) clock: PollClock,
+    /// Where the connection stands (10.3.5).
+    pub(super) state: ConnectionState,
+    pub(super) network: watch::Receiver<Connectivity>,
 }
 
 impl AccountSupervisor {
@@ -84,6 +91,10 @@ impl AccountSupervisor {
         let account = deps.account;
         let backend = Arc::clone(&deps.backend);
         let events = Arc::new(ThrottledEvents::new(Arc::clone(&deps.events)));
+        let network = deps
+            .connectivity
+            .clone()
+            .unwrap_or_else(|| watch::channel(Connectivity::Online).1);
         let supervisor = Self {
             deps,
             events,
@@ -95,6 +106,8 @@ impl AccountSupervisor {
             sizes: AdaptiveSize::headers(),
             push: PushSlot::new(config.backoff, config.idle),
             clock: PollClock::new(),
+            state: ConnectionState::Connecting,
+            network,
         };
         let task = tokio::spawn(supervisor.run());
         SupervisorHandle {
@@ -112,12 +125,20 @@ impl AccountSupervisor {
     async fn run(mut self) {
         self.report(AccountStatus::Connecting, None);
         self.connection(ConnectionState::Connecting);
-        let mut work = Work::Full(None);
+        let mut work = if self.is_offline() {
+            self.apply(SupervisorInput::NetworkLost);
+            Work::Offline
+        } else {
+            Work::Full(None)
+        };
         while !self.cancel.is_cancelled() {
-            let outcome = self.cycle(work).await;
-            let next = match outcome {
-                Ok(()) => self.online().await,
-                Err(error) => self.failed(&error).await,
+            let next = if matches!(work, Work::Offline) {
+                self.offline().await
+            } else {
+                match self.cycle(work).await {
+                    Ok(()) => self.online().await,
+                    Err(error) => self.failed(&error).await,
+                }
             };
             let Some(next) = next else {
                 return;
@@ -142,72 +163,49 @@ impl AccountSupervisor {
                 self.backoff.reset();
                 self.full_pass().await.map(drop)
             }
-            Work::Wake => Ok(()),
+            Work::Wake | Work::Offline => Ok(()),
         }
     }
 
     // ANCHOR: online
-    /// Online until a command arrives, a poll is due, or the IDLE loop
-    /// stops or is due to start again; `None` when the handle is gone.
+    /// Online until a command arrives, a poll is due, the IDLE loop stops
+    /// or is due to start again, or the network goes; `None` when the
+    /// handle is gone.
     async fn online(&mut self) -> Option<Work> {
-        self.backoff.reset();
         let error = self.status.borrow().error.clone();
         self.report(AccountStatus::Online, error.as_deref());
-        let state = self.push.ensure(&self.deps, &self.own_commands).await;
-        self.connection(state);
+        let push = self.push.ensure(&self.deps, &self.own_commands).await;
+        self.apply(SupervisorInput::PassSucceeded {
+            push: push == ConnectionState::Idle,
+        });
         let (due, tick) = self.clock.next();
         let wake = self.push.wake_at().map_or(due, |at| at.min(due));
-        tokio::select! {
-            command = self.commands.recv() => command.map(Work::from),
-            () = tokio::time::sleep_until(wake), if wake < due => Some(Work::Wake),
-            () = tokio::time::sleep_until(due) => Some(Work::due(tick)),
-            // A lost IDLE connection: a full pass finds out whether the
-            // server is still there.
-            () = self.push.ended() => Some(Work::Full(None)),
+        let lost = tokio::select! {
+            command = self.commands.recv() => return command.map(Work::from),
+            () = tokio::time::sleep_until(wake), if wake < due => return Some(Work::Wake),
+            () = tokio::time::sleep_until(due) => return Some(Work::due(tick)),
+            () = self.push.ended() => None,
+            now = network_change(&mut self.network) => Some(now),
+        };
+        match lost {
+            // A lost IDLE connection: reconnect, and a full pass finds out
+            // whether the server is still there.
+            None => {
+                self.apply(SupervisorInput::IdleLost);
+                Some(Work::Full(None))
+            }
+            Some(now) => Some(self.network_changed(now)),
         }
     }
     // ANCHOR_END: online
 
-    // ANCHOR: failed
-    /// Offline with a growing wait before the next try (10.3.2). A refused
-    /// login or a refused certificate waits for a command instead, since
-    /// retrying can't fix it. A command that arrives meanwhile cuts the
-    /// wait short.
-    async fn failed(&mut self, error: &SyncError) -> Option<Work> {
-        let text = error.to_string();
-        match classify_sync(error) {
-            RetryClass::NeedsAuth => {
-                self.report(AccountStatus::NeedsAuth, Some(&text));
-                self.connection(ConnectionState::NeedsAuth);
-                self.deps.events.needs_sign_in(self.deps.account);
-                return self.commands.recv().await.map(Work::from);
-            }
-            RetryClass::Fatal => {
-                self.report(AccountStatus::Offline, Some(&text));
-                self.connection(ConnectionState::Failed);
-                return self.commands.recv().await.map(Work::from);
-            }
-            RetryClass::Transient => {}
-        }
-        self.report(AccountStatus::Offline, Some(&text));
-        let wait = self.backoff.next_delay(&mut rand::rng());
-        let retry_at = mrv_mailbox::unix_now() + i64::try_from(wait.as_secs()).unwrap_or(i64::MAX);
-        self.connection(ConnectionState::Reconnecting { retry_at });
-        tracing::info!(account = self.deps.account.0, %text, ?wait, "sync failed; retrying");
-        tokio::select! {
-            command = self.commands.recv() => command.map(Work::from),
-            () = tokio::time::sleep(wait) => Some(Work::Full(None)),
-        }
-    }
-    // ANCHOR_END: failed
-
-    fn connection(&self, state: ConnectionState) {
+    pub(super) fn connection(&self, state: ConnectionState) {
         self.deps
             .events
             .account_connection(self.deps.account, state);
     }
 
-    fn report(&self, status: AccountStatus, error: Option<&str>) {
+    pub(super) fn report(&self, status: AccountStatus, error: Option<&str>) {
         self.status.send_modify(|report| {
             report.status = status;
             report.error = error.map(str::to_owned);
