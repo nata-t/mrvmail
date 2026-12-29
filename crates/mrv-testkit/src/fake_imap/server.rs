@@ -1,7 +1,7 @@
 use std::io;
 use std::sync::{Arc, Mutex};
 
-use super::extensions::ImapExtension;
+use super::extensions::{IdleHub, ImapExtension};
 use super::faults::Faults;
 use super::handler::serve;
 use super::model::FakeDaemon;
@@ -51,6 +51,8 @@ pub struct FakeImap {
     /// The misbehaviors armed on this server; keep a clone to arm them
     /// while a test runs.
     pub faults: Faults,
+    /// What the idling sessions are told; keep a clone to drive IDLE tests.
+    pub idle: IdleHub,
 }
 // ANCHOR_END: fake_imap
 
@@ -68,6 +70,7 @@ impl Default for FakeImap {
             daemon: SharedDaemon::default(),
             transcript: Transcript::default(),
             faults: Faults::default(),
+            idle: IdleHub::default(),
         }
     }
 }

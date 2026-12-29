@@ -95,20 +95,20 @@ server's `EXISTS`.
   to the `MailBackend` trait with a default body returning `Unsupported`, so
   POP3 and later backends compile unchanged. **Check:** `cargo nextest run -p mrv-sync push`
   (a test backend returns `Unsupported`).
-- [ ] **10.1.2 Start IDLE.** Create `crates/mrv-imap/src/idle/idle_session.rs`
+- [x] **10.1.2 Start IDLE.** Create `crates/mrv-imap/src/idle/idle_session.rs`
   with `IdleSession::start(conn: &mut ImapConnection) -> Result<IdleSession, ImapError>`.
   It sends `IDLE` (RFC 2177 §3), waits for the `+` continuation, and keeps any
   untagged data that arrives before it, as `nsImapProtocol::Idle` does. A tagged
   `NO` or `BAD` returns `ImapError::IdleRejected`. **Check:**
   `cargo nextest run -p mrv-imap idle_start` against the fake server, including a
   profile that rejects IDLE.
-- [ ] **10.1.3 Read IDLE events.** In `crates/mrv-imap/src/idle/idle_event.rs` add
+- [x] **10.1.3 Read IDLE events.** In `crates/mrv-imap/src/idle/idle_event.rs` add
   `pub enum IdleEvent { Exists(u32), Expunge(u32), Vanished(UidSet), Fetch(u32), Bye, Ignored }`
   and `IdleSession::next_event(&mut self, timeout: Duration) -> Result<Option<IdleEvent>, ImapError>`.
   Unknown untagged responses map to `Ignored`. Port
   `test_imapUnsolicitedXDuringIdle.js` (scenario above). **Check:**
   `cargo nextest run -p mrv-imap test_imap_unsolicited_x_during_idle`.
-- [ ] **10.1.4 End IDLE.** Add `IdleSession::done(self, mode: DoneMode) -> Result<Vec<IdleEvent>, ImapError>`
+- [x] **10.1.4 End IDLE.** Add `IdleSession::done(self, mode: DoneMode) -> Result<Vec<IdleEvent>, ImapError>`
   in `crates/mrv-imap/src/idle/idle_done.rs`. It sends `DONE` and waits for the
   tagged `OK` (30 s for `DoneMode::Normal`, 5 s for `DoneMode::Shutdown`, as in
   `EndIdle(waitForResponse)`). Untagged responses read after `DONE` are returned,

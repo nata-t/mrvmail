@@ -1,6 +1,7 @@
 //! The IMAP client of mrvmail (Phase 8): connecting with TLS or STARTTLS,
 //! capabilities, logins, the session setup, the per-server connection pool
-//! folder listing and, from Phase 9, the messages inside a folder. Built on `imap-next`'s sans-IO client (decision
+//! folder listing, from Phase 9 the messages inside a folder, and from Phase 10
+//! IDLE. Built on `imap-next`'s sans-IO client (decision
 //! 0009); this crate owns the I/O. It speaks protocol only and never touches
 //! the store.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
@@ -9,6 +10,7 @@ mod auth;
 mod connection;
 mod error;
 mod folders;
+mod idle;
 mod messages;
 mod qresync;
 
@@ -23,6 +25,7 @@ pub use folders::{
     assign_special_roles, build_folder_tree, decode_mailbox_name, encode_mailbox_name,
     folder_flags_for, list_subscribed_is_broken,
 };
+pub use idle::{DoneMode, IdleEvent, IdleSession};
 pub use messages::{
     HEADER_FIELDS, Preview, fetch_flags, fetch_headers, fetch_message, fetch_part, fetch_previews,
     flags_from_imap, flags_to_imap, search_all_uids, select_mailbox,

@@ -27,6 +27,11 @@ pub enum ImapError {
     #[error("the server said BAD: {text}")]
     Bad { text: String },
 
+    /// IDLE was answered with a tagged `NO` or `BAD`: treat the server as
+    /// one without IDLE (`nsImapProtocol::Idle`). The connection still works.
+    #[error("the server refused IDLE: {text}")]
+    IdleRejected { text: String },
+
     /// The server sent `BYE` and is closing the connection.
     #[error("the server closed the connection")]
     Bye,
