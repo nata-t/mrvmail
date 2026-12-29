@@ -45,7 +45,7 @@ pub use push::{
     folders_to_probe, poll_account, run_idle_loop, status_changed,
 };
 pub use supervisor::{
-    AccountSupervisor, AccountSyncReport, Backoff, PROGRESS_EVERY, StatusReport, SupervisorConfig,
-    SupervisorDeps, SupervisorHandle, SupervisorState, SyncCommand, SyncPass, SyncRequester,
-    ThrottledEvents, sync_account, sync_one,
+    AccountSupervisor, AccountSyncReport, Backoff, PROGRESS_EVERY, RetryClass, StatusReport,
+    SupervisorConfig, SupervisorDeps, SupervisorHandle, SupervisorState, SyncCommand, SyncPass,
+    SyncRequester, ThrottledEvents, classify, classify_sync, sync_account, sync_one,
 };

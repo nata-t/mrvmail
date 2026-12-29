@@ -175,6 +175,10 @@ impl SyncEvents for EventBus {
         });
     }
 
+    fn needs_sign_in(&self, account: AccountId) {
+        self.emit(CoreEvent::AccountNeedsAuth { account });
+    }
+
     fn account_connection(&self, account: AccountId, state: ConnectionState) {
         self.emit(CoreEvent::AccountConnection { account, state });
     }

@@ -210,3 +210,26 @@ async fn two_refused_tokens_end_the_login() {
     let error = connection.authenticate(&login).await.err().unwrap();
     assert!(matches!(error, ImapError::Auth), "{error:?}");
 }
+
+// RFC 5530 / nsImapProtocol `fServerUnavailable`: a refusal with
+// [UNAVAILABLE] stops the login and is not a wrong password.
+#[tokio::test]
+async fn an_unavailable_server_is_not_a_refused_login() {
+    let options = FakeImap::default();
+    let faults = options.faults.clone();
+    let (server, mut connection) = connected(options).await;
+    faults.arm(mrv_testkit::fake_imap::Fault::RespondNo(
+        "[UNAVAILABLE] Too busy",
+    ));
+    let error = connection
+        .authenticate(&password("password"))
+        .await
+        .err()
+        .unwrap();
+    assert!(matches!(error, ImapError::Unavailable { .. }), "{error:?}");
+    assert_eq!(
+        server.commands(),
+        ["CAPABILITY", "AUTHENTICATE PLAIN"],
+        "no other mechanism"
+    );
+}

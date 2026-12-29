@@ -80,6 +80,10 @@ impl SyncEvents for ThrottledEvents {
         self.inner.account_status_changed(account, status, error);
     }
 
+    fn needs_sign_in(&self, account: AccountId) {
+        self.inner.needs_sign_in(account);
+    }
+
     fn account_connection(&self, account: AccountId, state: mrv_types::ConnectionState) {
         self.inner.account_connection(account, state);
     }

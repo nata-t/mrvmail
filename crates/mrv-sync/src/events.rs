@@ -24,6 +24,10 @@ pub trait SyncEvents: MailboxEvents {
     /// to reconnect (10.1.6).
     fn account_connection(&self, _account: AccountId, _state: ConnectionState) {}
 
+    /// The server refused the login (10.3.2): the UI offers "Sign in
+    /// again", and the account waits for it.
+    fn needs_sign_in(&self, _account: AccountId) {}
+
     /// A folder sync moved on: "Syncing Inbox — 12,400 of 50,000".
     fn sync_progress(&self, progress: SyncProgress);
 

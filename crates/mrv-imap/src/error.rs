@@ -40,6 +40,12 @@ pub enum ImapError {
     #[error("the login was refused")]
     Auth,
 
+    /// The login was refused with `[UNAVAILABLE]` (RFC 5530): the server is
+    /// busy or a part of it is down, so the password isn't the problem and
+    /// no other mechanism is tried (`fServerUnavailable`).
+    #[error("the server is unavailable: {text}")]
+    Unavailable { text: String },
+
     /// The server broke the protocol: a bad greeting, an unparsable
     /// response, a reply to a command we didn't send.
     #[error("protocol error: {0}")]

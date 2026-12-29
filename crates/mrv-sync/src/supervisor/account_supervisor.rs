@@ -18,6 +18,7 @@ use super::handle::{StatusReport, SupervisorHandle, SyncCommand};
 use super::poll_clock::PollClock;
 use super::progress_throttle::ThrottledEvents;
 use super::push_task::PushSlot;
+use super::retry_class::{RetryClass, classify_sync};
 use crate::{IdleTiming, MailBackend, SyncError, SyncEvents};
 
 /// What one supervisor works with.
@@ -162,15 +163,25 @@ impl AccountSupervisor {
     // ANCHOR_END: online
 
     // ANCHOR: failed
-    /// Offline with a growing wait before the next try; a refused login
-    /// waits for a command instead, since retrying can't fix it. A command
-    /// that arrives meanwhile cuts the wait short.
+    /// Offline with a growing wait before the next try (10.3.2). A refused
+    /// login or a refused certificate waits for a command instead, since
+    /// retrying can't fix it. A command that arrives meanwhile cuts the
+    /// wait short.
     async fn failed(&mut self, error: &SyncError) -> Option<Work> {
         let text = error.to_string();
-        if matches!(error, SyncError::Backend(backend) if backend.is_auth()) {
-            self.report(AccountStatus::NeedsAuth, Some(&text));
-            self.connection(ConnectionState::NeedsAuth);
-            return self.commands.recv().await.map(Work::from);
+        match classify_sync(error) {
+            RetryClass::NeedsAuth => {
+                self.report(AccountStatus::NeedsAuth, Some(&text));
+                self.connection(ConnectionState::NeedsAuth);
+                self.deps.events.needs_sign_in(self.deps.account);
+                return self.commands.recv().await.map(Work::from);
+            }
+            RetryClass::Fatal => {
+                self.report(AccountStatus::Offline, Some(&text));
+                self.connection(ConnectionState::Failed);
+                return self.commands.recv().await.map(Work::from);
+            }
+            RetryClass::Transient => {}
         }
         self.report(AccountStatus::Offline, Some(&text));
         let wait = self.backoff.next_delay(&mut rand::rng());

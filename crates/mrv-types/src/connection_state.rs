@@ -19,5 +19,8 @@ pub enum ConnectionState {
     Reconnecting { retry_at: i64 },
     /// The login was refused: a new password or grant is needed.
     NeedsAuth,
+    /// The server can't be used as set up, such as a refused certificate;
+    /// no retries until the user changes something.
+    Failed,
 }
 // ANCHOR_END: connection_state

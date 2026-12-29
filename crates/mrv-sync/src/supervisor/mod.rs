@@ -9,6 +9,7 @@ mod passes;
 mod poll_clock;
 mod progress_throttle;
 mod push_task;
+mod retry_class;
 mod sync_loop;
 
 pub use account_supervisor::{AccountSupervisor, SupervisorConfig, SupervisorDeps};
@@ -17,6 +18,7 @@ pub use handle::{StatusReport, SupervisorHandle, SyncCommand, SyncRequester};
 /// The states a supervisor reports (`CoreEvent::AccountStatusChanged`).
 pub use mrv_types::AccountStatus as SupervisorState;
 pub use progress_throttle::{PROGRESS_EVERY, ThrottledEvents};
+pub use retry_class::{RetryClass, classify, classify_sync};
 pub use sync_loop::{AccountSyncReport, SyncPass, sync_account, sync_one};
 pub(crate) use sync_loop::{sync_folders, synced_folders};
 

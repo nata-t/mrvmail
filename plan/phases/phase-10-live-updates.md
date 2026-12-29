@@ -229,11 +229,15 @@ jitter, and the app reacts at once to network and suspend changes.
   `random_range` on `RngExt`) using full jitter
   (a uniform delay between 0 and `min(cap, base × 2^attempt)`) and `reset()`.
   **Check:** seeded-rng tests: delays stay within bounds and grow until the cap.
-- [ ] **10.3.2 Classify errors.** `crates/mrv-sync/src/supervisor/retry_class.rs`:
+- [x] **10.3.2 Classify errors.** `crates/mrv-sync/src/supervisor/retry_class.rs`:
   `fn classify(err: &BackendError) -> RetryClass` with `Transient` (I/O, timeout,
   `BYE`, server `UNAVAILABLE`), `NeedsAuth` (login rejected; emit
   `CoreEvent::AccountNeedsAuth` and stop retrying until Phase 6/7 re-auth), and
-  `Fatal` (certificate rejected; show an error and stop). **Check:** table tests.
+  `Fatal` (certificate rejected; show an error and stop, `ConnectionState::Failed`).
+  A login refused with `[UNAVAILABLE]` (RFC 5530) becomes
+  `ImapError::Unavailable`, transient, as Thunderbird's `fServerUnavailable`
+  skips the password prompt; `SyncEvents::needs_sign_in` carries
+  `AccountNeedsAuth`. **Check:** table tests.
 - [ ] **10.3.3 Watch network status.** Write decision
   `plan/decisions/0030-network-status-source.md`. Create
   `crates/mrv-net/src/connectivity/` with trait `ConnectivityMonitor`

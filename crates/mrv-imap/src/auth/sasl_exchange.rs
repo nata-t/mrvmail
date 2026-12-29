@@ -8,7 +8,9 @@ use imap_next::client::Event;
 use imap_next::imap_types::auth::{AuthMechanism, AuthenticateData};
 use imap_next::imap_types::command::{Command, CommandBody};
 use imap_next::imap_types::core::Atom;
-use imap_next::imap_types::response::{CommandContinuationRequest, Status, StatusKind};
+use imap_next::imap_types::response::{
+    Code, CommandContinuationRequest, Status, StatusBody, StatusKind,
+};
 use imap_next::imap_types::secret::Secret;
 use mrv_net::{SaslClient, SaslMechanism};
 
@@ -27,6 +29,7 @@ impl ImapConnection {
             let login = CommandBody::login(username.to_owned(), secret.to_owned())
                 .map_err(|_| ImapError::protocol("the user name can't be sent with LOGIN"))?;
             let completed = self.execute(login).await?;
+            unavailable(&completed.status)?;
             return Ok(completed.status.kind == StatusKind::Ok);
         }
         let host = self.host.clone();
@@ -121,7 +124,26 @@ fn secret_bytes(token: &str) -> Result<Secret<Cow<'static, [u8]>>, ImapError> {
 fn accepted(status: &Status<'_>, answered: u32) -> Result<bool, ImapError> {
     match status {
         Status::Bye(_) => Err(ImapError::Bye),
-        Status::Tagged(tagged) => Ok(tagged.body.kind == StatusKind::Ok && answered > 0),
+        Status::Tagged(tagged) => {
+            unavailable(&tagged.body)?;
+            Ok(tagged.body.kind == StatusKind::Ok && answered > 0)
+        }
         Status::Untagged(_) => Ok(false),
     }
+}
+
+/// A refusal that says `[UNAVAILABLE]` is an error of its own: the server,
+/// not the password (RFC 5530 §3).
+fn unavailable(body: &StatusBody<'_>) -> Result<(), ImapError> {
+    let refused = body.kind != StatusKind::Ok;
+    let code = match &body.code {
+        Some(Code::Other(other)) => other.inner(),
+        _ => b"",
+    };
+    if refused && code.eq_ignore_ascii_case(b"UNAVAILABLE") {
+        return Err(ImapError::Unavailable {
+            text: body.text.to_string(),
+        });
+    }
+    Ok(())
 }

@@ -430,7 +430,12 @@ export type ConnectionState =
  */
 { kind: "reconnecting"; retry_at: number } | 
 /**  The login was refused: a new password or grant is needed. */
-{ kind: "needs_auth" };
+{ kind: "needs_auth" } | 
+/**
+ *  The server can't be used as set up, such as a refused certificate;
+ *  no retries until the user changes something.
+ */
+{ kind: "failed" };
 
 /**
  *  [`CoreEvent`] as the webview receives it. It mirrors the core's enum so
