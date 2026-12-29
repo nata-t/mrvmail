@@ -38,7 +38,9 @@ pub use info::CoreInfo;
 pub use logging::{LogGuard, init_logging};
 pub use mrv_store::SettingScope;
 pub use notify::{
-    JUNK_SCORE, NotifyBatch, NotifyFolder, NotifyInput, NotifyMessage, notifiable_messages,
+    BURST, JUNK_SCORE, NewMailNotice, NoticeBursts, NoticeMessage, NoticeOptions, NoticeSource,
+    NotifyBatch, NotifyFolder, NotifyInput, NotifyMessage, build_notice, cut_preview,
+    notifiable_messages,
 };
 pub use settings::{MAX_SETTING_BYTES, SettingKey, SettingsService};
 pub use sleep::forward_wakes;

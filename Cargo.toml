@@ -83,6 +83,7 @@ tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 rayon = "1"
 rpassword = "7.5"
+unicode-segmentation = "1.13"
 unicode-normalization = "0.1"
 url = "2"
 wiremock = "0.6"

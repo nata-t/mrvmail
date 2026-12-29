@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+unicode-segmentation.workspace = true
 base64.workspace = true
 mrv-accounts.workspace = true
 mrv-import.workspace = true

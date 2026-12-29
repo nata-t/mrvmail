@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-29 | 10.4.4: `build_notice` takes a `NoticeSource` (account name, count, newest message's text) instead of a `NotifyBatch`; burst joining is its own `NoticeBursts` | The batch holds only IDs; the 2 s window needs state across batches |
 | 2026-12-29 | 10.4.3: `notify.newest_notified_at` is Unix seconds (the `Date` header, as Thunderbird's `dateInSeconds`), not ms; All Mail excluded like an archive; loading and saving move to 10.4.5's pipeline | Message dates are stored in seconds; Gmail mail is in both Inbox and All Mail and would notify twice |
 | 2026-12-29 | 10.4.1: decision 0031 picks the freedesktop D-Bus interface over the existing `zbus` 5 instead of either crate; the spike ran on GNOME only and the click is confirmed in manual check 2 | Both crates add `zbus` 6 next to `zbus` 5; no KDE session here, and nobody clicked during the spike |
 | 2026-12-29 | 10.3.5: `reconnect_backoff.rs` runs in real time with a 50–200 ms backoff instead of paused time; the delay bounds are checked by the seeded backoff tests | Paused time skips ahead while store queries run on their own threads, firing the 100 s command timeouts |

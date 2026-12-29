@@ -327,8 +327,11 @@ that filters moved away.
   date run in the core pipeline of 10.4.5. **Check:** table tests in
   `new_mail_rules_tests.rs` covering Sent, Junk, a virtual folder, a
   filtered-away message and a repeat.
-- [ ] **10.4.4 Build the notification text.** `crates/mrv-core/src/notify/notice_text.rs`:
-  `fn build_notice(batch: &NotifyBatch, opts: &NoticeOptions) -> NewMailNotice`.
+- [x] **10.4.4 Build the notification text.** `crates/mrv-core/src/notify/notice_text.rs`:
+  `fn build_notice(source: &NoticeSource, opts: &NoticeOptions) -> NewMailNotice`
+  (`NoticeSource`: the account name, the count and the newest message's sender,
+  subject and preview, which a `NotifyBatch` of IDs doesn't carry; bursts are
+  `notice_burst.rs`).
   Title: "{account}: 1 new message" or "{account}: N new messages"
   (`_getAlertTitle`). Body: sender, subject and a preview cut at the first word
   boundary past 40 characters with "…" (`_getAlertBody`, using
