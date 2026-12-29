@@ -49,6 +49,8 @@ pub(crate) async fn wait_for_changes(
     if !conn.capabilities().has(CapabilityFlags::IDLE) {
         return Ok(PushOutcome::Unsupported);
     }
+    // Syncs and body fetches in this folder use other connections.
+    conn.hold_for_push();
     // Dropped mid-IDLE (the loop was cancelled), the connection is closed
     // rather than handed back still idling.
     let mut lease = Lease(Some(conn));

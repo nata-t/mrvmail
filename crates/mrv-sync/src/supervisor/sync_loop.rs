@@ -73,6 +73,34 @@ pub async fn sync_account(
 }
 // ANCHOR_END: sync_account
 
+// ANCHOR: sync_one
+/// One folder brought up to date outside a pass, as the IDLE loop asks
+/// after the server reported a change.
+///
+/// # Errors
+///
+/// As [`sync_folder`].
+pub async fn sync_one(
+    backend: &dyn MailBackend,
+    pass: &mut SyncPass<'_>,
+    folder: &SyncFolder,
+) -> Result<FolderSyncStats, SyncError> {
+    let prepare = PrepareContext {
+        localized_re: Vec::new(),
+        received_at: mrv_mailbox::unix_now(),
+    };
+    let mut cx = SyncContext {
+        events: pass.events,
+        prepare: &prepare,
+        sizes: pass.sizes,
+    };
+    (pass.current)(Some(&folder.path));
+    let result = sync_folder(backend, pass.store, folder, &mut cx).await;
+    (pass.current)(None);
+    result
+}
+// ANCHOR_END: sync_one
+
 /// The account's selectable server folders: Inbox, Drafts, Sent, the rest,
 /// Junk, Trash.
 async fn synced_folders(

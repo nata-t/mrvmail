@@ -1,7 +1,7 @@
 use mrv_core::CoreEvent;
 use mrv_types::{
-    AccountId, AccountStatus, FolderId, JobId, MessageId, SetupId, SetupStage, SyncProgress,
-    ViewHandle,
+    AccountId, AccountStatus, ConnectionState, FolderId, JobId, MessageId, SetupId, SetupStage,
+    SyncProgress, ViewHandle,
 };
 use serde::Serialize;
 use tauri::AppHandle;
@@ -60,6 +60,12 @@ pub enum CoreEventPayload {
         account: AccountId,
         status: AccountStatus,
         error: Option<String>,
+    },
+    /// How the account is kept current: "Live", "Checking every 10 min",
+    /// "Reconnecting in 32 s" (Phase 10).
+    AccountConnection {
+        account: AccountId,
+        state: ConnectionState,
     },
     /// A folder sync moved on: the status footer shows "Syncing Inbox — n of m".
     SyncProgress {
@@ -127,6 +133,9 @@ impl CoreEventPayload {
             }
             CoreEvent::AccountNeedsAuth { account } => Self::AccountNeedsAuth { account },
             CoreEvent::SyncProgress { progress } => Self::SyncProgress { progress },
+            CoreEvent::AccountConnection { account, state } => {
+                Self::AccountConnection { account, state }
+            }
             CoreEvent::MessageBodyReady { id } => Self::MessageBodyReady { id },
             CoreEvent::AccountStatusChanged {
                 account,

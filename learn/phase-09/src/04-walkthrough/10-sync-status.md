@@ -45,10 +45,10 @@ the last sync and error, and **Sync now**.
 {{#include ../../../../crates/mrv-sync/src/folder_sync/sync_folder.rs:sync_folder}}
 ```
 
-**File:** `crates/mrv-sync/src/supervisor/account_supervisor.rs`
+**File:** `crates/mrv-sync/src/supervisor/passes.rs`
 
 ```rust
-{{#include ../../../../crates/mrv-sync/src/supervisor/account_supervisor.rs:full_pass}}
+{{#include ../../../../crates/mrv-sync/src/supervisor/passes.rs:full_pass}}
 ```
 
 **File:** `crates/mrv-sync/src/supervisor/progress_throttle.rs`

@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-29 | 10.1.6: the IDLE lease is marked `PooledConn::hold_for_push`; the loop's syncs are `SyncCommand::SyncFolder`; the supervisor's next full pass is due an interval after the last one, not after the last wake | The pool's "wait for the busy connection in this mailbox" rule deadlocked the loop's own sync; IDLE-triggered syncs must not keep pushing the poll of the other folders back |
 | 2026-12-29 | 10.1.5: `run_idle_loop` returns `IdleLoopEnd`; syncs go through a `FolderSyncer` (the supervisor); the IDLE round with its 250 ms batch is `ImapBackend::wait_for_changes` (`imap_backend/push.rs`) | The supervisor must know whether to poll or reconnect; one place serializes folder syncs; the trait method from 10.1.1 is where IMAP-specific IDLE belongs |
 | 2026-12-29 | Decision 0039 recorded ahead of Phase 14; step 14.5.1 now follows it instead of writing it | The user answered the Phase 10–14 questions at the start of Phase 10 |
 | 2026-12-29 | 10.1.1: `wait_for_changes` takes `path: &str` instead of `&FolderRef` | `MailBackend` names folders by remote path everywhere; there is no `FolderRef` type |

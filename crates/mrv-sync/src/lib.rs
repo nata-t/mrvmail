@@ -44,5 +44,5 @@ pub use push::{FolderSyncer, IdleLoopCtx, IdleLoopEnd, IdleTiming, run_idle_loop
 pub use supervisor::{
     AccountSupervisor, AccountSyncReport, Backoff, PROGRESS_EVERY, StatusReport, SupervisorConfig,
     SupervisorDeps, SupervisorHandle, SupervisorState, SyncCommand, SyncPass, SyncRequester,
-    ThrottledEvents, sync_account,
+    ThrottledEvents, sync_account, sync_one,
 };

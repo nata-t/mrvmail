@@ -159,3 +159,19 @@ async fn a_broken_connection_is_not_given_back() {
     let _fresh = pool.checkout(Purpose::AnyAuthenticated).await.unwrap();
     assert_eq!(opened.load(Ordering::SeqCst), 2);
 }
+
+// An idling lease (Phase 10) never makes work in its mailbox wait: that
+// work opens another connection instead.
+#[tokio::test]
+async fn a_lease_held_for_push_does_not_block_its_mailbox() {
+    let (_server, pool, opened) = pool(5).await;
+    let mut idling = pool.checkout(mailbox("A")).await.unwrap();
+    select(&mut idling, "A").await;
+    idling.hold_for_push();
+    let other = tokio::time::timeout(Duration::from_secs(2), pool.checkout(mailbox("A")))
+        .await
+        .expect("no wait for the idling connection")
+        .unwrap();
+    assert_eq!(other.selected(), None);
+    assert_eq!(opened.load(Ordering::SeqCst), 2);
+}

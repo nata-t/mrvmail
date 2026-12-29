@@ -20,6 +20,18 @@ impl PooledConn {
         }
     }
 
+    // ANCHOR: hold_for_push
+    /// Marks this lease as long-lived, as the IDLE connection is (Phase
+    /// 10): work in its mailbox takes or opens another connection instead
+    /// of waiting for this one, which may not come back for 29 minutes.
+    pub fn hold_for_push(&self) {
+        let mut state = self.pool.state();
+        if let Some(entry) = state.busy.iter_mut().find(|(id, _)| *id == self.id) {
+            entry.1 = None;
+        }
+    }
+    // ANCHOR_END: hold_for_push
+
     /// Closes the connection instead of giving it back.
     pub fn discard(mut self) {
         self.conn = None;

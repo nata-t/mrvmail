@@ -1,21 +1,24 @@
 //! The per-account task: connect, refresh the folders, sync every folder,
 //! then again on each `SyncNow`, on each `RefreshFolders` (folders only)
-//! and every `server.check_every_minutes`; report the state throughout
-//! (`nsImapIncomingServer`'s biff timer and `GetNewMessages`).
+//! and every `server.check_every_minutes`; one folder on each `SyncFolder`
+//! from the IDLE loop it keeps running beside it (10.1.6); report the
+//! state throughout (`nsImapIncomingServer`'s biff timer and
+//! `GetNewMessages`).
 use std::sync::Arc;
 use std::time::Duration;
 
 use mrv_accounts::{TokenManager, spawn_refresher};
-use mrv_store::{SettingScope, Store, get_setting};
-use mrv_types::{AccountId, AccountStatus, AdaptiveSize, CancelToken};
+use mrv_store::Store;
+use mrv_types::{AccountId, AccountStatus, AdaptiveSize, CancelToken, ConnectionState};
 use tokio::sync::{mpsc, watch};
+use tokio::time::Instant;
 
 use super::backoff::Backoff;
 use super::cycle::{Work, answer};
 use super::handle::{StatusReport, SupervisorHandle, SyncCommand};
 use super::progress_throttle::ThrottledEvents;
-use super::sync_loop::{AccountSyncReport, SyncPass, sync_account};
-use crate::{MailBackend, RefreshReport, SyncError, SyncEvents, refresh_folders};
+use super::push_task::PushSlot;
+use crate::{IdleTiming, MailBackend, SyncError, SyncEvents};
 
 /// What one supervisor works with.
 pub struct SupervisorDeps {
@@ -35,6 +38,8 @@ pub struct SupervisorConfig {
     pub queue: usize,
     /// The sync interval when `server.check_every_minutes` isn't set.
     pub default_interval: Duration,
+    /// The IDLE loop's waits (10.1.5).
+    pub idle: IdleTiming,
 }
 
 impl Default for SupervisorConfig {
@@ -43,20 +48,26 @@ impl Default for SupervisorConfig {
             backoff: Backoff::default(),
             queue: 16,
             default_interval: Duration::from_mins(10),
+            idle: IdleTiming::default(),
         }
     }
 }
 
 /// The task behind a [`SupervisorHandle`].
 pub struct AccountSupervisor {
-    deps: SupervisorDeps,
-    events: Arc<ThrottledEvents>,
+    pub(super) deps: SupervisorDeps,
+    pub(super) events: Arc<ThrottledEvents>,
     commands: mpsc::Receiver<SyncCommand>,
-    status: watch::Sender<StatusReport>,
+    /// For the IDLE loop's requests; weak, so it never keeps the queue open.
+    own_commands: mpsc::WeakSender<SyncCommand>,
+    pub(super) status: watch::Sender<StatusReport>,
     cancel: CancelToken,
     backoff: Backoff,
-    default_interval: Duration,
-    sizes: AdaptiveSize,
+    pub(super) default_interval: Duration,
+    pub(super) sizes: AdaptiveSize,
+    push: PushSlot,
+    /// When the last full pass ran; the next is due an interval later.
+    last_full: Instant,
 }
 
 impl AccountSupervisor {
@@ -80,11 +91,14 @@ impl AccountSupervisor {
             deps,
             events,
             commands: receiver,
+            own_commands: commands.downgrade(),
             status,
             cancel: cancel.clone(),
             backoff: config.backoff,
             default_interval: config.default_interval,
             sizes: AdaptiveSize::headers(),
+            push: PushSlot::new(config.backoff, config.idle),
+            last_full: Instant::now(),
         };
         let task = tokio::spawn(supervisor.run());
         SupervisorHandle {
@@ -101,6 +115,7 @@ impl AccountSupervisor {
 
     async fn run(mut self) {
         self.report(AccountStatus::Connecting, None);
+        self.connection(ConnectionState::Connecting);
         let mut work = Work::Full(None);
         while !self.cancel.is_cancelled() {
             let outcome = self.cycle(work).await;
@@ -121,84 +136,37 @@ impl AccountSupervisor {
         match work {
             Work::FoldersOnly(reply) => answer(reply, self.refresh().await),
             Work::Full(reply) => {
+                self.last_full = Instant::now();
                 let result = self.full_pass().await;
                 answer(reply, result)
             }
+            Work::Folder(folder, reply) => answer(reply, self.folder_pass(&folder).await),
+            Work::Wake => Ok(()),
         }
     }
 
-    async fn refresh(&self) -> Result<RefreshReport, SyncError> {
-        let deps = &self.deps;
-        refresh_folders(
-            deps.backend.as_ref(),
-            &deps.store,
-            deps.account,
-            self.events.as_ref(),
-        )
-        .await
-    }
-
-    // ANCHOR: full_pass
-    /// Folders, then every folder's messages, with the current folder
-    /// shown in the status while it runs.
-    async fn full_pass(&mut self) -> Result<AccountSyncReport, SyncError> {
-        let status = self.status.clone();
-        let current = move |path: Option<&str>| {
-            status.send_modify(|report| report.current = path.map(str::to_owned));
-        };
-        let events: Arc<dyn SyncEvents> = Arc::clone(&self.events) as Arc<dyn SyncEvents>;
-        let mut pass = SyncPass {
-            store: &self.deps.store,
-            account: self.deps.account,
-            events: events.as_ref(),
-            sizes: &mut self.sizes,
-            current: &current,
-        };
-        let report = sync_account(self.deps.backend.as_ref(), &mut pass).await?;
-        self.status.send_modify(|status| {
-            status.last_sync_at = Some(mrv_mailbox::unix_now());
-            status.error = report.failed.first().map(|(_, text)| text.clone());
-        });
-        Ok(report)
-    }
-    // ANCHOR_END: full_pass
-
-    /// Online until a command arrives or the interval passes; `None` when
-    /// the handle is gone.
+    // ANCHOR: online
+    /// Online until a command arrives, the interval since the last full
+    /// pass is over, or the IDLE loop stops or is due to start again;
+    /// `None` when the handle is gone.
     async fn online(&mut self) -> Option<Work> {
         self.backoff.reset();
         let error = self.status.borrow().error.clone();
         self.report(AccountStatus::Online, error.as_deref());
-        let interval = self.interval().await;
+        let state = self.push.ensure(&self.deps, &self.own_commands).await;
+        self.connection(state);
+        let due = self.last_full + self.interval().await;
+        let wake = self.push.wake_at().map_or(due, |at| at.min(due));
         tokio::select! {
             command = self.commands.recv() => command.map(Work::from),
-            () = tokio::time::sleep(interval) => Some(Work::Full(None)),
+            () = tokio::time::sleep_until(wake), if wake < due => Some(Work::Wake),
+            () = tokio::time::sleep_until(due) => Some(Work::Full(None)),
+            // A lost IDLE connection: a full pass finds out whether the
+            // server is still there.
+            () = self.push.ended() => Some(Work::Full(None)),
         }
     }
-
-    /// `server.check_every_minutes`, read each time so a change applies at
-    /// the next wait.
-    async fn interval(&self) -> Duration {
-        let account = self.deps.account;
-        let minutes = self
-            .deps
-            .store
-            .readers()
-            .read(move |conn| {
-                get_setting(
-                    conn,
-                    &SettingScope::Account(account),
-                    "server.check_every_minutes",
-                )
-            })
-            .await
-            .ok()
-            .flatten()
-            .and_then(|text| text.trim().parse::<u64>().ok());
-        minutes.map_or(self.default_interval, |m| {
-            Duration::from_secs(m.max(1) * 60)
-        })
-    }
+    // ANCHOR_END: online
 
     // ANCHOR: failed
     /// Offline with a growing wait before the next try; a refused login
@@ -208,10 +176,13 @@ impl AccountSupervisor {
         let text = error.to_string();
         if matches!(error, SyncError::Backend(backend) if backend.is_auth()) {
             self.report(AccountStatus::NeedsAuth, Some(&text));
+            self.connection(ConnectionState::NeedsAuth);
             return self.commands.recv().await.map(Work::from);
         }
         self.report(AccountStatus::Offline, Some(&text));
         let wait = self.backoff.next_wait();
+        let retry_at = mrv_mailbox::unix_now() + i64::try_from(wait.as_secs()).unwrap_or(i64::MAX);
+        self.connection(ConnectionState::Reconnecting { retry_at });
         tracing::info!(account = self.deps.account.0, %text, ?wait, "sync failed; retrying");
         tokio::select! {
             command = self.commands.recv() => command.map(Work::from),
@@ -219,6 +190,12 @@ impl AccountSupervisor {
         }
     }
     // ANCHOR_END: failed
+
+    fn connection(&self, state: ConnectionState) {
+        self.deps
+            .events
+            .account_connection(self.deps.account, state);
+    }
 
     fn report(&self, status: AccountStatus, error: Option<&str>) {
         self.status.send_modify(|report| {
@@ -239,5 +216,6 @@ pub(crate) fn fast_config() -> SupervisorConfig {
         backoff: Backoff::new(Duration::from_millis(20), Duration::from_millis(100)),
         queue: 4,
         default_interval: Duration::from_secs(600),
+        idle: IdleTiming::default(),
     }
 }

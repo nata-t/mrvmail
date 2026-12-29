@@ -1,5 +1,5 @@
 use mrv_mailbox::MailboxEvents;
-use mrv_types::{AccountId, AccountStatus, FolderId, MessageId, SyncProgress};
+use mrv_types::{AccountId, AccountStatus, ConnectionState, FolderId, MessageId, SyncProgress};
 
 // ANCHOR: sync_events
 /// Where the sync engine announces changes. `mrv-core` implements it on its
@@ -19,6 +19,10 @@ pub trait SyncEvents: MailboxEvents {
         status: AccountStatus,
         error: Option<&str>,
     );
+
+    /// How the account is kept current changed: IDLE, polling, waiting
+    /// to reconnect (10.1.6).
+    fn account_connection(&self, _account: AccountId, _state: ConnectionState) {}
 
     /// A folder sync moved on: "Syncing Inbox — 12,400 of 50,000".
     fn sync_progress(&self, progress: SyncProgress);

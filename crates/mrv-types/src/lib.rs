@@ -4,6 +4,7 @@
 mod account_status;
 mod accounts;
 mod cancel;
+mod connection_state;
 mod flags;
 mod ids;
 mod jobs;
@@ -19,6 +20,7 @@ mod views;
 pub use account_status::AccountStatus;
 pub use accounts::AccountSummary;
 pub use cancel::CancelToken;
+pub use connection_state::ConnectionState;
 pub use flags::{FolderFlags, MessageFlags};
 pub use ids::{
     AccountId, FolderId, IdentityId, JobId, MessageId, ServerId, SetupId, TagId, ThreadId,

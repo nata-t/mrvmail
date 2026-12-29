@@ -80,6 +80,10 @@ impl SyncEvents for ThrottledEvents {
         self.inner.account_status_changed(account, status, error);
     }
 
+    fn account_connection(&self, account: AccountId, state: mrv_types::ConnectionState) {
+        self.inner.account_connection(account, state);
+    }
+
     // ANCHOR: throttled_progress
     fn sync_progress(&self, progress: SyncProgress) {
         if self.admit(progress) {

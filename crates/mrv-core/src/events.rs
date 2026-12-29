@@ -3,8 +3,8 @@ use mrv_jobs::{JobEvents, JobRef};
 use mrv_mailbox::MailboxEvents;
 use mrv_sync::SyncEvents;
 use mrv_types::{
-    AccountId, AccountStatus, FolderId, JobId, MessageId, SetupId, SetupStage, SyncProgress,
-    ViewHandle,
+    AccountId, AccountStatus, ConnectionState, FolderId, JobId, MessageId, SetupId, SetupStage,
+    SyncProgress, ViewHandle,
 };
 use serde::Serialize;
 use tokio::sync::broadcast;
@@ -96,6 +96,12 @@ pub enum CoreEvent {
         status: AccountStatus,
         error: Option<String>,
     },
+    /// How the account is kept current: in IDLE, polling, offline or
+    /// waiting to reconnect (10.1.6); the sync status shows it.
+    AccountConnection {
+        account: AccountId,
+        state: ConnectionState,
+    },
 }
 
 /// Fan-out of [`CoreEvent`]s to any number of listeners. A listener that
@@ -167,6 +173,10 @@ impl SyncEvents for EventBus {
             status,
             error: error.map(str::to_owned),
         });
+    }
+
+    fn account_connection(&self, account: AccountId, state: ConnectionState) {
+        self.emit(CoreEvent::AccountConnection { account, state });
     }
 
     fn sync_progress(&self, progress: SyncProgress) {

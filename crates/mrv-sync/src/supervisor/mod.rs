@@ -5,7 +5,9 @@ mod account_supervisor;
 mod backoff;
 mod cycle;
 mod handle;
+mod passes;
 mod progress_throttle;
+mod push_task;
 mod sync_loop;
 
 pub use account_supervisor::{AccountSupervisor, SupervisorConfig, SupervisorDeps};
@@ -14,7 +16,7 @@ pub use handle::{StatusReport, SupervisorHandle, SyncCommand, SyncRequester};
 /// The states a supervisor reports (`CoreEvent::AccountStatusChanged`).
 pub use mrv_types::AccountStatus as SupervisorState;
 pub use progress_throttle::{PROGRESS_EVERY, ThrottledEvents};
-pub use sync_loop::{AccountSyncReport, SyncPass, sync_account};
+pub use sync_loop::{AccountSyncReport, SyncPass, sync_account, sync_one};
 
 #[cfg(test)]
 #[path = "supervisor_tests.rs"]

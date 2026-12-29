@@ -3,7 +3,7 @@ use mrv_types::{AccountId, AccountStatus, CancelToken};
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 
-use crate::{AccountSyncReport, RefreshReport, SyncError};
+use crate::{AccountSyncReport, FolderSyncStats, RefreshReport, SyncError, SyncFolder};
 
 /// What a supervisor can be asked to do.
 pub enum SyncCommand {
@@ -15,6 +15,11 @@ pub enum SyncCommand {
     /// A full pass now: folders, then every folder's messages (9.9.1).
     SyncNow {
         reply: Option<oneshot::Sender<Result<AccountSyncReport, SyncError>>>,
+    },
+    /// One folder now, as the IDLE loop asks after a change (10.1.6).
+    SyncFolder {
+        folder: SyncFolder,
+        reply: Option<oneshot::Sender<Result<FolderSyncStats, SyncError>>>,
     },
 }
 

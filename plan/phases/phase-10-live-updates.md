@@ -130,16 +130,19 @@ server's `EXISTS`.
   minutes). Keep each function under 20 lines by splitting into
   `idle_cycle.rs` and `idle_timing.rs`. **Check:** a `tokio::time::pause` test
   asserts `DONE` and a new `IDLE` at exactly 29 minutes.
-- [ ] **10.1.6 Run the loop from `AccountSupervisor`.** In
+- [x] **10.1.6 Run the loop from `AccountSupervisor`.** In
   `crates/mrv-sync/src/supervisor/push_task.rs` spawn the loop on a dedicated
-  connection from the Phase 8.3 pool when the account setting `imap.use_idle`
+  connection from the Phase 8.3 pool (marked `PooledConn::hold_for_push`, so
+  Inbox work never waits for the idling lease; its syncs come back as
+  `SyncCommand::SyncFolder`; `ConnectionState` lives in `mrv-types`, and
+  `Reconnecting { retry_at }` is Unix seconds) when the account setting `imap.use_idle`
   (Phase 6.7.1, default `true`, from `mail.server.default.use_idle`) is on and the server
   lists `IDLE`. Otherwise fall back to polling (10.2). Emit
   `CoreEvent::AccountConnection { account, state }` with
   `ConnectionState::{Connecting, Idle, Polling, Offline, Reconnecting { retry_at }, NeedsAuth}`.
   **Check:** `crates/mrv-sync/tests/idle_new_mail.rs`: the fake server appends a
   message to INBOX and `CoreEvent::MessagesIngested` for it arrives within 3 s.
-- [ ] **10.1.7 Commit.** `feat(sync): keep inbox current with imap idle`.
+- [x] **10.1.7 Commit.** `feat(sync): keep inbox current with imap idle`.
 
 ### 10.2 Polling the other folders
 

@@ -407,6 +407,27 @@ export type ConfigSource =
 { kind: "user" };
 
 /**
+ *  How an account is kept current right now (Phase 10), as the sync status
+ *  says it: "Live", "Checking every 10 min", "Reconnecting in 32 s".
+ */
+export type ConnectionState = 
+/**  Opening the first connection. */
+{ kind: "connecting" } | 
+/**  A connection waits in IDLE: new mail shows up as it arrives. */
+{ kind: "idle" } | 
+/**  No push from this server: folders are checked on a timer. */
+{ kind: "polling" } | 
+/**  The network is down; nothing is tried until it is back. */
+{ kind: "offline" } | 
+/**
+ *  The connection was lost; the next try is at `retry_at` (Unix
+ *  seconds).
+ */
+{ kind: "reconnecting"; retry_at: number } | 
+/**  The login was refused: a new password or grant is needed. */
+{ kind: "needs_auth" };
+
+/**
  *  [`CoreEvent`] as the webview receives it. It mirrors the core's enum so
  *  that mrv-core needs no Tauri types; `kind` names the variant.
  */
@@ -421,6 +442,11 @@ export type CoreEventPayload = { kind: "Started" } | { kind: "SettingChanged"; s
 { kind: "AccountNeedsAuth"; account: AccountId } | 
 /**  The account's status dot: connecting, online, offline or needs sign-in. */
 { kind: "AccountStatusChanged"; account: AccountId; status: AccountStatus; error: string | null } | 
+/**
+ *  How the account is kept current: "Live", "Checking every 10 min",
+ *  "Reconnecting in 32 s" (Phase 10).
+ */
+{ kind: "AccountConnection"; account: AccountId; state: ConnectionState } | 
 /**  A folder sync moved on: the status footer shows "Syncing Inbox — n of m". */
 { kind: "SyncProgress"; progress: SyncProgress } | 
 /**  A message's body arrived: the reader loads it. */
