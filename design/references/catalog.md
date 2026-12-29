@@ -1457,6 +1457,8 @@ Accepted differences:
 
 - Built in 10.4.4 (`crates/mrv-core/src/notify/notice_text.rs`): the OS draws the bubble, so only words and order are ours, from Thunderbird's `_getAlertTitle`/`_getAlertBody`: title "Work: 1 new message", then "subject from sender", a blank line and the preview cut after 40 characters with "…"; the app icon `mail-unread`, category `email.arrived` (decision 0031). The banner notes above are this surface's in-app cousin, not the notification.
 
+- Settings (10.4.7, `features/settings/notifications/`): built like the Privacy page, a heading and one explanatory line over `settings-row` rows with a `Switch` each, then an Accounts list with "Notify for this account".
+
 Missing states: menu open, after "Show once", dark theme (`missing-reference`)
 
 ## import-wizard

@@ -5,6 +5,7 @@ import { restoreWith, type TabTypeDefinition } from "@/features/tabs";
 
 import { AboutPage } from "./about/about-page";
 import { AppearancePage } from "./appearance/appearance-page";
+import { NotificationsPage } from "./notifications/notifications-page";
 import { PrivacyPage } from "./privacy/privacy-page";
 import { registeredSettingsPages } from "./settings-page-registry";
 import { SETTINGS_PAGE_IDS, type SettingsPageId } from "./settings-pages";
@@ -32,6 +33,7 @@ export const settingsTabType: TabTypeDefinition<SettingsTabState> = {
       pages={{
         ...registeredSettingsPages(),
         appearance: <AppearancePage />,
+        notifications: <NotificationsPage />,
         privacy: <PrivacyPage />,
         shortcuts: <ShortcutsPage />,
         about: <AboutPage />,

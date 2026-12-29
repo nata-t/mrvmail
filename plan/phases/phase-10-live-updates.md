@@ -353,7 +353,7 @@ that filters moved away.
   `true`, from `mail.biff.play_sound` on Linux), add the freedesktop hint
   `sound-name=message-new-email`. The notification server applies Do Not Disturb.
   **Check:** by hand, a sound plays once per grouped notice.
-- [ ] **10.4.7 Add the Notifications settings section.** Create
+- [x] **10.4.7 Add the Notifications settings section.** Create
   `features/settings/notifications/` in the standard feature layout, mounted in the
   Phase 3.7 settings shell. Rows: show notifications, show sender, show subject,
   show preview, play sound (scope `app`, keys `notifications.show_alert`,
