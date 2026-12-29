@@ -366,7 +366,7 @@ pass, real servers agree, and budgets B8 and B9 are met.
   both in small (`first_header_sync_2000`, `noop_qresync`) on the fake server,
   as the B7 bench does. Record both in `bench/baseline.json`. **Check:** `just bench-imap`
   shows B8 ≤ 30 s and B9 ≤ 200 ms.
-- [ ] **9.10.5 Check that Gmail still works.** Extend `just smoke-live` with
+- [x] **9.10.5 Check that Gmail still works.** Extend `just smoke-live` with
   `crates/mrv-sync/tests/smoke_live_sync.rs`: sync the Gmail test account's
   folder list and the newest 500 Inbox headers. Gmail-specific handling is Phase
   19. **Check:** the user runs `just smoke-live`.
