@@ -4,7 +4,9 @@ mod idle_cycle;
 mod idle_loop;
 mod idle_timing;
 mod poll_settings;
+mod poll_targets;
 
 pub use idle_loop::{FolderSyncer, IdleLoopCtx, IdleLoopEnd, run_idle_loop};
 pub use idle_timing::IdleTiming;
 pub use poll_settings::PollSettings;
+pub use poll_targets::{PollTargetInput, PollTick, folders_to_probe};

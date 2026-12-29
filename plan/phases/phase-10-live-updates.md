@@ -159,8 +159,9 @@ where supported, and F5 checks now.
   `sync.use_status` (true, from `mail.imap.use_status_for_biff`) and
   `sync.visible_folder_interval_s` (120). **Check:**
   `cargo nextest run -p mrv-sync poll_settings` (defaults and overrides).
-- [ ] **10.2.2 Choose the folders to probe.** `crates/mrv-sync/src/push/poll_targets.rs`:
-  `fn folders_to_probe(folders: &[FolderSummary], input: PollTargetInput) -> Vec<FolderId>`:
+- [x] **10.2.2 Choose the folders to probe.** `crates/mrv-sync/src/push/poll_targets.rs`:
+  `fn folders_to_probe(folders: &[SyncFolder], input: PollTargetInput) -> Vec<FolderId>`
+  (`PollTargetInput { tick: PollTick::{All, Visible}, idle_folder, visible_folder }`):
   every folder Phase 9 keeps in sync, minus the folder held in IDLE, in the
   Phase 9.9 order (Inbox first). The folder open in the UI is also probed every
   `visible_folder_interval`. Thunderbird's `check_all_folders_for_new` (default

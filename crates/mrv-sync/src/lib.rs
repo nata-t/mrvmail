@@ -40,7 +40,10 @@ pub use prefetch::{
     PREFETCH_JOB, PrefetchJob, PrefetchSettings, Queue, UserActivity, folder_rank, is_excluded,
     next_group, sort_candidates,
 };
-pub use push::{FolderSyncer, IdleLoopCtx, IdleLoopEnd, IdleTiming, PollSettings, run_idle_loop};
+pub use push::{
+    FolderSyncer, IdleLoopCtx, IdleLoopEnd, IdleTiming, PollSettings, PollTargetInput, PollTick,
+    folders_to_probe, run_idle_loop,
+};
 pub use supervisor::{
     AccountSupervisor, AccountSyncReport, Backoff, PROGRESS_EVERY, StatusReport, SupervisorConfig,
     SupervisorDeps, SupervisorHandle, SupervisorState, SyncCommand, SyncPass, SyncRequester,
