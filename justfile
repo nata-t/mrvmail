@@ -83,6 +83,14 @@ bench-folders:
     cargo run -q --release -p mrv-bench -- folder-refresh --dovecot
     tools/docker/seed-bench-folders.sh --remove
 
+# B8 and B9 (Phase 9): the first header sync of a 50k-message Inbox on the local
+# Dovecot (`just dovecot-up` first), timed once, then the unchanged QRESYNC syncs.
+bench-imap messages="50000":
+    tools/docker/load-corpus.sh --messages {{messages}}
+    cargo run -q --release -p mrv-bench -- imap-sync
+    cargo bench -p mrv-bench --bench imap_sync
+    cargo run -q --release -p mrv-bench -- report
+
 # ANCHOR: dovecot
 # The local Dovecot answers on 127.0.0.1: IMAPS 10993, submission with STARTTLS 10587.
 # Start the local Dovecot (user alice@mrv.test) for the integration profile and the demo
@@ -157,6 +165,7 @@ check-plan:
 # Sign in to the real Google (and Microsoft) test accounts in .env.local: you click Allow in the browser
 smoke-live:
     cargo nextest run -p mrv-accounts --test smoke_live_oauth --run-ignored only --no-capture
+    cargo nextest run -p mrv-sync --test smoke_live_sync --run-ignored only --no-capture
 
 # Show which .env.local variables are set (names only, never values)
 check-env:

@@ -3,7 +3,9 @@
 mod results;
 mod table;
 
-pub use results::{Row, import_result_path, import_run, rows, workspace_root};
+pub use results::{
+    Row, imap_sync_result_path, imap_sync_run, import_result_path, import_run, rows, workspace_root,
+};
 pub use table::markdown;
 
 use std::fs;

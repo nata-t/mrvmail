@@ -3143,6 +3143,7 @@ dependencies = [
  "mrv-core",
  "mrv-imap",
  "mrv-import",
+ "mrv-mailbox",
  "mrv-net",
  "mrv-store",
  "mrv-sync",
@@ -3345,10 +3346,12 @@ name = "mrv-sync"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "dotenvy",
  "futures-util",
  "icu_collator",
  "imap-codec",
  "imap-next",
+ "jiff",
  "mrv-accounts",
  "mrv-imap",
  "mrv-jobs",
@@ -3358,6 +3361,7 @@ dependencies = [
  "mrv-store",
  "mrv-testkit",
  "mrv-types",
+ "proptest",
  "rusqlite",
  "serde",
  "serde_json",

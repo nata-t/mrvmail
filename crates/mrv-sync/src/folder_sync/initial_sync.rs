@@ -131,13 +131,15 @@ pub(crate) struct BatchTarget<'a> {
 }
 
 /// One batch: fetch, map, commit. The commit threads the messages and
-/// emits `messages_ingested` and `folder_counts_changed`.
+/// emits `messages_ingested` and `folder_counts_changed`. Returns how many
+/// messages were written: fewer than asked when UIDs in the range no
+/// longer exist on the server.
 pub(crate) async fn fetch_batch(
     backend: &dyn MailBackend,
     store: &Arc<Store>,
     cx: &mut SyncContext<'_>,
     target: &BatchTarget<'_>,
-) -> Result<(), SyncError> {
+) -> Result<u64, SyncError> {
     use futures_util::StreamExt;
     let folder = target.folder;
     let mut stream = backend.fetch_headers(&folder.path, target.uids).await?;
@@ -152,10 +154,10 @@ pub(crate) async fn fetch_batch(
         batch.push(to_prepared(header, cx.prepare), location);
     }
     drop(stream);
-    batch
+    let report = batch
         .commit(store.writer(), cx.events.as_mailbox_events())
         .await?;
-    Ok(())
+    Ok(report.ingested.len() as u64)
 }
 
 /// Records where the folder stands now. `uid_next` is kept when the

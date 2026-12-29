@@ -358,5 +358,29 @@
       "again_ms": 27.9,
       "met": true
     }
+  },
+  "B8": {
+    "budget": "<= 30 s",
+    "measure": "First header sync of the 50k-message Inbox (local Dovecot)",
+    "value": 11.0,
+    "unit": "s",
+    "met": true,
+    "corpus_messages": 50000,
+    "measured": "2026-12-29",
+    "commit": "d2871bf+9.10.4",
+    "command": "just bench-imap",
+    "note": "ENVELOPE, BODYSTRUCTURE and the header fields in adaptive batches over one connection; 4,500 headers a second"
+  },
+  "B9": {
+    "budget": "<= 200 ms per folder",
+    "measure": "Incremental sync with no changes (QRESYNC)",
+    "value": 51.2,
+    "unit": "ms",
+    "met": true,
+    "corpus_messages": 50000,
+    "measured": "2026-12-29",
+    "commit": "d2871bf+9.10.4",
+    "command": "just bench-imap",
+    "note": "median of 20 syncs: SELECT (QRESYNC) with the known UIDs, nothing to fetch, position recorded"
   }
 }

@@ -19,6 +19,7 @@ jiff.workspace = true
 mrv-core.workspace = true
 mrv-imap.workspace = true
 mrv-import.workspace = true
+mrv-mailbox.workspace = true
 mrv-net.workspace = true
 mrv-store.workspace = true
 mrv-sync.workspace = true
@@ -42,6 +43,10 @@ harness = false
 
 [[bench]]
 name = "import"
+harness = false
+
+[[bench]]
+name = "imap_sync"
 harness = false
 
 [lints]

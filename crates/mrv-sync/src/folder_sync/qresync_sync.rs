@@ -7,20 +7,21 @@ use mrv_store::{Store, known_uids, set_folder_property};
 use mrv_types::{SelectMode, UidSet};
 use rusqlite::types::Value;
 
+use super::condstore_sync::{Expected, new_range, remove_missing};
 use super::incremental::{
     IncrementalReport, apply_flag_updates, apply_vanished, fetch_new, record_position, stored_state,
 };
 use super::initial_sync::BatchTarget;
 use super::{SyncContext, SyncFolder, SyncStrategy};
-use crate::{MailBackend, SyncError};
+use crate::{MailBackend, SelectInfo, SyncError};
 
 /// The folder property that sends a folder down the plain path for good.
 pub const CONDSTORE_BROKEN: &str = "imap.condstore_broken";
 
 // ANCHOR: qresync_sync
 /// `SELECT (QRESYNC …)`, then, each in its own transaction: vanished UIDs
-/// out, newer flags in, headers for the UIDs we don't have, and the new
-/// `HIGHESTMODSEQ` and `UIDNEXT`. A changed UIDVALIDITY writes nothing and
+/// out, newer flags in, headers for the UIDs we don't have (reported, or
+/// above the highest known), and the new `HIGHESTMODSEQ` and `UIDNEXT`. A changed UIDVALIDITY writes nothing and
 /// is reported for the reset (9.6); `[NOMODSEQ]` marks the folder broken
 /// for MODSEQ and leaves the rest to the plain path.
 ///
@@ -60,17 +61,40 @@ pub async fn qresync_sync(
         .vanished
         .difference(&selected.vanished.difference(&known));
     report.vanished = apply_vanished(store, folder, vanished, cx.events).await?;
-    let (updates, new_uids) = split_changes(selected.changed.clone(), &known);
+    let (updates, reported) = split_changes(selected.changed.clone(), &known);
     report.flags_changed = apply_flag_updates(store, folder, updates, cx.events).await?;
-    let target = BatchTarget {
-        folder,
-        uids: &new_uids,
-    };
-    report.added = fetch_new(backend, store, cx, &target).await?;
+    let new_uids = reported.union(&new_range(&known, selected.uid_next));
+    let (added, missing) =
+        fetch_and_check(backend, store, cx, (folder, &new_uids, &selected)).await?;
+    report.added = added;
+    report.vanished += missing;
     record_position(store, state, &selected).await?;
     Ok(report)
 }
 // ANCHOR_END: qresync_sync
+
+/// Headers for the new UIDs, then the count check. With `known-uids` given,
+/// a server may answer only for those UIDs (Dovecot does), so new mail is
+/// also whatever lies above the highest known UID, and `EXISTS` disagreeing
+/// afterwards means messages vanished without a `VANISHED` line.
+async fn fetch_and_check(
+    backend: &dyn MailBackend,
+    store: &Arc<Store>,
+    cx: &mut SyncContext<'_>,
+    (folder, new_uids, selected): (&SyncFolder, &UidSet, &SelectInfo),
+) -> Result<(u64, u64), SyncError> {
+    let target = BatchTarget {
+        folder,
+        uids: new_uids,
+    };
+    let added = fetch_new(backend, store, cx, &target).await?;
+    let expected = Expected {
+        folder,
+        exists: selected.exists,
+    };
+    let missing = remove_missing(backend, store, cx, &expected).await?;
+    Ok((added, missing))
+}
 
 /// The `FETCH`es of a QRESYNC `SELECT` name changed messages we have and
 /// new ones we don't: the first become flag updates, the second a UID set

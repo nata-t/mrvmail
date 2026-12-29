@@ -37,6 +37,7 @@ pub fn apply_server_flags(
 
 /// Makes the message's tags exactly the server's keywords
 /// (`nsImapMailFolder::HandleCustomFlags`): the server is the source.
+/// Returns whether the set changed.
 ///
 /// # Errors
 ///
@@ -45,14 +46,28 @@ pub fn replace_keywords(
     conn: &Connection,
     message: MessageId,
     keywords: &[String],
-) -> Result<(), StoreError> {
+) -> Result<bool, StoreError> {
+    let mut current: Vec<String> = conn
+        .prepare_cached(
+            "SELECT t.key FROM tags t JOIN message_tags mt ON mt.tag_id = t.id
+             WHERE mt.message_id = ?1",
+        )?
+        .query_map([message.0], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    current.sort_unstable();
+    let mut wanted: Vec<String> = keywords.to_vec();
+    wanted.sort_unstable();
+    wanted.dedup();
+    if current == wanted {
+        return Ok(false);
+    }
     conn.prepare_cached("DELETE FROM message_tags WHERE message_id = ?1")?
         .execute([message.0])?;
-    for keyword in keywords {
+    for keyword in &wanted {
         let tag = ensure_tag(conn, keyword)?;
         tag_message(conn, message, tag)?;
     }
-    Ok(())
+    Ok(true)
 }
 
 /// The messages among `ids` that no folder holds any more.

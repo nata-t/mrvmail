@@ -1,12 +1,14 @@
-//! `mrv-bench`: the timed import (B7), the folder refresh (Phase 8) and the
-//! report over every benchmark.
+//! `mrv-bench`: the timed import (B7), the folder refresh (Phase 8), the
+//! message sync (B8, B9) and the report over every benchmark.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
-use mrv_bench::report::{import_result_path, write_report};
-use mrv_bench::{RefreshTiming, refresh_dovecot, refresh_fake, timed_import};
+use mrv_bench::report::{imap_sync_result_path, import_result_path, write_report};
+use mrv_bench::{
+    NOOP_RUNS, RefreshTiming, refresh_dovecot, refresh_fake, timed_dovecot_sync, timed_import,
+};
 
 #[derive(Parser)]
 #[command(
@@ -39,6 +41,10 @@ enum Command {
         #[arg(long)]
         dovecot: bool,
     },
+    /// Time the first header sync of alice's INBOX on the local Dovecot
+    /// (B8; fill it with `tools/docker/load-corpus.sh --messages 50000`),
+    /// then the unchanged QRESYNC syncs after it (B9)
+    ImapSync,
     /// Write bench/results/<date>-<sha>.json and .md from the latest results
     Report,
 }
@@ -48,6 +54,14 @@ fn print_refresh(server: &str, timing: RefreshTiming) {
         "{server}: {} folders refreshed in {:.1} ms (again, unchanged: {:.1} ms)",
         timing.folders, timing.first_ms, timing.again_ms
     );
+}
+
+/// Leaves a timing where the report reads it, making the folder if needed.
+fn write_result(path: &std::path::Path, value: &impl serde::Serialize) -> anyhow::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    Ok(std::fs::write(path, serde_json::to_vec_pretty(value)?)?)
 }
 
 #[tokio::main]
@@ -62,11 +76,7 @@ async fn main() -> anyhow::Result<()> {
                 run.per_second(),
                 run.projected_500k()
             );
-            let path = import_result_path();
-            if let Some(dir) = path.parent() {
-                std::fs::create_dir_all(dir)?;
-            }
-            std::fs::write(path, serde_json::to_vec_pretty(&run)?)?;
+            write_result(&import_result_path(), &run)?;
         }
         Command::FolderRefresh { folders, dovecot } => {
             if dovecot {
@@ -74,6 +84,14 @@ async fn main() -> anyhow::Result<()> {
             } else {
                 print_refresh("fake server", refresh_fake(folders).await?);
             }
+        }
+        Command::ImapSync => {
+            let timing = timed_dovecot_sync().await?;
+            println!(
+                "dovecot: {} headers synced in {:.1} s (budget 30); unchanged QRESYNC sync, median of {NOOP_RUNS}: {:.1} ms (budget 200)",
+                timing.messages, timing.first_s, timing.noop_ms
+            );
+            write_result(&imap_sync_result_path(), &timing)?;
         }
         Command::Report => print!("{}", write_report()?),
     }

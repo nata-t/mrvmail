@@ -116,11 +116,11 @@ pub(crate) async fn apply_flag_updates(
                     continue;
                 }
                 let flags = apply_server_flags(tx, known.message_id, update.flags)?;
-                replace_keywords(tx, known.message_id, &update.keywords)?;
+                let keywords = replace_keywords(tx, known.message_id, &update.keywords)?;
                 if let Some(modseq) = update.modseq {
                     set_location_modseq(tx, folder_id, update.uid, modseq)?;
                 }
-                if flags || !update.keywords.is_empty() {
+                if flags || keywords {
                     changed.push(known.message_id);
                 }
             }
@@ -160,8 +160,7 @@ pub(crate) async fn fetch_new(
             folder: target.folder,
             uids: &batch,
         };
-        fetch_batch(backend, store, cx, &piece).await?;
-        added += batch.len();
+        added += fetch_batch(backend, store, cx, &piece).await?;
     }
     Ok(added)
 }

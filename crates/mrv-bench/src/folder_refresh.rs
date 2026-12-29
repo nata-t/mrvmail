@@ -33,12 +33,12 @@ pub struct RefreshTiming {
 
 /// Signs in with a password and records the session facts, as the account
 /// connector (8.6.5) does.
-struct PasswordConnector {
+pub(crate) struct PasswordConnector {
     endpoint: Endpoint,
     tls: TlsPolicy,
     username: &'static str,
     password: &'static str,
-    facts: SessionFacts,
+    pub(crate) facts: SessionFacts,
 }
 
 #[async_trait::async_trait]
@@ -126,7 +126,8 @@ pub async fn refresh_fake(folders: usize) -> anyhow::Result<RefreshTiming> {
     timed_refresh(connector).await
 }
 
-fn plain_connector(addr: SocketAddr) -> PasswordConnector {
+/// The fake server's only user, over plain TCP.
+pub(crate) fn plain_connector(addr: SocketAddr) -> PasswordConnector {
     PasswordConnector {
         endpoint: Endpoint::new(&addr.ip().to_string(), addr.port(), Security::None),
         tls: TlsPolicy::Verify,
@@ -136,13 +137,13 @@ fn plain_connector(addr: SocketAddr) -> PasswordConnector {
     }
 }
 
-/// A refresh against the local Dovecot, pinning its self-signed certificate
-/// the way a user who trusted it would. Budget: 100 folders in under 500 ms.
+/// The local Dovecot's `alice`, pinning its self-signed certificate the way
+/// a user who trusted it would.
 ///
 /// # Errors
 ///
-/// If Dovecot isn't up (`just integration-up`) or the refresh fails.
-pub async fn refresh_dovecot() -> anyhow::Result<RefreshTiming> {
+/// If Dovecot isn't up (`just dovecot-up`).
+pub(crate) async fn dovecot_connector() -> anyhow::Result<PasswordConnector> {
     let endpoint = Endpoint::new(DOVECOT.0, DOVECOT.1, Security::Tls);
     let refused = ImapConnection::connect(&TcpDialer, &endpoint, TlsPolicy::Verify)
         .await
@@ -155,7 +156,7 @@ pub async fn refresh_dovecot() -> anyhow::Result<RefreshTiming> {
             DOVECOT.1
         );
     };
-    let connector = PasswordConnector {
+    Ok(PasswordConnector {
         endpoint,
         tls: TlsPolicy::Pinned {
             sha256: problem.sha256,
@@ -163,6 +164,14 @@ pub async fn refresh_dovecot() -> anyhow::Result<RefreshTiming> {
         username: DOVECOT_USER,
         password: DOVECOT_PASSWORD,
         facts: SessionFacts::new(),
-    };
-    timed_refresh(connector).await
+    })
+}
+
+/// A refresh against the local Dovecot. Budget: 100 folders in under 500 ms.
+///
+/// # Errors
+///
+/// If Dovecot isn't up (`just integration-up`) or the refresh fails.
+pub async fn refresh_dovecot() -> anyhow::Result<RefreshTiming> {
+    timed_refresh(dovecot_connector().await?).await
 }

@@ -11,6 +11,10 @@
 | `AdjustChunkSize` table | `crates/mrv-sync/src/folder_sync/adaptive_size.rs` | `cargo nextest run -p mrv-sync adaptive_size` |
 | 5,000 headers newest first; resume after a cut | `crates/mrv-sync/src/folder_sync/initial_sync_tests.rs` | `cargo nextest run -p mrv-sync initial_sync` |
 | Snippets from previews; the job | `crates/mrv-sync/src/folder_sync/snippets_tests.rs` | `cargo nextest run -p mrv-sync snippets` |
+| Convergence under random mutations, four profiles, with and without a dropped connection | `crates/mrv-sync/tests/prop_sync_converges.rs` | `PROPTEST_CASES=1000 cargo nextest run -p mrv-sync --test prop_sync_converges` |
+| Thunderbird's scenarios, one file each | `crates/mrv-sync/tests/tb_*.rs` | `cargo nextest run -p mrv-sync --test 'tb_*'` |
+| Flags, expunges and an append on the real Dovecot | `crates/mrv-sync/tests/real_message_sync.rs` | `cargo nextest run --profile integration -p mrv-sync real_message_sync` |
+| Gmail: folder list and the newest 500 Inbox headers | `crates/mrv-sync/tests/smoke_live_sync.rs` | `just smoke-live` |
 
 ## One test explained
 

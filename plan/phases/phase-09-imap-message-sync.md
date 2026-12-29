@@ -342,31 +342,35 @@ Added sub-phase: the proof that sync is correct and fast enough.
 **Outcome:** Random server changes always converge, ported Thunderbird scenarios
 pass, real servers agree, and budgets B8 and B9 are met.
 
-- [ ] **9.10.1 Property test convergence.** `crates/mrv-sync/tests/prop_sync_converges.rs`:
+- [x] **9.10.1 Property test convergence.** `crates/mrv-sync/tests/prop_sync_converges.rs`:
   proptest generates sequences of server mutations (append, expunge, set and
   clear flags, add keywords, bump UIDVALIDITY) between syncs, on the
   `ModernDovecot` (QRESYNC), CONDSTORE-only, plain `Dovecot` and `Zimbra` profiles,
   with and without `Fault::DropAfterBytes` mid-sync. After each sync: local
   (UID → flags, keywords) equals the server, no duplicate messages, and a second
   sync writes nothing. **Check:** `PROPTEST_CASES=1000 cargo nextest run -p mrv-sync --test prop_sync_converges`.
-- [ ] **9.10.2 Port the Thunderbird scenarios** as
+- [x] **9.10.2 Port the Thunderbird scenarios** as
   `crates/mrv-sync/tests/tb_<name>.rs`, one file per test listed above, each with
   a source comment. **Check:** `cargo nextest run -p mrv-sync --test 'tb_*'`.
-- [ ] **9.10.3 Test against real servers.** `crates/mrv-sync/tests/real_message_sync.rs`
+- [x] **9.10.3 Test against real servers.** `crates/mrv-sync/tests/real_message_sync.rs`
   (`integration` profile). First create `tools/docker/load-corpus.sh`, which runs
   `mrv corpus generate` (Phase 4.9) and imports the mbox into Dovecot with
   `doveadm import`. The test loads 2,000 messages, runs an initial
   sync, then flag, expunge and append with `doveadm`, incremental sync, and
   compare with `doveadm fetch`. GreenMail has no QRESYNC, so it covers the
   fallbacks. **Check:** `cargo nextest run --profile integration -p mrv-sync real_message_sync`.
-- [ ] **9.10.4 Measure B8 and B9.** `crates/mrv-bench/benches/imap_sync.rs`:
-  `first_header_sync_50k` (local Dovecot, 50k-message Inbox) and `noop_qresync`.
-  Record both in `bench/baseline.json`. **Check:** `just bench imap_sync` shows B8 ≤ 30 s and B9 ≤ 200 ms.
+- [x] **9.10.4 Measure B8 and B9.** `mrv-bench imap-sync` times the first header
+  sync of the local Dovecot's 50k-message Inbox (loaded with
+  `tools/docker/load-corpus.sh --messages 50000`) and the median of twenty
+  unchanged QRESYNC syncs after it; `crates/mrv-bench/benches/imap_sync.rs` runs
+  both in small (`first_header_sync_2000`, `noop_qresync`) on the fake server,
+  as the B7 bench does. Record both in `bench/baseline.json`. **Check:** `just bench-imap`
+  shows B8 ≤ 30 s and B9 ≤ 200 ms.
 - [ ] **9.10.5 Check that Gmail still works.** Extend `just smoke-live` with
   `crates/mrv-sync/tests/smoke_live_sync.rs`: sync the Gmail test account's
   folder list and the newest 500 Inbox headers. Gmail-specific handling is Phase
   19. **Check:** the user runs `just smoke-live`.
-- [ ] **9.10.6 Commit.** `test(sync): convergence property test, ported scenarios and budgets`.
+- [x] **9.10.6 Commit.** `test(sync): convergence property test, ported scenarios and budgets`.
 
 ## Learning site pages
 
