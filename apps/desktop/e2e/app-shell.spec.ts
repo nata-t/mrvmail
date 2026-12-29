@@ -12,6 +12,13 @@ async function tabTitles(page: Page): Promise<string[]> {
   return (await tabs(page).allInnerTexts()).map((text) => text.trim());
 }
 
+/** dnd-kit's live region says "item X was moved over droppable area Y". */
+async function movedOverAnother(page: Page): Promise<boolean> {
+  const region = page.getByRole("status").filter({ hasText: /draggable item/i });
+  const match = /item (\S+) was moved over droppable area (\S+?)\./.exec(await region.innerText());
+  return match !== null && match[1] !== match[2];
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await rows(page).first().waitFor();
@@ -34,6 +41,8 @@ test("tabs: open three, reorder, close, reopen, and the session survives a reloa
   // is lost. Its live region says when the tab is up.
   await expect(page.getByRole("status").filter({ hasText: /draggable item/i })).toBeAttached();
   await page.keyboard.press("ArrowRight");
+  // The move lands a render later; a drop before it drops in place.
+  await expect.poll(() => movedOverAnother(page)).toBe(true);
   await page.keyboard.press("Space");
   await expect.poll(() => tabTitles(page)).toEqual([mail, second, first]);
 
