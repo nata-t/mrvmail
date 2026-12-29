@@ -7,7 +7,7 @@ use mrv_mailbox::{BODY_SUMMARY_JOB, BodySummaryJob};
 use mrv_sync::{BackendSource, PREFETCH_JOB, PrefetchJob};
 use mrv_types::{AccountId, ImportSource, JobId, JobSummary};
 
-use crate::{Core, CoreError};
+use crate::{Core, CoreError, CoreEvent};
 
 /// Imports run before routine work that later phases add (indexing, prefetch).
 const IMPORT_PRIORITY: i64 = 100;
@@ -89,6 +89,23 @@ impl Core {
         let runner = self.jobs.get_or_try_init(start).await?;
         self.queue_backfill(runner).await?;
         Ok(runner)
+    }
+
+    /// Queues the prefetch after each account pass (`AccountSynced`) for as
+    /// long as the core lives. Started with the supervisors.
+    pub fn follow_sync_for_prefetch(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {
+        let core = Arc::clone(self);
+        let mut events = self.events.subscribe();
+        tokio::spawn(async move {
+            while let Ok(event) = events.recv().await {
+                let CoreEvent::AccountSynced { account } = event else {
+                    continue;
+                };
+                if let Err(error) = core.queue_prefetch(account).await {
+                    tracing::warn!(account = account.0, %error, "couldn't queue the body prefetch");
+                }
+            }
+        })
     }
 
     // ANCHOR: queue_prefetch

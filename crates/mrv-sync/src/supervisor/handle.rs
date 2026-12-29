@@ -3,7 +3,7 @@ use mrv_types::{AccountId, AccountStatus, CancelToken};
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 
-use crate::{RefreshReport, SyncError};
+use crate::{AccountSyncReport, RefreshReport, SyncError};
 
 /// What a supervisor can be asked to do.
 pub enum SyncCommand {
@@ -12,13 +12,21 @@ pub enum SyncCommand {
     RefreshFolders {
         reply: Option<oneshot::Sender<Result<RefreshReport, SyncError>>>,
     },
+    /// A full pass now: folders, then every folder's messages (9.9.1).
+    SyncNow {
+        reply: Option<oneshot::Sender<Result<AccountSyncReport, SyncError>>>,
+    },
 }
 
 /// The last reported state and the error behind it, if any.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct StatusReport {
     pub status: AccountStatus,
     pub error: Option<String>,
+    /// The folder being synced right now.
+    pub current: Option<String>,
+    /// Unix seconds of the last completed pass.
+    pub last_sync_at: Option<i64>,
 }
 
 /// The handle to one account's supervisor. Dropping it stops the task.
@@ -51,6 +59,19 @@ impl SyncRequester {
     pub async fn refresh_folders(&self) -> Result<RefreshReport, SyncError> {
         let (reply, answer) = oneshot::channel();
         let command = SyncCommand::RefreshFolders { reply: Some(reply) };
+        let gone = || crate::BackendError::Protocol("the account supervisor stopped".into());
+        self.commands.send(command).await.map_err(|_| gone())?;
+        answer.await.map_err(|_| gone())?
+    }
+
+    /// Asks for a full sync pass now and waits for its outcome.
+    ///
+    /// # Errors
+    ///
+    /// As [`SyncRequester::refresh_folders`].
+    pub async fn sync_now(&self) -> Result<AccountSyncReport, SyncError> {
+        let (reply, answer) = oneshot::channel();
+        let command = SyncCommand::SyncNow { reply: Some(reply) };
         let gone = || crate::BackendError::Protocol("the account supervisor stopped".into());
         self.commands.send(command).await.map_err(|_| gone())?;
         answer.await.map_err(|_| gone())?

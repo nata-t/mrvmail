@@ -16,6 +16,7 @@ mod refresh;
 mod snippets;
 mod sort_order;
 mod strategy;
+mod sync_folder;
 mod uidvalidity_reset;
 
 pub use apply::{Applied, apply_reconcile};
@@ -35,6 +36,7 @@ pub use snippets::{
     BackendSource, PREVIEW_BATCH, PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob, fill_snippets,
 };
 pub use strategy::{FolderSyncSettings, SyncStrategy, choose_strategy};
+pub use sync_folder::{FolderSyncStats, sync_folder};
 pub use uidvalidity_reset::{ResetReport, reset_folder};
 
 #[cfg(test)]

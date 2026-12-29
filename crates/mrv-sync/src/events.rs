@@ -27,6 +27,10 @@ pub trait SyncEvents: MailboxEvents {
     /// load it.
     fn message_body_ready(&self, id: MessageId);
 
+    /// Every folder of the account was synced once more; the prefetch job
+    /// may have new headers to download (9.8.3).
+    fn account_synced(&self, _account: AccountId) {}
+
     /// The same listener as ingest sees it.
     fn as_mailbox_events(&self) -> &dyn MailboxEvents;
 }

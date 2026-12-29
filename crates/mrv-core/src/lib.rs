@@ -16,6 +16,7 @@ mod logging;
 mod remote;
 mod settings;
 mod sync_service;
+mod sync_status;
 mod thread;
 
 pub use crate::core::{Core, DATABASE_FILE};

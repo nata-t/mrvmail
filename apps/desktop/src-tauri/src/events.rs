@@ -79,7 +79,9 @@ impl CoreEventPayload {
     #[must_use]
     pub fn from_core(event: CoreEvent) -> Option<Self> {
         match event {
-            CoreEvent::MessagesIngested { .. } | CoreEvent::MessagesRemoved { .. } => None,
+            CoreEvent::MessagesIngested { .. }
+            | CoreEvent::MessagesRemoved { .. }
+            | CoreEvent::AccountSynced { .. } => None,
             CoreEvent::JobProgress {
                 job_id,
                 kind,
@@ -138,6 +140,7 @@ impl CoreEventPayload {
             // Handled by `from_core` before it gets here.
             CoreEvent::MessagesIngested { .. }
             | CoreEvent::MessagesRemoved { .. }
+            | CoreEvent::AccountSynced { .. }
             | CoreEvent::JobProgress { .. }
             | CoreEvent::JobFinished { .. } => return None,
         })

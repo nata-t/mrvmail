@@ -3,7 +3,7 @@ import { reauthCalls } from "./mock-account-reauth-calls";
 import { accountSettingsCalls } from "./mock-account-settings-calls";
 import { accountCalls } from "./mock-account-setup-calls";
 import { CoreRequestError } from "./core-error";
-import { folderCalls } from "./mock-folder-calls";
+import { folderCalls, type SyncScript } from "./mock-folder-calls";
 import { jobCalls, type MockJobs } from "./mock-job-calls";
 import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-source";
 import { defaultMockFixtures, type MockFixtures } from "./mock-fixtures";
@@ -35,6 +35,8 @@ export interface MockTransportOptions extends Partial<MockFixtures> {
   pickedPath?: string | null;
   /** The pause before each scripted Add Account stage, in ms (default 0). */
   setupStepMs?: number;
+  /** What the sync status starts as: up to date (default), offline, or a folder error. */
+  syncScript?: SyncScript;
 }
 
 /** Runs `fn` on a later tick, so a throw becomes a rejected promise. */
@@ -132,7 +134,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       return () => listeners.delete(listener);
     },
     ...mailCalls(mail, removed, renamed),
-    ...folderCalls({ emit, removed }),
+    ...folderCalls({ emit, removed, syncScript: options.syncScript ?? "up_to_date" }),
     ...readerCalls(mail, emit),
     ...jobCalls(picked),
     ...attachmentCalls(picked),

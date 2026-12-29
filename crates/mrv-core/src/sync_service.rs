@@ -8,8 +8,8 @@ use mrv_imap::{AccountImapSettings, ImapPool, PoolLimits};
 use mrv_net::TcpDialer;
 use mrv_store::{SettingScope, Store, get_setting};
 use mrv_sync::{
-    AccountConnector, AccountSupervisor, BackendSource, FolderRules, ImapBackend, MailBackend,
-    RefreshReport, SupervisorConfig, SupervisorDeps, SupervisorHandle,
+    AccountConnector, AccountSupervisor, FolderRules, ImapBackend, RefreshReport, SupervisorConfig,
+    SupervisorDeps, SupervisorHandle,
 };
 use mrv_types::{AccountId, AccountKind, AccountStatus};
 use tokio::task::JoinHandle;
@@ -20,10 +20,10 @@ use crate::{CoreError, CoreEvent, EventBus};
 const GMAIL_HOSTS: [&str; 2] = ["imap.gmail.com", "imap.googlemail.com"];
 
 pub struct SyncService {
-    store: Arc<Store>,
+    pub(crate) store: Arc<Store>,
     accounts: AccountService,
-    events: EventBus,
-    supervisors: Mutex<HashMap<AccountId, SupervisorHandle>>,
+    pub(crate) events: EventBus,
+    pub(crate) supervisors: Mutex<HashMap<AccountId, SupervisorHandle>>,
     /// Follows `AccountsChanged`, starting and stopping supervisors.
     watcher: Mutex<Option<JoinHandle<()>>>,
 }
@@ -139,7 +139,7 @@ impl SyncService {
     // ANCHOR: start_supervisor
     /// Builds the account's connector, pool and backend from what is stored,
     /// then spawns its supervisor.
-    async fn start(&self, account: AccountId) -> Result<SupervisorHandle, CoreError> {
+    pub(crate) async fn start(&self, account: AccountId) -> Result<SupervisorHandle, CoreError> {
         let login = self.accounts.imap_login(account).await?;
         let imap_settings = self.imap_settings(account).await?;
         let rules = FolderRules {
@@ -183,7 +183,7 @@ impl SyncService {
         })
     }
 
-    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<AccountId, SupervisorHandle>> {
+    pub(crate) fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<AccountId, SupervisorHandle>> {
         self.supervisors
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -191,14 +191,6 @@ impl SyncService {
 
     fn lock_watcher(&self) -> std::sync::MutexGuard<'_, Option<JoinHandle<()>>> {
         self.watcher.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-}
-
-/// The body and prefetch services fetch through the running supervisors'
-/// servers; an account without one isn't connected.
-impl BackendSource for SyncService {
-    fn backend(&self, account: AccountId) -> Option<Arc<dyn MailBackend>> {
-        self.lock().get(&account).map(SupervisorHandle::backend)
     }
 }
 

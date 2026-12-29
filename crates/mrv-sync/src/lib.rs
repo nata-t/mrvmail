@@ -26,9 +26,10 @@ pub use folder_sync::{
     refresh_folders, to_prepared, write_counts,
 };
 pub use folder_sync::{
-    BackendSource, CONDSTORE_BROKEN, IncrementalReport, InitialSyncReport, PREVIEW_BATCH,
-    PREVIEW_BYTES, ResetReport, SNIPPETS_JOB, SnippetsJob, SyncContext, SyncFolder, condstore_sync,
-    fill_snippets, initial_sync, plain_sync, qresync_sync, reset_folder,
+    BackendSource, CONDSTORE_BROKEN, FolderSyncStats, IncrementalReport, InitialSyncReport,
+    PREVIEW_BATCH, PREVIEW_BYTES, ResetReport, SNIPPETS_JOB, SnippetsJob, SyncContext, SyncFolder,
+    condstore_sync, fill_snippets, initial_sync, plain_sync, qresync_sync, reset_folder,
+    sync_folder,
 };
 pub use imap_backend::{
     AccountConnector, FolderRules, ImapBackend, LoginSecret, OAuthTokens, SessionFacts,
@@ -39,6 +40,7 @@ pub use prefetch::{
     next_group, sort_candidates,
 };
 pub use supervisor::{
-    AccountSupervisor, Backoff, StatusReport, SupervisorConfig, SupervisorDeps, SupervisorHandle,
-    SupervisorState, SyncCommand, SyncRequester,
+    AccountSupervisor, AccountSyncReport, Backoff, PROGRESS_EVERY, StatusReport, SupervisorConfig,
+    SupervisorDeps, SupervisorHandle, SupervisorState, SyncCommand, SyncPass, SyncRequester,
+    ThrottledEvents, sync_account,
 };

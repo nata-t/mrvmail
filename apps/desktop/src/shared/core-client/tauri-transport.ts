@@ -119,7 +119,7 @@ function accountSetupCommands(): AccountSetupCalls {
 /** One account's folder rows and the "Refresh folders" request (8.8.1). */
 function folderCommands(): Pick<
   Transport,
-  "foldersTree" | "syncRefreshFolders" | "syncSetUserIdle"
+  "foldersTree" | "syncRefreshFolders" | "syncSetUserIdle" | "syncStatus" | "syncNow"
 > {
   return {
     foldersTree: async (accountId) => unwrap(await commands.foldersTree(accountId)),
@@ -128,6 +128,10 @@ function folderCommands(): Pick<
     },
     syncSetUserIdle: async (idle) => {
       unwrap(await commands.syncSetUserIdle(idle));
+    },
+    syncStatus: async () => unwrap(await commands.syncStatus()),
+    syncNow: async (accountId) => {
+      unwrap(await commands.syncNow(accountId));
     },
   };
 }

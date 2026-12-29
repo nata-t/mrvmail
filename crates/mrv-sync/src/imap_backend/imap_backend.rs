@@ -140,6 +140,11 @@ impl MailBackend for ImapBackend {
     }
     // ANCHOR_END: folder_statuses
 
+    async fn capabilities(&self) -> Result<mrv_imap::Capabilities, BackendError> {
+        let conn = self.pool.checkout(Purpose::AnyAuthenticated).await?;
+        Ok(conn.capabilities().clone())
+    }
+
     async fn select(&self, path: &str, mode: SelectMode) -> Result<SelectInfo, BackendError> {
         messages::select(self, path, &mode).await
     }

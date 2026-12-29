@@ -67,6 +67,11 @@ pub enum CoreEvent {
     MessageBodyReady {
         id: MessageId,
     },
+    /// Every folder of the account was synced once more (9.9.1); the
+    /// prefetch job is queued. Stays inside the core.
+    AccountSynced {
+        account: AccountId,
+    },
     /// What these messages may load from the network changed: their open
     /// bodies reload. Empty means every message (a sender or domain rule).
     RemoteContentChanged {
@@ -170,6 +175,10 @@ impl SyncEvents for EventBus {
 
     fn message_body_ready(&self, id: MessageId) {
         self.emit(CoreEvent::MessageBodyReady { id });
+    }
+
+    fn account_synced(&self, account: AccountId) {
+        self.emit(CoreEvent::AccountSynced { account });
     }
 
     fn as_mailbox_events(&self) -> &dyn MailboxEvents {

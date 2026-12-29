@@ -1,5 +1,6 @@
 //! `mrv sync folders <account-id>`: refresh an account's folders from its
-//! server and print the tree.
+//! server and print the tree. `mrv sync folder <account-id> <path> --stats`:
+//! sync one folder and say how (budget B9).
 use std::fmt::Write;
 
 use clap::Subcommand;
@@ -13,17 +14,60 @@ pub enum SyncCommand {
         /// The account's ID
         id: i64,
     },
+    /// Sync one folder's messages now
+    Folder {
+        /// The account's ID
+        account: i64,
+        /// The folder's server path, such as INBOX
+        path: String,
+        /// Print the strategy, the counts and the time taken
+        #[arg(long)]
+        stats: bool,
+    },
 }
 
 pub async fn run(config: CoreConfig, command: SyncCommand) -> anyhow::Result<()> {
-    let SyncCommand::Folders { id } = command;
-    let account = AccountId(id);
     let core = Core::open(config)?;
-    let result = refresh(&core, account).await;
+    let result = match command {
+        SyncCommand::Folders { id } => refresh(&core, AccountId(id)).await,
+        SyncCommand::Folder {
+            account,
+            path,
+            stats,
+        } => sync_one(&core, AccountId(account), &path, stats).await,
+    };
     core.shutdown()?;
     print!("{}", result?);
     Ok(())
 }
+
+// ANCHOR: sync_one
+/// `mrv sync folder 1 INBOX --stats` → `qresync: +0 -0 ~0 in 87 ms`.
+async fn sync_one(
+    core: &Core,
+    account: AccountId,
+    path: &str,
+    stats: bool,
+) -> anyhow::Result<String> {
+    let report = core.sync().sync_folder(account, path).await?;
+    if !stats {
+        return Ok(format!("{path}: synced\n"));
+    }
+    Ok(format!(
+        "{path}: {}{}: +{} -{} ~{} in {} ms\n",
+        report.strategy.name(),
+        if report.reset {
+            " (after a UIDVALIDITY reset)"
+        } else {
+            ""
+        },
+        report.added,
+        report.vanished,
+        report.flags_changed,
+        report.elapsed.as_millis()
+    ))
+}
+// ANCHOR_END: sync_one
 
 async fn refresh(core: &Core, account: AccountId) -> anyhow::Result<String> {
     let report = core.sync().refresh_folders(account).await?;

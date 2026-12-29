@@ -70,6 +70,16 @@ pub trait MailBackend: Send + Sync {
         Ok(statuses)
     }
 
+    /// What the server announced, for the strategy planner. A backend
+    /// without IMAP extensions answers nothing, which means the plain path.
+    ///
+    /// # Errors
+    ///
+    /// Connection errors as they happen.
+    async fn capabilities(&self) -> Result<mrv_imap::Capabilities, BackendError> {
+        Ok(mrv_imap::Capabilities::default())
+    }
+
     // ANCHOR: message_methods
     /// Opens a folder and reports where it stands (9.3.1, 9.4.2, 9.5.1).
     ///

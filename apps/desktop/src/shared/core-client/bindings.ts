@@ -31,6 +31,13 @@ export const commands = {
 	 *  input after it. The prefetch job pauses while the user is active.
 	 */
 	syncSetUserIdle: (idle: boolean, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("sync_set_user_idle", { idle }, options)),
+	/**
+	 *  Every running account's sync state, for the footer and the popover;
+	 *  `SyncProgress` and `AccountStatusChanged` events keep it current.
+	 */
+	syncStatus: (options?: InvokeOptions) => typedError<AccountSyncStatus[], CommandError>(__TAURI_INVOKE("sync_status", undefined, options)),
+	/**  "Sync now" in the status popover: a full pass over the account. */
+	syncNow: (accountId: AccountId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("sync_now", { accountId }, options)),
 	/**  Opens a message list and returns its handle. */
 	openView: (spec: ViewSpec, options: ViewOptions, _options?: InvokeOptions) => typedError<ViewHandle, CommandError>(__TAURI_INVOKE("open_view", { spec, options }, _options)),
 	/**  Changes a list's sort or grouping; returns its new row count. */
@@ -296,6 +303,24 @@ export type AccountSummary = {
 	display_name: string,
 	/**  The default identity's address; `None` for Local Folders. */
 	email: string | null,
+};
+
+/**
+ *  One account's sync state: "Up to date · 2 min ago", "Syncing Inbox",
+ *  "Offline", or an error with Retry.
+ */
+export type AccountSyncStatus = {
+	account: AccountId,
+	state: AccountStatus,
+	/**  The folder being synced right now, by its server path. */
+	current: string | null,
+	/**  Unix seconds of the last completed pass. */
+	last_sync_at: number | null,
+	/**
+	 *  Why the account is offline or needs a sign-in, or the last folder
+	 *  error.
+	 */
+	last_error: string | null,
 };
 
 /**  One attachment row, for the attachment list. */

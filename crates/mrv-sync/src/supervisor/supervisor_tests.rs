@@ -220,9 +220,14 @@ async fn a_failed_refresh_on_request_reports_the_error_to_the_caller() {
     // is not possible here, so ask for a refresh after the pool's checkout
     // path hits the connector: a fresh checkout isn't needed for LIST, so
     // the refresh succeeds and the connector isn't consulted.
+    let before = rig.opens.load(Ordering::SeqCst);
     let report = rig.handle.refresh_folders().await.unwrap();
     assert_eq!(report.listed, 2);
-    assert_eq!(rig.opens.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        rig.opens.load(Ordering::SeqCst),
+        before,
+        "no new connection"
+    );
 }
 
 #[tokio::test]

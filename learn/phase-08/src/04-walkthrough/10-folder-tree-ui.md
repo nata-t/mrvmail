@@ -77,7 +77,7 @@ supervisor to list again; the tree arrives through `FolderTreeChanged`.
 "Show only subscribed folders" the other way round.
 
 ```tsx,ignore
-{{#include ../../../../apps/desktop/src/features/sidebar/accounts-section/account-status-dot.tsx:account_status_dot}}
+{{#include ../../../../apps/desktop/src/features/sync-status/account-status-dot.tsx:account_status_dot}}
 ```
 
 The dot after an account's name shows what its supervisor last reported:

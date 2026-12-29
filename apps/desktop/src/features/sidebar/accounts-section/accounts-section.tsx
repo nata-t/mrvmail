@@ -1,16 +1,15 @@
-// design-ref: sidebar, sidebar-section, sidebar-item, sync-status, toast | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows (an account row shows its name, its address on hover, and opens its settings page); U1 user, plus, warning (an account that needs sign-in, in --danger at the row's end, where the reference puts counts); account-status-dot.tsx before it; the "Sign in again" toast (toast.tsx action)
+// design-ref: sidebar, sidebar-section, sidebar-item, sync-status, toast | sidebar__default__light__01 (a collapsible group, then footer rows pinned to the bottom of the sidebar); sidebar-item rows (an account row shows its name, its address on hover, and opens its settings page); U1 user, plus, warning (an account that needs sign-in, in --danger at the row's end, where the reference puts counts); sync-status/account-status-dot.tsx before it; the "Sign in again" toast (toast.tsx action)
 import { openAccountSetup, useAccounts } from "@/features/account-setup";
 import {
   openAccountSettings,
   useAccountsNeedingAuth,
   useNeedsAuthToast,
 } from "@/features/account-settings";
+import { AccountStatusDot, useAccountStatusFeed } from "@/features/sync-status";
 import { Icon } from "@/shared/design-system";
 
 import { SidebarItem } from "../sidebar-item/sidebar-item";
 import { SidebarSection } from "../sidebar-section/sidebar-section";
-import { AccountStatusDot } from "./account-status-dot";
-import { useAccountStatusFeed } from "./account-status.store";
 
 export interface AccountsSectionProps {
   collapsed: boolean;

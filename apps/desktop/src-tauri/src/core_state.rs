@@ -37,6 +37,8 @@ pub fn start_jobs(core: &Arc<Core>) {
 /// Starts every account's supervisor in the background (8.6.5): folders
 /// refresh, and a revoked sign-in shows as "needs sign-in" at startup.
 pub fn start_sync(core: &Arc<Core>) {
+    // The body prefetch (9.8) follows each account's sync pass.
+    drop(core.follow_sync_for_prefetch());
     let core = Arc::clone(core);
     tauri::async_runtime::spawn(async move {
         if let Err(error) = core.sync().start_all().await {

@@ -1,5 +1,7 @@
-// design-ref: sidebar | sidebar__default__light__01 (footer rows at the bottom); U4 fig:Ml8zBe:1:132 Left sidebar (padding 8 at the sides and 16 top and bottom, groups 24 apart, on --sidebar)
+// design-ref: sidebar, sync-status | sidebar__default__light__01 (footer rows at the bottom, the sync row last); U4 fig:Ml8zBe:1:132 Left sidebar (padding 8 at the sides and 16 top and bottom, groups 24 apart, on --sidebar)
 import type { ReactNode } from "react";
+
+import { SyncStatus } from "@/features/sync-status";
 
 import { AccountsSection } from "./accounts-section/accounts-section";
 import { SidebarSection } from "./sidebar-section/sidebar-section";
@@ -48,6 +50,7 @@ export function Sidebar({ sections }: { sections: SidebarSectionData[] }) {
           toggle(ACCOUNTS_SECTION);
         }}
       />
+      <SyncStatus />
     </nav>
   );
 }

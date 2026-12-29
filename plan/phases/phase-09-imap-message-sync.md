@@ -314,24 +314,24 @@ order, inside the user's age and size limits.
 **Outcome:** The user always sees what is syncing, when it last finished, and
 what failed.
 
-- [ ] **9.9.1 Run the sync loop and report status.** In
+- [x] **9.9.1 Run the sync loop and report status.** In
   `crates/mrv-sync/src/supervisor/sync_loop.rs`, the supervisor syncs Inbox
   first, then the other folders in prefetch folder order, every
   `server.check_every_minutes` and on `SyncCommand::SyncNow` (IDLE arrives in
   Phase 10). `SyncService::status() -> Vec<AccountSyncStatus { state, current, last_sync_at, last_error }>`;
   `SyncProgress` is throttled to 10 events per second. CLI:
   `mrv sync folder <account> <path> --stats`. **Check:** `cargo nextest run -p mrv-sync sync_loop`.
-- [ ] **9.9.2 Create `features/sync-status/`** in the standard feature layout:
+- [x] **9.9.2 Create `features/sync-status/`** in the standard feature layout:
   `sync-status.tsx` in the sidebar footer ("Up to date · 2 min ago", "Syncing
   Inbox — 12,400 of 50,000" with a progress bar, "Offline", an error with
   **Retry**), `use-sync-status.ts` (events plus `sync_status` query) and
   `status-popover/` (per account: folders in progress, last errors, **Sync
   now**). **Design refs:** `sync-status`, `sidebar`, `tooltip`. **Check:** component tests.
-- [ ] **9.9.3 Move the status dot.** Move `account-status-dot.tsx` from the
+- [x] **9.9.3 Move the status dot.** Move `account-status-dot.tsx` from the
   sidebar's `accounts-section/` into `features/sync-status/` and export it from
   its `index.ts` (promotion rule), updating the import. **Design refs:** `sync-status`.
   **Check:** `just lint`.
-- [ ] **9.9.4 Add the e2e test and commit.** `apps/desktop/e2e/sync-status.spec.ts`
+- [x] **9.9.4 Add the e2e test and commit.** `apps/desktop/e2e/sync-status.spec.ts`
   (scripted progress, offline, error). Commit `feat(sync-status): show sync progress and errors`.
   **Check:** `just e2e`.
 

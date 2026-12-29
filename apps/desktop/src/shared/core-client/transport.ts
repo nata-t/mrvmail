@@ -3,6 +3,7 @@ import type {
   AccountDetails,
   AccountId,
   AccountSettingKey,
+  AccountSyncStatus,
   AccountSummary,
   CoreEventPayload,
   CoreInfo,
@@ -128,6 +129,10 @@ export interface Transport {
   syncRefreshFolders(accountId: AccountId): Promise<void>;
   /** Tells the core whether the user is idle; body prefetch runs only while idle (9.8). */
   syncSetUserIdle(idle: boolean): Promise<void>;
+  /** Every running account's sync state (9.9); refetch on `SyncProgress` and `AccountStatusChanged`. */
+  syncStatus(): Promise<AccountSyncStatus[]>;
+  /** "Sync now": a full pass over the account, awaited. */
+  syncNow(accountId: AccountId): Promise<void>;
   openView(spec: ViewSpec, options: ViewOptions): Promise<ViewHandle>;
   /** New sort or grouping; resolves to the view's new row count. */
   updateView(handle: ViewHandle, options: ViewOptions): Promise<number>;
