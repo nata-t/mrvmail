@@ -136,6 +136,12 @@ impl AccountSupervisor {
             Work::Paths(paths, reply) => answer(reply, self.paths_pass(&paths).await),
             Work::Focus(folder) => self.focus(folder).await,
             Work::Folder(folder, reply) => answer(reply, self.folder_pass(&folder).await),
+            Work::Resume => {
+                self.push.restart();
+                self.deps.backend.reconnect();
+                self.backoff.reset();
+                self.full_pass().await.map(drop)
+            }
             Work::Wake => Ok(()),
         }
     }

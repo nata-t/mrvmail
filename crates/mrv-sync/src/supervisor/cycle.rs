@@ -24,6 +24,8 @@ pub(super) enum Work {
     Visible,
     /// The UI opened this folder, or one of another account.
     Focus(Option<FolderId>),
+    /// The computer woke: fresh connections, then poll everything.
+    Resume,
     /// Nothing to sync: wake up to start the push loop again.
     Wake,
 }
@@ -47,7 +49,7 @@ impl From<SyncCommand> for Work {
             SyncCommand::VisibleFolderChanged(folder) => Self::Focus(folder),
             SyncCommand::SyncPaths { paths, reply } => Self::Paths(paths, reply),
             // After a suspend every connection may be dead: check it all.
-            SyncCommand::Resumed => Self::Full(None),
+            SyncCommand::Resumed => Self::Resume,
         }
     }
 }

@@ -3,6 +3,7 @@
 //! makes no attempts while offline and reconnects as soon as it is back.
 mod always_online;
 mod nm_monitor;
+mod sleep_watch;
 
 use std::sync::Arc;
 
@@ -10,6 +11,9 @@ use tokio::sync::watch;
 
 pub use always_online::AlwaysOnline;
 pub use nm_monitor::{NmMonitor, nm_state_is_online};
+pub use sleep_watch::{
+    LogindSleep, NoSleepSignals, Sleep, SleepSignals, sleep_event, system_sleep_signals,
+};
 
 // ANCHOR: connectivity
 /// The network as the sync engine needs it.

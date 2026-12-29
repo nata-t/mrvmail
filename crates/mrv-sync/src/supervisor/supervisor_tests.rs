@@ -268,3 +268,20 @@ async fn sync_now_polls_at_once_and_skips_unchanged_folders() {
     );
     assert_eq!(report.failed, vec![]);
 }
+
+// 10.3.4: after a wake the supervisor drops its connections, which may be
+// dead, and polls on fresh ones at once.
+#[tokio::test]
+async fn resumed_reconnects_and_polls() {
+    let rig = rig(Mode::Up).await;
+    within("online", rig.handle.wait_for(AccountStatus::Online)).await;
+    let before = rig.opens.load(Ordering::SeqCst);
+    assert!(rig.handle.requester().request(SyncCommand::Resumed));
+    let reopened = async {
+        while rig.opens.load(Ordering::SeqCst) == before {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        true
+    };
+    within("a fresh connection", reopened).await;
+}

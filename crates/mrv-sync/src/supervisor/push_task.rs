@@ -17,10 +17,10 @@ use tokio_util::sync::CancellationToken;
 use super::account_supervisor::SupervisorDeps;
 use super::backoff::Backoff;
 use super::handle::SyncCommand;
+use super::push_syncer::SupervisorSyncer;
 use crate::folder_sync::LocalFolder;
 use crate::{
-    BackendError, FolderSyncer, IdleLoopCtx, IdleLoopEnd, IdleTiming, SyncError, SyncFolder,
-    run_idle_loop,
+    BackendError, IdleLoopCtx, IdleLoopEnd, IdleTiming, SyncError, SyncFolder, run_idle_loop,
 };
 
 /// A loop that lasted this long was healthy: its failure starts the
@@ -136,6 +136,15 @@ impl PushSlot {
         }
     }
 
+    /// Stops the loop and forgets a pending retry, so the next `ensure`
+    /// starts it on fresh connections (after a wake, 10.3.4).
+    pub(super) fn restart(&mut self) {
+        if !matches!(self.slot, Slot::Unsupported) {
+            self.slot = Slot::Off;
+        }
+        self.backoff.reset();
+    }
+
     /// When a stopped loop is due to start again.
     pub(super) fn wake_at(&self) -> Option<Instant> {
         match self.slot {
@@ -172,7 +181,7 @@ async fn start(
     let ctx = IdleLoopCtx {
         backend: Arc::clone(&deps.backend),
         folder,
-        syncer: Arc::new(SupervisorSyncer(commands.clone())),
+        syncer: Arc::new(SupervisorSyncer::new(commands.clone())),
         timing,
     };
     let shutdown = CancellationToken::new();
@@ -204,38 +213,4 @@ async fn idle_folder(deps: &SupervisorDeps) -> Result<Option<SyncFolder>, SyncEr
             path: inbox.remote_path?,
         })
     }))
-}
-
-/// Asks the supervisor for each sync, through a weak sender so the loop
-/// never keeps a stopped supervisor's queue open.
-struct SupervisorSyncer(WeakSender<SyncCommand>);
-
-#[async_trait::async_trait]
-impl FolderSyncer for SupervisorSyncer {
-    async fn sync_folder(&self, folder: &SyncFolder) -> Result<(), SyncError> {
-        let gone = || BackendError::Protocol("the account supervisor stopped".into());
-        let commands = self.0.upgrade().ok_or_else(gone)?;
-        let (reply, answer) = tokio::sync::oneshot::channel();
-        let folder = folder.clone();
-        let command = SyncCommand::SyncFolder {
-            folder,
-            reply: Some(reply),
-        };
-        commands.send(command).await.map_err(|_| gone())?;
-        drop(commands);
-        answer.await.map_err(|_| gone())?.map(|_| ())
-    }
-
-    async fn sync_paths(&self, paths: Vec<String>) -> Result<(), SyncError> {
-        let gone = || BackendError::Protocol("the account supervisor stopped".into());
-        let commands = self.0.upgrade().ok_or_else(gone)?;
-        let (reply, answer) = tokio::sync::oneshot::channel();
-        let command = SyncCommand::SyncPaths {
-            paths,
-            reply: Some(reply),
-        };
-        commands.send(command).await.map_err(|_| gone())?;
-        drop(commands);
-        answer.await.map_err(|_| gone())?.map(|_| ())
-    }
 }

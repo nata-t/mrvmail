@@ -28,6 +28,8 @@ pub struct SyncService {
     watcher: Mutex<Option<JoinHandle<()>>>,
     /// The network monitor and its event forwarder (10.3.3).
     pub(crate) connectivity: Mutex<Option<crate::connectivity::ConnectivityWatch>>,
+    /// The sleep source and its forwarder (10.3.4).
+    pub(crate) sleep: Mutex<Option<crate::sleep::SleepWatch>>,
 }
 
 impl SyncService {
@@ -39,6 +41,7 @@ impl SyncService {
             supervisors: Mutex::default(),
             watcher: Mutex::default(),
             connectivity: Mutex::default(),
+            sleep: Mutex::default(),
         }
     }
 
@@ -103,6 +106,12 @@ impl SyncService {
         self.lock().clear();
         drop(
             self.connectivity
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .take(),
+        );
+        drop(
+            self.sleep
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
                 .take(),

@@ -8,6 +8,7 @@ mod handle;
 mod passes;
 mod poll_clock;
 mod progress_throttle;
+mod push_syncer;
 mod push_task;
 mod retry_class;
 mod sync_loop;

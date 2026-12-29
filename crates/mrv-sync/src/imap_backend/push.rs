@@ -38,6 +38,17 @@ impl IdleSlot {
     pub(crate) fn covers_other_folders(&self) -> bool {
         self.covers.load(Ordering::Relaxed)
     }
+
+    /// Drops the connection kept between rounds. A round in progress
+    /// holds the lock and closes its own connection when cancelled.
+    pub(crate) fn forget_held(&self) {
+        if let Ok(mut held) = self.held.try_lock()
+            && let Some(held) = held.take()
+        {
+            held.conn.discard();
+        }
+        self.covers.store(false, Ordering::Relaxed);
+    }
 }
 
 // ANCHOR: wait_for_changes

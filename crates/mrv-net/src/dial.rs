@@ -27,6 +27,12 @@ pub struct TcpDialer;
 
 impl Dialer for TcpDialer {
     async fn dial(&self, host: &str, port: u16) -> io::Result<TcpStream> {
-        TcpStream::connect((host, port)).await
+        let stream = TcpStream::connect((host, port)).await?;
+        // A connection without keepalive still works; it just notices a
+        // dead peer later.
+        if let Err(error) = crate::tcp::set_keepalive(&stream) {
+            tracing::debug!(%error, "couldn't turn TCP keepalive on");
+        }
+        Ok(stream)
     }
 }

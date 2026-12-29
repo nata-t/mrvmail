@@ -175,3 +175,16 @@ async fn a_lease_held_for_push_does_not_block_its_mailbox() {
     assert_eq!(other.selected(), None);
     assert_eq!(opened.load(Ordering::SeqCst), 2);
 }
+
+// After a wake (10.3.4) the free connections may be dead: they are closed,
+// and the next checkout opens a fresh one.
+#[tokio::test]
+async fn close_free_drops_idle_connections() {
+    let (_server, pool, opened) = pool(5).await;
+    drop(pool.checkout(mailbox("A")).await.unwrap());
+    assert_eq!(pool.open_count(), 1);
+    pool.close_free();
+    assert_eq!(pool.open_count(), 0);
+    drop(pool.checkout(mailbox("A")).await.unwrap());
+    assert_eq!(opened.load(Ordering::SeqCst), 2);
+}

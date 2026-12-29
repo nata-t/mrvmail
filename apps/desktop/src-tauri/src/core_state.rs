@@ -47,5 +47,8 @@ pub fn start_sync(core: &Arc<Core>) {
         // NetworkManager, or "always online" without it (10.3.3, decision 0030).
         core.sync()
             .watch_connectivity(mrv_net::system_connectivity().await);
+        // logind's PrepareForSleep: reconnect after a wake (10.3.4).
+        core.sync()
+            .watch_sleep(mrv_net::system_sleep_signals().await);
     });
 }

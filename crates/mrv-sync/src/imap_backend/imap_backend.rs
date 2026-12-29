@@ -188,6 +188,11 @@ impl MailBackend for ImapBackend {
         super::push::wait_for_changes(self, path, max_wait).await
     }
 
+    fn reconnect(&self) {
+        self.idle.forget_held();
+        self.pool.close_free();
+    }
+
     fn push_covers_other_folders(&self) -> bool {
         self.idle.covers_other_folders()
     }

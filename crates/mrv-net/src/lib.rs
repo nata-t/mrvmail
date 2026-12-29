@@ -9,13 +9,14 @@ pub mod dial;
 pub mod dns;
 pub mod http;
 pub mod sasl;
+pub mod tcp;
 #[cfg(any(test, feature = "test-support"))]
 pub mod testing;
 pub mod tls;
 
 pub use connectivity::{
-    AlwaysOnline, Connectivity, ConnectivityMonitor, NmMonitor, nm_state_is_online,
-    system_connectivity,
+    AlwaysOnline, Connectivity, ConnectivityMonitor, LogindSleep, NmMonitor, NoSleepSignals, Sleep,
+    SleepSignals, nm_state_is_online, sleep_event, system_connectivity, system_sleep_signals,
 };
 pub use dial::{Dialer, TcpDialer};
 pub use dns::{DnsError, HickoryMxResolver, LazyMxResolver, MxRecord, MxResolver};

@@ -250,11 +250,15 @@ jitter, and the app reacts at once to network and suspend changes.
   `mrv-core` `forward_connectivity`); the `nmcli networking off` half is
   manual check 7. `zbus` runs with the `async-io` features the keyring store
   already builds, and `SyncService::watch_connectivity` keeps the monitor.
-- [ ] **10.3.4 Reconnect after suspend.** `crates/mrv-net/src/connectivity/sleep_watch.rs`
+- [x] **10.3.4 Reconnect after suspend.** `crates/mrv-net/src/connectivity/sleep_watch.rs`
   subscribes to logind `PrepareForSleep`. On wake it sends `SyncCommand::Resumed` and forces a reconnect, because IDLE sockets die silently during sleep. Also set
   TCP keepalive (60 s idle) on IMAP sockets with `socket2` in
-  `crates/mrv-net/src/tcp/keepalive.rs`. **Check:** unit test with a fake
-  sleep signal source.
+  `crates/mrv-net/src/tcp/keepalive.rs` (probes every 10 s after that).
+  `SyncService::watch_sleep` forwards wakes; the supervisor's `Resume` work
+  restarts the IDLE loop and calls `MailBackend::reconnect` (`ImapPool::close_free`
+  plus the held IDLE connection) before polling. **Check:** unit test with a fake
+  sleep signal source (`ScriptedSleep`, `forward_wakes`) and
+  `resumed_reconnects_and_polls`.
 - [ ] **10.3.5 Drive the connection state machine.**
   `crates/mrv-sync/src/supervisor/connection_state.rs`:
   `fn next_state(state: ConnectionState, input: SupervisorInput) -> (ConnectionState, Vec<SupervisorEffect>)`,

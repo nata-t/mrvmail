@@ -149,6 +149,18 @@ impl ImapPool {
         self.shared.state().open
     }
 
+    // ANCHOR: close_free
+    /// Closes every free connection, as after a wake from sleep, when their
+    /// sockets may be dead without knowing it. Checked-out ones close on
+    /// their next error.
+    pub fn close_free(&self) {
+        let mut state = self.shared.state();
+        let closed = state.idle.len();
+        state.idle.clear();
+        state.open -= closed;
+    }
+    // ANCHOR_END: close_free
+
     /// How many connections this server may have now.
     #[must_use]
     pub fn max_connections(&self) -> usize {

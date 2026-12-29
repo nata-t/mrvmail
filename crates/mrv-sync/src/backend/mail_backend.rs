@@ -193,6 +193,10 @@ pub trait MailBackend: Send + Sync {
         Ok(PushOutcome::Unsupported)
     }
 
+    /// Drops every connection that may be dead without knowing it, so the
+    /// next command opens fresh ones (after a wake from sleep, 10.3.4).
+    fn reconnect(&self) {}
+
     /// Whether push also reports the other folders now (IMAP NOTIFY,
     /// 10.2.5), so their poll can wait longer.
     fn push_covers_other_folders(&self) -> bool {
