@@ -9,6 +9,7 @@ export type {
   AttachmentView,
   CertIssue,
   CommandError,
+  ConnectionState,
   CoreEventPayload,
   CoreInfo,
   DeleteModel,

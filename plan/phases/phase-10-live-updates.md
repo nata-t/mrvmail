@@ -272,11 +272,14 @@ jitter, and the app reacts at once to network and suspend changes.
   the retry and a full resync after reconnect, and a scripted network to show
   no attempts while offline and an immediate sync when it is back; the delay
   bounds are the seeded `backoff.rs` tests.
-- [ ] **10.3.6 Show connection state in the UI.** Extend `features/sync-status/`
+- [x] **10.3.6 Show connection state in the UI.** Extend `features/sync-status/`
   (Phase 9.9) with `connection-state/connection-state.tsx` and
   `connection-state.logic.ts` (`describeConnection(state, now) -> { label, tone, action? }`):
   "Live", "Checking every 10 min", "Offline", "Reconnecting in 32 s" with a
-  "Retry now" action that calls `sync_now_all`, and "Sign in again".
+  "Retry now" action that calls `sync_now_all`, "Needs sign-in" with "Sign in
+  again" (opens the account's settings), and "Can't connect" for
+  `ConnectionState::Failed`; shown as a line in each account block of the
+  status popover, fed by `AccountConnection`.
   **Design refs:** `sync-status`, `tooltip`. **Check:** `connection-state.test.tsx`
   and `connection-state.logic.test.ts`.
 - [ ] **10.3.7 Commit.** `feat(sync): reconnect with backoff and follow network state`.

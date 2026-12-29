@@ -1,5 +1,8 @@
 export { AccountStatusDot } from "./account-status-dot";
 export { CheckMailCommand, registerCheckMailCommands } from "./check-mail.commands";
+export { ConnectionStateLine } from "./connection-state/connection-state";
+export { describeConnection } from "./connection-state/connection-state.logic";
+export { useConnection } from "./connection-state/connection-state.store";
 export {
   useAccountStatus,
   useAccountStatusFeed,

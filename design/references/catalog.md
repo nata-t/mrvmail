@@ -1058,6 +1058,8 @@ Accepted differences:
 - Its building blocks (2.4.5) are derived: `Progress`, `Badge` (count and accent) and `Alert`. The indicator itself is checked when sync status is built (Phase 9).
 - Built in 9.9.2–9.9.3 (`features/sync-status/`): the footer row is one more sidebar footer row from Page 1 (`fig:Ml8zBe:1:132`, U4: 32px row, 20px icon, 14px `--text-secondary` label, pinned at the bottom), with a 4px `Progress` under the label while syncing and the last sync time or error in a `tooltip`. The icon says the state with U1 icons (`check`, `refresh`, `warning`, `info`). The popover is a raised `--radius-md` card listing each account as a row (status icon, address, **Sync now** secondary button, then state and last sync in 12px muted), derived from the account rows of the sidebar's Accounts section; no capture shows a status popover.
 
+- Connection state (10.3.6, `connection-state/connection-state.tsx`): one more line in each account block of the popover, built like the block's other lines (20px U1 icon, Regular 14 `--text-secondary`), toned with the sidebar view-icon colors (`--success` Live, `--warning` Offline and Reconnecting, `--danger` Needs sign-in and Can't connect), with a ghost **Retry now** or **Sign in again** button. Derived, no Figma call: it reuses this surface's existing derivation.
+
 Missing states: all (`missing-reference`)
 
 ## junk-banner

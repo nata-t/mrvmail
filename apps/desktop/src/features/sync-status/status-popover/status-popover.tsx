@@ -5,6 +5,7 @@ import { useAccounts } from "@/features/account-setup";
 import { useTransport, type AccountSyncStatus } from "@/shared/core-client";
 import { Button, Icon, toast } from "@/shared/design-system";
 
+import { ConnectionStateLine } from "../connection-state/connection-state";
 import { detailOf } from "../sync-status.logic";
 
 const STATE_TEXT: Record<AccountSyncStatus["state"], string> = {
@@ -60,6 +61,7 @@ function AccountRow({ status, now }: { status: AccountSyncStatus; now: number })
         </Button>
       </div>
       <p className="text-sm text-text-secondary">{headline}</p>
+      <ConnectionStateLine account={status.account} />
       <p className="text-xs text-text-muted">{detailOf(status, now)}</p>
     </li>
   );

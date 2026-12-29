@@ -97,4 +97,5 @@ function playSync(emit: (event: CoreEventPayload) => void, account: number): voi
   progress(31_000);
   progress(50_000);
   emit({ kind: "AccountStatusChanged", account, status: "online", error: null });
+  emit({ kind: "AccountConnection", account, state: { kind: "idle" } });
 }

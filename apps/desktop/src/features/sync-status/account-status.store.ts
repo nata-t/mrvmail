@@ -2,6 +2,8 @@ import { create } from "zustand";
 
 import { useCoreEvent, type AccountStatus } from "@/shared/core-client";
 
+import { useConnectionFeed } from "./connection-state/connection-state.store";
+
 export interface AccountStatusReport {
   status: AccountStatus;
   /** Why the account is offline or needs a sign-in, from the supervisor. */
@@ -25,6 +27,7 @@ export const useAccountStatusStore = create<AccountStatusStore>((set) => ({
 /** Feeds the store from the core's events; mount once where the sidebar lives. */
 export function useAccountStatusFeed(): void {
   const report = useAccountStatusStore((state) => state.report);
+  useConnectionFeed();
   useCoreEvent("AccountStatusChanged", (event) => {
     report(event.account, { status: event.status, error: event.error });
   });
