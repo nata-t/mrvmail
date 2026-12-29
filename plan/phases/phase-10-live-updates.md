@@ -342,7 +342,11 @@ that filters moved away.
 - [ ] **10.4.5 Show notifications from Tauri.** The core emits
   `CoreEvent::NewMail(NewMailNotice)`. `src-tauri/src/features/notifications/show.rs`
   shows it with the API from 10.4.1; a click focuses the main window and opens the
-  message in a reader tab through the Phase 5.8 `open_message` path. Leave
+  message in a reader window through the Phase 5.8 `open_reader_window` path
+  (a tab needs the message's list row, which the click doesn't have). The core
+  side is `Core::start_notifier` (`notify/notifier.rs`, `new_mail_load.rs`):
+  each `MessagesIngested` goes through the rules, the dates are saved, bursts
+  join, and `CoreEvent::NewMail { notice }` is emitted. Leave
   `TODO(phase-11.8.6): mark-as-read and delete notification actions`, because
   those need the Phase 11 action service. **Check:** manual check 2 below.
 - [ ] **10.4.6 Play the sound.** When `notifications.play_sound` is on (default

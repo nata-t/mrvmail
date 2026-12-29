@@ -4,6 +4,7 @@ pub mod folders;
 pub mod import;
 pub mod jobs;
 pub mod mailbox;
+pub mod notifications;
 pub mod reader;
 pub mod settings;
 pub mod sync;

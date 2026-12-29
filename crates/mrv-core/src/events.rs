@@ -96,6 +96,11 @@ pub enum CoreEvent {
         status: AccountStatus,
         error: Option<String>,
     },
+    /// New mail to announce (10.4.5); the app shows it as a desktop
+    /// notification. Stays out of the webview.
+    NewMail {
+        notice: crate::NewMailNotice,
+    },
     /// The computer went online or offline (10.3.3); the sync status says
     /// "Offline" and nothing is tried until it is back.
     ConnectivityChanged {

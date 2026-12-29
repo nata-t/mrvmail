@@ -54,6 +54,8 @@ pub struct NewMailNotice {
     /// Set when the notice is about one message: a click opens it, and
     /// Phase 11.8.6 adds Mark as read and Delete.
     pub message: Option<MessageId>,
+    /// `notifications.play_sound`: the app adds `sound-name` (10.4.6).
+    pub play_sound: bool,
 }
 // ANCHOR_END: new_mail_notice
 
@@ -90,6 +92,7 @@ pub fn build_notice(source: &NoticeSource, opts: &NoticeOptions) -> NewMailNotic
         title,
         body,
         message: (source.count == 1).then_some(newest.id),
+        play_sound: false,
     }
 }
 // ANCHOR_END: build_notice

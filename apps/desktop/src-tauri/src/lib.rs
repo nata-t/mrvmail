@@ -46,6 +46,9 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             events::forward_core_events(app.handle().clone(), core.0.events().subscribe());
             core_state::start_jobs(&core.0);
             core_state::start_sync(&core.0);
+            // New mail becomes desktop notifications (10.4.5).
+            drop(core.0.start_notifier());
+            features::notifications::start(app.handle().clone(), &core.0);
             Ok(())
         })
         .build(tauri::generate_context!())?;
