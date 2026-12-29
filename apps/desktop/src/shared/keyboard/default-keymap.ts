@@ -114,6 +114,12 @@ export const DEFAULT_KEYMAP: readonly KeymapEntry[] = [
     context: "global",
     source: "search-messages",
   },
+  {
+    commandId: "mail.getNewMessages",
+    keys: ["F5"],
+    context: "global",
+    source: "key_getNewMessages",
+  },
   { commandId: "settings.open", keys: ["Ctrl+,"], context: "global", source: "ours" },
   { commandId: "shortcuts.show", keys: ["?"], context: "global", source: "ours" },
   {

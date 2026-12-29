@@ -1,13 +1,15 @@
 //! The work of one supervisor cycle: a folder refresh, a full pass, or one
 //! folder for the IDLE loop, with the current folder shown in the status.
 use std::sync::Arc;
-use std::time::Duration;
 
-use mrv_store::{SettingScope, get_setting};
+use mrv_types::FolderId;
 
 use super::account_supervisor::AccountSupervisor;
-use super::sync_loop::{AccountSyncReport, SyncPass, sync_account, sync_one};
-use crate::{FolderSyncStats, RefreshReport, SyncError, SyncEvents, SyncFolder, refresh_folders};
+use super::sync_loop::{AccountSyncReport, SyncPass, sync_one, synced_folders};
+use crate::{
+    FolderSyncStats, PollSettings, PollTargetInput, PollTick, RefreshReport, SyncError, SyncEvents,
+    SyncFolder, poll_account, refresh_folders,
+};
 
 impl AccountSupervisor {
     pub(super) async fn refresh(&self) -> Result<RefreshReport, SyncError> {
@@ -17,9 +19,42 @@ impl AccountSupervisor {
     }
 
     // ANCHOR: full_pass
-    /// Folders, then every folder's messages, with the current folder
-    /// shown in the status while it runs.
+    /// An `All` poll (10.2.4): the folders listed again, then every folder
+    /// probed and the changed ones synced, with the current folder shown
+    /// in the status. The next one is scheduled from when this one ended.
     pub(super) async fn full_pass(&mut self) -> Result<AccountSyncReport, SyncError> {
+        let report = self.poll_pass(PollTick::All).await;
+        self.status.send_modify(|status| {
+            status.last_sync_at = Some(mrv_mailbox::unix_now());
+            if let Ok(report) = &report {
+                status.error = report.failed.first().map(|(_, text)| text.clone());
+            }
+        });
+        report
+    }
+    // ANCHOR_END: full_pass
+
+    /// The UI opened `folder`: kept, and probed now, when it is one of
+    /// this account's synced folders; forgotten otherwise.
+    pub(super) async fn focus(&mut self, folder: Option<FolderId>) -> Result<(), SyncError> {
+        let folders = synced_folders(&self.deps.store, self.deps.account).await?;
+        let own = folder.filter(|id| folders.iter().any(|f| f.id == *id));
+        self.clock.set_visible(own);
+        Ok(())
+    }
+
+    /// The folder open in the UI, probed on its own interval.
+    pub(super) async fn visible_pass(&mut self) -> Result<AccountSyncReport, SyncError> {
+        self.poll_pass(PollTick::Visible).await
+    }
+
+    async fn poll_pass(&mut self, tick: PollTick) -> Result<AccountSyncReport, SyncError> {
+        let settings = PollSettings::load(&self.deps.store, self.deps.account).await?;
+        let input = PollTargetInput {
+            tick,
+            idle_folder: self.push.idle_folder(),
+            visible_folder: self.clock.visible(),
+        };
         let current = self.current_setter();
         let events: Arc<dyn SyncEvents> = Arc::clone(&self.events) as Arc<dyn SyncEvents>;
         let mut pass = SyncPass {
@@ -29,14 +64,13 @@ impl AccountSupervisor {
             sizes: &mut self.sizes,
             current: &current,
         };
-        let report = sync_account(self.deps.backend.as_ref(), &mut pass).await?;
-        self.status.send_modify(|status| {
-            status.last_sync_at = Some(mrv_mailbox::unix_now());
-            status.error = report.failed.first().map(|(_, text)| text.clone());
-        });
-        Ok(report)
+        let report = poll_account(self.deps.backend.as_ref(), &mut pass, input, &settings).await;
+        match tick {
+            PollTick::All => self.clock.after_all(&settings),
+            PollTick::Visible => self.clock.after_visible(&settings),
+        }
+        report
     }
-    // ANCHOR_END: full_pass
 
     /// One folder, for the IDLE loop (10.1.6).
     pub(super) async fn folder_pass(
@@ -61,24 +95,5 @@ impl AccountSupervisor {
         move |path: Option<&str>| {
             status.send_modify(|report| report.current = path.map(str::to_owned));
         }
-    }
-
-    /// `server.check_every_minutes`, read each time so a change applies at
-    /// the next wait.
-    pub(super) async fn interval(&self) -> Duration {
-        let account = self.deps.account;
-        let key = "server.check_every_minutes";
-        let minutes = self
-            .deps
-            .store
-            .readers()
-            .read(move |conn| get_setting(conn, &SettingScope::Account(account), key))
-            .await
-            .ok()
-            .flatten()
-            .and_then(|text| text.trim().parse::<u64>().ok());
-        minutes.map_or(self.default_interval, |m| {
-            Duration::from_secs(m.max(1) * 60)
-        })
     }
 }

@@ -1,21 +1,21 @@
-//! The per-account task: connect, refresh the folders, sync every folder,
-//! then again on each `SyncNow`, on each `RefreshFolders` (folders only)
-//! and every `server.check_every_minutes`; one folder on each `SyncFolder`
-//! from the IDLE loop it keeps running beside it (10.1.6); report the
-//! state throughout (`nsImapIncomingServer`'s biff timer and
-//! `GetNewMessages`).
+//! The per-account task: connect, list the folders, then poll: probe the
+//! folders with `STATUS` and sync those that changed, on each `SyncNow`
+//! (F5), after a resume, and every `server.check_every_minutes` with
+//! jitter (10.2.4); the folder open in the UI more often; one folder on
+//! each `SyncFolder` from the IDLE loop it keeps running beside it
+//! (10.1.6); report the state throughout (`nsImapIncomingServer`'s biff
+//! timer and `GetNewMessages`).
 use std::sync::Arc;
-use std::time::Duration;
 
 use mrv_accounts::{TokenManager, spawn_refresher};
 use mrv_store::Store;
 use mrv_types::{AccountId, AccountStatus, AdaptiveSize, CancelToken, ConnectionState};
 use tokio::sync::{mpsc, watch};
-use tokio::time::Instant;
 
 use super::backoff::Backoff;
 use super::cycle::{Work, answer};
 use super::handle::{StatusReport, SupervisorHandle, SyncCommand};
+use super::poll_clock::PollClock;
 use super::progress_throttle::ThrottledEvents;
 use super::push_task::PushSlot;
 use crate::{IdleTiming, MailBackend, SyncError, SyncEvents};
@@ -36,8 +36,6 @@ pub struct SupervisorConfig {
     pub backoff: Backoff,
     /// How many commands may wait.
     pub queue: usize,
-    /// The sync interval when `server.check_every_minutes` isn't set.
-    pub default_interval: Duration,
     /// The IDLE loop's waits (10.1.5).
     pub idle: IdleTiming,
 }
@@ -47,7 +45,6 @@ impl Default for SupervisorConfig {
         Self {
             backoff: Backoff::default(),
             queue: 16,
-            default_interval: Duration::from_mins(10),
             idle: IdleTiming::default(),
         }
     }
@@ -63,11 +60,10 @@ pub struct AccountSupervisor {
     pub(super) status: watch::Sender<StatusReport>,
     cancel: CancelToken,
     backoff: Backoff,
-    pub(super) default_interval: Duration,
     pub(super) sizes: AdaptiveSize,
-    push: PushSlot,
-    /// When the last full pass ran; the next is due an interval later.
-    last_full: Instant,
+    pub(super) push: PushSlot,
+    /// When the next polls are due, and the folder open in the UI.
+    pub(super) clock: PollClock,
 }
 
 impl AccountSupervisor {
@@ -95,10 +91,9 @@ impl AccountSupervisor {
             status,
             cancel: cancel.clone(),
             backoff: config.backoff,
-            default_interval: config.default_interval,
             sizes: AdaptiveSize::headers(),
             push: PushSlot::new(config.backoff, config.idle),
-            last_full: Instant::now(),
+            clock: PollClock::new(),
         };
         let task = tokio::spawn(supervisor.run());
         SupervisorHandle {
@@ -135,32 +130,29 @@ impl AccountSupervisor {
     async fn cycle(&mut self, work: Work) -> Result<(), SyncError> {
         match work {
             Work::FoldersOnly(reply) => answer(reply, self.refresh().await),
-            Work::Full(reply) => {
-                self.last_full = Instant::now();
-                let result = self.full_pass().await;
-                answer(reply, result)
-            }
+            Work::Full(reply) => answer(reply, self.full_pass().await),
+            Work::Visible => self.visible_pass().await.map(drop),
+            Work::Focus(folder) => self.focus(folder).await,
             Work::Folder(folder, reply) => answer(reply, self.folder_pass(&folder).await),
             Work::Wake => Ok(()),
         }
     }
 
     // ANCHOR: online
-    /// Online until a command arrives, the interval since the last full
-    /// pass is over, or the IDLE loop stops or is due to start again;
-    /// `None` when the handle is gone.
+    /// Online until a command arrives, a poll is due, or the IDLE loop
+    /// stops or is due to start again; `None` when the handle is gone.
     async fn online(&mut self) -> Option<Work> {
         self.backoff.reset();
         let error = self.status.borrow().error.clone();
         self.report(AccountStatus::Online, error.as_deref());
         let state = self.push.ensure(&self.deps, &self.own_commands).await;
         self.connection(state);
-        let due = self.last_full + self.interval().await;
+        let (due, tick) = self.clock.next();
         let wake = self.push.wake_at().map_or(due, |at| at.min(due));
         tokio::select! {
             command = self.commands.recv() => command.map(Work::from),
             () = tokio::time::sleep_until(wake), if wake < due => Some(Work::Wake),
-            () = tokio::time::sleep_until(due) => Some(Work::Full(None)),
+            () = tokio::time::sleep_until(due) => Some(Work::due(tick)),
             // A lost IDLE connection: a full pass finds out whether the
             // server is still there.
             () = self.push.ended() => Some(Work::Full(None)),
@@ -213,9 +205,11 @@ impl AccountSupervisor {
 #[cfg(test)]
 pub(crate) fn fast_config() -> SupervisorConfig {
     SupervisorConfig {
-        backoff: Backoff::new(Duration::from_millis(20), Duration::from_millis(100)),
+        backoff: Backoff::new(
+            std::time::Duration::from_millis(20),
+            std::time::Duration::from_millis(100),
+        ),
         queue: 4,
-        default_interval: Duration::from_secs(600),
         idle: IdleTiming::default(),
     }
 }

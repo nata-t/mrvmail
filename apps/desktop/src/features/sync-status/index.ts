@@ -1,4 +1,5 @@
 export { AccountStatusDot } from "./account-status-dot";
+export { CheckMailCommand, registerCheckMailCommands } from "./check-mail.commands";
 export {
   useAccountStatus,
   useAccountStatusFeed,

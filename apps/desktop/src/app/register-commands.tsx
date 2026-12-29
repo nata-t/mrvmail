@@ -10,6 +10,7 @@ import { registerReaderCommands } from "@/features/reader";
 import { registerSearchCommands } from "@/features/search";
 import { registerSettingsCommands } from "@/features/settings";
 import { registerShortcutsSheetCommands } from "@/features/shortcuts-sheet";
+import { registerCheckMailCommands } from "@/features/sync-status";
 import { registerTabCommands, useTabsStore } from "@/features/tabs";
 import { registerLayoutCommands } from "@/features/three-pane";
 import { useTheme } from "@/shared/design-system";
@@ -34,6 +35,7 @@ export function registerAppCommands(
   registerShortcutsSheetCommands(commands);
   registerSettingsCommands(commands);
   registerImportCommands(commands);
+  registerCheckMailCommands(commands);
   commands.register({
     id: "theme.toggle",
     title: "Toggle theme",

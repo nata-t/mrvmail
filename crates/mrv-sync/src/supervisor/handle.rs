@@ -16,6 +16,11 @@ pub enum SyncCommand {
     SyncNow {
         reply: Option<oneshot::Sender<Result<AccountSyncReport, SyncError>>>,
     },
+    /// The UI opened this folder (`None`: one of another account, or
+    /// none); it is probed now and every `sync.visible_folder_interval_s`.
+    VisibleFolderChanged(Option<mrv_types::FolderId>),
+    /// The computer woke from sleep: poll everything now (10.3.4).
+    Resumed,
     /// One folder now, as the IDLE loop asks after a change (10.1.6).
     SyncFolder {
         folder: SyncFolder,
@@ -55,6 +60,13 @@ pub struct SyncRequester {
 }
 
 impl SyncRequester {
+    /// Queues `command` without waiting for room or for its outcome;
+    /// `false` when the queue is full or the supervisor is gone.
+    #[must_use]
+    pub fn request(&self, command: SyncCommand) -> bool {
+        self.commands.try_send(command).is_ok()
+    }
+
     /// Asks for a folder refresh and waits for its outcome.
     ///
     /// # Errors

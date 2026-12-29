@@ -27,6 +27,19 @@ pub async fn sync_now(
     Ok(())
 }
 
+// ANCHOR: sync_now_all
+/// "Check mail now" (F5, `key_getNewMessages`): every account polls at once.
+/// It returns as soon as the requests are queued; the status shows the rest.
+// Tauri fixes the signature, and every command answers a `Result`.
+#[allow(clippy::needless_pass_by_value, clippy::unnecessary_wraps)]
+#[tauri::command]
+#[specta::specta]
+pub fn sync_now_all(core: State<'_, CoreState>) -> Result<(), CommandError> {
+    core.0.sync().sync_now_all();
+    Ok(())
+}
+// ANCHOR_END: sync_now_all
+
 // ANCHOR: sync_set_user_idle
 /// The UI reports idleness (`kIdleTimeInSec` of no input) and the first
 /// input after it. The prefetch job pauses while the user is active.

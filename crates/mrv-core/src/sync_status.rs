@@ -1,12 +1,13 @@
 //! The sync engine's Phase 9 face: every account's state for the footer,
 //! "Sync now", one folder on request, and the servers the body and
-//! prefetch services fetch through.
+//! prefetch services fetch through; from Phase 10, "Check mail now" for
+//! every account and the folder open in the UI.
 use std::sync::Arc;
 
 use mrv_mailbox::PrepareContext;
 use mrv_sync::{
-    AccountSyncReport, BackendSource, FolderSyncStats, MailBackend, SupervisorHandle, SyncContext,
-    SyncFolder, sync_folder,
+    AccountSyncReport, BackendSource, FolderSyncStats, MailBackend, SupervisorHandle, SyncCommand,
+    SyncContext, SyncFolder, sync_folder,
 };
 use mrv_types::{AccountId, AccountSyncStatus, AdaptiveSize, FolderId};
 
@@ -49,6 +50,34 @@ impl SyncService {
             return Err(mrv_accounts::AccountsError::UnknownAccount(account).into());
         };
         Ok(requester.sync_now().await?)
+    }
+
+    // ANCHOR: sync_now_all
+    /// "Check mail now" (F5, the tray's Check mail): every account polls at
+    /// once (`key_getNewMessages`). Nothing waits; returns how many
+    /// supervisors took the request.
+    pub fn sync_now_all(&self) -> usize {
+        let requesters: Vec<_> = self
+            .lock()
+            .values()
+            .map(SupervisorHandle::requester)
+            .collect();
+        requesters
+            .iter()
+            .filter(|r| r.request(SyncCommand::SyncNow { reply: None }))
+            .count()
+    }
+    // ANCHOR_END: sync_now_all
+
+    /// The UI opened `folder` (`None`: a view of several folders, or
+    /// none): its account probes it every `sync.visible_folder_interval_s`.
+    /// Every supervisor hears it and keeps it only if the folder is its own.
+    pub fn folder_opened(&self, folder: Option<FolderId>) {
+        for handle in self.lock().values() {
+            let _ = handle
+                .requester()
+                .request(SyncCommand::VisibleFolderChanged(folder));
+        }
     }
 
     /// One folder synced right now through the account's server, for

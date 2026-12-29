@@ -181,16 +181,23 @@ where supported, and F5 checks now.
   Only changed folders get the Phase 9 incremental sync; with `sync.use_status`
   off, every folder is synced as in Phase 9. **Check:** port `test_imapBiff.js`
   as `crates/mrv-sync/tests/test_imap_biff.rs`.
-- [ ] **10.2.4 Change the sync loop's tick.** In
-  `crates/mrv-sync/src/supervisor/sync_loop.rs` (Phase 9.9.1), replace the
-  every-folder pass with probe-then-sync, add ±10% uniform jitter to the interval
-  so many accounts don't poll together, and add the triggers
-  `SyncCommand::{VisibleFolderChanged(FolderId), Resumed}` next to the existing
-  `SyncNow`. Add `SyncService::sync_now_all()`, the Tauri command
-  `sync_now_all` in `src-tauri/src/features/sync/commands.rs`, and bind F5
-  (TB `key_getNewMessages`) in `shared/keyboard/default-keymap.ts` (Phase 3.6.2).
-  **Check:** a paused-time test shows probes at 10 min ± 1 min, a sync only for
-  the changed folder, and an immediate pass on `SyncNow`.
+- [x] **10.2.4 Change the sync loop's tick.** In
+  `crates/mrv-sync/src/supervisor/` (Phase 9.9.1), replace the every-folder
+  pass with probe-then-sync (`poll_account`), scheduled by `poll_clock.rs`:
+  the account's interval with Thunderbird's jitter (`SetNextBiffTime`: up to
+  ±5% of the interval, at least 1 s and at most 30 s, so ±30 s at 10 min) so
+  many accounts don't poll together, and the open folder every
+  `sync.visible_folder_interval_s`. Add the triggers
+  `SyncCommand::{VisibleFolderChanged(Option<FolderId>), Resumed}` next to the
+  existing `SyncNow` (`open_view` on one folder reports it; each supervisor
+  keeps it only if the folder is its own). Add `SyncService::sync_now_all()`,
+  the Tauri command `sync_now_all` in `src-tauri/src/features/sync/commands.rs`,
+  and bind F5 (TB `key_getNewMessages`) to `mail.getNewMessages` in
+  `shared/keyboard/default-keymap.ts` (Phase 3.6.2). **Check:** a paused-time
+  test shows the next poll at 10 min ± 30 s and the open folder every 2 min
+  (`poll_clock.rs`); `sync_now_polls_at_once_and_skips_unchanged_folders`
+  shows an immediate pass on `SyncNow` that syncs no unchanged folder; the
+  ported biff tests show a sync only for the changed folder.
 - [ ] **10.2.5 Use NOTIFY when the server has it.** Add
   `crates/mrv-imap/src/notify/notify_set.rs` with
   `notify_set(conn, spec: &NotifySpec) -> Result<(), ImapError>` sending

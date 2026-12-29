@@ -6,6 +6,7 @@ mod backoff;
 mod cycle;
 mod handle;
 mod passes;
+mod poll_clock;
 mod progress_throttle;
 mod push_task;
 mod sync_loop;

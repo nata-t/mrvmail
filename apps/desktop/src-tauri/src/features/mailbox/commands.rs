@@ -29,6 +29,12 @@ pub async fn open_view(
     spec: ViewSpec,
     options: ViewOptions,
 ) -> Result<ViewHandle, CommandError> {
+    // The open folder is probed more often (10.2.4).
+    let folder = match &spec {
+        ViewSpec::Folder(id) => Some(*id),
+        _ => None,
+    };
+    core.0.sync().folder_opened(folder);
     Ok(core
         .0
         .mailbox()

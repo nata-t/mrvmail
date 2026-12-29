@@ -26,6 +26,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 tokio-util.workspace = true
+rand.workspace = true
 tracing.workspace = true
 unicode-normalization.workspace = true
 zeroize.workspace = true

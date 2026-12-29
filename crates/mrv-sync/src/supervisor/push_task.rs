@@ -8,7 +8,7 @@ use std::time::Duration;
 use mrv_accounts::AccountSettings;
 use mrv_imap::CapabilityFlags;
 use mrv_store::{SettingScope, list_settings};
-use mrv_types::{ConnectionState, FolderFlags};
+use mrv_types::{ConnectionState, FolderFlags, FolderId};
 use tokio::sync::mpsc::WeakSender;
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
@@ -33,6 +33,7 @@ enum Slot {
     Running {
         task: PushTask,
         since: Instant,
+        folder: FolderId,
     },
     /// No IDLE for this account: it is polled.
     Unsupported,
@@ -83,9 +84,13 @@ impl PushSlot {
             Slot::Off | Slot::Waiting(_) => {}
         }
         match start(deps, commands, self.timing).await {
-            Ok(Some(task)) => {
+            Ok(Some((task, folder))) => {
                 let since = Instant::now();
-                self.slot = Slot::Running { task, since };
+                self.slot = Slot::Running {
+                    task,
+                    since,
+                    folder,
+                };
                 ConnectionState::Idle
             }
             Ok(None) => {
@@ -103,7 +108,7 @@ impl PushSlot {
 
     /// Returns when a running loop ends, never otherwise; safe to drop.
     pub(super) async fn ended(&mut self) {
-        let Slot::Running { task, since } = &mut self.slot else {
+        let Slot::Running { task, since, .. } = &mut self.slot else {
             return std::future::pending().await;
         };
         let end = (&mut task.task).await.unwrap_or_else(|join| {
@@ -120,6 +125,14 @@ impl PushSlot {
                 }
                 self.retry_later();
             }
+        }
+    }
+
+    /// The folder held in IDLE, which polls skip.
+    pub(super) fn idle_folder(&self) -> Option<FolderId> {
+        match self.slot {
+            Slot::Running { folder, .. } => Some(folder),
+            _ => None,
         }
     }
 
@@ -142,7 +155,7 @@ async fn start(
     deps: &SupervisorDeps,
     commands: &WeakSender<SyncCommand>,
     timing: IdleTiming,
-) -> Result<Option<PushTask>, SyncError> {
+) -> Result<Option<(PushTask, FolderId)>, SyncError> {
     let Some(folder) = idle_folder(deps).await? else {
         return Ok(None);
     };
@@ -154,6 +167,7 @@ async fn start(
     {
         return Ok(None);
     }
+    let id = folder.id;
     let ctx = IdleLoopCtx {
         backend: Arc::clone(&deps.backend),
         folder,
@@ -162,7 +176,7 @@ async fn start(
     };
     let shutdown = CancellationToken::new();
     let task = tokio::spawn(run_idle_loop(ctx, shutdown.clone()));
-    Ok(Some(PushTask { shutdown, task }))
+    Ok(Some((PushTask { shutdown, task }, id)))
 }
 
 /// The Inbox, when `imap.use_idle` is on.

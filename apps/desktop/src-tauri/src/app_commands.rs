@@ -15,6 +15,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "sync_set_user_idle",
     "sync_status",
     "sync_now",
+    "sync_now_all",
     "open_view",
     "update_view",
     "set_thread_expanded",

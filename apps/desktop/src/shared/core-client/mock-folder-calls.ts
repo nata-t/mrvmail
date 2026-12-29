@@ -5,7 +5,7 @@ import type { Transport } from "./transport";
 
 type FolderCalls = Pick<
   Transport,
-  "foldersTree" | "syncRefreshFolders" | "syncSetUserIdle" | "syncStatus" | "syncNow"
+  "foldersTree" | "syncRefreshFolders" | "syncSetUserIdle" | "syncStatus" | "syncNow" | "syncNowAll"
 >;
 
 /** How the demo's sync status starts. */
@@ -56,6 +56,10 @@ export function folderCalls({ emit, removed, trees, syncScript }: MockFolderOpti
     syncNow: (accountId) =>
       later(() => {
         playSync(emit, accountId);
+      }),
+    syncNowAll: () =>
+      later(() => {
+        for (const { account } of demoStatuses(removed, "up_to_date")) playSync(emit, account);
       }),
   };
 }

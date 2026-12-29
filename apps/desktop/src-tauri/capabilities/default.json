@@ -19,6 +19,7 @@
     "allow-sync-set-user-idle",
     "allow-sync-status",
     "allow-sync-now",
+    "allow-sync-now-all",
     "allow-open-view",
     "allow-update-view",
     "allow-set-thread-expanded",

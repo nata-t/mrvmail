@@ -38,6 +38,11 @@ export const commands = {
 	syncStatus: (options?: InvokeOptions) => typedError<AccountSyncStatus[], CommandError>(__TAURI_INVOKE("sync_status", undefined, options)),
 	/**  "Sync now" in the status popover: a full pass over the account. */
 	syncNow: (accountId: AccountId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("sync_now", { accountId }, options)),
+	/**
+	 *  "Check mail now" (F5, `key_getNewMessages`): every account polls at once.
+	 *  It returns as soon as the requests are queued; the status shows the rest.
+	 */
+	syncNowAll: (options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("sync_now_all", undefined, options)),
 	/**  Opens a message list and returns its handle. */
 	openView: (spec: ViewSpec, options: ViewOptions, _options?: InvokeOptions) => typedError<ViewHandle, CommandError>(__TAURI_INVOKE("open_view", { spec, options }, _options)),
 	/**  Changes a list's sort or grouping; returns its new row count. */

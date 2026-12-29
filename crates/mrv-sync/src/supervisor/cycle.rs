@@ -3,7 +3,9 @@
 use tokio::sync::oneshot;
 
 use super::handle::SyncCommand;
-use crate::{AccountSyncReport, FolderSyncStats, RefreshReport, SyncError, SyncFolder};
+use mrv_types::FolderId;
+
+use crate::{AccountSyncReport, FolderSyncStats, PollTick, RefreshReport, SyncError, SyncFolder};
 
 /// What a cycle was asked to do, and whom to tell.
 pub(super) enum Work {
@@ -13,8 +15,22 @@ pub(super) enum Work {
         SyncFolder,
         Option<oneshot::Sender<Result<FolderSyncStats, SyncError>>>,
     ),
+    /// Probe the folder open in the UI (10.2.4).
+    Visible,
+    /// The UI opened this folder, or one of another account.
+    Focus(Option<FolderId>),
     /// Nothing to sync: wake up to start the push loop again.
     Wake,
+}
+
+impl Work {
+    /// The work a due poll asks for.
+    pub(super) fn due(tick: PollTick) -> Self {
+        match tick {
+            PollTick::All => Self::Full(None),
+            PollTick::Visible => Self::Visible,
+        }
+    }
 }
 
 impl From<SyncCommand> for Work {
@@ -23,6 +39,9 @@ impl From<SyncCommand> for Work {
             SyncCommand::RefreshFolders { reply } => Self::FoldersOnly(reply),
             SyncCommand::SyncNow { reply } => Self::Full(reply),
             SyncCommand::SyncFolder { folder, reply } => Self::Folder(folder, reply),
+            SyncCommand::VisibleFolderChanged(folder) => Self::Focus(folder),
+            // After a suspend every connection may be dead: check it all.
+            SyncCommand::Resumed => Self::Full(None),
         }
     }
 }

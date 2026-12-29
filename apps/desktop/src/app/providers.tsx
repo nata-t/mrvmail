@@ -8,7 +8,7 @@ import {
   TransportProvider,
   type Transport,
 } from "@/shared/core-client";
-import { UserIdleReporter } from "@/features/sync-status";
+import { CheckMailCommand, UserIdleReporter } from "@/features/sync-status";
 import { Toaster, type ThemeSettings } from "@/shared/design-system";
 
 import { PersistedThemeProvider } from "./persisted-theme";
@@ -41,6 +41,7 @@ export function Providers({
         <PersistedThemeProvider initial={theme}>
           <CoreEventBridge />
           <UserIdleReporter />
+          <CheckMailCommand />
           {children}
           <Toaster />
         </PersistedThemeProvider>

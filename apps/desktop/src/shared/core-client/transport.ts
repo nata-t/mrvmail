@@ -133,6 +133,8 @@ export interface Transport {
   syncStatus(): Promise<AccountSyncStatus[]>;
   /** "Sync now": a full pass over the account, awaited. */
   syncNow(accountId: AccountId): Promise<void>;
+  /** "Check mail now" (F5): every account polls at once; nothing waits for it (10.2.4). */
+  syncNowAll(): Promise<void>;
   openView(spec: ViewSpec, options: ViewOptions): Promise<ViewHandle>;
   /** New sort or grouping; resolves to the view's new row count. */
   updateView(handle: ViewHandle, options: ViewOptions): Promise<number>;

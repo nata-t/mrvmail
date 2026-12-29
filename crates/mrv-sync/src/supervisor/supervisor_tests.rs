@@ -251,3 +251,20 @@ async fn dropping_the_handle_stops_the_supervisor() {
         "nothing runs after the drop"
     );
 }
+
+// 10.2.4: "Check now" runs at once and, with nothing changed on the
+// server, probes every folder but syncs none of them.
+#[tokio::test]
+async fn sync_now_polls_at_once_and_skips_unchanged_folders() {
+    let rig = rig(Mode::Up).await;
+    within("online", rig.handle.wait_for(AccountStatus::Online)).await;
+    let started = tokio::time::Instant::now();
+    let report = rig.handle.requester().sync_now().await.unwrap();
+    assert!(started.elapsed() < Duration::from_secs(5));
+    assert_eq!(
+        report.folders,
+        vec![],
+        "nothing changed since the first pass"
+    );
+    assert_eq!(report.failed, vec![]);
+}
