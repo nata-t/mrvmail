@@ -1,3 +1,4 @@
+use std::future::Future;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -92,11 +93,12 @@ impl Core {
     }
 
     /// Queues the prefetch after each account pass (`AccountSynced`) for as
-    /// long as the core lives. Started with the supervisors.
-    pub fn follow_sync_for_prefetch(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {
+    /// long as the core lives. The app spawns this on its runtime next to
+    /// the supervisors; nothing runs until it is polled.
+    pub fn follow_sync_for_prefetch(self: &Arc<Self>) -> impl Future<Output = ()> + Send + 'static {
         let core = Arc::clone(self);
         let mut events = self.events.subscribe();
-        tokio::spawn(async move {
+        async move {
             while let Ok(event) = events.recv().await {
                 let CoreEvent::AccountSynced { account } = event else {
                     continue;
@@ -105,7 +107,7 @@ impl Core {
                     tracing::warn!(account = account.0, %error, "couldn't queue the body prefetch");
                 }
             }
-        })
+        }
     }
 
     // ANCHOR: queue_prefetch
