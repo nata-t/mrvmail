@@ -11,6 +11,7 @@ mod structure;
 
 pub use fetch_headers::{HEADER_FIELDS, fetch_headers};
 pub use fetch_previews::{Preview, fetch_previews};
+pub(crate) use fetched_item::fetched_header;
 pub use flags::{flags_from_imap, flags_to_imap};
 pub use search::search_all_uids;
 pub use select::select_mailbox;

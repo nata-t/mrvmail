@@ -10,6 +10,7 @@ mod connection;
 mod error;
 mod folders;
 mod messages;
+mod qresync;
 
 pub use auth::{AccessTokens, Credential, Login};
 pub use connection::{
@@ -26,3 +27,4 @@ pub use messages::{
     HEADER_FIELDS, Preview, fetch_headers, fetch_previews, flags_from_imap, flags_to_imap,
     search_all_uids, select_mailbox,
 };
+pub use qresync::{QresyncParams, Vanished, parse_vanished, select_qresync};

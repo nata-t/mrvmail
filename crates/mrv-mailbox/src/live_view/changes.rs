@@ -55,6 +55,22 @@ impl ViewChanges {
         runtime.spawn(Arc::clone(self).round());
     }
 
+    /// Messages are gone, and with them the metadata that says which views
+    /// they were in: every open view is rebuilt.
+    pub fn removed(self: &Arc<Self>) {
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+            return;
+        };
+        let changes = Arc::clone(self);
+        runtime.spawn(async move {
+            match changes.views.rebuild_where(|_| true).await {
+                Ok(handles) if !handles.is_empty() => changes.sink.views_changed(&handles),
+                Ok(_) => {}
+                Err(error) => tracing::warn!(%error, "could not refresh open views after removals"),
+            }
+        });
+    }
+
     async fn round(self: Arc<Self>) {
         tokio::time::sleep(COALESCE).await;
         let ids = {
@@ -147,5 +163,15 @@ impl MailboxEvents for ViewAwareEvents {
 
     fn views_changed(&self, views: &[ViewHandle]) {
         self.inner.views_changed(views);
+    }
+
+    fn messages_removed(&self, ids: &[MessageId]) {
+        self.inner.messages_removed(ids);
+        self.changes.removed();
+    }
+
+    fn messages_changed(&self, ids: &[MessageId]) {
+        self.inner.messages_changed(ids);
+        self.changes.ingested(ids);
     }
 }

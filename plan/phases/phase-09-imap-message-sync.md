@@ -174,23 +174,23 @@ go through the normal ingest path (threading, events) and survive interruption.
 
 **Outcome:** With QRESYNC, one SELECT brings every change since the last sync.
 
-- [ ] **9.3.1 Select with QRESYNC.** `crates/mrv-imap/src/qresync/select_qresync.rs`:
+- [x] **9.3.1 Select with QRESYNC.** `crates/mrv-imap/src/qresync/select_qresync.rs`:
   `select_qresync(conn, mailbox, QresyncParams { uid_validity, modseq, known_uids })`
   sends `SELECT <mb> (QRESYNC (<uidvalidity> <modseq> <known-uids>))` (RFC 7162
   §3.2.5) after `ENABLE QRESYNC` (§3.2.3), and collects `HIGHESTMODSEQ`,
   `VANISHED (EARLIER)` and `FETCH (UID FLAGS MODSEQ)` into `SelectInfo`. A
   `NOMODSEQ` reply (§3.1.2) marks the folder for the plain path.
   **Check:** `cargo nextest run -p mrv-imap select_qresync`.
-- [ ] **9.3.2 Parse `VANISHED`.** `qresync/vanished.rs`:
+- [x] **9.3.2 Parse `VANISHED`.** `qresync/vanished.rs`:
   `parse_vanished(&Response) -> Option<Vanished { uids: UidSet, earlier: bool }>`
   for both forms (§3.2.10), single UIDs and ranges. **Check:** `cargo nextest run -p mrv-imap vanished`.
-- [ ] **9.3.3 Apply QRESYNC results.** `crates/mrv-sync/src/folder_sync/qresync_sync.rs`:
+- [x] **9.3.3 Apply QRESYNC results.** `crates/mrv-sync/src/folder_sync/qresync_sync.rs`:
   a changed UIDVALIDITY goes to 9.6; vanished UIDs are removed (messages with no
   other location are deleted, `MessagesRemoved` emitted); flag changes apply where
   the MODSEQ is newer; UIDs above the highest known one go to header batches
   (9.2); then `highest_modseq` and `uid_next` are stored. One transaction per
   stage. **Check:** `cargo nextest run -p mrv-sync qresync_sync` (no change, flags, expunge, new mail, all at once).
-- [ ] **9.3.4 Commit.** `feat(sync): incremental sync with qresync`.
+- [x] **9.3.4 Commit.** `feat(sync): incremental sync with qresync`.
 
 ### 9.4 CONDSTORE fallback
 

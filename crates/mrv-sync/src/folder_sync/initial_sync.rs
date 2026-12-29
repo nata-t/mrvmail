@@ -125,14 +125,14 @@ fn progress(folder: &SyncFolder, done: u64, total: u64) -> SyncProgress {
 }
 
 /// One batch of one folder.
-struct BatchTarget<'a> {
-    folder: &'a SyncFolder,
-    uids: &'a UidSet,
+pub(crate) struct BatchTarget<'a> {
+    pub(crate) folder: &'a SyncFolder,
+    pub(crate) uids: &'a UidSet,
 }
 
 /// One batch: fetch, map, commit. The commit threads the messages and
 /// emits `messages_ingested` and `folder_counts_changed`.
-async fn fetch_batch(
+pub(crate) async fn fetch_batch(
     backend: &dyn MailBackend,
     store: &Arc<Store>,
     cx: &mut SyncContext<'_>,

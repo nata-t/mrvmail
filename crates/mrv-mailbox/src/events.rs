@@ -12,6 +12,11 @@ pub trait MailboxEvents: Send + Sync {
     fn folder_counts_changed(&self, folder_ids: &[FolderId]);
     /// These open views were rebuilt; the UI should refetch their windows.
     fn views_changed(&self, _views: &[ViewHandle]) {}
+    /// These messages were deleted here because the server no longer has
+    /// them (a sync); open views drop their rows.
+    fn messages_removed(&self, _ids: &[MessageId]) {}
+    /// These messages' flags or tags changed from the server side.
+    fn messages_changed(&self, _ids: &[MessageId]) {}
 }
 // ANCHOR_END: mailbox_events
 

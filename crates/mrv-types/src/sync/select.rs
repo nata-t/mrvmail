@@ -31,6 +31,9 @@ pub struct SelectInfo {
     pub uid_next: Option<u32>,
     /// `None` without CONDSTORE, or after `[NOMODSEQ]` (RFC 7162 §3.1.2).
     pub highest_modseq: Option<u64>,
+    /// The server said `[NOMODSEQ]`: this folder keeps no MODSEQ, so the
+    /// plain path is the only one that works for it.
+    pub no_modseq: bool,
     pub exists: u32,
     /// UIDs expunged since our MODSEQ (`VANISHED (EARLIER)`), QRESYNC only.
     pub vanished: UidSet,

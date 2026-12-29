@@ -42,6 +42,10 @@ pub enum SyncError {
     #[error(transparent)]
     Store(#[from] StoreError),
 
+    /// An incremental sync was asked for a folder that was never synced.
+    #[error("folder {} has no sync state yet", .0.0)]
+    NoSyncState(mrv_types::FolderId),
+
     /// Ingest refused or failed on a fetched message.
     #[error(transparent)]
     Mailbox(#[from] mrv_mailbox::MailboxError),

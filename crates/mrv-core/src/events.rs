@@ -30,6 +30,11 @@ pub enum CoreEvent {
     MessagesIngested {
         ids: Vec<MessageId>,
     },
+    /// Messages deleted because the server no longer has them (a sync).
+    /// Like `MessagesIngested`, it stays inside the core.
+    MessagesRemoved {
+        ids: Vec<MessageId>,
+    },
     /// A running job's progress, at most ten times a second. `done` and
     /// `total` are in the job's own units (bytes for an import).
     JobProgress {
@@ -128,6 +133,10 @@ impl MailboxEvents for EventBus {
         self.emit(CoreEvent::MessagesChanged {
             view_ids: views.to_vec(),
         });
+    }
+
+    fn messages_removed(&self, ids: &[MessageId]) {
+        self.emit(CoreEvent::MessagesRemoved { ids: ids.to_vec() });
     }
 }
 // ANCHOR_END: mailbox_events_for_bus

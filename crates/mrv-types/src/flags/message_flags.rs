@@ -38,6 +38,11 @@ bitflags::bitflags! {
         /// Bits that describe this session, never written to
         /// `X-Mozilla-Status` and dropped when reading it.
         const RUNTIME_ONLY = Self::ELIDED.bits() | Self::NEW.bits() | Self::OFFLINE.bits();
+
+        /// Bits the IMAP server owns: a flag sync replaces exactly these
+        /// (`nsImapMailFolder::NotifyMessageFlags`) and leaves the rest.
+        const IMAP_SYNCED = Self::READ.bits() | Self::REPLIED.bits() | Self::MARKED.bits()
+            | Self::IMAP_DELETED.bits() | Self::FORWARDED.bits() | Self::MDN_REPORT_SENT.bits();
     }
     // ANCHOR_END: message_flags
 }

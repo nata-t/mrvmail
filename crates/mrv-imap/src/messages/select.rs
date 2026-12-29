@@ -82,7 +82,10 @@ pub(crate) fn select_info(completed: &Completed, path: &str) -> Result<SelectInf
             Code::UidValidity(value) => uid_validity = Some(value.get()),
             Code::UidNext(value) => info.uid_next = Some(value.get()),
             Code::HighestModSeq(value) => info.highest_modseq = Some(value.get()),
-            Code::NoModSeq => info.highest_modseq = None,
+            Code::NoModSeq => {
+                info.highest_modseq = None;
+                info.no_modseq = true;
+            }
             _ => {}
         }
     }
@@ -93,5 +96,6 @@ pub(crate) fn select_info(completed: &Completed, path: &str) -> Result<SelectInf
     }
     info.uid_validity = uid_validity
         .ok_or_else(|| ImapError::protocol(format!("SELECT {path}: no UIDVALIDITY")))?;
+    crate::qresync::resync_results(completed, &mut info);
     Ok(info)
 }

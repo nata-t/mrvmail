@@ -20,8 +20,9 @@ pub use folder_sync::{
     refresh_folders, to_prepared, write_counts,
 };
 pub use folder_sync::{
-    BackendSource, InitialSyncReport, PREVIEW_BATCH, PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob,
-    SyncContext, SyncFolder, fill_snippets, initial_sync,
+    BackendSource, CONDSTORE_BROKEN, IncrementalReport, InitialSyncReport, PREVIEW_BATCH,
+    PREVIEW_BYTES, SNIPPETS_JOB, SnippetsJob, SyncContext, SyncFolder, fill_snippets, initial_sync,
+    qresync_sync,
 };
 pub use imap_backend::{
     AccountConnector, FolderRules, ImapBackend, LoginSecret, OAuthTokens, SessionFacts,

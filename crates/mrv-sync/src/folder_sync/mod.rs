@@ -6,8 +6,10 @@ mod adaptive_size;
 pub(crate) mod apply;
 mod counts;
 mod header_mapping;
+mod incremental;
 mod initial_sync;
 mod local_folder;
+mod qresync_sync;
 mod reconcile;
 mod refresh;
 mod snippets;
@@ -18,8 +20,10 @@ pub use adaptive_size::AdaptiveSize;
 pub use apply::{Applied, apply_reconcile};
 pub use counts::{fetch_counts, write_counts};
 pub use header_mapping::to_prepared;
+pub use incremental::IncrementalReport;
 pub use initial_sync::{InitialSyncReport, SyncContext, SyncFolder, initial_sync};
 pub use local_folder::LocalFolder;
+pub use qresync_sync::{CONDSTORE_BROKEN, qresync_sync};
 pub use reconcile::{FolderUpdate, ReconcilePlan, plan_reconcile};
 pub use refresh::{RefreshReport, refresh_folders};
 pub use snippets::{
@@ -34,3 +38,7 @@ mod refresh_tests;
 #[cfg(test)]
 #[path = "initial_sync_tests.rs"]
 pub(crate) mod initial_sync_tests;
+
+#[cfg(test)]
+#[path = "qresync_sync_tests.rs"]
+pub(crate) mod qresync_sync_tests;
