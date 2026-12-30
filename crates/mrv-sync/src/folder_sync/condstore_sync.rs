@@ -38,7 +38,11 @@ pub async fn condstore_sync(
 ) -> Result<IncrementalReport, SyncError> {
     let mut report = IncrementalReport::new(SyncStrategy::Condstore);
     let state = stored_state(store, folder.id).await?;
-    let selected = backend.select(&folder.path, SelectMode::Condstore).await?;
+    let selected = timed(
+        "select",
+        backend.select(&folder.path, SelectMode::Condstore),
+    )
+    .await?;
     if Some(selected.uid_validity) != state.uid_validity {
         report.uid_validity_changed = Some(selected.uid_validity);
         return Ok(report);
@@ -56,12 +60,14 @@ pub async fn condstore_sync(
     };
     if !is_unchanged(&selected, &state, local_count) {
         let since = state.highest_modseq.unwrap_or(0);
-        let Some(changed) = flags_since(&run, cx, &known, since).await? else {
+        let Some(changed) = timed("flags since", flags_since(&run, cx, &known, since)).await?
+        else {
             report.condstore_broken = true;
             return Ok(report);
         };
         report.flags_changed = changed;
-        (report.added, report.vanished) = catch_up(&run, cx, &selected, &known).await?;
+        (report.added, report.vanished) =
+            timed("new and gone", catch_up(&run, cx, &selected, &known)).await?;
     }
     record_position(store, state, &selected).await?;
     Ok(report)
@@ -69,6 +75,17 @@ pub async fn condstore_sync(
 // ANCHOR_END: condstore_sync
 
 /// One strategy's server, store and folder.
+/// Awaits `step` and logs how long it took, at debug level: run with
+/// `RUST_LOG=info,mrv_sync=debug` to see where an incremental sync spends
+/// its time.
+async fn timed<T>(step: &str, work: impl Future<Output = T>) -> T {
+    let started = std::time::Instant::now();
+    let out = work.await;
+    let ms = started.elapsed().as_millis();
+    tracing::debug!(step, ms, "condstore sync step");
+    out
+}
+
 pub(crate) struct Run<'a> {
     pub(crate) backend: &'a dyn MailBackend,
     pub(crate) store: &'a Arc<Store>,

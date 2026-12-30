@@ -390,8 +390,17 @@ that filters moved away.
   `false`, from `mail.closeToTray`) and this is the last main window,
   `prevent_close()` and hide it. `notifications.show_tray_icon` (default `true`) controls the
   icon. **Check:** by hand, closing hides the window and the tray restores it.
+- [ ] **10.5.4a Start at login, in the tray.** `src-tauri/src/features/tray/autostart.rs`:
+  when `general.start_at_login` is on (default `true`, the user's choice
+  2026-12-30), write `~/.config/autostart/app.mrvmail.desktop` (XDG Autostart)
+  that runs mrvmail with `--hidden`; turning it off removes the file. With
+  `--hidden` the main window isn't shown, only the tray icon, and sync and
+  notifications run as usual; clicking the tray icon shows the window.
+  **Check:** unit test that the file is written and removed in a temp
+  `XDG_CONFIG_HOME`; by hand, log out and in: mrvmail is in the tray, no window.
 - [ ] **10.5.5 Add the System tray settings rows** to
-  `features/settings/notifications/tray-rows/`: show tray icon, close to tray.
+  `features/settings/notifications/tray-rows/`: show tray icon, close to tray,
+  start at login (in the tray).
   **Design refs:** `settings-row`. **Check:** `tray-rows.test.tsx`.
 - [ ] **10.5.6 Commit.** `feat(desktop): tray icon with unread badge and close to tray`.
 
