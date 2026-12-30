@@ -5,9 +5,10 @@ export const readerKeys = defineQueryKeys("reader", {
   thread: (id: number) => [id],
 });
 
-// The header fields shown and the body chosen follow the `reading.*` settings.
+// The header fields shown and the body chosen follow the `reading.*` settings;
+// the remote-content banner follows `privacy.remote_content.*`.
 registerInvalidation("SettingChanged", (event, queryClient) => {
-  if (event.key.startsWith("reading.")) {
+  if (event.key.startsWith("reading.") || event.key.startsWith("privacy.remote_content.")) {
     void queryClient.invalidateQueries({ queryKey: readerKeys.all });
   }
 });

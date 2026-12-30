@@ -117,8 +117,12 @@ fn remote_meta(
         allowed_this_session,
         sender: sender.as_deref().and_then(address_of),
         trusted_domains: trusted_domains(conn)?,
+        load_all: get_setting(conn, &SettingScope::App, LOAD_ALL)?.as_deref() == Some("true"),
     })
 }
+
+/// The setting that loads remote content for every message.
+pub const LOAD_ALL: &str = "privacy.remote_content.load_all";
 
 /// Sets `remote_content_policy` on a message.
 ///

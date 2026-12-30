@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createMockTransport, demoMessages } from "@/shared/core-client";
 import { renderWithCore } from "@/test/render-with-core";
@@ -19,5 +19,19 @@ describe("PrivacyPage", () => {
     await waitFor(() => {
       expect(screen.getByText(/No senders yet/)).toBeInTheDocument();
     });
+  });
+});
+
+describe("Load remote content", () => {
+  it("is off by default and turns on through settings.set", async () => {
+    const transport = createMockTransport();
+    const set = vi.spyOn(transport, "settingsSet");
+    renderWithCore(<PrivacyPage />, transport);
+    const toggle = screen.getByRole("switch", { name: "Load remote content" });
+    await waitFor(() => {
+      expect(toggle.getAttribute("aria-checked")).toBe("false");
+    });
+    fireEvent.click(toggle);
+    expect(set).toHaveBeenCalledWith("app", "privacy.remote_content.load_all", true);
   });
 });

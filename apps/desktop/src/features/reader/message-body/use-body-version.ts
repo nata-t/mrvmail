@@ -16,6 +16,10 @@ export function useBodyVersion(id: number): number {
       setVersion((v) => v + 1);
     }
   });
+  // "Load remote content" switched in Settings → Privacy: reload with the new rule.
+  useCoreEvent("SettingChanged", (event) => {
+    if (event.key === "privacy.remote_content.load_all") setVersion((v) => v + 1);
+  });
   useCoreEvent("MessageBodyReady", (event) => {
     if (event.id === id) setVersion((v) => v + 1);
   });

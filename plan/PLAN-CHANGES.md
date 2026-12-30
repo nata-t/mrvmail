@@ -6,6 +6,7 @@ first: date, what changed, and why. Rules are in
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-12-30 | Decision 0019 amended: a global "Load remote content" switch in Settings → Privacy (`privacy.remote_content.load_all`, off by default) | The user found blocked newsletters hard to read and chose to keep blocking by default with an easy way to turn it off |
 | 2026-12-30 | Added 10.5.4a: start at login hidden in the tray (XDG Autostart, `general.start_at_login`, on by default); 10.5.5 gains the matching row | The user asked for mrvmail to start in the tray after login or restart, switchable in Settings, so notifications don't depend on opening the app |
 | 2026-12-29 | 10.4.5: a click opens the message in a reader window (Phase 5.8.2) instead of a reader tab; the core pipeline is `Core::start_notifier` listening to `MessagesIngested` | The tab needs the message's list row, which a notification click doesn't carry; the rules live in the core, above the sync crate |
 | 2026-12-29 | 10.4.4: `build_notice` takes a `NoticeSource` (account name, count, newest message's text) instead of a `NotifyBatch`; burst joining is its own `NoticeBursts` | The batch holds only IDs; the 2 s window needs state across batches |

@@ -18,6 +18,9 @@ pub struct RemoteMeta {
     pub sender: Option<String>,
     /// `privacy.remote_content.trusted_domains`, normalized.
     pub trusted_domains: Vec<String>,
+    /// `privacy.remote_content.load_all` (off by default): Thunderbird's
+    /// `mailnews.message_display.disable_remote_image` turned around.
+    pub load_all: bool,
 }
 
 // ANCHOR: decide
@@ -28,7 +31,9 @@ pub struct RemoteMeta {
 /// 3. feed articles (Phase 33; not built yet);
 /// 4. trusted domains, which only open their own hosts (in the CSP);
 /// 5. the sender: the most specific stored pattern (address, then `@domain`
-///    up the parents) decides.
+///    up the parents) decides;
+/// 6. with no pattern, `privacy.remote_content.load_all` decides. A sender
+///    set to Block stays blocked even then.
 pub fn decide(
     meta: &RemoteMeta,
     permission: &dyn Fn(&str) -> Option<RemoteAction>,
@@ -44,6 +49,7 @@ pub fn decide(
         .find_map(|pattern| permission(pattern));
     match sender_says {
         Some(RemoteAction::Allow) => RemoteDecision::Allowed,
+        None if meta.load_all => RemoteDecision::Allowed,
         Some(RemoteAction::Deny) | None => RemoteDecision::Blocked {
             trusted_hosts: meta.trusted_domains.clone(),
         },

@@ -39,3 +39,12 @@ setting (`privacy.remote_content.trusted_domains`, Thunderbird's
 - `decide` (5.5.3) looks up the exact address, then `@domain` and each
   parent domain down to the public suffix, one primary-key read each.
 - Importing Thunderbird's permissions (Phase 29) maps rows one to one.
+
+## Amendment (2026-12-30)
+The user chose to keep remote content blocked by default and to add a global
+switch, Settings → Privacy → "Load remote content"
+(`privacy.remote_content.load_all`, off by default; Thunderbird's
+`mailnews.message_display.disable_remote_image` turned around). With it on,
+every message loads remote content except senders set to Block. Loading
+images but blocking known trackers waits for the tracker list (0066,
+Phases 25–26).

@@ -160,3 +160,22 @@ fn sender_domain_cases() {
         );
     }
 }
+
+// Settings → Privacy → "Load remote content": every message loads, except
+// a sender the user set to Block.
+#[test]
+fn load_all_allows_everyone_but_a_blocked_sender() {
+    let m = RemoteMeta {
+        load_all: true,
+        ..meta("news@example.org")
+    };
+    assert_eq!(decide(&m, &with(&[])), RemoteDecision::Allowed);
+    assert!(!records_block(&m, &decide(&m, &with(&[]))));
+    let denied = with(&[("@example.org", Deny)]);
+    assert_eq!(decide(&m, &denied), blocked());
+    assert_eq!(
+        decide(&meta("news@example.org"), &with(&[])),
+        blocked(),
+        "off by default"
+    );
+}
