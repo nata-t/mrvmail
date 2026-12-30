@@ -92,7 +92,8 @@ impl CoreEventPayload {
             CoreEvent::MessagesIngested { .. }
             | CoreEvent::MessagesRemoved { .. }
             | CoreEvent::AccountSynced { .. }
-            | CoreEvent::NewMail { .. } => None,
+            | CoreEvent::NewMail { .. }
+            | CoreEvent::UnreadTotalChanged { .. } => None,
             CoreEvent::JobProgress {
                 job_id,
                 kind,
@@ -157,6 +158,7 @@ impl CoreEventPayload {
             | CoreEvent::MessagesRemoved { .. }
             | CoreEvent::AccountSynced { .. }
             | CoreEvent::NewMail { .. }
+            | CoreEvent::UnreadTotalChanged { .. }
             | CoreEvent::JobProgress { .. }
             | CoreEvent::JobFinished { .. } => return None,
         })

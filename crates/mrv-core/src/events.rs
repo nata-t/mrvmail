@@ -101,6 +101,11 @@ pub enum CoreEvent {
     NewMail {
         notice: crate::NewMailNotice,
     },
+    /// The unread total on the tray badge changed (10.5.2), at most every
+    /// 500 ms. Stays out of the webview.
+    UnreadTotalChanged {
+        count: u32,
+    },
     /// The computer went online or offline (10.3.3); the sync status says
     /// "Offline" and nothing is tried until it is back.
     ConnectivityChanged {

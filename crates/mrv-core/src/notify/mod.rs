@@ -4,6 +4,7 @@ mod new_mail_rules;
 mod notice_burst;
 mod notice_text;
 mod notifier;
+mod unread_badge;
 
 pub use new_mail_rules::{
     JUNK_SCORE, NotifyBatch, NotifyFolder, NotifyInput, NotifyMessage, notifiable_messages,

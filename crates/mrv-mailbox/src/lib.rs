@@ -13,6 +13,7 @@ mod reader;
 mod remote_content;
 mod service;
 mod threading;
+mod unread_total;
 
 pub use attachments::{
     AttachmentCache, AttachmentContent, CACHE_DIR, FALLBACK_NAME, MAX_AGE, MAX_NAME_BYTES,
@@ -41,4 +42,7 @@ pub use threading::ThreadingPrefs;
 pub use threading::{
     Incoming, JwzMessage, JwzThread, RebuildReport, Threaded, Threading, merge_threads,
     rebuild_threads, refresh_threads, thread_batch, thread_message,
+};
+pub use unread_total::{
+    COUNT_INBOX_ONLY, UNREAD_DEBOUNCE, counts_toward_badge, follow_unread_total,
 };
