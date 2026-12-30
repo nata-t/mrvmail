@@ -455,12 +455,14 @@ scroll jump, and the selection stays on the same message.
   reduced motion); `arrived.logic.ts` names the rows above the first one the
   list held. **Design refs:** `inbox-list`, `inbox-row`. **Check:**
   `anchor.logic.test.ts`.
-- [ ] **10.6.3 Handle a selected row that leaves.** Phase 4.8.5 keeps the
+- [x] **10.6.3 Handle a selected row that leaves.** Phase 4.8.5 keeps the
   selection by `MessageId`. Add `reconcileSelection(prev, window) -> Selection`
   in `features/message-list/selection/reconcile.logic.ts` for the case it does not
   cover: when the selected message left the view (moved or expunged elsewhere),
   move the focus to the row now at its old index, as Thunderbird does after a
-  delete. **Check:** `reconcile.logic.test.ts`.
+  delete. `use-reconcile-selection.ts` applies it once each live change's
+  refetch has settled, and only for live changes (collapsing a thread
+  doesn't move the selection). **Check:** `reconcile.logic.test.ts`.
 - [ ] **10.6.4 Update counts and test the flow.** `FolderCountsChanged` patches the
   sidebar counts in place with tabular figures so the row width doesn't change.
   Add `apps/desktop/e2e/live-updates.spec.ts`: `MockTransport.emit` injects a new

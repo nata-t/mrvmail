@@ -10,6 +10,7 @@ import type {
 
 import { rowKey, rowMessageId } from "./live/anchor.logic";
 import { useLiveWindow } from "./live/use-live-window";
+import { useReconcileSelection } from "./selection/use-reconcile-selection";
 
 import { ListRow } from "./row/list-row";
 import { rowContent } from "./row/row-props.logic";
@@ -94,7 +95,7 @@ export function MessageRows(props: MessageRowsProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualRows(total, scrollRef, (index) => rowKey(rowAt(index), index));
   const { handle, loaded, settled = true } = props;
-  const arrived = useLiveWindow({ handle, virtualizer, rowAt, loaded, settled });
+  const live = useLiveWindow({ handle, virtualizer, rowAt, loaded, settled });
   const focusRow = (index: number) => {
     virtualizer.scrollToIndex(index, { align: "auto" });
     const find = () =>
@@ -115,6 +116,15 @@ export function MessageRows(props: MessageRowsProps) {
   const list = useListActions(props, reveal);
   activeList.useProvide(list.actions, active);
   const handlers = useStableHandlers(props);
+  const { select } = handlers;
+  useReconcileSelection({
+    loaded,
+    total,
+    selectedId,
+    changes: live.changes,
+    settled,
+    onSelect: select,
+  });
   const items = virtualizer.getVirtualItems();
   const first = items[0]?.index ?? 0;
   const last = items.at(-1)?.index ?? 0;
@@ -135,7 +145,7 @@ export function MessageRows(props: MessageRowsProps) {
       scrollRef={scrollRef}
       label="Messages"
       onKeyDown={onKeyDown}
-      arrived={(index) => arrived.has(rowMessageId(rowAt(index)) ?? -1)}
+      arrived={(index) => live.arrived.has(rowMessageId(rowAt(index)) ?? -1)}
       renderRow={(index) => {
         const row = rowAt(index);
         const id = row ? rowContent(row)?.message.id : undefined;

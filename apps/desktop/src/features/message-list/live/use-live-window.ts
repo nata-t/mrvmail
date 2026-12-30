@@ -29,6 +29,7 @@ interface PendingChange {
 function useChangeListener(pending: RefObject<PendingChange | null>, options: LiveWindowOptions) {
   const transport = useOptionalTransport();
   const [seen, setSeen] = useState<readonly IndexedRow[] | null>(null);
+  const [changes, setChanges] = useState(0);
   const latest = useRef(options);
   useEffect(() => {
     latest.current = options;
@@ -43,23 +44,31 @@ function useChangeListener(pending: RefObject<PendingChange | null>, options: Li
       const anchor = anchorAt(top, virtualizer.options.estimateSize(0), rowAt);
       pending.current = anchor ? { anchor, started: false } : null;
       setSeen(top <= 0 ? loaded : null);
+      setChanges((count) => count + 1);
     });
   }, [transport, handle, pending]);
-  return seen;
+  return { seen, changes };
 }
 
 // ANCHOR: use_live_window
+/** What the list hears from live changes. */
+export interface LiveWindow {
+  /** Messages that just arrived at the top: they slide in. */
+  arrived: ReadonlySet<number>;
+  /** Live changes heard for this view so far. */
+  changes: number;
+}
+
 /**
  * Keeps the list still while the core rebuilds its view (10.6.2). When the
  * refetch settles, the top row is found again (in the loaded rows, or by
  * `view_position`) and the list scrolls by the rows that landed above it, in
- * the same frame. At the top, new rows slide in instead: the returned set
- * names them.
+ * the same frame. At the top, new rows slide in instead.
  */
-export function useLiveWindow(options: LiveWindowOptions): ReadonlySet<number> {
+export function useLiveWindow(options: LiveWindowOptions): LiveWindow {
   const transport = useOptionalTransport();
   const pending = useRef<PendingChange | null>(null);
-  const seen = useChangeListener(pending, options);
+  const { seen, changes } = useChangeListener(pending, options);
   const { handle, virtualizer, loaded, settled } = options;
   useLayoutEffect(() => {
     const change = pending.current;
@@ -79,9 +88,10 @@ export function useLiveWindow(options: LiveWindowOptions): ReadonlySet<number> {
     if (found) scrollBy(found.index);
     else void transport.viewPosition(handle, change.anchor.messageId).then(scrollBy, () => null);
   }, [transport, handle, virtualizer, loaded, settled]);
-  return useMemo(
+  const arrived = useMemo(
     () => (settled && seen ? arrivedAbove(seen, loaded) : new Set<number>()),
     [settled, seen, loaded],
   );
+  return { arrived, changes };
 }
 // ANCHOR_END: use_live_window
