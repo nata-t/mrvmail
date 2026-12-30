@@ -1,5 +1,5 @@
 import type { Virtualizer } from "@tanstack/react-virtual";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useOptionalTransport, type ViewHandle, type ViewRow } from "@/shared/core-client";
 
@@ -16,20 +16,27 @@ export interface LiveWindowOptions {
   settled: boolean;
 }
 
-/** A live change waiting for its rows; once the refetch has started and settled, they are in. */
-interface PendingChange {
-  anchor: ScrollAnchor;
-  started: boolean;
+/** One live change: where the list stood and what it held when the core rebuilt the view. */
+interface LiveChange {
+  id: number;
+  anchor: ScrollAnchor | null;
+  /** The rows loaded then; the change has landed once these are replaced. */
+  before: readonly IndexedRow[];
+  atTop: boolean;
 }
 
-/**
- * Remembers where the list stood whenever the core rebuilds this view, and
- * (at the top) which messages it held, for the slide-in.
- */
-function useChangeListener(pending: RefObject<PendingChange | null>, options: LiveWindowOptions) {
+/** What the list hears from live changes. */
+export interface LiveWindow {
+  /** Messages that just arrived at the top: they slide in. */
+  arrived: ReadonlySet<number>;
+  /** The latest live change whose rows have landed, or null. */
+  landed: number | null;
+}
+
+/** Records each `MessagesChanged` for this view, with where the list stood. */
+function useLiveChange(options: LiveWindowOptions): LiveChange | null {
   const transport = useOptionalTransport();
-  const [seen, setSeen] = useState<readonly IndexedRow[] | null>(null);
-  const [changes, setChanges] = useState(0);
+  const [change, setChange] = useState<LiveChange | null>(null);
   const latest = useRef(options);
   useEffect(() => {
     latest.current = options;
@@ -39,59 +46,47 @@ function useChangeListener(pending: RefObject<PendingChange | null>, options: Li
     if (handle === undefined || !transport) return;
     return transport.onEvent((event) => {
       if (event.kind !== "MessagesChanged" || !event.view_ids.includes(handle)) return;
+      // Nothing has been refetched yet: these are the rows from before the change.
       const { virtualizer, rowAt, loaded } = latest.current;
       const top = virtualizer.scrollOffset ?? 0;
       const anchor = anchorAt(top, virtualizer.options.estimateSize(0), rowAt);
-      pending.current = anchor ? { anchor, started: false } : null;
-      setSeen(top <= 0 ? loaded : null);
-      setChanges((count) => count + 1);
+      setChange((last) => ({ id: (last?.id ?? 0) + 1, anchor, before: loaded, atTop: top <= 0 }));
     });
-  }, [transport, handle, pending]);
-  return { seen, changes };
+  }, [transport, handle]);
+  return change;
 }
 
 // ANCHOR: use_live_window
-/** What the list hears from live changes. */
-export interface LiveWindow {
-  /** Messages that just arrived at the top: they slide in. */
-  arrived: ReadonlySet<number>;
-  /** Live changes heard for this view so far. */
-  changes: number;
-}
-
 /**
- * Keeps the list still while the core rebuilds its view (10.6.2). When the
- * refetch settles, the top row is found again (in the loaded rows, or by
+ * Keeps the list still while the core rebuilds its view (10.6.2). Once the
+ * new rows have landed, the top row is found again (in the loaded rows, or by
  * `view_position`) and the list scrolls by the rows that landed above it, in
  * the same frame. At the top, new rows slide in instead.
  */
 export function useLiveWindow(options: LiveWindowOptions): LiveWindow {
   const transport = useOptionalTransport();
-  const pending = useRef<PendingChange | null>(null);
-  const { seen, changes } = useChangeListener(pending, options);
+  const change = useLiveChange(options);
   const { handle, virtualizer, loaded, settled } = options;
+  const landed = change !== null && settled && loaded !== change.before ? change : null;
+  const adjusted = useRef(0);
   useLayoutEffect(() => {
-    const change = pending.current;
-    if (!change || handle === undefined || !transport) return;
-    if (!settled) {
-      pending.current = { ...change, started: true };
-      return;
-    }
-    if (!change.started) return;
-    pending.current = null;
+    const anchor = landed?.anchor;
+    if (!landed || !anchor || adjusted.current === landed.id) return;
+    adjusted.current = landed.id;
     const scrollBy = (index: number | null) => {
-      const rowHeight = virtualizer.options.estimateSize(0);
-      const delta = computeScrollAdjust(change.anchor, index, rowHeight);
+      const delta = computeScrollAdjust(anchor, index, virtualizer.options.estimateSize(0));
       if (delta !== 0) virtualizer.scrollToOffset((virtualizer.scrollOffset ?? 0) + delta);
     };
-    const found = loaded.find(({ row }) => rowMessageId(row) === change.anchor.messageId);
+    const found = loaded.find(({ row }) => rowMessageId(row) === anchor.messageId);
     if (found) scrollBy(found.index);
-    else void transport.viewPosition(handle, change.anchor.messageId).then(scrollBy, () => null);
-  }, [transport, handle, virtualizer, loaded, settled]);
+    else if (handle !== undefined && transport) {
+      void transport.viewPosition(handle, anchor.messageId).then(scrollBy, () => null);
+    }
+  }, [landed, loaded, virtualizer, handle, transport]);
   const arrived = useMemo(
-    () => (settled && seen ? arrivedAbove(seen, loaded) : new Set<number>()),
-    [settled, seen, loaded],
+    () => (landed?.atTop ? arrivedAbove(landed.before, loaded) : new Set<number>()),
+    [landed, loaded],
   );
-  return { arrived, changes };
+  return { arrived, landed: landed?.id ?? null };
 }
 // ANCHOR_END: use_live_window

@@ -117,14 +117,7 @@ export function MessageRows(props: MessageRowsProps) {
   activeList.useProvide(list.actions, active);
   const handlers = useStableHandlers(props);
   const { select } = handlers;
-  useReconcileSelection({
-    loaded,
-    total,
-    selectedId,
-    changes: live.changes,
-    settled,
-    onSelect: select,
-  });
+  useReconcileSelection({ loaded, total, selectedId, landed: live.landed, onSelect: select });
   const items = virtualizer.getVirtualItems();
   const first = items[0]?.index ?? 0;
   const last = items.at(-1)?.index ?? 0;

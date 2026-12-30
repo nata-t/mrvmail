@@ -463,11 +463,17 @@ scroll jump, and the selection stays on the same message.
   delete. `use-reconcile-selection.ts` applies it once each live change's
   refetch has settled, and only for live changes (collapsing a thread
   doesn't move the selection). **Check:** `reconcile.logic.test.ts`.
-- [ ] **10.6.4 Update counts and test the flow.** `FolderCountsChanged` patches the
-  sidebar counts in place with tabular figures so the row width doesn't change.
-  Add `apps/desktop/e2e/live-updates.spec.ts`: `MockTransport.emit` injects a new
-  message event; the test checks that the row appears, the selected row is
-  unchanged, and no skeleton rendered. **Design refs:** `inbox-list`,
+- [x] **10.6.4 Update counts and test the flow.** `FolderCountsChanged` patches the
+  sidebar counts in place with tabular figures so the row width doesn't change
+  (already so: the folder queries keep their rows while they refetch, and
+  `CountBadge` is `tabular-nums`).
+  Add `apps/desktop/e2e/live-updates.spec.ts`: the mock's `deliverMessage()`
+  files a new message and emits `MessagesChanged` (in browser mode,
+  `?mail=arrives` makes F5 deliver one); the test checks that the row appears
+  and slides in, the selected row is unchanged, no skeleton rendered, and,
+  scrolled down, the rows on screen don't move. A change counts as landed once
+  the view is settled and its loaded rows were replaced (a fast transport
+  answers before React renders a fetching state). **Design refs:** `inbox-list`,
   `inbox-row`, `sidebar-item`. **Check:** `just e2e`.
 - [ ] **10.6.5 Measure B10.** Add `crates/mrv-bench/src/scenarios/new_mail_latency.rs`:
   against Docker Dovecot, APPEND a message from a second connection and time
