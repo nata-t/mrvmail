@@ -19,8 +19,12 @@ export interface SessionOptions {
   registry?: TabRegistry;
 }
 
-/** Runs `save` when the window closes: Tauri's close request, or the page going away. */
+/**
+ * Runs `save` when the window closes: Tauri's close request, or the page going away.
+ * With close to tray on (10.5.4) the core hides the window instead, and it stays.
+ */
 function useSaveOnClose(save: () => Promise<void>) {
+  const transport = useTransport();
   useEffect(() => {
     if (!isTauri()) {
       const onHide = () => void save();
@@ -29,13 +33,16 @@ function useSaveOnClose(save: () => Promise<void>) {
         window.removeEventListener("pagehide", onHide);
       };
     }
-    const closing = getCurrentWindow().onCloseRequested(save);
+    const closing = getCurrentWindow().onCloseRequested(async (event) => {
+      await save();
+      if (await transport.closeToTray().catch(() => false)) event.preventDefault();
+    });
     return () => {
       void closing.then((stop) => {
         stop();
       });
     };
-  }, [save]);
+  }, [save, transport]);
 }
 
 // ANCHOR: use_session_persistence

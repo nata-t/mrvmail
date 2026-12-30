@@ -3,6 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 
 import { commands, events, type CoreEventPayload } from "./bindings";
 import { attachmentPath, contentUrl, messageBodyPath } from "./content-url";
+import { appCommands } from "./tauri-app-commands";
 import { oauthCommands } from "./tauri-oauth-commands";
 import { unwrap } from "./tauri-unwrap";
 import type { Transport, Unsubscribe } from "./transport";
@@ -23,20 +24,6 @@ function listenToCoreEvents(listener: (event: CoreEventPayload) => void): Unsubs
     stopped = true;
     unlisten?.();
     unlisten = undefined;
-  };
-}
-
-type AppCalls = Pick<Transport, "coreInfo" | "settingsGet" | "settingsSet" | "accountsList">;
-
-/** The app-wide calls: core info, settings and the account list. */
-function appCommands(): AppCalls {
-  return {
-    coreInfo: async () => unwrap(await commands.coreInfo()),
-    settingsGet: async (scope, key) => unwrap(await commands.settingsGet(scope, key)),
-    settingsSet: async (scope, key, value) => {
-      unwrap(await commands.settingsSet(scope, key, value));
-    },
-    accountsList: async () => unwrap(await commands.accountsList()),
   };
 }
 

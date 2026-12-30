@@ -32,6 +32,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "save_attachment",
     "save_all_attachments",
     "open_reader_window",
+    "close_to_tray",
     "start_import",
     "cancel_job",
     "list_jobs",

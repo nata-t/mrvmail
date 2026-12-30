@@ -49,6 +49,9 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             // New mail becomes desktop notifications (10.4.5).
             drop(tauri::async_runtime::spawn(core.0.run_notifier()));
             features::notifications::start(app.handle().clone(), &core.0);
+            // The tray icon and its unread badge (10.5).
+            features::tray::start(app.handle(), &core.0);
+            drop(tauri::async_runtime::spawn(core.0.follow_unread_total()));
             Ok(())
         })
         .build(tauri::generate_context!())?;

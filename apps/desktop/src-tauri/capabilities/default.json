@@ -36,6 +36,7 @@
     "allow-save-attachment",
     "allow-save-all-attachments",
     "allow-open-reader-window",
+    "allow-close-to-tray",
     "allow-start-import",
     "allow-cancel-job",
     "allow-list-jobs",

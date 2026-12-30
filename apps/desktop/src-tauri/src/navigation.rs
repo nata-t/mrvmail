@@ -140,6 +140,8 @@ pub fn create_main_window<R: Runtime>(app: &tauri::App<R>) -> tauri::Result<()> 
     };
     WebviewWindowBuilder::from_config(app.handle(), &config)?
         .on_new_window(on_new_window(app.handle().clone()))
+        // Started at login (10.5.4a): only the tray icon shows.
+        .visible(!crate::features::tray::started_hidden())
         .build()?;
     Ok(())
 }

@@ -40,9 +40,15 @@ Option 3 for notifications. `src-tauri/src/features/notifications/` calls
 message. The sound is the `sound-name=message-new-email` hint, so the
 server applies Do Not Disturb.
 
-For the tray (10.5): Tauri's `tray-icon` feature, which speaks
-StatusNotifierItem through libayatana-appindicator on Linux. GNOME needs the
-AppIndicator extension; KDE has it built in.
+For the tray (10.5): Tauri's `tray-icon` feature with its `linux-ksni`
+backend, which speaks StatusNotifierItem over D-Bus directly (amended
+2026-12-30, step 10.5.1). The default backend, libayatana-appindicator,
+reports no tray clicks and shows no tooltip, and 10.5 needs both: a left
+click toggles the window, and the tooltip says "N unread messages".
+Thunderbird's `rust/sys_tray` uses the same ksni crate. GNOME needs the
+AppIndicator extension; KDE has it built in. The app shows the icon only
+while `org.kde.StatusNotifierWatcher` has an owner, so close to tray never
+hides a window that nothing can bring back.
 
 ## Consequences
 - No new dependency for notifications; macOS and Windows, if they come,

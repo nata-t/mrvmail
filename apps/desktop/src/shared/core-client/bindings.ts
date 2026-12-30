@@ -91,6 +91,11 @@ export const commands = {
 	 */
 	openReaderWindow: (messageId: MessageId, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("open_reader_window", { messageId }, options)),
 	/**
+	 *  Hides `window` and answers `true` when closing it should only hide it;
+	 *  `false` means the webview goes on and destroys it.
+	 */
+	closeToTray: (options?: InvokeOptions) => typedError<boolean, CommandError>(__TAURI_INVOKE("close_to_tray", undefined, options)),
+	/**
 	 *  Queues an import into Local Folders and returns its job. The webview hears
 	 *  `JobProgress` (in bytes) and `JobFinished` for it.
 	 */

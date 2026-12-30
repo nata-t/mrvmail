@@ -175,5 +175,7 @@ export interface Transport {
   pickSavePath(options: PickSavePathOptions): Promise<string | null>;
   /** Opens a message in its own window, or focuses the one it has. */
   openReaderWindow(messageId: number): Promise<void>;
+  /** The main window is closing: resolves `true` if it was hidden to the tray instead. */
+  closeToTray(): Promise<boolean>;
 }
 // ANCHOR_END: transport_interface

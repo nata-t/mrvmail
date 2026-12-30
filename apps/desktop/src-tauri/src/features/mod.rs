@@ -8,4 +8,5 @@ pub mod notifications;
 pub mod reader;
 pub mod settings;
 pub mod sync;
+pub mod tray;
 pub mod windows;

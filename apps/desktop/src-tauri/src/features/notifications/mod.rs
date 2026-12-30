@@ -57,11 +57,7 @@ async fn follow_clicks(app: AppHandle, notifier: Arc<Notifier>) {
 // ANCHOR_END: follow_clicks
 
 async fn open(app: &AppHandle, shown: Shown) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
-    }
+    crate::features::tray::show_main(app);
     let Shown::One(message) = shown else {
         return;
     };
