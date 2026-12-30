@@ -77,7 +77,9 @@ impl<D: Dialer> AccountConnector<D> {
 impl<D: Dialer + 'static> Connector for AccountConnector<D> {
     // ANCHOR: account_connector_open
     async fn open(&self) -> Result<ImapConnection, ImapError> {
+        let started = std::time::Instant::now();
         let mut conn = ImapConnection::connect(&self.dialer, &self.endpoint, self.tls).await?;
+        let connected = started.elapsed().as_millis();
         let credential = match &self.secret {
             LoginSecret::Password(secret) => Credential::Password(secret.expose()),
             LoginSecret::OAuth(tokens) => Credential::OAuth(tokens),
@@ -88,7 +90,10 @@ impl<D: Dialer + 'static> Connector for AccountConnector<D> {
             credential,
         };
         conn.authenticate(&login).await?;
+        let signed_in = started.elapsed().as_millis();
         let info = conn.after_authenticated(&self.settings).await?;
+        let ms = started.elapsed().as_millis();
+        tracing::debug!(connected, signed_in, ms, "imap: opened a session");
         let delimiter = match info.namespaces {
             Some(_) => None,
             None => conn.hierarchy_delimiter().await?,

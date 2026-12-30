@@ -72,7 +72,7 @@ impl ImapPool {
             let idle = match self.next_step(&purpose) {
                 Next::Take(idle) => idle,
                 Next::Open => return self.open(&purpose).await,
-                Next::Wait(receiver) => match receiver.await {
+                Next::Wait(receiver) => match timed_wait(&purpose, receiver).await {
                     Ok(Handoff::Conn(idle)) => idle,
                     Ok(Handoff::Slot) => return self.open(&purpose).await,
                     Err(_) => return Err(ImapError::protocol("connection pool closed")),
@@ -94,7 +94,13 @@ impl ImapPool {
         if !stale {
             return Some(conn);
         }
-        match conn.execute_ok(CommandBody::Noop).await {
+        let started = Instant::now();
+        let answered = conn.execute_ok(CommandBody::Noop).await;
+        tracing::debug!(
+            ms = started.elapsed().as_millis(),
+            "pool: NOOP on a stale connection"
+        );
+        match answered {
             Ok(_) => Some(conn),
             Err(error) => {
                 tracing::info!(%error, "a free IMAP connection didn't answer NOOP; dropping it");
@@ -124,7 +130,16 @@ impl ImapPool {
     }
 
     async fn open(&self, purpose: &Purpose) -> Result<PooledConn, ImapError> {
-        match self.shared.connector.open().await {
+        let started = Instant::now();
+        let opened = self.shared.connector.open().await;
+        let ms = started.elapsed().as_millis();
+        tracing::debug!(
+            ?purpose,
+            ms,
+            ok = opened.is_ok(),
+            "pool: opened a connection"
+        );
+        match opened {
             Ok(conn) => Ok(self.lease(conn, purpose)),
             Err(error) => {
                 self.shared.state().forget();
@@ -166,6 +181,18 @@ impl ImapPool {
     pub fn max_connections(&self) -> usize {
         self.shared.state().limit
     }
+}
+
+/// Waits for a connection another task gives back, logging how long.
+async fn timed_wait(
+    purpose: &Purpose,
+    receiver: oneshot::Receiver<Handoff>,
+) -> Result<Handoff, oneshot::error::RecvError> {
+    let started = Instant::now();
+    let handoff = receiver.await;
+    let ms = started.elapsed().as_millis();
+    tracing::debug!(?purpose, ms, "pool: waited for a busy connection");
+    handoff
 }
 
 /// Gives a connection back when its lease ends, or forgets a broken one.
