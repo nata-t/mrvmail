@@ -475,12 +475,19 @@ scroll jump, and the selection stays on the same message.
   the view is settled and its loaded rows were replaced (a fast transport
   answers before React renders a fetching state). **Design refs:** `inbox-list`,
   `inbox-row`, `sidebar-item`. **Check:** `just e2e`.
-- [ ] **10.6.5 Measure B10.** Add `crates/mrv-bench/src/scenarios/new_mail_latency.rs`:
+- [x] **10.6.5 Measure B10.** Add `crates/mrv-bench/src/scenarios/new_mail_latency.rs`:
   against Docker Dovecot, APPEND a message from a second connection and time
   until `MessagesChanged` includes it. Run 20 times and record p50 and p95 in
   `bench/baseline.json`. **Check:** `cargo run -p mrv-bench -- new-mail-latency`
   reports p95 ≤ 3 s.
-- [ ] **10.6.6 Commit.** `feat(message-list): live updates that keep scroll and selection`.
+  It runs an `AccountSupervisor` (alice's fixture login, no keychain) with
+  a `MailboxService` view on INBOX, waits until the view has been quiet for
+  4 s (the supervisor reports `Idle` before its first IDLE), and times from
+  the APPEND's OK to the rebuilt view. Result (2026-12-30, 50k-message
+  Inbox, debug build): p50 1,659 ms, p95 1,667 ms. The bench found that
+  mail in the reply to `NOTIFY SET` was dropped; `notify_set` now returns
+  those events and the round ends at once.
+- [x] **10.6.6 Commit.** `feat(message-list): live updates that keep scroll and selection`.
 
 ## Learning site pages
 
@@ -538,7 +545,7 @@ Command: `just test` (plus `just e2e` and `cargo run -p mrv-bench -- new-mail-la
 - [ ] The visible result works as described, checked by hand.
 - [ ] Every step above is ticked.
 - [ ] `just ci` passes (lint, sizes, tests, bindings fresh).
-- [ ] B10: new mail visible ≤ 3 s after server arrival (p95 over 20 runs, local Dovecot), recorded in `bench/baseline.json`.
+- [x] B10: new mail visible ≤ 3 s after server arrival (p95 over 20 runs, local Dovecot), recorded in `bench/baseline.json`.
 - [ ] No notification for Sent, Drafts, Trash, Junk, Archive, Templates, virtual folders, junk messages or repeats (tests above pass).
 - [ ] Decisions 0030 and 0031 are recorded.
 - [ ] The learning site `learn/phase-10/` builds with `just learn-phase 10`, all 8 walkthrough pages exist, and all includes resolve.
