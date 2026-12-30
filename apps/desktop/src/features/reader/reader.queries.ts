@@ -16,3 +16,10 @@ registerInvalidation("SettingChanged", (event, queryClient) => {
 registerInvalidation("RemoteContentChanged", (_event, queryClient) => {
   void queryClient.invalidateQueries({ queryKey: readerKeys.all });
 });
+
+// A body that just arrived replaces the stored envelope with the full
+// header (To, Cc, …) and the real part outline (9.7, 10.4.5). Only that
+// message: the prefetch job reports thousands.
+registerInvalidation("MessageBodyReady", (event, queryClient) => {
+  void queryClient.invalidateQueries({ queryKey: readerKeys.detail(event.id) });
+});

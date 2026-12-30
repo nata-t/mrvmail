@@ -98,3 +98,31 @@ async fn ingest_headers_only_stores_no_blob_and_keeps_the_uid() {
     );
     assert_eq!(tag, "Work");
 }
+
+// Before the body is downloaded, the reader shows the stored envelope:
+// a notification click opens such a message (10.4.5).
+#[tokio::test]
+async fn a_header_only_message_shows_its_stored_subject_sender_and_date() {
+    let dir = TempDataDir::new();
+    let store =
+        std::sync::Arc::new(Store::open(&dir.path().join("mrvmail.sqlite"), "test").unwrap());
+    let (account, inbox) = imap_inbox(&store).await;
+    let mut batch = IngestBatch::new(account);
+    batch.push(
+        PreparedMessage::from_headers(server_message(), &PrepareContext::default()),
+        LocationInput::local(inbox),
+    );
+    let report = batch.commit(store.writer(), &NoEvents).await.unwrap();
+    let mailbox = mrv_mailbox::MailboxService::new(
+        std::sync::Arc::clone(&store),
+        std::sync::Arc::new(NoEvents),
+    );
+    let detail = mailbox
+        .message_detail(report.ingested[0], false)
+        .await
+        .unwrap();
+    assert_eq!(detail.header.subject.as_deref(), Some("Re: Budget"));
+    assert_eq!(detail.header.from[0].address, "ann@example.invalid");
+    assert_eq!(detail.header.from[0].name.as_deref(), Some("Ann"));
+    assert_eq!(detail.header.date, 946_684_800_000, "Sat, 1 Jan 2000 in ms");
+}

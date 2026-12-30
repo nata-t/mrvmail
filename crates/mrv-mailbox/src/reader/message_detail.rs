@@ -1,6 +1,8 @@
+use super::stored_header::stored_header;
 use mail_parser::MessageParser;
 use mrv_mime::{BodyChoice, PartNode, build_part_tree, select_body};
 use mrv_store::{BlobHash, StoredAttachment, attachments_of};
+use mrv_types::HeaderView;
 use mrv_types::{
     AttachmentView, BodyAvailability, BodyInfo, BodyKind, MessageDetail, MessageId, MessageInfo,
     PartOutline,
@@ -13,6 +15,8 @@ use crate::{MailboxError, MailboxService, display_name};
 /// The stored facts `message_detail` starts from.
 struct Row {
     date: i64,
+    /// The header from the stored envelope, for a message without a body.
+    stored: HeaderView,
     blob_hash: Option<String>,
     tags: Vec<String>,
     attachments: Vec<StoredAttachment>,
@@ -47,9 +51,10 @@ impl MailboxService {
         };
         let message = MessageParser::new().parse(&raw);
         let tree = message.as_ref().map(build_part_tree);
-        let mut header = message.as_ref().map_or_default(|m| {
-            header_view(m, row.date.saturating_mul(1000), row.prefs.show_all_headers)
-        });
+        let mut header = match message.as_ref() {
+            Some(m) => header_view(m, row.date.saturating_mul(1000), row.prefs.show_all_headers),
+            None => row.stored.clone(),
+        };
         header.tags = row.tags;
         let parsed = message.as_ref().zip(tree.as_ref());
         let remote = self
@@ -78,7 +83,7 @@ fn read_row(
             [id.0],
             |r| {
                 Ok((
-                    r.get(0)?,
+                    r.get::<_, i64>(0)?,
                     r.get(1)?,
                     r.get::<_, i64>(2)?,
                     r.get(3)?,
@@ -105,6 +110,7 @@ fn read_row(
     let tags = tag_labels(conn, id)?;
     Ok(Some(Row {
         date,
+        stored: stored_header(conn, id, date.saturating_mul(1000))?,
         blob_hash,
         tags,
         attachments,
