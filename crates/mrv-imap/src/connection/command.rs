@@ -51,7 +51,14 @@ impl ImapConnection {
     pub async fn execute(&mut self, body: CommandBody<'static>) -> Result<Completed, ImapError> {
         self.wire.set_limit(timeouts::for_command(&body));
         let change = selection::selection_change(&body);
+        let (name, started) = (body.name(), std::time::Instant::now());
         let result = self.run(body).await;
+        tracing::debug!(
+            command = name,
+            ms = started.elapsed().as_millis(),
+            codes = ?result.as_ref().map_or_default(response_codes),
+            "imap: command answered"
+        );
         match (&result, change) {
             (Ok(completed), Some(change)) => {
                 self.selected = selection::after(change, completed.status.kind);
@@ -192,4 +199,14 @@ fn rejected(
         Status::Bye(_) => Err(ImapError::Bye),
         Status::Untagged(_) => Err(ImapError::protocol("literal refused without a tag")),
     }
+}
+
+/// The response codes of a reply, `[THROTTLED]` and the like, for the log.
+fn response_codes(completed: &Completed) -> Vec<String> {
+    completed
+        .untagged
+        .iter()
+        .chain(std::iter::once(&completed.status))
+        .filter_map(|body| body.code.as_ref().map(|code| format!("{code:?}")))
+        .collect()
 }

@@ -1,7 +1,7 @@
 //! Drives `imap-next`'s sans-IO client over the transport: hands it the
 //! bytes read, writes the bytes it produces, and returns its events.
 use std::io;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use imap_next::client::{Client, Error as ClientError, Event, Options};
 use imap_next::{Interrupt, Io, State};
@@ -26,6 +26,8 @@ pub(crate) struct Wire {
     deflate: Option<Deflate>,
     /// How long one read or write may wait (`timeouts.rs`).
     limit: Duration,
+    /// When the last write went out, until the first read after it.
+    wrote_at: Option<Instant>,
 }
 
 /// Thunderbird splits lines on LF alone too (`nsMsgLineStreamBuffer`).
@@ -47,6 +49,7 @@ impl Wire {
             rectifier: Rectifier::default(),
             deflate: None,
             limit: timeouts::CONNECT,
+            wrote_at: None,
         }
     }
 
@@ -117,6 +120,7 @@ impl Wire {
     }
 
     pub(crate) async fn write(&mut self, bytes: &[u8]) -> Result<(), ImapError> {
+        self.wrote_at = Some(Instant::now());
         match &mut self.deflate {
             Some(deflate) => {
                 let compressed = deflate.deflate(bytes)?;
@@ -140,6 +144,14 @@ impl Wire {
             let read = within(self.limit, self.transport.read(&mut self.buffer)).await?;
             if read == 0 {
                 return Err(ImapError::Network(io::ErrorKind::UnexpectedEof.into()));
+            }
+            if let Some(at) = self.wrote_at.take() {
+                tracing::debug!(
+                    ms = at.elapsed().as_millis(),
+                    bytes = read,
+                    compressed = self.deflate.is_some(),
+                    "imap: first bytes after a write"
+                );
             }
             match &mut self.deflate {
                 Some(deflate) => self.unread.extend(deflate.inflate(&self.buffer[..read])?),
