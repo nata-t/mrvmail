@@ -369,27 +369,46 @@ that filters moved away.
 
 **Outcome:** A tray icon with the unread count, a small menu, and close-to-tray.
 
-- [ ] **10.5.1 Create the tray.** Turn on Tauri's `tray-icon` cargo feature.
+- [x] **10.5.1 Create the tray.** Turn on Tauri's `tray-icon` cargo feature
+  with the `linux-ksni` backend (StatusNotifierItem over D-Bus, as
+  Thunderbird's `sys_tray` does with ksni; the default libappindicator backend
+  reports no clicks and has no tooltip; decision 0031).
   `src-tauri/src/features/tray/tray.rs`: `build_tray(app: &AppHandle) -> tauri::Result<TrayIcon>`
   with menu items Show mrvmail, Check mail now (calls `sync_now_all`) and
-  Quit. A left click toggles the main window. **Check:** by hand on GNOME and KDE.
-- [ ] **10.5.2 Count unread mail.** Add `MailboxService::unread_total()` (sum of
-  `unread_count` over notifying folders of all accounts) and
+  Quit. A left click toggles the main window. The icon shows only while a
+  StatusNotifierItem host (`org.kde.StatusNotifierWatcher`) is on the bus.
+  **Check:** on GNOME 50 with the AppIndicator extension, checked over D-Bus
+  (2026-12-30): the item registers with the watcher, the menu lists the three
+  items, `Activate` hides and then shows the window, and the menu's Quit exits.
+  No KDE session was available.
+- [x] **10.5.2 Count unread mail.** Add `MailboxService::unread_total()` (sum of
+  `unread_count` over the folders `confirmShouldCount` counts: the Inbox, or a
+  plain mail folder that isn't special-use or virtual; by default only
+  Inboxes, `notifications.count_inbox_only` from
+  `mail.notification.count.inbox_only`) and
   `CoreEvent::UnreadTotalChanged { count }`, debounced to 500 ms. Use the
   "pending update" guard from `_updateUnreadCount` so rapid changes end with the
-  latest value. **Check:** `cargo nextest run -p mrv-mailbox unread_total`.
-- [ ] **10.5.3 Draw the badge.** `src-tauri/src/features/tray/badge.rs`:
-  `fn render_badge(base: &RgbaImage, count: u32) -> RgbaImage` draws a filled
+  latest value. `Core::follow_unread_total` feeds it from the event bus.
+  **Check:** `cargo nextest run -p mrv-mailbox unread_total`.
+- [x] **10.5.3 Draw the badge.** `src-tauri/src/features/tray/badge.rs`:
+  `fn render_badge(base: &RgbaImage, count: u32) -> RgbaImage` (`RgbaImage`
+  is the module's own RGBA8 struct; no `image` crate) draws a filled
   circle 60% of the icon size at the bottom right (`mergeTrayIconBadge`) and the
   count from a 5×7 bitmap digit font in `tray/digits.rs`, capped at "99+". Set the
   tooltip to "N unread messages" and also call `set_badge_count` on the window
   for docks that support it. **Check:** `badge.rs` tests compare a blake3 hash of
   the rendered pixels for 0, 7, 42 and 150.
-- [ ] **10.5.4 Close to tray.** `src-tauri/src/features/tray/close_to_tray.rs`
-  handles `WindowEvent::CloseRequested`: when `general.close_to_tray` is on (default
-  `false`, from `mail.closeToTray`) and this is the last main window,
-  `prevent_close()` and hide it. `notifications.show_tray_icon` (default `true`) controls the
-  icon. **Check:** by hand, closing hides the window and the tray restores it.
+- [x] **10.5.4 Close to tray.** `src-tauri/src/features/tray/close_to_tray.rs`:
+  the Tauri command `close_to_tray`. The webview listens for the close request
+  (it saves the tabs), so Tauri hands every close to it; after saving, it asks
+  `close_to_tray`, which hides the window and answers `true` when
+  `general.close_to_tray` is on (default `false`, from `mail.closeToTray`),
+  this is the main window (the last one: there is only one) and the tray icon
+  is showing, and the page then skips `destroy()`. `notifications.show_tray_icon`
+  (default `true`) controls the icon. **Check:**
+  `apps/desktop/e2e-desktop/close-to-tray.spec.ts` (the real app: the close
+  request hides the window and the page lives on), and `Activate` on the tray
+  item shows it again (10.5.1).
 - [ ] **10.5.4a Start at login, in the tray.** `src-tauri/src/features/tray/autostart.rs`:
   when `general.start_at_login` is on (default `true`, the user's choice
   2026-12-30), write `~/.config/autostart/app.mrvmail.desktop` (XDG Autostart)
@@ -398,9 +417,13 @@ that filters moved away.
   notifications run as usual; clicking the tray icon shows the window.
   **Check:** unit test that the file is written and removed in a temp
   `XDG_CONFIG_HOME`; by hand, log out and in: mrvmail is in the tray, no window.
-- [ ] **10.5.5 Add the System tray settings rows** to
+  Done so far (2026-12-30): the unit test passes, and `mrvmail-desktop --hidden`
+  maps no window, registers the tray item, and a tray click shows the window.
+  Release builds only write the entry (a debug binary would look for Vite).
+- [x] **10.5.5 Add the System tray settings rows** to
   `features/settings/notifications/tray-rows/`: show tray icon, close to tray,
-  start at login (in the tray).
+  start at login (in the tray). Close to tray is disabled while the icon is
+  hidden.
   **Design refs:** `settings-row`. **Check:** `tray-rows.test.tsx`.
 - [ ] **10.5.6 Commit.** `feat(desktop): tray icon with unread badge and close to tray`.
 
@@ -472,7 +495,9 @@ Site: `learn/phase-10/`. Walkthrough topics (one page each):
 | Backoff and reconnect | `crates/mrv-sync/tests/reconnect_backoff.rs`, `supervisor/backoff.rs` | Delays, reset, resync |
 | Notification rules | `crates/mrv-core/src/notify/new_mail_rules_tests.rs` | Special folders, junk, filtered, no repeats |
 | Notice text | `crates/mrv-core/src/notify/notice_text.rs` | Titles, grouping, preview cut |
-| Badge rendering | `apps/desktop/src-tauri/src/features/tray/badge.rs` | Pixel hashes |
+| Unread total | `crates/mrv-mailbox/tests/unread_total.rs` | Folders that count, debounce, ends on the latest value |
+| Badge rendering | `apps/desktop/src-tauri/src/features/tray/badge_tests.rs` | Pixel hashes |
+| Close to tray, autostart | `apps/desktop/src-tauri/src/features/tray/close_to_tray.rs`, `autostart.rs`; `apps/desktop/e2e-desktop/close-to-tray.spec.ts` | Only the main window with a tray hides; the entry is written and removed; the real app hides on close |
 | Live window and selection | `features/message-list/live/*.test.ts`, `selection/reconcile.logic.test.ts` | Scroll anchor, selection by ID |
 | Live updates E2E | `apps/desktop/e2e/live-updates.spec.ts` | No flicker, selection kept |
 | B10 | `crates/mrv-bench/src/scenarios/new_mail_latency.rs` | ≤ 3 s p95 |
@@ -490,6 +515,7 @@ Command: `just test` (plus `just e2e` and `cargo run -p mrv-bench -- new-mail-la
 7. Run `nmcli networking off` → the sync status shows "Offline" with no retries; run `nmcli networking on` → "Live" again within seconds and missed mail appears.
 8. Suspend and resume the laptop → the account reconnects and mail sent during sleep appears.
 9. Press F5 → every account checks now and the status shows activity.
+10. With "Start at login" on and a release build run once, log out and in → mrvmail is in the tray with no window; click the tray icon → the window shows.
 
 ## Done criteria
 

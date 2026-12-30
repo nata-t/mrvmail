@@ -62,3 +62,19 @@ RFC.
 | One alert per biff | Bursts within 2 s per account join | Added |
 | `_showAlert` actions (mark as read, delete) for one message | A click opens the message; the buttons wait for Phase 11.8.6 | Simplified |
 | The custom alert window and Glean telemetry | The OS notification only | Skipped |
+
+## Tray and badge
+
+Studied: `mailnews/base/src/MailNotificationService.sys.mjs`,
+`MailNotificationManager.sys.mjs` (`_updateUnreadCount`),
+`MessengerLinuxTrayIntegration.sys.mjs`, `mail/base/content/closeToTray.mjs`
+and `rust/sys_tray/src/`.
+
+| Thunderbird | mrvmail | Verdict |
+|---|---|---|
+| `confirmShouldCount`: no special folder but the Inbox, no virtual folder, Inboxes only by default (`mail.notification.count.inbox_only`) | `counts_toward_badge`, `notifications.count_inbox_only`; All Mail never counts | Copied |
+| `_updateUnreadCount` sets `_pendingUpdate` while a badge renders, then renders once more | `follow_unread_total`: a `watch` tick during a count runs one more count; 500 ms debounce | Copied |
+| `mergeTrayIconBadge`: badge drawn into the icon at 60%, bottom right, on a canvas | `render_badge` with a 5×7 bitmap font | Copied in Rust |
+| `sys_tray` on ksni; the menu has only Quit | Tauri's tray with its `linux-ksni` backend; Show mrvmail, Check mail now, Quit | Simplified, two items added |
+| `closeToTray.mjs`: only the last 3-pane window hides | `close_to_tray`, called by the webview's close handler; also needs a showing tray icon | Copied, guarded |
+| No start-at-login option on Linux | An XDG Autostart entry with `--hidden` | Added (the user's choice) |

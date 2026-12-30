@@ -4,6 +4,7 @@ import { Switch } from "@/shared/design-system";
 
 import { SettingsRow } from "../settings-page/settings-row";
 import { ALERT_SWITCHES, useAccountNotify, useAlertSwitch } from "./notifications.settings";
+import { TrayRows } from "./tray-rows/tray-rows";
 
 function AlertRow({ entry }: { entry: (typeof ALERT_SWITCHES)[number] }) {
   const [on, setOn] = useAlertSwitch(entry.key);
@@ -32,7 +33,7 @@ function AccountRow({ account, name }: { account: number; name: string }) {
 }
 
 // ANCHOR: notifications_page
-/** What a new-mail notification shows, and which accounts notify (10.4.7). */
+/** What a new-mail notification shows, which accounts notify (10.4.7), and the tray (10.5.5). */
 export function NotificationsPage() {
   const accounts = useAccounts().data ?? [];
   return (
@@ -63,6 +64,7 @@ export function NotificationsPage() {
           </div>
         </section>
       )}
+      <TrayRows />
     </div>
   );
 }
