@@ -1,4 +1,4 @@
-// design-ref: inbox-list | inbox-list__default__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); only the visible rows are in the DOM, each --row-height tall
+// design-ref: inbox-list, inbox-row | inbox-list__default__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); only the visible rows are in the DOM, each --row-height tall; a row that arrives at the top fades and slides in with the motion tokens (--duration-slow, --ease-out; none with reduced motion)
 import type { Virtualizer } from "@tanstack/react-virtual";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 
@@ -10,6 +10,8 @@ export interface VirtualRowsProps {
   renderRow: (index: number) => ReactNode;
   label: string;
   onKeyDown?: ((event: KeyboardEvent) => void) | undefined;
+  /** Rows that just arrived at the top of the list: they slide in (10.6.2). */
+  arrived?: ((index: number) => boolean) | undefined;
 }
 
 // ANCHOR: virtual_rows
@@ -20,6 +22,7 @@ export function VirtualRows({
   renderRow,
   label,
   onKeyDown,
+  arrived,
 }: VirtualRowsProps) {
   const items = virtualizer.getVirtualItems();
   return (
@@ -40,7 +43,12 @@ export function VirtualRows({
           style={{ transform: `translateY(${String(items[0]?.start ?? 0)}px)` }}
         >
           {items.map((item) => (
-            <div key={item.key} data-index={item.index} className="h-(--row-height) contain-strict">
+            <div
+              key={item.key}
+              data-index={item.index}
+              data-arrived={arrived?.(item.index) ? "" : undefined}
+              className="h-(--row-height) contain-strict data-arrived:animate-in data-arrived:fade-in data-arrived:slide-in-from-top-2 data-arrived:duration-(--duration-slow) data-arrived:ease-(--ease-out)"
+            >
               {renderRow(item.index)}
             </div>
           ))}

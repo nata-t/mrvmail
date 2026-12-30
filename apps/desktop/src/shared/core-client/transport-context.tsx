@@ -14,6 +14,11 @@ export function TransportProvider({
   return <TransportContext.Provider value={transport}>{children}</TransportContext.Provider>;
 }
 
+/** The transport, or null where none is provided (a list drawn from rows in memory). */
+export function useOptionalTransport(): Transport | null {
+  return useContext(TransportContext);
+}
+
 /** The transport the app (or a test) provided. */
 export function useTransport(): Transport {
   const transport = useContext(TransportContext);

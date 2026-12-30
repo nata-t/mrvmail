@@ -442,13 +442,18 @@ scroll jump, and the selection stays on the same message.
   new message and emits the core's events (used by 10.6.4).
   The UI uses it to find its scroll anchor after a rebuild. **Check:**
   `cargo nextest run -p mrv-mailbox view_position`.
-- [ ] **10.6.2 Refetch without flicker.** In `features/message-list/live/` add
+- [x] **10.6.2 Refetch without flicker.** In `features/message-list/live/` add
   `use-live-window.ts`: on a change for the open view, refetch the visible window
-  with TanStack `placeholderData: keepPreviousData` and rows keyed by message ID.
+  under the same query keys (TanStack keeps the old rows until the new ones
+  land, so no `keepPreviousData` is needed; it would show one view's rows under
+  another's handle on a folder switch) and rows keyed by message ID
+  (`rowKey`). The hook waits until every page and the count have settled, then
+  finds the anchor row in the loaded rows, or by `view_position`.
   `anchor.logic.ts` has `computeScrollAdjust(anchor, newAnchorIndex, rowHeight)`:
   when the user has scrolled down, rows inserted above keep the visible rows in
   place; at the top, the new row slides in using the motion tokens (none with
-  reduced motion). **Design refs:** `inbox-list`, `inbox-row`. **Check:**
+  reduced motion); `arrived.logic.ts` names the rows above the first one the
+  list held. **Design refs:** `inbox-list`, `inbox-row`. **Check:**
   `anchor.logic.test.ts`.
 - [ ] **10.6.3 Handle a selected row that leaves.** Phase 4.8.5 keeps the
   selection by `MessageId`. Add `reconcileSelection(prev, window) -> Selection`

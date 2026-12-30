@@ -1,7 +1,15 @@
 // design-ref: inbox-list, row-selected | inbox-list__default__light__01 and reader-split__selected__light__01 (rows on --background, no lines between rows, inset 12 from the pane edge); message-row.tsx in the virtual list
 import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 
-import type { MessageRow as MessageRowData, ViewOptions, ViewRow } from "@/shared/core-client";
+import type {
+  MessageRow as MessageRowData,
+  ViewHandle,
+  ViewOptions,
+  ViewRow,
+} from "@/shared/core-client";
+
+import { rowKey, rowMessageId } from "./live/anchor.logic";
+import { useLiveWindow } from "./live/use-live-window";
 
 import { ListRow } from "./row/list-row";
 import { rowContent } from "./row/row-props.logic";
@@ -33,6 +41,10 @@ export interface MessageRowsProps {
   onToggleThread?: ((thread: number, expanded: boolean) => void) | undefined;
   /** Opens or closes every thread (`*` and `\`). */
   onSetAllThreads?: ((expanded: boolean) => void) | undefined;
+  /** The open view, when the rows come from one: live changes keep the list still. */
+  handle?: ViewHandle | undefined;
+  /** No page or count is being fetched. */
+  settled?: boolean | undefined;
 }
 
 const UNTHREADED = { sort: "Date", grouping: "Unthreaded" } as const;
@@ -80,7 +92,9 @@ function useStableHandlers({ onSelect, onOpen, onToggleThread }: MessageRowsProp
 export function MessageRows(props: MessageRowsProps) {
   const { total, rowAt, onRange, selectedId, active = false, now, view = UNTHREADED } = props;
   const scrollRef = useRef<HTMLDivElement>(null);
-  const virtualizer = useVirtualRows(total, scrollRef);
+  const virtualizer = useVirtualRows(total, scrollRef, (index) => rowKey(rowAt(index), index));
+  const { handle, loaded, settled = true } = props;
+  const arrived = useLiveWindow({ handle, virtualizer, rowAt, loaded, settled });
   const focusRow = (index: number) => {
     virtualizer.scrollToIndex(index, { align: "auto" });
     const find = () =>
@@ -121,6 +135,7 @@ export function MessageRows(props: MessageRowsProps) {
       scrollRef={scrollRef}
       label="Messages"
       onKeyDown={onKeyDown}
+      arrived={(index) => arrived.has(rowMessageId(rowAt(index)) ?? -1)}
       renderRow={(index) => {
         const row = rowAt(index);
         const id = row ? rowContent(row)?.message.id : undefined;

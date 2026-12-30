@@ -66,6 +66,8 @@ export function MessageList({
       total={page.total}
       rowAt={page.rowAt}
       loaded={page.loaded}
+      handle={handle ?? undefined}
+      settled={page.settled}
       onRange={page.setRange}
       view={options}
       onToggleThread={threads.toggle}

@@ -100,7 +100,7 @@ export type {
   Transport,
   Unsubscribe,
 } from "./transport";
-export { TransportProvider, useTransport } from "./transport-context";
+export { TransportProvider, useOptionalTransport, useTransport } from "./transport-context";
 export {
   attachmentPath,
   CONTENT_ORIGIN,

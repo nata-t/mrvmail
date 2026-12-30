@@ -24,6 +24,8 @@ export interface MessagePages {
   refetch: () => void;
   /** The list reports which rows are on screen; their pages are fetched. */
   setRange: (range: RowRange) => void;
+  /** No page and no count is being fetched (a live change has landed). */
+  settled: boolean;
 }
 
 function combinePages(pages: readonly number[]) {
@@ -36,15 +38,38 @@ function combinePages(pages: readonly number[]) {
     const loaded = [...byPage].flatMap(([page, rows]) =>
       rows.map((row, slot) => ({ index: page * PAGE_SIZE + slot, row })),
     );
-    return { byPage, loaded, error: results.find((r) => r.error)?.error ?? null };
+    const error = results.find((r) => r.error)?.error ?? null;
+    return { byPage, loaded, error, fetching: results.some((r) => r.isFetching) };
   };
+}
+
+/** One query per page in `pages`, combined into rows by index. */
+function usePages(handle: ViewHandle | null, pages: readonly number[]) {
+  const transport = useTransport();
+  const view = handle ?? -1;
+  const combine = useMemo(() => combinePages(pages), [pages]);
+  return useQueries({
+    queries: pages.map((page) => ({
+      queryKey: messageListKeys.window(view, page),
+      queryFn: async () => {
+        const window = await transport.viewWindow(view, page * PAGE_SIZE, PAGE_SIZE);
+        // The B4 trace matches slow frames to page arrivals (frame-trace.ts).
+        performance.mark("mrv:page", { detail: { view, page } });
+        return window;
+      },
+      enabled: handle !== null,
+    })),
+    combine,
+  });
 }
 
 // ANCHOR: use_message_window
 /**
  * The view's size from `view_count`, and its rows in pages of 100: one query
  * per page the visible rows need, plus the next as a buffer. Pages arrive
- * independently; a row whose page is still loading draws as a skeleton.
+ * independently; a row whose page is still loading draws as a skeleton. A
+ * live change refetches under the same keys, so the old rows stay until the
+ * new ones land: no skeleton flashes (10.6.2).
  */
 export function useMessageWindow(handle: ViewHandle | null): MessagePages {
   const transport = useTransport();
@@ -62,20 +87,7 @@ export function useMessageWindow(handle: ViewHandle | null): MessagePages {
   const pageKey = pagesFor(range, total).join();
   // `pages` keeps its identity while the same pages are needed, so `combine` does too.
   const pages = useMemo(() => (pageKey === "" ? [] : pageKey.split(",").map(Number)), [pageKey]);
-  const combine = useMemo(() => combinePages(pages), [pages]);
-  const { byPage, loaded, error } = useQueries({
-    queries: pages.map((page) => ({
-      queryKey: messageListKeys.window(view, page),
-      queryFn: async () => {
-        const window = await transport.viewWindow(view, page * PAGE_SIZE, PAGE_SIZE);
-        // The B4 trace matches slow frames to page arrivals (frame-trace.ts).
-        performance.mark("mrv:page", { detail: { view, page } });
-        return window;
-      },
-      enabled: handle !== null,
-    })),
-    combine,
-  });
+  const { byPage, loaded, error, fetching } = usePages(handle, pages);
   const rowAt = useCallback(
     (index: number) => {
       const { page, slot } = locate(index);
@@ -86,6 +98,15 @@ export function useMessageWindow(handle: ViewHandle | null): MessagePages {
   const refetch = () => {
     void count.refetch();
   };
-  return { total: count.data, rowAt, loaded, error: count.error ?? error, refetch, setRange };
+  const settled = !fetching && !count.isFetching;
+  return {
+    total: count.data,
+    rowAt,
+    loaded,
+    error: count.error ?? error,
+    refetch,
+    setRange,
+    settled,
+  };
 }
 // ANCHOR_END: use_message_window

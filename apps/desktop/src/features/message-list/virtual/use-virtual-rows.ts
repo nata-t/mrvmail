@@ -38,8 +38,14 @@ function useRowHeight(scrollRef: RefObject<HTMLElement | null>): number {
 /**
  * Only the rows near the viewport exist in the DOM. Every row has the same
  * height (`--row-height`), so positions are arithmetic and nothing is measured.
+ * `getItemKey` keys rows by what they show, so an insert above moves rows
+ * instead of redrawing them (10.6.2); by default rows are keyed by index.
  */
-export function useVirtualRows(count: number, scrollRef: RefObject<HTMLDivElement | null>) {
+export function useVirtualRows(
+  count: number,
+  scrollRef: RefObject<HTMLDivElement | null>,
+  getItemKey?: (index: number) => string,
+) {
   const rowHeight = useRowHeight(scrollRef);
   // The virtualizer is a mutable object that re-renders this hook itself, so
   // the React Compiler leaving it unmemoized is what it needs.
@@ -48,6 +54,7 @@ export function useVirtualRows(count: number, scrollRef: RefObject<HTMLDivElemen
     count,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => rowHeight,
+    ...(getItemKey ? { getItemKey } : {}),
     overscan: OVERSCAN,
     // Rows show before the first measurement (and in tests, which never lay out).
     initialRect: INITIAL_RECT,
