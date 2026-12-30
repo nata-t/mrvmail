@@ -59,7 +59,7 @@ async fn next_notice(
 async fn new_mail_is_announced_once() {
     let (_dir, core) = core_with_new_mail().await;
     let mut heard = core.events().subscribe();
-    let _notifier = core.start_notifier();
+    let _notifier = tokio::spawn(core.run_notifier());
     tokio::task::yield_now().await;
     let ids = vec![MessageId(1)];
     core.events()

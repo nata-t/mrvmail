@@ -7,21 +7,15 @@ use mrv_store::{SettingScope, Store, StoreError, list_settings};
 use mrv_types::MessageId;
 use rusqlite::Connection;
 use tokio::sync::broadcast::error::RecvError;
-use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
 use super::new_mail_load::{load_input, load_source, save_newest};
 use super::{NoticeBursts, NoticeOptions, NoticeSource, build_notice, notifiable_messages};
 use crate::{CoreEvent, EventBus};
 
-/// Starts the notifier; it ends when the event bus closes.
-#[must_use]
-pub(crate) fn spawn_notifier(store: Arc<Store>, events: EventBus) -> JoinHandle<()> {
-    tokio::spawn(run(store, events))
-}
-
 // ANCHOR: notifier_loop
-async fn run(store: Arc<Store>, events: EventBus) {
+/// Announces new mail until the event bus closes.
+pub(crate) async fn run_notifier(store: Arc<Store>, events: EventBus) {
     let mut heard = events.subscribe();
     let mut bursts = NoticeBursts::default();
     loop {

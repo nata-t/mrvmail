@@ -165,11 +165,11 @@ impl Core {
         self.activity.set_idle(idle);
     }
 
-    /// Starts the new-mail notifier (10.4.5): new mail that the rules let
-    /// through becomes `CoreEvent::NewMail`. It runs until the core closes.
-    #[must_use]
-    pub fn start_notifier(&self) -> tokio::task::JoinHandle<()> {
-        crate::notify::spawn_notifier(Arc::clone(&self.store), self.events.clone())
+    /// The new-mail notifier (10.4.5): new mail that the rules let through
+    /// becomes `CoreEvent::NewMail`. The caller spawns it on its runtime, as
+    /// with [`Core::follow_sync_for_prefetch`]; it ends when the core closes.
+    pub fn run_notifier(&self) -> impl Future<Output = ()> + Send + 'static {
+        crate::notify::run_notifier(Arc::clone(&self.store), self.events.clone())
     }
 
     pub fn sync(&self) -> &Arc<SyncService> {

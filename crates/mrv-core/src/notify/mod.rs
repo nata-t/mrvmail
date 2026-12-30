@@ -12,4 +12,4 @@ pub use notice_burst::{BURST, NoticeBursts};
 pub use notice_text::{
     NewMailNotice, NoticeMessage, NoticeOptions, NoticeSource, build_notice, cut_preview,
 };
-pub(crate) use notifier::spawn_notifier;
+pub(crate) use notifier::run_notifier;
