@@ -18,6 +18,7 @@ mod notify;
 mod remote;
 mod settings;
 mod sleep;
+mod sync_events;
 mod sync_service;
 mod sync_status;
 mod thread;

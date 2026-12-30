@@ -61,6 +61,13 @@ pub struct Core {
     pub(crate) activity: Arc<mrv_sync::UserActivity>,
 }
 
+/// The data folder, created private, and the database in it, migrated.
+fn open_store(config: &CoreConfig) -> Result<Arc<Store>, CoreError> {
+    create_private_dir(&config.data_dir)?;
+    let path = config.data_dir.join(DATABASE_FILE);
+    Ok(Arc::new(Store::open(&path, CORE_VERSION)?))
+}
+
 impl Core {
     // ANCHOR: core_open
     /// Creates the data folder if needed, opens and migrates the database,
@@ -71,11 +78,7 @@ impl Core {
     /// [`CoreError::DataDir`] if the folder can't be created, or
     /// [`CoreError::Store`] if the database can't be opened or migrated.
     pub fn open(config: CoreConfig) -> Result<Self, CoreError> {
-        create_private_dir(&config.data_dir)?;
-        let store = Arc::new(Store::open(
-            &config.data_dir.join(DATABASE_FILE),
-            CORE_VERSION,
-        )?);
+        let store = open_store(&config)?;
         let events = EventBus::new(EVENT_CAPACITY);
         let settings = SettingsService::new(Arc::clone(&store), events.clone());
         let accounts = AccountService::new(
@@ -91,6 +94,7 @@ impl Core {
             Arc::clone(&store),
             accounts.clone(),
             events.clone(),
+            mailbox.clone(),
         ));
         let bodies = body_service(&config, &store, &sync, &events);
         tracing::info!(data_dir = %config.data_dir.display(), "core started");

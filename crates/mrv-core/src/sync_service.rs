@@ -1,5 +1,6 @@
 //! One `AccountSupervisor` per mail account (02-architecture): started at
 //! launch, followed as accounts come and go, asked for folder refreshes.
+use mrv_mailbox::MailboxService;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -23,6 +24,8 @@ pub struct SyncService {
     pub(crate) store: Arc<Store>,
     accounts: AccountService,
     pub(crate) events: EventBus,
+    /// Synced mail reports through it, so open views follow (Phase 4.6.6).
+    mailbox: MailboxService,
     pub(crate) supervisors: Mutex<HashMap<AccountId, SupervisorHandle>>,
     /// Follows `AccountsChanged`, starting and stopping supervisors.
     watcher: Mutex<Option<JoinHandle<()>>>,
@@ -33,11 +36,17 @@ pub struct SyncService {
 }
 
 impl SyncService {
-    pub(crate) fn new(store: Arc<Store>, accounts: AccountService, events: EventBus) -> Self {
+    pub(crate) fn new(
+        store: Arc<Store>,
+        accounts: AccountService,
+        events: EventBus,
+        mailbox: MailboxService,
+    ) -> Self {
         Self {
             store,
             accounts,
             events,
+            mailbox,
             supervisors: Mutex::default(),
             watcher: Mutex::default(),
             connectivity: Mutex::default(),
@@ -175,7 +184,10 @@ impl SyncService {
             account,
             backend: Arc::new(backend),
             store: Arc::clone(&self.store),
-            events: Arc::new(self.events.clone()),
+            events: Arc::new(crate::sync_events::SyncEventSink {
+                bus: self.events.clone(),
+                mailbox: self.mailbox.clone(),
+            }),
             token_manager,
             connectivity: self.connectivity_receiver(),
         };
