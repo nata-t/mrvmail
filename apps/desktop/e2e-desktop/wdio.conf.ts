@@ -4,6 +4,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 const desktop = path.resolve(import.meta.dirname, "..");
 const root = path.resolve(desktop, "../..");
@@ -65,12 +66,19 @@ function specs(): string {
   return MRV_PERF_FOLDER ? "./perf/*.perf.ts" : "./*.spec.ts";
 }
 
-/** Imports the fixture messages (`fixtures/reader-e2e/`) into a fresh data folder. */
+/** Imports the fixture messages (`fixtures/reader-e2e/`) into a fresh data folder, past the welcome. */
 function seed(folder: string): void {
   const fixtures = path.join(desktop, "e2e-desktop/fixtures/reader-e2e");
   const args = ["run", "-q", "-p", "mrv-cli", "--", "--data-dir", folder, "import", fixtures];
   const run = spawnSync("cargo", [...args, "--kind", "eml"], { cwd: root, stdio: "inherit" });
   if (run.status !== 0) throw new Error("seeding the e2e data folder failed");
+  // The fixtures live in Local Folders: choose "Local Folders only" so the
+  // tabs show instead of the first-run welcome (6.x, `ui.welcome`).
+  const db = new DatabaseSync(path.join(folder, "mrvmail.sqlite"));
+  db.prepare("INSERT INTO settings (scope, key, value) VALUES ('app', 'ui.welcome', ?)").run(
+    JSON.stringify({ localFoldersOnly: true }),
+  );
+  db.close();
 }
 
 export const config: WebdriverIO.Config = {
