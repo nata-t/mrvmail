@@ -363,7 +363,7 @@ that filters moved away.
   **Design refs:** `settings-modal`, `settings-row`, `notifications-desktop`.
   **Check:** `notifications-settings.test.tsx` toggles a row and sees
   `settings.set` called through `MockTransport`.
-- [ ] **10.4.8 Commit.** `feat(notify): desktop notifications for new mail`.
+- [x] **10.4.8 Commit.** `feat(notify): desktop notifications for new mail`.
 
 ### 10.5 Tray icon and unread badge
 

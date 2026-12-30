@@ -50,3 +50,15 @@ RFC.
 | `nsIOService` offline state from the OS network monitor | NetworkManager over D-Bus, `AlwaysOnline` without it (decision 0030) | Simplified |
 | Retries a failed URL once (`RetryUrl`) | Full-jitter backoff, 1 s doubling to 5 min, reset on success | From common practice; Thunderbird has no backoff |
 | No suspend handling; dead sockets time out | logind `PrepareForSleep`, plus TCP keepalive after 60 s | Added |
+
+## Notifications (`MailNotificationManager.sys.mjs`, `nsMsgMessageFlags.idl`)
+
+| Thunderbird | mrvmail | Verdict |
+|---|---|---|
+| `New` (0x10000), runtime-only, cleared when the folder is viewed | `MessageFlags::NEW` set by incremental syncs, cleared by `clear_new` on open | Copied |
+| `_getFirstRealFolderWithNewMail`: Inbox, or no special use and not virtual | `notifiable_messages`; All Mail counts as an archive | Copied |
+| `_getNewMsgKeysNotNotified`, `_folderNewestNotifiedTime` (in memory) | `notify.newest_notified_at` in `folder_properties` | Copied, persisted |
+| `_getAlertTitle`, `_getAlertBody` with `Intl.Segmenter` | `build_notice`, `cut_preview` with `unicode-segmentation` | Copied |
+| One alert per biff | Bursts within 2 s per account join | Added |
+| `_showAlert` actions (mark as read, delete) for one message | A click opens the message; the buttons wait for Phase 11.8.6 | Simplified |
+| The custom alert window and Glean telemetry | The OS notification only | Skipped |
