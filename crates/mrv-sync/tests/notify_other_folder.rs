@@ -7,7 +7,7 @@ mod support;
 
 use std::time::Duration;
 
-use mrv_sync::MailBackend;
+use mrv_sync::{MailBackend, PushOutcome};
 use mrv_testkit::fake_imap::extensions::Notify;
 use mrv_testkit::fake_imap::{FakeImap, Profile};
 use support::{Rig, message, supervise, until, until_idling};
@@ -66,7 +66,10 @@ async fn notify_overflow_turns_it_off_for_the_connection() {
 
 #[tokio::test]
 async fn a_refused_notify_still_idles_on_the_inbox() {
-    let options = options(Notify { refuse: true });
+    let options = options(Notify {
+        refuse: true,
+        ..Notify::default()
+    });
     let hub = options.idle.clone();
     let rig = Rig::start(options, vec![message(1, 1)]).await;
     let (_events, mut ingested, _handle) = supervise(&rig);
@@ -82,4 +85,26 @@ async fn a_refused_notify_still_idles_on_the_inbox() {
         .await
         .expect("IDLE still brings Inbox mail")
         .unwrap();
+}
+
+// Dovecot puts the selected mailbox's held-back `* n EXISTS` in the reply to
+// NOTIFY SET; a round that dropped it would IDLE past mail already there.
+#[tokio::test]
+async fn new_mail_in_the_notify_reply_ends_the_round_at_once() {
+    let options = options(Notify {
+        report_selected: true,
+        ..Notify::default()
+    });
+    let rig = Rig::start(options, vec![message(1, 1)]).await;
+    let round = rig
+        .backend
+        .wait_for_changes("INBOX", Duration::from_secs(30));
+    let outcome = tokio::time::timeout(Duration::from_secs(3), round)
+        .await
+        .expect("the round ends without waiting in IDLE")
+        .unwrap();
+    assert!(
+        matches!(outcome, PushOutcome::Changed { watched: true, .. }),
+        "{outcome:?}"
+    );
 }

@@ -8,6 +8,7 @@ mod idle_session;
 
 pub use idle_done::DoneMode;
 pub use idle_event::IdleEvent;
+pub(crate) use idle_event::from_data;
 pub use idle_session::IdleSession;
 
 #[cfg(test)]

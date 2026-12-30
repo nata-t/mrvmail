@@ -13,10 +13,13 @@ use crate::fake_imap::handler::status_line_named;
 use crate::fake_imap::{Flow, SessionCtx};
 
 /// The extension; `refuse` answers every NOTIFY with `BAD`, for tests of
-/// the client's fallback.
+/// the client's fallback. `report_selected` puts the selected mailbox's
+/// `* n EXISTS` in the reply to `NOTIFY SET`, as Dovecot sends the changes
+/// it held back there.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Notify {
     pub refuse: bool,
+    pub report_selected: bool,
 }
 
 #[async_trait::async_trait]
@@ -50,6 +53,9 @@ impl ImapExtension for Notify {
         ctx.enabled.retain(|name| name != "NOTIFY");
         if what.eq_ignore_ascii_case("SET") {
             ctx.enabled.push("NOTIFY".to_owned());
+            if self.report_selected {
+                ctx.report_selected_count().await?;
+            }
         }
         ctx.tagged(tag, "OK NOTIFY completed").await?;
         Ok(Some(Flow::Continue))
@@ -74,6 +80,18 @@ impl SessionCtx {
                 .map(|m| (m.name.clone(), m.messages.len()))
                 .collect()
         }))
+    }
+
+    /// Sends `* n EXISTS` for the selected mailbox.
+    async fn report_selected_count(&mut self) -> io::Result<()> {
+        let Some((name, _)) = self.selected() else {
+            return Ok(());
+        };
+        let count = self.daemon(|d| d.mailbox(&name).map(|m| m.messages.len()));
+        match count {
+            Some(count) => self.send(&format!("* {count} EXISTS")).await,
+            None => Ok(()),
+        }
     }
 
     /// Sends `* STATUS` for every watched mailbox whose count changed.

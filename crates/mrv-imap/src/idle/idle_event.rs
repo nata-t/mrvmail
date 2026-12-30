@@ -92,7 +92,8 @@ pub(super) fn event_of(event: Event) -> Result<Option<IdleEvent>, ImapError> {
     })
 }
 
-fn from_data(data: &Data<'_>) -> IdleEvent {
+/// The idle event an untagged data line stands for.
+pub(crate) fn from_data(data: &Data<'_>) -> IdleEvent {
     match data {
         Data::Exists(count) => IdleEvent::Exists(*count),
         Data::Expunge(seq) => IdleEvent::Expunge(seq.get()),

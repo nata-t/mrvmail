@@ -144,17 +144,20 @@ fn outcome(hints: NotifyHints, path: &str) -> PushOutcome {
 /// NOTIFY if not tried yet (and `covers` says whether it is on), then IDLE
 /// until an event or `max_wait`, up to
 /// [`BATCH`] more, then `DONE`. Returns every event of the round, those
-/// after `DONE` too (RFC 2177 §3).
+/// after `DONE` too (RFC 2177 §3). A change already in the NOTIFY reply
+/// (mail that came after the last sync) ends the round without IDLE.
 async fn idle_round(
     conn: &mut ImapConnection,
     notify: NotifyMode,
     max_wait: Duration,
     covers: &AtomicBool,
 ) -> Result<(Vec<IdleEvent>, NotifyMode), mrv_imap::ImapError> {
-    let notify = ensure_notify(conn, notify).await?;
+    let (notify, mut events) = ensure_notify(conn, notify).await?;
     covers.store(notify == NotifyMode::On, Ordering::Relaxed);
+    if events.iter().any(ends_wait) {
+        return Ok((events, notify));
+    }
     let mut session = IdleSession::start(conn).await?;
-    let mut events = Vec::new();
     if read_until(&mut session, Instant::now() + max_wait, &mut events).await? {
         read_until(&mut session, Instant::now() + BATCH, &mut events).await?;
     }

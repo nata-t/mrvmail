@@ -2,7 +2,7 @@
 //! server has it, so changes in other folders arrive as `* STATUS` while
 //! the Inbox idles. A refusal or an overflow turns it off for that
 //! connection, and the account is polled as before.
-use mrv_imap::{CapabilityFlags, ImapConnection, ImapError, NotifySpec, notify_set};
+use mrv_imap::{CapabilityFlags, IdleEvent, ImapConnection, ImapError, NotifySpec, notify_set};
 
 /// NOTIFY on one connection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -16,7 +16,8 @@ pub(crate) enum NotifyMode {
 }
 
 // ANCHOR: ensure_notify
-/// Turns NOTIFY on for a connection that hasn't tried yet.
+/// Turns NOTIFY on for a connection that hasn't tried yet, with the changes
+/// the server reported in its reply (see `notify_set`).
 ///
 /// # Errors
 ///
@@ -24,18 +25,18 @@ pub(crate) enum NotifyMode {
 pub(crate) async fn ensure_notify(
     conn: &mut ImapConnection,
     mode: NotifyMode,
-) -> Result<NotifyMode, ImapError> {
+) -> Result<(NotifyMode, Vec<IdleEvent>), ImapError> {
     if mode != NotifyMode::Unset {
-        return Ok(mode);
+        return Ok((mode, Vec::new()));
     }
     if !conn.capabilities().has(CapabilityFlags::NOTIFY) {
-        return Ok(NotifyMode::Off);
+        return Ok((NotifyMode::Off, Vec::new()));
     }
     match notify_set(conn, &NotifySpec::default()).await {
-        Ok(()) => Ok(NotifyMode::On),
+        Ok(events) => Ok((NotifyMode::On, events)),
         Err(ImapError::No { text } | ImapError::Bad { text }) => {
             tracing::info!(%text, "the server refused NOTIFY; polling the other folders");
-            Ok(NotifyMode::Off)
+            Ok((NotifyMode::Off, Vec::new()))
         }
         Err(error) => Err(error),
     }
