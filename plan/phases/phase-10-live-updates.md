@@ -425,7 +425,7 @@ that filters moved away.
   start at login (in the tray). Close to tray is disabled while the icon is
   hidden.
   **Design refs:** `settings-row`. **Check:** `tray-rows.test.tsx`.
-- [ ] **10.5.6 Commit.** `feat(desktop): tray icon with unread badge and close to tray`.
+- [x] **10.5.6 Commit.** `feat(desktop): tray icon with unread badge and close to tray`.
 
 ### 10.6 Live list updates in the UI
 
