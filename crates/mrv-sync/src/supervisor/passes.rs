@@ -113,7 +113,12 @@ impl AccountSupervisor {
             sizes: &mut self.sizes,
             current: &current,
         };
-        sync_one(self.deps.backend.as_ref(), &mut pass, folder).await
+        let started = std::time::Instant::now();
+        let synced = sync_one(self.deps.backend.as_ref(), &mut pass, folder).await;
+        let added = synced.as_ref().map_or(0, |stats| stats.added);
+        let ms = started.elapsed().as_millis();
+        tracing::info!(path = %folder.path, added, ms, "synced the folder IDLE reported");
+        synced
     }
 
     /// Puts the folder being synced into the status.

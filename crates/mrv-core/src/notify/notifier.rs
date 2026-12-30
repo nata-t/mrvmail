@@ -84,6 +84,7 @@ async fn emit(store: &Arc<Store>, events: &EventBus, source: &NoticeSource) {
     if alert.show {
         let mut notice = build_notice(source, &alert.text);
         notice.play_sound = alert.sound;
+        tracing::info!(account = notice.account.0, title = %notice.title, "new-mail notice");
         events.emit(CoreEvent::NewMail { notice });
     }
 }

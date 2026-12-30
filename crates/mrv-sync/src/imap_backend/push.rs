@@ -88,7 +88,7 @@ pub(crate) async fn wait_for_changes(
                 .covers
                 .store(notify == NotifyMode::On, Ordering::Relaxed);
             *slot = lease.0.take().map(|conn| Held { conn, notify });
-            Ok(outcome(hints))
+            Ok(outcome(hints, path))
         }
         Err(mrv_imap::ImapError::IdleRejected { text }) => {
             covers.store(false, Ordering::Relaxed);
@@ -123,8 +123,15 @@ fn is_in(conn: &PooledConn, path: &str) -> bool {
         .is_some_and(|s| s.eq_ignore_ascii_case(path))
 }
 
-fn outcome(hints: NotifyHints) -> PushOutcome {
+fn outcome(hints: NotifyHints, path: &str) -> PushOutcome {
     if hints.watched || !hints.elsewhere.is_empty() {
+        let (watched, elsewhere) = (hints.watched, &hints.elsewhere);
+        tracing::info!(
+            path,
+            watched,
+            ?elsewhere,
+            "IDLE: the server reported changes"
+        );
         let NotifyHints {
             watched, elsewhere, ..
         } = hints;
