@@ -3206,6 +3206,7 @@ dependencies = [
  "async-trait",
  "clap",
  "criterion",
+ "imap-next",
  "jiff",
  "mrv-core",
  "mrv-imap",

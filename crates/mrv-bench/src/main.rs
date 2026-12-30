@@ -5,9 +5,12 @@
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
-use mrv_bench::report::{imap_sync_result_path, import_result_path, write_report};
+use mrv_bench::report::{
+    imap_sync_result_path, import_result_path, new_mail_latency_result_path, write_report,
+};
 use mrv_bench::{
-    NOOP_RUNS, RefreshTiming, refresh_dovecot, refresh_fake, timed_dovecot_sync, timed_import,
+    LATENCY_BUDGET_MS, NOOP_RUNS, RefreshTiming, new_mail_latency, refresh_dovecot, refresh_fake,
+    timed_dovecot_sync, timed_import,
 };
 
 #[derive(Parser)]
@@ -45,6 +48,9 @@ enum Command {
     /// (B8; fill it with `tools/docker/load-corpus.sh --messages 50000`),
     /// then the unchanged QRESYNC syncs after it (B9)
     ImapSync,
+    /// Time new mail from an APPEND on the local Dovecot to the rebuilt
+    /// Inbox view, 20 times (B10: p95 within 3 s; `just dovecot-up` first)
+    NewMailLatency,
     /// Write bench/results/<date>-<sha>.json and .md from the latest results
     Report,
 }
@@ -92,6 +98,15 @@ async fn main() -> anyhow::Result<()> {
                 timing.messages, timing.first_s, timing.noop_ms
             );
             write_result(&imap_sync_result_path(), &timing)?;
+        }
+        Command::NewMailLatency => {
+            let timing = new_mail_latency().await?;
+            println!(
+                "dovecot: new mail in the open Inbox view after p50 {:.0} ms, p95 {:.0} ms, max {:.0} ms over {} runs (budget: p95 <= {LATENCY_BUDGET_MS:.0} ms)",
+                timing.p50_ms, timing.p95_ms, timing.max_ms, timing.runs
+            );
+            write_result(&new_mail_latency_result_path(), &timing)?;
+            anyhow::ensure!(timing.p95_ms <= LATENCY_BUDGET_MS, "B10 is over budget");
         }
         Command::Report => print!("{}", write_report()?),
     }

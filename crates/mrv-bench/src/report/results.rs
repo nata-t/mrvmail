@@ -24,6 +24,12 @@ pub fn imap_sync_result_path() -> PathBuf {
     workspace_root().join("target/mrv-bench/imap_sync.json")
 }
 
+/// Where `mrv-bench new-mail-latency` leaves its timing (B10).
+#[must_use]
+pub fn new_mail_latency_result_path() -> PathBuf {
+    workspace_root().join("target/mrv-bench/new_mail_latency.json")
+}
+
 /// The timed message sync's result, if `mrv-bench imap-sync` has run.
 #[must_use]
 pub fn imap_sync_run() -> Option<SyncTiming> {

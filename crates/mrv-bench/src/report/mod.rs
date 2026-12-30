@@ -4,7 +4,8 @@ mod results;
 mod table;
 
 pub use results::{
-    Row, imap_sync_result_path, imap_sync_run, import_result_path, import_run, rows, workspace_root,
+    Row, imap_sync_result_path, imap_sync_run, import_result_path, import_run,
+    new_mail_latency_result_path, rows, workspace_root,
 };
 pub use table::markdown;
 

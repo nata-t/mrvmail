@@ -1,3 +1,9 @@
+//! The scenarios the benches time: the open-view ones on the prepared
+//! corpus, and B10's new-mail latency on the local Dovecot.
+
+mod latency_sink;
+pub mod new_mail_latency;
+
 use std::path::{Path, PathBuf};
 
 use anyhow::Context;

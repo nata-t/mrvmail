@@ -40,7 +40,8 @@ pub struct SyncRig {
     _dir: tempfile::TempDir,
     pub store: Arc<Store>,
     pub folder: SyncFolder,
-    pub backend: ImapBackend,
+    /// Shared, so a supervisor can hold it too (B10).
+    pub backend: Arc<ImapBackend>,
     sizes: AdaptiveSize,
 }
 
@@ -55,7 +56,7 @@ impl SyncRig {
         facts: SessionFacts,
     ) -> anyhow::Result<Self> {
         let pool = ImapPool::new(connector, PoolLimits::default());
-        let backend = ImapBackend::new(pool, facts, FolderRules::default());
+        let backend = Arc::new(ImapBackend::new(pool, facts, FolderRules::default()));
         let dir = tempfile::tempdir()?;
         let store = Arc::new(Store::open(&dir.path().join("db.sqlite"), "bench")?);
         let folder = store
@@ -92,7 +93,7 @@ impl SyncRig {
             prepare: &prepare,
             sizes: &mut self.sizes,
         };
-        Ok(sync_folder(&self.backend, &self.store, &self.folder, &mut cx).await?)
+        Ok(sync_folder(&*self.backend, &self.store, &self.folder, &mut cx).await?)
     }
     // ANCHOR_END: rig_sync
 }

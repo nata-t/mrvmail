@@ -17,6 +17,7 @@ async-trait.workspace = true
 clap.workspace = true
 jiff.workspace = true
 mrv-core.workspace = true
+imap-next.workspace = true
 mrv-imap.workspace = true
 mrv-import.workspace = true
 mrv-mailbox.workspace = true

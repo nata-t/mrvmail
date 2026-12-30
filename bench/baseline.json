@@ -382,5 +382,21 @@
     "commit": "d2871bf+9.10.4",
     "command": "just bench-imap",
     "note": "median of 20 syncs: SELECT (QRESYNC) with the known UIDs, nothing to fetch, position recorded"
+  },
+  "B10": {
+    "budget": "<= 3 s (p95)",
+    "measure": "New mail: APPEND on the server to the open Inbox view rebuilt with it (local Dovecot, IDLE with NOTIFY)",
+    "value": 1667.2,
+    "unit": "ms",
+    "met": true,
+    "p50_ms": 1659.3,
+    "p95_ms": 1667.2,
+    "max_ms": 1677.9,
+    "runs": 20,
+    "corpus_messages": 50000,
+    "measured": "2026-12-30",
+    "commit": "2ab3a54+10.6.5",
+    "command": "cargo run -p mrv-bench -- new-mail-latency",
+    "note": "debug build; about 0.5 s is Dovecot waking the IDLE client (measured with a plain client), then the 250 ms burst window, DONE, the incremental sync and the 100 ms view coalescing"
   }
 }
