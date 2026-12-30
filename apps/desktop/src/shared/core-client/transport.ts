@@ -145,6 +145,8 @@ export interface Transport {
   /** Up to `limit` rows starting at `offset`. */
   viewWindow(handle: ViewHandle, offset: number, limit: number): Promise<ViewWindow>;
   viewCount(handle: ViewHandle): Promise<number>;
+  /** Where a message's row is now (the list's scroll anchor), or null if none shows it. */
+  viewPosition(handle: ViewHandle, messageId: number): Promise<number | null>;
   closeView(handle: ViewHandle): Promise<void>;
   /** Queues an import into Local Folders; `JobProgress` and `JobFinished` follow. */
   startImport(source: ImportSource): Promise<JobId>;

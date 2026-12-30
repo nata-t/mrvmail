@@ -20,6 +20,9 @@ export interface DemoMailSource {
   setAllThreadsExpanded(handle: ViewHandle, expanded: boolean): number;
   viewWindow(handle: ViewHandle, offset: number, limit: number): ViewWindow;
   viewCount(handle: ViewHandle): number;
+  viewPosition(handle: ViewHandle, messageId: number): number | null;
+  /** Files `message` as new mail; returns the open views it rebuilt. */
+  deliver(message: DemoMessage): ViewHandle[];
   closeView(handle: ViewHandle): void;
   /** One message's row, or `undefined` if no message has that ID. */
   message(id: number): MessageRow | undefined;
@@ -88,7 +91,9 @@ function folderTree(messages: DemoMessage[]): FolderNode[] {
   }));
 }
 
-export function createDemoMailSource(messages: DemoMessage[] = demoMessages()): DemoMailSource {
+export function createDemoMailSource(shared: DemoMessage[] = demoMessages()): DemoMailSource {
+  // Delivered mail joins this copy; the shared demo mailbox stays as generated.
+  const messages = [...shared];
   const views = new DemoViews(messages);
   const byId = new Map(messages.map((m) => [m.row.id, m.row]));
   return {
@@ -100,6 +105,12 @@ export function createDemoMailSource(messages: DemoMessage[] = demoMessages()): 
     setAllThreadsExpanded: (handle, expanded) => views.setAllThreadsExpanded(handle, expanded),
     viewWindow: (handle, offset, limit) => views.window(handle, offset, limit),
     viewCount: (handle) => views.count(handle),
+    viewPosition: (handle, messageId) => views.position(handle, messageId),
+    deliver: (message) => {
+      messages.push(message);
+      byId.set(message.row.id, message.row);
+      return views.rebuildAll();
+    },
     closeView: (handle) => {
       views.close(handle);
     },

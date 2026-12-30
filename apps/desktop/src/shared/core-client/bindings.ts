@@ -55,6 +55,11 @@ export const commands = {
 	viewWindow: (handle: ViewHandle, offset: number, limit: number, options?: InvokeOptions) => typedError<ViewWindow, CommandError>(__TAURI_INVOKE("view_window", { handle, offset, limit }, options)),
 	/**  How many rows a list has. */
 	viewCount: (handle: ViewHandle, options?: InvokeOptions) => typedError<number, CommandError>(__TAURI_INVOKE("view_count", { handle }, options)),
+	/**
+	 *  Where `message_id`'s row is now; the list keeps its scroll anchor with
+	 *  it after a live change (10.6.1).
+	 */
+	viewPosition: (handle: ViewHandle, messageId: MessageId, options?: InvokeOptions) => typedError<number | null, CommandError>(__TAURI_INVOKE("view_position", { handle, messageId }, options)),
 	/**  Closes a list. Closing one that isn't open is fine. */
 	closeView: (handle: ViewHandle, options?: InvokeOptions) => typedError<null, CommandError>(__TAURI_INVOKE("close_view", { handle }, options)),
 	/**

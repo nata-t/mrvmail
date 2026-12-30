@@ -1,5 +1,5 @@
 use mrv_core::CoreError;
-use mrv_types::{FolderNode, ThreadId, ViewHandle, ViewOptions, ViewSpec, ViewWindow};
+use mrv_types::{FolderNode, MessageId, ThreadId, ViewHandle, ViewOptions, ViewSpec, ViewWindow};
 use tauri::State;
 
 use crate::core_state::CoreState;
@@ -131,6 +131,25 @@ pub async fn view_count(
         .await
         .map_err(CoreError::from)?)
 }
+
+// ANCHOR: view_position_command
+/// Where `message_id`'s row is now; the list keeps its scroll anchor with
+/// it after a live change (10.6.1).
+#[tauri::command]
+#[specta::specta]
+pub async fn view_position(
+    core: State<'_, CoreState>,
+    handle: ViewHandle,
+    message_id: MessageId,
+) -> Result<Option<u32>, CommandError> {
+    Ok(core
+        .0
+        .mailbox()
+        .view_position(handle, message_id)
+        .await
+        .map_err(CoreError::from)?)
+}
+// ANCHOR_END: view_position_command
 
 /// Closes a list. Closing one that isn't open is fine.
 #[tauri::command]

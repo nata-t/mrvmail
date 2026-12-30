@@ -27,6 +27,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::features::mailbox::commands::set_all_threads_expanded,
             crate::features::mailbox::commands::view_window,
             crate::features::mailbox::commands::view_count,
+            crate::features::mailbox::commands::view_position,
             crate::features::mailbox::commands::close_view,
             crate::features::reader::commands::get_message,
             crate::features::reader::commands::get_thread,

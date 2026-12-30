@@ -7,6 +7,7 @@ mod fast_open;
 mod filter;
 mod keys;
 mod order_query;
+mod position;
 mod registry;
 mod view;
 mod window;

@@ -432,11 +432,14 @@ that filters moved away.
 **Outcome:** The message list and sidebar update in place: no skeleton flash, no
 scroll jump, and the selection stays on the same message.
 
-- [ ] **10.6.1 Tell the UI where a row is now.** Phase 4.6.6 already rebuilds open
+- [x] **10.6.1 Tell the UI where a row is now.** Phase 4.6.6 already rebuilds open
   views and emits `MessagesChanged { view_ids }`. Add
   `MailboxService::view_position(handle, message_id) -> Option<u32>` in
   `crates/mrv-mailbox/src/live_view/position.rs` (a lookup in the view's key
-  list, kept as a `HashMap` beside it) and the Tauri command `view_position`.
+  list, kept as a `HashMap` beside it, built on the first lookup after the
+  keys change) and the Tauri command `view_position`; the mock transport
+  answers it from its demo views and gains `deliverMessage()`, which files a
+  new message and emits the core's events (used by 10.6.4).
   The UI uses it to find its scroll anchor after a rebuild. **Check:**
   `cargo nextest run -p mrv-mailbox view_position`.
 - [ ] **10.6.2 Refetch without flicker.** In `features/message-list/live/` add

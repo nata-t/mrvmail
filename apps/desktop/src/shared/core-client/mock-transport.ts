@@ -5,6 +5,7 @@ import { accountCalls } from "./mock-account-setup-calls";
 import { CoreRequestError } from "./core-error";
 import { folderCalls, type SyncScript } from "./mock-folder-calls";
 import { jobCalls, type MockJobs } from "./mock-job-calls";
+import { arrivalCalls } from "./mock-arrival-calls";
 import { createDemoMailSource, type DemoMailSource } from "./demo/demo-mail-source";
 import { defaultMockFixtures, type MockFixtures } from "./mock-fixtures";
 import { attachmentCalls, type MockAttachments } from "./mock-attachment-calls";
@@ -17,6 +18,8 @@ import type { Transport } from "./transport";
 /** A transport tests can also push core events through. */
 export interface MockTransport extends Transport {
   emit(event: CoreEventPayload): void;
+  /** Files a new message in Work's Inbox and announces it, as a sync would. */
+  deliverMessage(): void;
   /** The imports started and jobs cancelled so far. */
   jobs: MockJobs;
   /** The attachments opened and the paths saved to so far. */
@@ -37,6 +40,8 @@ export interface MockTransportOptions extends Partial<MockFixtures> {
   setupStepMs?: number;
   /** What the sync status starts as: up to date (default), offline, or a folder error. */
   syncScript?: SyncScript;
+  /** "Check mail now" also delivers a new message (browser mode's `?mail=arrives`). */
+  mailArrives?: boolean;
 }
 
 /** Runs `fn` on a later tick, so a throw becomes a rejected promise. */
@@ -53,6 +58,7 @@ type MailCalls = Pick<
   | "setAllThreadsExpanded"
   | "viewWindow"
   | "viewCount"
+  | "viewPosition"
   | "closeView"
 >;
 
@@ -78,6 +84,7 @@ function mailCalls(
       later(() => mail.setAllThreadsExpanded(handle, expanded)),
     viewWindow: (handle, offset, limit) => later(() => mail.viewWindow(handle, offset, limit)),
     viewCount: (handle) => later(() => mail.viewCount(handle)),
+    viewPosition: (handle, messageId) => later(() => mail.viewPosition(handle, messageId)),
     closeView: (handle) =>
       later(() => {
         mail.closeView(handle);
@@ -123,6 +130,8 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       listener(event);
     });
   };
+  const folders = folderCalls({ emit, removed, syncScript: options.syncScript ?? "up_to_date" });
+  const arrives = options.mailArrives ?? false;
   return {
     coreInfo: () => Promise.resolve(fixtures.coreInfo),
     ...settingCalls(createMockSettings(options.persistSettings ?? false), emit),
@@ -134,7 +143,8 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       return () => listeners.delete(listener);
     },
     ...mailCalls(mail, removed, renamed),
-    ...folderCalls({ emit, removed, syncScript: options.syncScript ?? "up_to_date" }),
+    ...folders,
+    ...arrivalCalls({ mail, emit, syncNowAll: folders.syncNowAll, arrives }),
     ...readerCalls(mail, emit),
     ...jobCalls(picked),
     ...attachmentCalls(picked),

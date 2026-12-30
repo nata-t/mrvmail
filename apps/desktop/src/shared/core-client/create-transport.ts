@@ -9,14 +9,19 @@ import type { Transport } from "./transport";
  * Browser mode's fixture switches: `?accounts=none` starts without accounts,
  * so the first-run welcome shows (e2e/account-setup.spec.ts);
  * `?sync=offline|error` starts the first account in that sync state
- * (e2e/sync-status.spec.ts).
+ * (e2e/sync-status.spec.ts); `?mail=arrives` makes "Check mail now" deliver
+ * a new message to Work's Inbox (e2e/live-updates.spec.ts).
  */
-function browserFixtures(): Partial<MockFixtures> & { syncScript?: SyncScript } {
+function browserFixtures(): Partial<MockFixtures> & {
+  syncScript?: SyncScript;
+  mailArrives?: boolean;
+} {
   const params = new URLSearchParams(window.location.search);
   const sync = params.get("sync");
   return {
     ...(params.get("accounts") === "none" ? { accounts: [] } : {}),
     ...(sync === "offline" || sync === "error" ? { syncScript: sync } : {}),
+    ...(params.get("mail") === "arrives" ? { mailArrives: true } : {}),
   };
 }
 

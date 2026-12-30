@@ -79,7 +79,7 @@ impl LiveView {
         if self.pending_total.is_none() || self.generation != generation {
             return false;
         }
-        self.keys = keys;
+        self.set_keys(keys);
         self.pending_total = None;
         true
     }
@@ -112,7 +112,7 @@ impl LiveViews {
             .read(move |conn| prefix_and_count(conn, &folders, descending))
             .await?;
         view.inputs.now = unix_now();
-        view.keys = keys;
+        view.set_keys(keys);
         view.pending_total = Some(total);
         let handle = self.insert(view).await;
         let views = Arc::clone(self);

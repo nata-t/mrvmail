@@ -22,6 +22,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "set_all_threads_expanded",
     "view_window",
     "view_count",
+    "view_position",
     "close_view",
     "get_message",
     "get_thread",

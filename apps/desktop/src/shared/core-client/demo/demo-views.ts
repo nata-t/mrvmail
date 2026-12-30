@@ -7,6 +7,7 @@ import type {
   ViewWindow,
 } from "../bindings";
 import { CoreRequestError } from "../core-error";
+import { rowMessageId } from "./demo-arrivals";
 import type { DemoMessage } from "./demo-mail.fixtures";
 import { expandThreads, noExpansion, setExpanded, type Expansion } from "./demo-expansion.logic";
 import { buildViewRows, matchesSpec } from "./demo-view.logic";
@@ -54,6 +55,18 @@ export class DemoViews {
 
   count(handle: ViewHandle): number {
     return this.viewOf(handle).rows.length;
+  }
+
+  /** Where `messageId`'s row is now, as `view_position` answers. */
+  position(handle: ViewHandle, messageId: number): number | null {
+    const index = this.viewOf(handle).rows.findIndex((row) => rowMessageId(row) === messageId);
+    return index < 0 ? null : index;
+  }
+
+  /** Rebuilds every open view after the messages changed; returns their handles. */
+  rebuildAll(): ViewHandle[] {
+    this.views.forEach((view) => this.rebuild(view));
+    return [...this.views.keys()];
   }
 
   close(handle: ViewHandle): void {

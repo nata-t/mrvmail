@@ -23,6 +23,8 @@ pub struct LiveView {
     /// Bumped by every change, so a full order built from older inputs is
     /// never swapped in.
     pub(super) generation: u64,
+    /// Where each message's row is; built on first use (`position.rs`).
+    pub(super) positions: Option<super::position::Positions>,
 }
 // ANCHOR_END: live_view
 
@@ -47,6 +49,7 @@ impl LiveView {
             keys: Vec::new(),
             pending_total: None,
             generation: 0,
+            positions: None,
         })
     }
 
@@ -113,9 +116,10 @@ impl LiveView {
             now,
             ..self.inputs.clone()
         };
-        self.keys = readers
+        let keys = readers
             .read(move |conn| compute_keys(conn, &inputs))
             .await?;
+        self.set_keys(keys);
         self.inputs.now = now;
         self.pending_total = None;
         self.generation += 1;

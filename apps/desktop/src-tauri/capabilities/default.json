@@ -26,6 +26,7 @@
     "allow-set-all-threads-expanded",
     "allow-view-window",
     "allow-view-count",
+    "allow-view-position",
     "allow-close-view",
     "allow-get-message",
     "allow-get-thread",

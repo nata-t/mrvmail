@@ -27,6 +27,16 @@ function listenToCoreEvents(listener: (event: CoreEventPayload) => void): Unsubs
   };
 }
 
+/** A view's rows, size and row positions. */
+function viewReads(): Pick<Transport, "viewWindow" | "viewCount" | "viewPosition"> {
+  return {
+    viewWindow: async (handle, offset, limit) =>
+      unwrap(await commands.viewWindow(handle, offset, limit)),
+    viewCount: async (handle) => unwrap(await commands.viewCount(handle)),
+    viewPosition: async (handle, id) => unwrap(await commands.viewPosition(handle, id)),
+  };
+}
+
 // ANCHOR: tauri_transport
 /** Calls the generated Tauri commands: every folder, view and job call goes to mrv-core. */
 export function createTauriTransport(): Transport {
@@ -41,9 +51,7 @@ export function createTauriTransport(): Transport {
       unwrap(await commands.setThreadExpanded(handle, thread, expanded)),
     setAllThreadsExpanded: async (handle, expanded) =>
       unwrap(await commands.setAllThreadsExpanded(handle, expanded)),
-    viewWindow: async (handle, offset, limit) =>
-      unwrap(await commands.viewWindow(handle, offset, limit)),
-    viewCount: async (handle) => unwrap(await commands.viewCount(handle)),
+    ...viewReads(),
     closeView: async (handle) => {
       unwrap(await commands.closeView(handle));
     },
